@@ -1,0 +1,17 @@
+{
+  "hero": {
+    "title": "Documentacao das Tecnologias",
+    "description": "Um panorama rapido do template CRM com foco em arquitetura, padroes e escolhas tecnicas. Cada tecnologia possui uma pagina propria com o conteudo completo."
+  },
+  "team": {
+    "title": "Responsaveis"
+  },
+  "tech": {
+    "title": "Tecnologias-chave",
+    "subtitle": "Clique em um card para rolar ate a documentacao detalhada.",
+    "stack": "Stack principal",
+    "label": "Tecnologia",
+    "sectionTitle": "Documentacao tecnica",
+    "cta": "Ver documentacao"
+  }
+}

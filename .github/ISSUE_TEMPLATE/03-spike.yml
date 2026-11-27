@@ -1,0 +1,81 @@
+name: Spike / Investigação
+description: Registre uma investigação técnica ou funcional com pergunta, hipótese e entregáveis esperados
+title: "[Spike] "
+labels: ["spike"]
+type: "Task"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use este formulário para investigações que precisam gerar entendimento, diagnóstico, análise de opções ou recomendação.
+
+  - type: input
+    id: short_title
+    attributes:
+      label: Título resumido
+      description: Descreva o que será investigado
+      placeholder: Ex. Investigar causa de timeout na integração com API
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Explique o cenário, dúvida ou risco que motivou a investigação
+      placeholder: |
+        Exemplo:
+        A integração com a API externa apresenta timeout intermitente, mas ainda não está claro se a causa está na rede, no provedor ou no processamento interno.
+    validations:
+      required: true
+
+  - type: textarea
+    id: investigation_goal
+    attributes:
+      label: Objetivo da investigação
+      description: Descreva o que esta spike precisa responder
+      placeholder: |
+        Exemplo:
+        Identificar possíveis causas do timeout, avaliar hipóteses e propor encaminhamento técnico.
+    validations:
+      required: true
+
+  - type: textarea
+    id: questions
+    attributes:
+      label: Perguntas a responder
+      description: Liste as principais perguntas que a investigação deve cobrir
+      placeholder: |
+        - O timeout ocorre antes ou depois da chamada externa?
+        - Existe padrão por horário, volume ou payload?
+        - Há limitação conhecida no provedor?
+        - Qual a melhor abordagem de mitigação?
+    validations:
+      required: true
+
+  - type: textarea
+    id: hypotheses
+    attributes:
+      label: Hipóteses iniciais
+      description: Liste hipóteses ou suspeitas iniciais, se houver
+      placeholder: |
+        - Latência elevada do provedor
+        - Retry inadequado
+        - Processamento interno bloqueando a resposta
+        - Payload acima do esperado
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Critérios de aceitação
+      description: Liste as condições objetivas para considerar a investigação concluída
+      placeholder: |
+        - [ ] A investigação deve registrar hipóteses consideradas
+        - [ ] Deve haver evidências ou análise que sustentem as conclusões
+        - [ ] Deve ser proposta ao menos uma recomendação de próximos passos
+        - [ ] Os riscos e limitações identificados devem estar documentados
+    validations:
+      required: false

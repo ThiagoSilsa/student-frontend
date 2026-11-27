@@ -1,0 +1,17 @@
+{
+  "hero": {
+    "title": "Technology Documentation",
+    "description": "A quick overview of the CRM template focusing on architecture, patterns, and technical choices. Each technology has its own page with full details."
+  },
+  "team": {
+    "title": "Owners"
+  },
+  "tech": {
+    "title": "Key technologies",
+    "subtitle": "Click a card to scroll to the detailed documentation.",
+    "stack": "Core stack",
+    "label": "Technology",
+    "sectionTitle": "Technical documentation",
+    "cta": "View documentation"
+  }
+}

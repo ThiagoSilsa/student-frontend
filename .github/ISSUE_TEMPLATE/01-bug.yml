@@ -1,0 +1,80 @@
+name: Bug Report
+description: Reporte um problema no sistema com passos claros para reprodução
+title: "[Bug] "
+labels: ["bug"]
+type: "Bug"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Preencha este formulário com o máximo de detalhes possível para facilitar análise, reprodução e correção.
+
+  - type: input
+    id: short_title
+    attributes:
+      label: Título resumido
+      description: Descreva o problema de forma objetiva
+      placeholder: Ex. Login falha em dispositivos móveis após autenticação
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Explique o cenário atual, impacto e motivação da issue
+      placeholder: |
+        Exemplo:
+        Usuários em dispositivos móveis conseguem autenticar, mas após o login veem uma tela em branco.
+        Isso impede o acesso ao sistema e afeta o uso da aplicação em mobile.
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_behavior
+    attributes:
+      label: Comportamento atual
+      description: Descreva exatamente o que acontece hoje
+      placeholder: |
+        Exemplo:
+        Após autenticação válida em mobile, a aplicação exibe tela em branco e não redireciona para o dashboard.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Comportamento esperado
+      description: Descreva como o sistema deveria se comportar
+      placeholder: |
+        Exemplo:
+        Após autenticação válida, o usuário deve ser redirecionado corretamente ao dashboard.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: Passos para reproduzir
+      description: Informe um passo a passo claro e reproduzível
+      placeholder: |
+        1. Acesse a tela de login
+        2. Informe credenciais válidas
+        3. Clique em "Entrar"
+        4. Observe a tela em branco
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Critérios de aceitação
+      description: Liste condições objetivas e testáveis para considerar o bug corrigido
+      placeholder: |
+        - [ ] Dado um usuário com credenciais válidas, quando fizer login em mobile, então deve acessar o dashboard
+        - [ ] O fluxo deve funcionar em Chrome mobile
+        - [ ] O fluxo deve funcionar em Safari mobile
+        - [ ] Não deve haver regressão no login desktop
+    validations:
+      required: false

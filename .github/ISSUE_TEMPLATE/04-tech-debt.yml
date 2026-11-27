@@ -1,0 +1,77 @@
+name: Technical Debt
+description: Registre uma melhoria técnica interna com motivação, impacto e critério de conclusão
+title: "[Tech Debt] "
+labels: ["tech-debt"]
+type: "Task"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use este formulário para registrar melhorias internas em código, arquitetura, testes, observabilidade, manutenção ou padronização técnica.
+
+  - type: input
+    id: short_title
+    attributes:
+      label: Título resumido
+      description: Descreva o objetivo técnico de forma objetiva
+      placeholder: Ex. Padronizar tratamento de erros da API
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Explique a limitação atual, risco, custo de manutenção ou motivo técnico
+      placeholder: |
+        Exemplo:
+        O tratamento de erros está inconsistente entre endpoints, dificultando debugging, observabilidade e previsibilidade para o frontend.
+    validations:
+      required: true
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo
+      description: Descreva o resultado esperado e o ganho técnico
+      placeholder: |
+        Exemplo:
+        O objetivo é padronizar respostas de erro para reduzir retrabalho, facilitar diagnóstico e melhorar a confiabilidade das integrações.
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_situation
+    attributes:
+      label: Situação atual
+      description: Descreva como a base técnica funciona hoje
+      placeholder: |
+        Exemplo:
+        Cada módulo trata erros de forma diferente, sem contrato padronizado de resposta ou categorização consistente.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_state
+    attributes:
+      label: Estado esperado
+      description: Descreva como a solução técnica deve ficar ao final
+      placeholder: |
+        Exemplo:
+        Todos os endpoints devem seguir um padrão único de resposta de erro, com códigos, mensagens e logs consistentes.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Critérios de aceitação
+      description: Liste condições técnicas objetivas e verificáveis
+      placeholder: |
+        - [ ] Endpoints do módulo X devem usar o mesmo padrão de resposta de erro
+        - [ ] Logs devem registrar contexto mínimo para diagnóstico
+        - [ ] Testes automatizados devem cobrir os cenários principais de falha
+        - [ ] Documentação técnica deve refletir o padrão adotado
+    validations:
+      required: false
