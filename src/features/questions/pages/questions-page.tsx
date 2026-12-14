@@ -1,5 +1,5 @@
 // React
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 // i18n
 import { useTranslation } from 'react-i18next'
@@ -8,12 +8,10 @@ import { useTranslation } from 'react-i18next'
 import { useStudentCourse } from '#/app/providers/student-course-provider'
 
 // Hooks
-import { useAnswerQuestion } from '../hooks/use-answer-question'
 import { useFilterInstant } from '../hooks/use-filter-instant'
 import { useQuestionFilterOptions } from '../hooks/use-question-filter-options'
 import { useQuestionList } from '../hooks/use-question-list'
-import { useQuestionShortcuts } from '../hooks/use-question-shortcuts'
-import { useQuestionSolver } from '../hooks/use-question-solver'
+import { useQuestionSession } from '../hooks/use-question-session'
 import { useQuestionsSearch } from '../hooks/use-questions-search'
 
 // Lib
@@ -22,34 +20,24 @@ import {
   keepFiltersOfCourse,
   listActiveQuestionFilters,
 } from '../lib/question-filters.lib'
-import { clampPosition, indexInChunk } from '../lib/question-navigation.lib'
-import { canAnswer } from '../lib/question-solver.lib'
+import { clampPosition } from '../lib/question-navigation.lib'
 
 // Components
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { Button } from '#/shared/components/ui/button'
-import { QuestionPager } from '../components/question-pager'
-import { QuestionSkeleton } from '../components/question-skeleton'
-import { QuestionWorkspace } from '../components/question-workspace'
+import { CreateNotebookFromFilters } from '../components/create-notebook-from-filters'
+import { QuestionSolveArea } from '../components/question-solve-area'
 import { QuestionsEmptyState } from '../components/questions-empty-state'
 import { QuestionsFilterBar } from '../components/questions-filter-bar'
 
-// Constants
-import { QUESTION_CHUNK_SIZE } from '../constants/questions.constants'
-
 // Types
-import type { QuestionShortcut } from '../lib/question-shortcuts.lib'
-import type { QuestionTab } from '../types/questions-components.types'
-import type { QuestionFilterKey } from '../types/questions.types'
-
-/** A origem das respostas dadas nesta tela (regras de Questões, §10). */
-const ORIGIN = 'questions' as const
+import type { QuestionFilterKey, QuestionListScope } from '../types/questions.types'
 
 /**
  * A página de Questões (regras de Questões): os filtros do curso ativo, uma
  * questão por vez com a posição no endereço, a resolução com os atalhos de
- * teclado e as abas da questão.
+ * teclado e as abas da questão, e o "Criar caderno" com os filtros (§3.7).
  */
 export function QuestionsPage() {
   const { t } = useTranslation('questions')
@@ -59,40 +47,23 @@ export function QuestionsPage() {
   const { filters } = search
   const statusAt = useFilterInstant(`${courseId ?? ''}|${search.filtersKey}`)
   const options = useQuestionFilterOptions(courseId)
-  const requested = clampPosition(search.position, undefined)
-  const list = useQuestionList({ courseId, filters, statusAt, position: requested })
-  const solver = useQuestionSolver()
-  const [tab, setTab] = useState<QuestionTab>('solution')
-
-  const total = list.data?.count
-  const position = clampPosition(search.position, total)
-  const question = list.data?.data[indexInChunk(position, QUESTION_CHUNK_SIZE)]
-  const state = question ? solver.stateOf(question.id) : null
-  const hasNext = total !== undefined && position < total
-  const openQuestionId = useRef(question?.id)
-  useEffect(() => {
-    openQuestionId.current = question?.id
+  const scope = useMemo<QuestionListScope | null>(
+    () => (courseId ? { kind: 'course', courseId, filters } : null),
+    [courseId, filters],
+  )
+  const list = useQuestionList({
+    scope,
+    statusAt,
+    position: clampPosition(search.position, undefined),
   })
-
-  const answer = useAnswerQuestion((variables, result) => {
-    solver.answered(variables.questionId, {
-      choiceIndex: variables.choiceIndex,
-      correct: result.answer.correct,
-      correction: result.correction,
-    })
-    // A resposta que chega depois de o aluno passar adiante não mexe na aba
-    // da questão nova.
-    if (openQuestionId.current === variables.questionId) setTab('solution')
-  })
-
   const { setFilters, setPosition } = search
-
-  // A posição além do fim do recorte volta para a última (§4.1).
-  useEffect(() => {
-    if (total !== undefined && search.position !== undefined && search.position !== position) {
-      setPosition(position)
-    }
-  }, [total, search.position, position, setPosition])
+  const session = useQuestionSession({
+    scope,
+    list: list.data,
+    requestedPosition: search.position,
+    setPosition,
+  })
+  const total = session.total
 
   // Trocar de curso volta à primeira questão (§3.5).
   const previousCourse = useRef(courseId)
@@ -107,33 +78,6 @@ export function QuestionsPage() {
     const kept = keepFiltersOfCourse(filters, options.data)
     if (kept !== filters) setFilters(kept, { replace: true, keepPosition: true })
   }, [options.data, courseId, filters, setFilters])
-
-  const go = (target: number) => {
-    if (total === undefined || target < 1 || target > total || target === position) return
-    setTab('solution')
-    setPosition(target)
-  }
-
-  const submit = () => {
-    if (!question || !state || !canAnswer(state) || state.selected === null || answer.isPending) {
-      return
-    }
-    answer.mutate({ questionId: question.id, choiceIndex: state.selected, origin: ORIGIN })
-  }
-
-  useQuestionShortcuts(Boolean(question), (shortcut: QuestionShortcut) => {
-    if (!question || !state) return
-    const count = question.alternatives.length
-    if (shortcut.kind === 'select' && !answer.isPending)
-      solver.select(question.id, shortcut.index, count)
-    if (shortcut.kind === 'cut' && !answer.isPending) solver.cut(question.id, shortcut.index, count)
-    if (shortcut.kind === 'next') go(position + 1)
-    if (shortcut.kind === 'previous') go(position - 1)
-    if (shortcut.kind === 'enter') {
-      if (state.answered) go(position + 1)
-      else submit()
-    }
-  })
 
   const changeFilter = (key: QuestionFilterKey, value: string | undefined) => {
     setFilters(changeQuestionFilter(filters, key, value, options.data))
@@ -156,6 +100,7 @@ export function QuestionsPage() {
           total={total}
           onChange={changeFilter}
           onClear={clearFilters}
+          action={<CreateNotebookFromFilters courseId={courseId} filters={filters} total={total} />}
         />
 
         {list.isError ? (
@@ -167,25 +112,8 @@ export function QuestionsPage() {
           </div>
         ) : total === 0 ? (
           <QuestionsEmptyState filtered={filtered} onClear={clearFilters} />
-        ) : question && state && total !== undefined ? (
-          <>
-            <QuestionPager position={position} total={total} onGo={go} />
-            <QuestionWorkspace
-              question={question}
-              state={state}
-              courseId={courseId}
-              isSending={answer.isPending}
-              hasNext={hasNext}
-              tab={tab}
-              onTabChange={setTab}
-              onSelect={(index) => solver.select(question.id, index, question.alternatives.length)}
-              onCut={(index) => solver.cut(question.id, index, question.alternatives.length)}
-              onAnswer={submit}
-              onNext={() => go(position + 1)}
-            />
-          </>
         ) : (
-          <QuestionSkeleton />
+          <QuestionSolveArea session={session} scope={scope} />
         )}
       </div>
     </PageLayout>

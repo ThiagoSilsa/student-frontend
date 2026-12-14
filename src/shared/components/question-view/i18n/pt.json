@@ -1,0 +1,17 @@
+{
+  "alternatives": {
+    "label": "Alternativas",
+    "choose": "Alternativa {{letter}}",
+    "cut": "Cortar a alternativa {{letter}}",
+    "uncut": "Desfazer o corte da alternativa {{letter}}",
+    "state-correct": "certa",
+    "state-wrong": "marcada, errada",
+    "state-cut": "cortada",
+    "state-selected": "marcada"
+  },
+  "correction": {
+    "article": "Fundamento",
+    "excerpts": "Trechos",
+    "comment": "Comentário"
+  }
+}

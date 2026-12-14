@@ -16,7 +16,7 @@ import { buildStatisticsView } from '../lib/question-statistics.lib'
 import { cn } from '#/shared/lib/utils'
 
 // Constants
-import { ALTERNATIVE_LETTERS } from '../constants/questions.constants'
+import { ALTERNATIVE_LETTERS } from '#/shared/components/question-view'
 
 // Types
 import type { QuestionStatisticsPanelProps } from '../types/questions-components.types'

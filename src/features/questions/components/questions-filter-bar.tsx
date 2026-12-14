@@ -66,6 +66,7 @@ export function QuestionsFilterBar({
   total,
   onChange,
   onClear,
+  action,
 }: QuestionsFilterBarProps) {
   const { t } = useTranslation('questions')
   const active = listActiveQuestionFilters(filters)
@@ -107,6 +108,7 @@ export function QuestionsFilterBar({
             </FiltersPanelGroup>
           ))}
         </FiltersPanel>
+        {action && <div className="ml-auto">{action}</div>}
       </div>
 
       {active.length > 0 && (

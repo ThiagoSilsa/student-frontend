@@ -15,18 +15,22 @@ import { questionQueryKeys } from '../constants/questions-query-keys.constant'
 import { getAPIErrorTranslationKey } from '#/shared/lib/api-error'
 
 // Types
-import type { QuestionList, ReportQuestionPayload } from '../types/questions.types'
+import type {
+  QuestionList,
+  QuestionListScope,
+  ReportQuestionPayload,
+} from '../types/questions.types'
 
 /**
  * Reporta um problema na questão (regras de Questões, §9). A denúncia entra
- * na questão das listas do curso que já estão no cache, para o selo aparecer
- * sem buscar a lista de novo (§3.3).
+ * na questão das listas do recorte (curso ou caderno) que já estão no cache,
+ * para o selo aparecer sem buscar a lista de novo (§3.3).
  *
- * @param courseId - O curso ativo.
+ * @param scope - O recorte aberto.
  * @param onSent - O que a tela faz depois de enviar (fechar a janela).
  * @returns A mutação.
  */
-export function useReportQuestion(courseId: string | null, onSent: () => void) {
+export function useReportQuestion(scope: QuestionListScope | null, onSent: () => void) {
   const queryClient = useQueryClient()
   const { t } = useTranslation('questions')
   const { t: tCommon } = useTranslation('common')
@@ -35,9 +39,9 @@ export function useReportQuestion(courseId: string | null, onSent: () => void) {
     mutationFn: ({ questionId, payload }: { questionId: string; payload: ReportQuestionPayload }) =>
       questionsService.report(questionId, payload),
     onSuccess: (report, { questionId }) => {
-      if (courseId) {
+      if (scope) {
         queryClient.setQueriesData<QuestionList>(
-          { queryKey: questionQueryKeys.lists(courseId) },
+          { queryKey: questionQueryKeys.lists(scope) },
           (current) =>
             current
               ? {

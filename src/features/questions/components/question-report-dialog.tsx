@@ -30,13 +30,13 @@ import type { QuestionReportDialogProps } from '../types/questions-components.ty
  * obrigatória em "outro problema". Com uma denúncia em análise, o botão fica
  * desativado (§9.2). Se o envio falha, o que foi escrito fica (§11).
  */
-export function QuestionReportDialog({ question, courseId }: QuestionReportDialogProps) {
+export function QuestionReportDialog({ question, scope }: QuestionReportDialogProps) {
   const { t } = useTranslation('questions')
   const fieldId = useId()
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<QuestionReportType | null>(null)
   const [text, setText] = useState('')
-  const report = useReportQuestion(courseId, () => {
+  const report = useReportQuestion(scope, () => {
     setOpen(false)
     setType(null)
     setText('')

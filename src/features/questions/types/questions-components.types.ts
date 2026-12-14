@@ -2,12 +2,15 @@
 import type { ReactNode } from 'react'
 
 // Types
+import type { QuestionSession } from '../hooks/use-question-session'
 import type { QuestionSolveState } from '../lib/question-solver.lib'
+import type { NotebookDetail } from '#/shared/types/notebook.types'
 import type {
   MyQuestionReport,
   QuestionFilterKey,
   QuestionFilterOptions,
   QuestionFilters,
+  QuestionListScope,
   QuestionToSolve,
 } from './questions.types'
 
@@ -20,6 +23,8 @@ export type QuestionsFilterBarProps = {
   total: number | undefined
   onChange: (key: QuestionFilterKey, value: string | undefined) => void
   onClear: () => void
+  /** A ação ao lado do painel: o "Criar caderno" (regras de Questões, §3.7). */
+  action?: ReactNode
 }
 
 /** Props do cabeçalho da questão. */
@@ -84,5 +89,28 @@ export type QuestionReportNoticeProps = { report: MyQuestionReport }
 /** Props da janela de denúncia. */
 export type QuestionReportDialogProps = {
   question: QuestionToSolve
+  /** O recorte aberto, para a denúncia entrar nas listas dele. */
+  scope: QuestionListScope | null
+}
+
+/** Props do "Salvar no caderno" (regras de Questões, §4.9). */
+export type SaveToNotebookDialogProps = { questionId: string }
+
+/** Props do "Criar caderno" com os filtros (regras de Questões, §3.7). */
+export type CreateNotebookFromFiltersProps = {
   courseId: string | null
+  filters: QuestionFilters
+  /** Quantas questões os filtros trazem, quando a lista responder. */
+  total: number | undefined
+}
+
+/** Props da área de resolução. */
+export type QuestionSolveAreaProps = {
+  session: QuestionSession
+  scope: QuestionListScope | null
+}
+
+/** Props do cabeçalho da resolução do caderno (regras de Questões, §4.8). */
+export type NotebookSolveHeaderProps = {
+  notebook: NotebookDetail | undefined
 }

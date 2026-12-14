@@ -93,11 +93,20 @@ export const questionFilterOptionsSchema = z.object({
   formats: z.array(z.object({ id: z.string().min(1), ...countedSchema })),
 })
 
-/** O envio de uma resposta (§4.5). */
-export const answerQuestionPayloadSchema = z.object({
-  choiceIndex: z.int().nonnegative(),
-  origin: solveOriginSchema,
-})
+/**
+ * O envio de uma resposta (§4.5). No caderno, leva o caderno (§4.8; ADR 0004,
+ * decisão 3); fora dele, não leva.
+ */
+export const answerQuestionPayloadSchema = z
+  .object({
+    choiceIndex: z.int().nonnegative(),
+    origin: solveOriginSchema,
+    notebookId: z.uuid().optional(),
+  })
+  .refine((payload) => (payload.origin === 'notebook') === (payload.notebookId !== undefined), {
+    message: 'NOTEBOOK_REQUIRED_FOR_NOTEBOOK_ORIGIN',
+    path: ['notebookId'],
+  })
 
 /** A correção, que só chega depois da resposta (§5.1). */
 export const questionCorrectionSchema = z.object({

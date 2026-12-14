@@ -14,6 +14,22 @@ const QUESTION = 'dc8acdc4-29d1-5afb-8806-8b0cb6fc07f8'
 const COMMENT = '0b6f6c1e-8d2a-4f3b-9c1d-2e3f4a5b6c7d'
 const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
 const NOW = '2026-12-14T12:00:00.000Z'
+const NOTEBOOK = '5b0c2d8e-1f3a-4b6c-9d7e-8f9a0b1c2d3e'
+
+const NOTEBOOK_VIEW = {
+  id: NOTEBOOK,
+  kind: 'custom',
+  name: 'Revisão',
+  weekStart: null,
+  source: 'manual',
+  course: null,
+  questionCount: 1,
+  progress: { answered: 0, correct: 0, wrong: 0 },
+  nextPosition: 1,
+  solved: false,
+  createdAt: NOW,
+  resetAt: null,
+}
 
 const COMMENT_VIEW = {
   id: COMMENT,
@@ -37,8 +53,7 @@ describe('questionsService', () => {
 
     await expect(
       questionsService.list({
-        courseId: COURSE,
-        filters: { status: 'wrong' },
+        scope: { kind: 'course', courseId: COURSE, filters: { status: 'wrong' } },
         statusAt: NOW,
         offset: 0,
         limit: 20,
@@ -69,6 +84,7 @@ describe('questionsService', () => {
         correct: false,
         answeredAt: NOW,
         origin: 'questions',
+        notebookId: null,
       },
       correction: { correctIndex: 0, comment: 'Porque sim.', article: 'Art. 1º', excerpts: [] },
     }
@@ -154,5 +170,85 @@ describe('questionsService', () => {
       method: 'POST',
       body: { type: 'other', text: 'Faltou a alternativa E.' },
     })
+  })
+
+  it('pede as questões do caderno e responde com o caderno (regras de Questões, §4.8)', async () => {
+    makeRequest.mockResolvedValueOnce({ data: [], count: 0, offset: 0, limit: 20 })
+    await questionsService.list({
+      scope: { kind: 'notebook', notebookId: NOTEBOOK },
+      statusAt: NOW,
+      offset: 0,
+      limit: 20,
+    })
+    expect(makeRequest.mock.calls[0][0].endpoint).toBe(
+      `/questions?notebookId=${NOTEBOOK}&statusAt=2026-12-14T12%3A00%3A00.000Z&limit=20&offset=0`,
+    )
+
+    makeRequest.mockResolvedValueOnce({
+      answer: {
+        id: COMMENT,
+        questionId: QUESTION,
+        choiceIndex: 0,
+        correct: true,
+        answeredAt: NOW,
+        origin: 'notebook',
+        notebookId: NOTEBOOK,
+      },
+      correction: { correctIndex: 0, comment: 'Porque sim.', article: '', excerpts: [] },
+    })
+    await questionsService.answer(QUESTION, {
+      choiceIndex: 0,
+      origin: 'notebook',
+      notebookId: NOTEBOOK,
+    })
+    expect(makeRequest.mock.calls[1][0]).toMatchObject({
+      body: { choiceIndex: 0, origin: 'notebook', notebookId: NOTEBOOK },
+    })
+  })
+
+  it('lê o caderno, os do aluno e os que têm a questão, e salva nele (§4.9)', async () => {
+    makeRequest
+      .mockResolvedValueOnce({ ...NOTEBOOK_VIEW, questionIds: [QUESTION] })
+      .mockResolvedValueOnce({
+        data: [NOTEBOOK_VIEW],
+        count: 1,
+        currentWeek: { weekStart: '2026-12-14', wrongQuestions: 2 },
+      })
+      .mockResolvedValueOnce({ questionId: QUESTION, notebookIds: [NOTEBOOK] })
+      .mockResolvedValueOnce(NOTEBOOK_VIEW)
+      .mockResolvedValueOnce(NOTEBOOK_VIEW)
+      .mockResolvedValueOnce(NOTEBOOK_VIEW)
+
+    await expect(questionsService.getNotebook(NOTEBOOK)).resolves.toMatchObject({
+      questionIds: [QUESTION],
+    })
+    await expect(questionsService.listMyNotebooks()).resolves.toMatchObject({ count: 1 })
+    await expect(questionsService.getQuestionNotebooks(QUESTION)).resolves.toEqual({
+      questionId: QUESTION,
+      notebookIds: [NOTEBOOK],
+    })
+    await questionsService.createNotebook({
+      source: 'manual',
+      name: 'Revisão',
+      questionIds: [QUESTION],
+    })
+    await questionsService.addToNotebook(NOTEBOOK, QUESTION)
+    await questionsService.removeFromNotebook(NOTEBOOK, QUESTION)
+
+    expect(makeRequest.mock.calls.map(([request]) => [request.method, request.endpoint])).toEqual([
+      ['GET', `/notebooks/${NOTEBOOK}`],
+      ['GET', '/notebooks?kind=custom'],
+      ['GET', `/questions/${QUESTION}/notebooks`],
+      ['POST', '/notebooks'],
+      ['POST', `/notebooks/${NOTEBOOK}/questions`],
+      ['DELETE', `/notebooks/${NOTEBOOK}/questions/${QUESTION}`],
+    ])
+    expect(makeRequest.mock.calls[4][0]).toMatchObject({ body: { questionId: QUESTION } })
+  })
+
+  it('recusa o caderno fora do contrato', async () => {
+    makeRequest.mockResolvedValue({ ...NOTEBOOK_VIEW, kind: 'outro' })
+
+    await expect(questionsService.addToNotebook(NOTEBOOK, QUESTION)).rejects.toThrow()
   })
 })

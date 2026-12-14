@@ -70,16 +70,6 @@
     "previous-wrong": "You got it wrong last time ({{date}})",
     "previous-count": "{{correct}} of {{count}} right"
   },
-  "alternatives": {
-    "label": "Options",
-    "choose": "Option {{letter}}",
-    "cut": "Strike out option {{letter}}",
-    "uncut": "Undo striking out option {{letter}}",
-    "state-correct": "correct",
-    "state-wrong": "your answer, wrong",
-    "state-cut": "struck out",
-    "state-selected": "selected"
-  },
   "answer": {
     "submit": "Answer",
     "next": "Next question",
@@ -97,10 +87,7 @@
   "solution": {
     "locked": "Answer the question to see the explained answer key.",
     "result-correct": "You got it right · Answer {{letter}}",
-    "result-wrong": "You got it wrong · Answer {{letter}}",
-    "article": "Legal basis",
-    "excerpts": "Excerpts",
-    "comment": "Explanation"
+    "result-wrong": "You got it wrong · Answer {{letter}}"
   },
   "statistics": {
     "locked": "Answer the question to see how students answered.",
@@ -186,5 +173,42 @@
     "title": "Couldn't load the questions.",
     "panel": "Couldn't load this part.",
     "retry": "Try again"
+  },
+  "save-notebook": {
+    "open": "Save to notebook",
+    "title": "Save to notebook",
+    "description": "Check the notebooks that should have this question. Unchecking removes it from the notebook.",
+    "loading": "Loading your notebooks…",
+    "error": "We couldn't load your notebooks.",
+    "empty": "You don't have a notebook yet. Create one below, already with this question.",
+    "count_one": "{{count}} question",
+    "count_other": "{{count}} questions",
+    "full": "full (500)",
+    "new-label": "New notebook with this question",
+    "new-placeholder": "Notebook name",
+    "create": "Create",
+    "created": "Notebook created with this question."
+  },
+  "create-notebook": {
+    "open": "Create notebook",
+    "title": "Create a notebook with these filters",
+    "description_one": "{{count}} question goes into the notebook, in code order. New questions in the bank won't be added later.",
+    "description_other": "{{count}} questions go into the notebook, in code order. New questions in the bank won't be added later.",
+    "name": "Notebook name",
+    "placeholder": "E.g.: Constitutional law I got wrong",
+    "too-many": "A notebook holds up to {{max}} questions: narrow the filters.",
+    "cancel": "Cancel",
+    "create": "Create notebook",
+    "created": "Notebook created.",
+    "open-notebook": "Open"
+  },
+  "notebook-solve": {
+    "back": "Notebooks",
+    "weekly-title": "Mistakes of the week from {{from}} to {{to}}",
+    "progress_one": "{{answered}} of {{count}} question answered in the notebook · Right: {{correct}} · Wrong: {{wrong}}",
+    "progress_other": "{{answered}} of {{count}} questions answered in the notebook · Right: {{correct}} · Wrong: {{wrong}}",
+    "error": "We couldn't open the notebook.",
+    "empty": "This notebook is empty. In Questions, use \"Save to notebook\" to add questions.",
+    "go-to-questions": "Go to Questions"
   }
 }

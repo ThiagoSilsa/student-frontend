@@ -16,7 +16,7 @@ import { formatDayMonthYear } from '#/shared/lib/format-date.lib'
 import { languageTag } from '#/shared/lib/resolve-language.lib'
 
 // Constants
-import { ALTERNATIVE_LETTERS } from '../constants/questions.constants'
+import { ALTERNATIVE_LETTERS } from '#/shared/components/question-view'
 
 // Types
 import type { QuestionPanelProps } from '../types/questions-components.types'

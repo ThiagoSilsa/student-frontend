@@ -3,7 +3,7 @@ import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant
 import { QUESTION_QUERY_ROOT } from './questions.constants'
 
 // Types
-import type { QuestionFilters } from '../types/questions.types'
+import type { QuestionListScope } from '../types/questions.types'
 
 /**
  * As chaves de consulta de Questões. A lista e as opções dos filtros são do
@@ -11,12 +11,19 @@ import type { QuestionFilters } from '../types/questions.types'
  * da questão, globais (ADR 0002, adendo de Questões).
  */
 export const questionQueryKeys = {
-  /** Todas as listas de um curso, para atualizar a denúncia na questão. */
-  lists: (courseId: string) =>
-    [...studentQueryKeys.courseScope(courseId), 'questions', 'list'] as const,
+  /**
+   * Todas as listas de um recorte, para atualizar a denúncia na questão: as do
+   * curso, recortadas por ele, ou as do caderno, globais (ADR 0004).
+   */
+  lists: (scope: QuestionListScope) =>
+    scope.kind === 'course'
+      ? ([...studentQueryKeys.courseScope(scope.courseId), 'questions', 'list'] as const)
+      : ([...studentQueryKeys.notebook(scope.notebookId), 'questions'] as const),
   /** Um bloco da lista. */
-  list: (courseId: string, filters: QuestionFilters, statusAt: string, offset: number) =>
-    [...questionQueryKeys.lists(courseId), filters, statusAt, offset] as const,
+  list: (scope: QuestionListScope, statusAt: string, offset: number) =>
+    scope.kind === 'course'
+      ? ([...questionQueryKeys.lists(scope), scope.filters, statusAt, offset] as const)
+      : ([...questionQueryKeys.lists(scope), statusAt, offset] as const),
   /** As opções dos filtros do curso. */
   filterOptions: (courseId: string) =>
     [...studentQueryKeys.courseScope(courseId), 'questions', 'filters'] as const,
@@ -26,4 +33,6 @@ export const questionQueryKeys = {
   history: (questionId: string) => [QUESTION_QUERY_ROOT, questionId, 'history'] as const,
   /** Os comentários da questão. */
   comments: (questionId: string) => [QUESTION_QUERY_ROOT, questionId, 'comments'] as const,
+  /** Os cadernos do aluno que têm a questão (regras de Cadernos, §3.4). */
+  notebooksOf: (questionId: string) => [QUESTION_QUERY_ROOT, questionId, 'notebooks'] as const,
 }

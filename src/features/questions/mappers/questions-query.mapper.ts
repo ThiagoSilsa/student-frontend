@@ -24,17 +24,24 @@ export function toQuestionFilters(search: QuestionsSearch): QuestionFilters {
 }
 
 /**
- * A consulta de `GET /questions`: o curso, os filtros na ordem do painel, o
- * instante da situação e a página (ADR 0002, adendo de Questões).
+ * A consulta de `GET /questions`: o curso e os filtros na ordem do painel, ou
+ * o caderno (§4.8), e depois o instante da situação e a página (ADR 0002,
+ * adendo de Questões).
  *
- * @param request - Curso, filtros, instante e página.
+ * @param request - Curso e filtros ou caderno, instante e página.
  * @returns A consulta, sem o `?`.
  */
 export function toQuestionListQuery(request: QuestionListRequest): string {
-  const query = new URLSearchParams({ courseId: request.courseId })
-  for (const key of QUESTION_FILTER_KEYS) {
-    const value = request.filters[key]
-    if (value !== undefined) query.set(key, String(value))
+  const { scope } = request
+  const query = new URLSearchParams()
+  if (scope.kind === 'notebook') {
+    query.set('notebookId', scope.notebookId)
+  } else {
+    query.set('courseId', scope.courseId)
+    for (const key of QUESTION_FILTER_KEYS) {
+      const value = scope.filters[key]
+      if (value !== undefined) query.set(key, String(value))
+    }
   }
   query.set('statusAt', request.statusAt)
   query.set('limit', String(request.limit))

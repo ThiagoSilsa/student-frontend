@@ -1,4 +1,5 @@
 // Types
+import type { AlternativeAppearance } from '#/shared/components/question-view'
 import type { QuestionCorrection } from '../types/questions.types'
 
 /*
@@ -23,9 +24,6 @@ export type QuestionSolveState = {
   /** A resposta desta visita, depois de responder. */
   answered: SolvedAnswer | null
 }
-
-/** Como uma alternativa aparece. */
-export type AlternativeAppearance = 'idle' | 'selected' | 'cut' | 'correct' | 'wrong'
 
 /** A questão ainda intocada. */
 export const INITIAL_SOLVE_STATE: QuestionSolveState = { selected: null, cut: [], answered: null }

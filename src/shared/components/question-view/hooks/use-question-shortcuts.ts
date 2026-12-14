@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 
 // Constants
-import { ALTERNATIVE_DATA_ATTRIBUTE } from '../constants/questions.constants'
+import { ALTERNATIVE_DATA_ATTRIBUTE } from '../constants/question-view.constants'
 
 // Lib
 import { readQuestionShortcut, shouldIgnoreShortcut } from '../lib/question-shortcuts.lib'

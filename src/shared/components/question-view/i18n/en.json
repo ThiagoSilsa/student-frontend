@@ -1,0 +1,17 @@
+{
+  "alternatives": {
+    "label": "Options",
+    "choose": "Option {{letter}}",
+    "cut": "Strike out option {{letter}}",
+    "uncut": "Undo striking out option {{letter}}",
+    "state-correct": "correct",
+    "state-wrong": "marked, wrong",
+    "state-cut": "struck out",
+    "state-selected": "selected"
+  },
+  "correction": {
+    "article": "Legal basis",
+    "excerpts": "Excerpts",
+    "comment": "Explanation"
+  }
+}

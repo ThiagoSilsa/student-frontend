@@ -15,12 +15,12 @@ import { QUESTION_CHUNK_SIZE } from '../constants/questions.constants'
 import { questionQueryKeys } from '../constants/questions-query-keys.constant'
 
 // Types
-import type { QuestionFilters } from '../types/questions.types'
+import type { QuestionListScope } from '../types/questions.types'
 
 /** O que a lista precisa. */
 type QuestionListInput = {
-  courseId: string | null
-  filters: QuestionFilters
+  /** O curso e os filtros, ou o caderno; `null` enquanto o curso não chega. */
+  scope: QuestionListScope | null
   /** O instante em que os filtros foram aplicados (regras de Questões, §3.3). */
   statusAt: string
   /** A posição aberta, a partir de 1. */
@@ -29,28 +29,25 @@ type QuestionListInput = {
 
 /**
  * O bloco de questões que contém a posição aberta (ADR 0002, adendo de
- * Questões). A lista não se refaz sozinha enquanto o aluno resolve: só com
- * outra chave (filtro, curso, bloco) ou ao voltar à página (§3.3). Na última
- * questão do bloco, o seguinte já é buscado.
+ * Questões), do curso com os filtros ou do caderno (§4.8). A lista não se
+ * refaz sozinha enquanto o aluno resolve: só com outra chave (filtro, curso,
+ * caderno, bloco) ou ao voltar à página (§3.3). Na última questão do bloco, o
+ * seguinte já é buscado.
  *
- * @param input - Curso, filtros, instante da situação e posição.
+ * @param input - Recorte, instante da situação e posição.
  * @returns A consulta do bloco.
  */
-export function useQuestionList({ courseId, filters, statusAt, position }: QuestionListInput) {
+export function useQuestionList({ scope, statusAt, position }: QuestionListInput) {
   const queryClient = useQueryClient()
   const offset = chunkOffsetOf(position, QUESTION_CHUNK_SIZE)
+  // Um recorte vazio só para a chave, enquanto a consulta espera o curso.
+  const keyScope: QuestionListScope = scope ?? { kind: 'course', courseId: '', filters: {} }
 
   const list = useQuery({
-    queryKey: questionQueryKeys.list(courseId ?? '', filters, statusAt, offset),
+    queryKey: questionQueryKeys.list(keyScope, statusAt, offset),
     queryFn: () =>
-      questionsService.list({
-        courseId: courseId ?? '',
-        filters,
-        statusAt,
-        offset,
-        limit: QUESTION_CHUNK_SIZE,
-      }),
-    enabled: courseId !== null,
+      questionsService.list({ scope: keyScope, statusAt, offset, limit: QUESTION_CHUNK_SIZE }),
+    enabled: scope !== null,
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
@@ -59,22 +56,16 @@ export function useQuestionList({ courseId, filters, statusAt, position }: Quest
 
   const total = list.data?.count
   useEffect(() => {
-    if (courseId === null || total === undefined) return
+    if (scope === null || total === undefined) return
     const next = nextChunkToPrefetch(position, QUESTION_CHUNK_SIZE, total)
     if (next === null) return
     void queryClient.prefetchQuery({
-      queryKey: questionQueryKeys.list(courseId, filters, statusAt, next),
+      queryKey: questionQueryKeys.list(scope, statusAt, next),
       queryFn: () =>
-        questionsService.list({
-          courseId,
-          filters,
-          statusAt,
-          offset: next,
-          limit: QUESTION_CHUNK_SIZE,
-        }),
+        questionsService.list({ scope, statusAt, offset: next, limit: QUESTION_CHUNK_SIZE }),
       staleTime: Number.POSITIVE_INFINITY,
     })
-  }, [courseId, filters, statusAt, position, total, queryClient])
+  }, [scope, statusAt, position, total, queryClient])
 
   return list
 }

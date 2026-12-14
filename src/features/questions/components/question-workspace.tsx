@@ -8,17 +8,19 @@ import { QuestionReportDialog } from './question-report-dialog'
 import { QuestionReportNotice } from './question-report-notice'
 import { QuestionShortcutsHint } from './question-shortcuts-hint'
 import { QuestionTabs } from './question-tabs'
+import { SaveToNotebookDialog } from './save-to-notebook-dialog'
 
 // Types
 import type { QuestionSolveState } from '../lib/question-solver.lib'
 import type { QuestionTab } from '../types/questions-components.types'
-import type { QuestionToSolve } from '../types/questions.types'
+import type { QuestionListScope, QuestionToSolve } from '../types/questions.types'
 
 /** Props da questão aberta. */
 type QuestionWorkspaceProps = {
   question: QuestionToSolve
   state: QuestionSolveState
-  courseId: string | null
+  /** O recorte aberto: o curso com os filtros, ou o caderno. */
+  scope: QuestionListScope | null
   isSending: boolean
   hasNext: boolean
   tab: QuestionTab
@@ -30,13 +32,13 @@ type QuestionWorkspaceProps = {
 }
 
 /**
- * A questão aberta (regras de Questões, §4 a §9): o cabeçalho com a
- * denúncia, o enunciado, as alternativas, o responder e, embaixo, as abas.
+ * A questão aberta (regras de Questões, §4 a §9): o cabeçalho com o "Salvar
+ * no caderno" (§4.9) e a denúncia, o enunciado, as alternativas, o responder e, embaixo, as abas.
  */
 export function QuestionWorkspace({
   question,
   state,
-  courseId,
+  scope,
   isSending,
   hasNext,
   tab,
@@ -53,8 +55,11 @@ export function QuestionWorkspace({
           <QuestionHeader
             question={question}
             action={
-              // A chave zera o rascunho da denúncia ao trocar de questão.
-              <QuestionReportDialog key={question.id} question={question} courseId={courseId} />
+              <div className="flex flex-wrap items-center gap-1">
+                <SaveToNotebookDialog key={`save-${question.id}`} questionId={question.id} />
+                {/* A chave zera o rascunho da denúncia ao trocar de questão. */}
+                <QuestionReportDialog key={question.id} question={question} scope={scope} />
+              </div>
             }
           />
           {question.myReport && <QuestionReportNotice report={question.myReport} />}

@@ -46,10 +46,17 @@ export type QuestionFilters = Omit<QuestionsSearch, 'position'>
 /** O nome de cada filtro, na ordem do painel (§3.1). */
 export type QuestionFilterKey = keyof QuestionFilters
 
-/** O que a consulta da lista leva, além dos filtros (ADR 0002, adendo de Questões). */
+/**
+ * De onde vêm as questões: o curso com os filtros (§2 e §3) ou um caderno, na
+ * ordem dele (§4.8; ADR 0004, decisão 3).
+ */
+export type QuestionListScope =
+  | { kind: 'course'; courseId: string; filters: QuestionFilters }
+  | { kind: 'notebook'; notebookId: string }
+
+/** O que a consulta da lista leva (ADR 0002, adendo de Questões). */
 export type QuestionListRequest = {
-  courseId: string
-  filters: QuestionFilters
+  scope: QuestionListScope
   /** O instante em que os filtros foram aplicados (§3.3). */
   statusAt: string
   offset: number

@@ -70,16 +70,6 @@
     "previous-wrong": "Você errou da última vez ({{date}})",
     "previous-count": "{{correct}} de {{count}} certas"
   },
-  "alternatives": {
-    "label": "Alternativas",
-    "choose": "Alternativa {{letter}}",
-    "cut": "Cortar a alternativa {{letter}}",
-    "uncut": "Desfazer o corte da alternativa {{letter}}",
-    "state-correct": "certa",
-    "state-wrong": "sua resposta, errada",
-    "state-cut": "cortada",
-    "state-selected": "marcada"
-  },
   "answer": {
     "submit": "Responder",
     "next": "Próxima questão",
@@ -97,10 +87,7 @@
   "solution": {
     "locked": "Responda a questão para ver o gabarito comentado.",
     "result-correct": "Você acertou · Gabarito {{letter}}",
-    "result-wrong": "Você errou · Gabarito {{letter}}",
-    "article": "Fundamento",
-    "excerpts": "Trechos",
-    "comment": "Comentário"
+    "result-wrong": "Você errou · Gabarito {{letter}}"
   },
   "statistics": {
     "locked": "Responda a questão para ver como os alunos responderam.",
@@ -186,5 +173,42 @@
     "title": "Não foi possível carregar as questões.",
     "panel": "Não foi possível carregar esta parte.",
     "retry": "Tentar de novo"
+  },
+  "save-notebook": {
+    "open": "Salvar no caderno",
+    "title": "Salvar no caderno",
+    "description": "Marque os cadernos que devem ter esta questão. Desmarcar tira a questão do caderno.",
+    "loading": "Carregando os seus cadernos…",
+    "error": "Não foi possível carregar os seus cadernos.",
+    "empty": "Você ainda não tem caderno. Crie um abaixo, já com esta questão.",
+    "count_one": "{{count}} questão",
+    "count_other": "{{count}} questões",
+    "full": "cheio (500)",
+    "new-label": "Novo caderno com esta questão",
+    "new-placeholder": "Nome do caderno",
+    "create": "Criar",
+    "created": "Caderno criado com esta questão."
+  },
+  "create-notebook": {
+    "open": "Criar caderno",
+    "title": "Criar caderno com estes filtros",
+    "description_one": "{{count}} questão entra no caderno, na ordem do código. Questões novas do banco não entram depois.",
+    "description_other": "{{count}} questões entram no caderno, na ordem do código. Questões novas do banco não entram depois.",
+    "name": "Nome do caderno",
+    "placeholder": "Ex.: Constitucional que errei",
+    "too-many": "O caderno tem até {{max}} questões: refine os filtros.",
+    "cancel": "Cancelar",
+    "create": "Criar caderno",
+    "created": "Caderno criado.",
+    "open-notebook": "Abrir"
+  },
+  "notebook-solve": {
+    "back": "Cadernos",
+    "weekly-title": "Erros da semana de {{from}} a {{to}}",
+    "progress_one": "{{answered}} de {{count}} questão respondida no caderno · Acertos: {{correct}} · Erros: {{wrong}}",
+    "progress_other": "{{answered}} de {{count}} questões respondidas no caderno · Acertos: {{correct}} · Erros: {{wrong}}",
+    "error": "Não foi possível abrir o caderno.",
+    "empty": "Este caderno está vazio. Em Questões, use \"Salvar no caderno\" para acrescentar questões.",
+    "go-to-questions": "Ir para Questões"
   }
 }

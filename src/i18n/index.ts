@@ -35,6 +35,8 @@ import filtersPanelPt from '#/shared/components/filters-panel/i18n/pt.json'
 import filtersPanelEn from '#/shared/components/filters-panel/i18n/en.json'
 import richTextPt from '#/shared/components/rich-text/i18n/pt.json'
 import richTextEn from '#/shared/components/rich-text/i18n/en.json'
+import questionViewPt from '#/shared/components/question-view/i18n/pt.json'
+import questionViewEn from '#/shared/components/question-view/i18n/en.json'
 
 // Comum
 import commonPt from './locales/pt/common.json'
@@ -59,6 +61,7 @@ i18n
         periodFilter: periodFilterPt,
         filtersPanel: filtersPanelPt,
         richText: richTextPt,
+        questionView: questionViewPt,
       },
 
       en: {
@@ -75,6 +78,7 @@ i18n
         periodFilter: periodFilterEn,
         filtersPanel: filtersPanelEn,
         richText: richTextEn,
+        questionView: questionViewEn,
       },
     },
 
@@ -103,6 +107,7 @@ i18n
       'periodFilter',
       'filtersPanel',
       'richText',
+      'questionView',
     ],
 
     defaultNS: 'common',

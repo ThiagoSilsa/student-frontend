@@ -3,6 +3,12 @@ import baseController from '#/shared/controller/base.controller'
 
 // Shared schemas
 import { questionStatisticsSchema } from '#/shared/schemas/community.schema'
+import {
+  notebookDetailSchema,
+  notebookListSchema,
+  notebookViewSchema,
+  questionNotebooksSchema,
+} from '#/shared/schemas/notebook.schema'
 
 // Schemas
 import {
@@ -21,6 +27,13 @@ import { toQuestionListQuery } from '../mappers/questions-query.mapper'
 
 // Types
 import type { QuestionStatistics } from '#/shared/types/community.types'
+import type {
+  CreateNotebookPayload,
+  NotebookDetail,
+  NotebookList,
+  NotebookView,
+  QuestionNotebooks,
+} from '#/shared/types/notebook.types'
 import type {
   AnswerQuestionPayload,
   AnswerQuestionResult,
@@ -41,7 +54,14 @@ const questionPath = (questionId: string) => `/questions/${encodeURIComponent(qu
 /** O caminho de um comentário, com o id escapado. */
 const commentPath = (commentId: string) => `/comments/${encodeURIComponent(commentId)}`
 
-/** Questões: listar, filtrar, responder e a parte coletiva (regras de Questões). Não conhece React. */
+/** O caminho de um caderno, com o id escapado. */
+const notebookPath = (notebookId: string) => `/notebooks/${encodeURIComponent(notebookId)}`
+
+/**
+ * Questões: listar, filtrar, responder, a parte coletiva (regras de Questões)
+ * e o que a resolução faz com os cadernos (§3.7, §4.8 e §4.9). Não conhece
+ * React.
+ */
 class QuestionsService {
   /**
    * Um bloco de questões do curso, sem o gabarito (§2, §3 e §4.1).
@@ -195,6 +215,89 @@ class QuestionsService {
         endpoint: `${questionPath(questionId)}/reports`,
         method: 'POST',
         body: payload,
+      }),
+    )
+  }
+
+  /**
+   * O caderno aberto na resolução, com as questões (§4.8).
+   *
+   * @param notebookId - O caderno.
+   * @returns O caderno.
+   */
+  async getNotebook(notebookId: string): Promise<NotebookDetail> {
+    return notebookDetailSchema.parse(
+      await baseController.makeRequest({ endpoint: notebookPath(notebookId), method: 'GET' }),
+    )
+  }
+
+  /**
+   * Os cadernos do aluno, sem os de erros, para o "Salvar no caderno" (§4.9).
+   *
+   * @returns Os cadernos.
+   */
+  async listMyNotebooks(): Promise<NotebookList> {
+    return notebookListSchema.parse(
+      await baseController.makeRequest({ endpoint: '/notebooks?kind=custom', method: 'GET' }),
+    )
+  }
+
+  /**
+   * Os cadernos do aluno que já têm a questão (§4.9).
+   *
+   * @param questionId - A questão.
+   * @returns Os ids dos cadernos.
+   */
+  async getQuestionNotebooks(questionId: string): Promise<QuestionNotebooks> {
+    return questionNotebooksSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/notebooks`,
+        method: 'GET',
+      }),
+    )
+  }
+
+  /**
+   * Cria um caderno com os filtros, ou já com a questão (§3.7 e §4.9).
+   *
+   * @param payload - O nome e as questões, ou o curso e os filtros.
+   * @returns O caderno criado.
+   */
+  async createNotebook(payload: CreateNotebookPayload): Promise<NotebookView> {
+    return notebookViewSchema.parse(
+      await baseController.makeRequest({ endpoint: '/notebooks', method: 'POST', body: payload }),
+    )
+  }
+
+  /**
+   * Acrescenta a questão no fim do caderno (§4.9).
+   *
+   * @param notebookId - O caderno.
+   * @param questionId - A questão.
+   * @returns O caderno.
+   */
+  async addToNotebook(notebookId: string, questionId: string): Promise<NotebookView> {
+    return notebookViewSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${notebookPath(notebookId)}/questions`,
+        method: 'POST',
+        body: { questionId },
+      }),
+    )
+  }
+
+  /**
+   * Tira a questão do caderno (§4.9).
+   *
+   * @param notebookId - O caderno.
+   * @param questionId - A questão.
+   * @returns O caderno.
+   */
+  async removeFromNotebook(notebookId: string, questionId: string): Promise<NotebookView> {
+    return notebookViewSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${notebookPath(notebookId)}/questions/${encodeURIComponent(questionId)}`,
+        method: 'DELETE',
       }),
     )
   }
