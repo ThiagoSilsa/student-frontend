@@ -26,6 +26,10 @@ const config = defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: 'tanstack', test: /node_modules[\\/]@tanstack[\\/]/ },
             { name: 'radix', test: /node_modules[\\/](radix-ui|@radix-ui)[\\/]/ },
+            {
+              name: 'charts',
+              test: /node_modules[\\/](recharts|victory-vendor|d3-[^\\/]+|internmap|es-toolkit|decimal\.js-light|@reduxjs|redux|reselect|immer)[\\/]/,
+            },
             { name: 'vendor', test: /node_modules/ },
           ],
         },

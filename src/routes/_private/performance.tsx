@@ -1,9 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-// Components
-import { UnderConstructionPage } from '#/shared/components'
+// Pages
+import { PerformancePage } from '#/features/performance/routes'
 
-/** Página em construção: a fase que a constrói troca o componente. */
+// Schemas
+import { performanceSearchSchema } from '#/features/performance/schemas/performance-search.schema'
+
+/** Desempenho (regras de Desempenho): a aba, a disciplina e o período no endereço (§9). */
 export const Route = createFileRoute('/_private/performance')({
-  component: () => <UnderConstructionPage page="performance" />,
+  validateSearch: performanceSearchSchema,
+  component: PerformancePage,
 })
