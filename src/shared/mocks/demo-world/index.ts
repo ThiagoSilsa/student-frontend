@@ -44,6 +44,8 @@ export {
   initialDemoCourseIds,
   initialDemoStudentState,
   loadDemoWorld,
+  mergeDemoActivity,
+  readDemoActivity,
   readDemoStudent,
   setDemoWorld,
   updateDemoStudent,

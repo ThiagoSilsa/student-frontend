@@ -1,5 +1,7 @@
 import { loadDemoWorld } from '#/shared/mocks/demo-world'
 
+import { registerHomeMockRoutes } from '#/features/home/mock/home-mock.routes'
+
 import { registerShellMockRoutes } from './shell-mock.routes'
 
 /*
@@ -8,7 +10,10 @@ import { registerShellMockRoutes } from './shell-mock.routes'
   (direção app → feature), e o mundo da demonstração carrega antes de
   qualquer uma responder.
 */
-const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = [registerShellMockRoutes]
+const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = [
+  registerShellMockRoutes,
+  registerHomeMockRoutes,
+]
 
 /** Carrega a amostra, monta o mundo e registra as rotas dos domínios. */
 export async function loadDomainMocks(): Promise<void> {

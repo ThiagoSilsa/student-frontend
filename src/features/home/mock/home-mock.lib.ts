@@ -1,0 +1,282 @@
+// Lib
+import { addCivilDays, brasiliaCivilDate, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
+
+// Types
+import type { WeeklyScore } from '#/shared/types/community.types'
+import type { QuestionAnswer, StudentActivity } from '#/shared/types/student-activity.types'
+import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
+import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
+
+/*
+  O Início da demonstração (regras do Início), calculado da atividade do
+  aluno demo, do catálogo e do placar da turma fictícia, no relógio da
+  demonstração. Funções puras: a rota de mock só junta as peças.
+*/
+
+/** A meta padrão de questões por dia (§3.1, premissa). */
+export const DAILY_GOAL_TARGET = 20
+
+/** O lote diário de flashcards (§5, premissa). */
+export const FLASHCARDS_PER_DAY = 20
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Quantas questões o aluno respondeu num dia de Brasília, de qualquer origem (§3.1).
+ *
+ * @param answers - As respostas do aluno.
+ * @param civilDate - O dia, `AAAA-MM-DD`.
+ * @returns O número de respostas.
+ */
+export function countAnsweredOn(answers: readonly QuestionAnswer[], civilDate: string): number {
+  return answers.filter((answer) => brasiliaCivilDate(new Date(answer.answeredAt)) === civilDate)
+    .length
+}
+
+/**
+ * A sequência de dias com ao menos uma resposta, até hoje (§3.2). Sem
+ * resposta hoje, conta até ontem: o dia ainda não acabou.
+ *
+ * @param answers - As respostas do aluno.
+ * @param today - Hoje em Brasília.
+ * @returns Os dias seguidos e se o aluno já respondeu hoje.
+ */
+export function computeStreak(
+  answers: readonly QuestionAnswer[],
+  today: string,
+): { days: number; studiedToday: boolean } {
+  const days = new Set(answers.map((answer) => brasiliaCivilDate(new Date(answer.answeredAt))))
+  const studiedToday = days.has(today)
+  let cursor = studiedToday ? today : addCivilDays(today, -1)
+  let count = 0
+  while (days.has(cursor)) {
+    count += 1
+    cursor = addCivilDays(cursor, -1)
+  }
+  return { days: count, studiedToday }
+}
+
+/**
+ * A última questão do curso respondida em Questões ou num caderno (§4).
+ *
+ * @param catalog - Catálogo.
+ * @param answers - As respostas do aluno.
+ * @param courseId - Curso ativo.
+ * @returns O assunto e quando foi, ou `null`.
+ */
+export function findContinueStudying(
+  catalog: StudyCatalog,
+  answers: readonly QuestionAnswer[],
+  courseId: string,
+): HomeSummary['continueStudying'] {
+  const questions = new Map(catalog.questions.map((question) => [question.id, question]))
+  const latest = answers
+    .filter((answer) => answer.origin !== 'mock_exam')
+    .filter((answer) => questions.get(answer.questionId)?.courseIds.includes(courseId))
+    .reduce<QuestionAnswer | null>(
+      (last, answer) => (!last || answer.answeredAt > last.answeredAt ? answer : last),
+      null,
+    )
+  if (!latest) return null
+
+  const question = questions.get(latest.questionId)
+  const topic = catalog.topics.find((item) => item.id === question?.topicId)
+  const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
+  if (!topic || !discipline) return null
+
+  return {
+    topicId: topic.id,
+    topicName: topic.name,
+    disciplineName: discipline.name,
+    answeredAt: latest.answeredAt,
+  }
+}
+
+/**
+ * Questões erradas, sem repetir, entre dois instantes (§6).
+ *
+ * @param answers - As respostas do aluno.
+ * @param from - Início, incluído.
+ * @param to - Fim, excluído.
+ * @returns O número de questões.
+ */
+export function countWrongQuestions(
+  answers: readonly QuestionAnswer[],
+  from: Date,
+  to: Date,
+): number {
+  const wrong = new Set(
+    answers
+      .filter((answer) => !answer.correct)
+      .filter((answer) => {
+        const at = new Date(answer.answeredAt).getTime()
+        return at >= from.getTime() && at < to.getTime()
+      })
+      .map((answer) => answer.questionId),
+  )
+  return wrong.size
+}
+
+/**
+ * O caderno de erros da semana passada e os erros da semana em andamento (§6).
+ *
+ * @param answers - As respostas do aluno.
+ * @param now - O instante de referência.
+ * @returns As datas da semana passada e as contagens.
+ */
+export function buildErrorNotebook(
+  answers: readonly QuestionAnswer[],
+  now: Date,
+): HomeSummary['errorNotebook'] {
+  const weekStart = brasiliaWeekStart(now)
+  const lastWeekStart = new Date(weekStart.getTime() - 7 * DAY_MS)
+  const lastWeekStartDate = brasiliaCivilDate(lastWeekStart)
+  return {
+    lastWeekStart: lastWeekStartDate,
+    lastWeekEnd: addCivilDays(lastWeekStartDate, 6),
+    lastWeekQuestions: countWrongQuestions(answers, lastWeekStart, weekStart),
+    currentWeekQuestions: countWrongQuestions(answers, weekStart, new Date(now.getTime() + 1)),
+  }
+}
+
+/** A taxa de acerto de um placar, zero sem resposta. */
+function rateOf(score: { correct: number; answered: number }): number {
+  return score.answered > 0 ? score.correct / score.answered : 0
+}
+
+/**
+ * A posição do aluno no ranking parcial da semana (§7): acertos, com
+ * desempate pela taxa de acerto; empate nos dois divide a posição.
+ *
+ * @param crowd - O placar dos outros alunos do curso.
+ * @param mine - O placar do aluno.
+ * @returns A posição, o total e quantos acertos faltam para subir.
+ */
+export function rankStudent(
+  crowd: readonly Pick<WeeklyScore, 'correct' | 'answered'>[],
+  mine: { correct: number; answered: number },
+): HomeSummary['ranking'] {
+  const myRate = rateOf(mine)
+  const ahead = crowd.filter(
+    (score) =>
+      score.correct > mine.correct || (score.correct === mine.correct && rateOf(score) > myRate),
+  )
+  const nearest = ahead.reduce<number | null>(
+    (min, score) => (min === null || score.correct < min ? score.correct : min),
+    null,
+  )
+  return {
+    position: ahead.length + 1,
+    total: crowd.length + 1,
+    correct: mine.correct,
+    answered: mine.answered,
+    gapToNext: nearest === null ? null : Math.max(1, nearest - mine.correct),
+  }
+}
+
+/**
+ * O placar do aluno na semana em andamento, nas questões do curso (§7).
+ *
+ * @param catalog - Catálogo.
+ * @param answers - As respostas do aluno.
+ * @param courseId - Curso ativo.
+ * @param now - O instante de referência.
+ * @returns Acertos e respostas.
+ */
+export function studentWeeklyScore(
+  catalog: StudyCatalog,
+  answers: readonly QuestionAnswer[],
+  courseId: string,
+  now: Date,
+): { correct: number; answered: number } {
+  const inCourse = new Set(
+    catalog.questions
+      .filter((question) => question.courseIds.includes(courseId))
+      .map((question) => question.id),
+  )
+  const weekStart = brasiliaWeekStart(now).getTime()
+  const week = answers.filter((answer) => {
+    const at = new Date(answer.answeredAt).getTime()
+    return inCourse.has(answer.questionId) && at >= weekStart && at <= now.getTime()
+  })
+  return { correct: week.filter((answer) => answer.correct).length, answered: week.length }
+}
+
+/**
+ * O próximo simulado do curso que o aluno não fez; feitos todos, a nota do
+ * último entregue (§8).
+ *
+ * @param mockExams - Os simulados da demonstração.
+ * @param activity - A atividade do aluno.
+ * @param courseId - Curso ativo.
+ * @returns O próximo simulado, a última nota ou nada.
+ */
+export function findNextMockExam(
+  mockExams: readonly MockExam[],
+  activity: Pick<StudentActivity, 'mockExamAttempts'>,
+  courseId: string,
+): HomeNextMockExam {
+  const exams = mockExams.filter((exam) => exam.courseId === courseId)
+  if (exams.length === 0) return { status: 'none' }
+
+  const done = new Set(activity.mockExamAttempts.map((attempt) => attempt.mockExamId))
+  const pending = exams.find((exam) => !done.has(exam.id))
+  if (pending) {
+    return {
+      status: 'pending',
+      id: pending.id,
+      name: pending.name,
+      questionCount: pending.questionIds.length,
+      durationMinutes: pending.durationMinutes,
+    }
+  }
+
+  const examIds = new Set(exams.map((exam) => exam.id))
+  const last = activity.mockExamAttempts
+    .filter((attempt) => examIds.has(attempt.mockExamId))
+    .reduce((latest, attempt) => (attempt.finishedAt > latest.finishedAt ? attempt : latest))
+  const exam = exams.find((item) => item.id === last.mockExamId)
+  return {
+    status: 'all-done',
+    name: exam?.name ?? '',
+    correct: last.correctCount,
+    total: Math.max(1, last.answers.length),
+    finishedAt: last.finishedAt,
+  }
+}
+
+/** O que o Início precisa para ser montado. */
+export interface HomeSummaryInput {
+  catalog: StudyCatalog
+  mockExams: readonly MockExam[]
+  activity: StudentActivity
+  /** O placar dos outros alunos do curso na semana em andamento. */
+  crowdScores: readonly WeeklyScore[]
+  courseId: string
+  now: Date
+}
+
+/**
+ * Monta o Início inteiro (regras do Início, §3 a §8).
+ *
+ * @param input - Catálogo, simulados, atividade, placar, curso e instante.
+ * @returns O Início.
+ */
+export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
+  const { catalog, activity, courseId, now } = input
+  const answers = activity.questionAnswers
+  const today = brasiliaCivilDate(now)
+  const deckSize = catalog.flashcards.filter((card) => card.courseIds.includes(courseId)).length
+
+  return {
+    courseId,
+    today,
+    dailyGoal: { target: DAILY_GOAL_TARGET, answeredToday: countAnsweredOn(answers, today) },
+    streak: computeStreak(answers, today),
+    continueStudying: findContinueStudying(catalog, answers, courseId),
+    flashcards: { dueToday: Math.min(FLASHCARDS_PER_DAY, deckSize), deckSize },
+    errorNotebook: buildErrorNotebook(answers, now),
+    ranking: rankStudent(input.crowdScores, studentWeeklyScore(catalog, answers, courseId, now)),
+    nextMockExam: findNextMockExam(input.mockExams, activity, courseId),
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "greeting": {
+    "morning": "Bom dia, {{name}}",
+    "afternoon": "Boa tarde, {{name}}",
+    "evening": "Boa noite, {{name}}"
+  },
+  "countdown": {
+    "days_one": "Falta {{count}} dia para a prova",
+    "days_other": "Faltam {{count}} dias para a prova",
+    "today": "A prova é hoje"
+  },
+  "goal": {
+    "title": "Meta do dia",
+    "progress": "de {{target}} questões",
+    "done": "Meta do dia cumprida",
+    "remaining_one": "Falta {{count}} questão para a meta",
+    "remaining_other": "Faltam {{count}} questões para a meta",
+    "streak_one": "{{count}} dia seguido",
+    "streak_other": "{{count}} dias seguidos",
+    "streak-zero": "Nenhuma sequência ainda",
+    "keep": "Responda hoje para manter a sequência.",
+    "action": "Resolver questões"
+  },
+  "continue": {
+    "title": "Continuar de onde parou",
+    "today": "Hoje às {{time}}",
+    "yesterday": "Ontem às {{time}}",
+    "days-ago_one": "Há {{count}} dia",
+    "days-ago_other": "Há {{count}} dias",
+    "empty": "Você ainda não respondeu questões deste curso.",
+    "action": "Continuar",
+    "start": "Começar pelas questões"
+  },
+  "flashcards": {
+    "title": "Flashcards do dia",
+    "due_one": "card para hoje",
+    "due_other": "cards para hoje",
+    "deck_one": "Baralho do curso com {{count}} card",
+    "deck_other": "Baralho do curso com {{count}} cards",
+    "empty": "Este curso ainda não tem flashcards.",
+    "action": "Revisar flashcards"
+  },
+  "errors": {
+    "title": "Caderno de erros da semana",
+    "questions_one": "questão para revisar",
+    "questions_other": "questões para revisar",
+    "none": "Sem caderno: nenhum erro na semana passada.",
+    "last-week": "Semana de {{from}} a {{to}}",
+    "current_one": "Nesta semana, {{count}} questão errada até agora.",
+    "current_other": "Nesta semana, {{count}} questões erradas até agora.",
+    "current-zero": "Nesta semana, nenhum erro até agora.",
+    "action": "Abrir cadernos"
+  },
+  "ranking": {
+    "title": "Ranking da semana",
+    "position": "{{position}}º",
+    "of": "de {{total}} alunos",
+    "correct_one": "{{count}} acerto na semana, nas questões do curso",
+    "correct_other": "{{count}} acertos na semana, nas questões do curso",
+    "first": "Você está em primeiro!",
+    "gap_one": "Falta {{count}} acerto para subir.",
+    "gap_other": "Faltam {{count}} acertos para subir.",
+    "action": "Ver ranking"
+  },
+  "mock-exam": {
+    "title": "Próximo simulado",
+    "details": "{{questions}} questões · {{minutes}} min",
+    "all-done": "Você fez todos os simulados do curso.",
+    "last-score": "Último: {{name}}, {{correct}} de {{total}}",
+    "none": "Este curso ainda não tem simulado.",
+    "action": "Ver simulados"
+  },
+  "error": {
+    "title": "Não foi possível carregar o Início.",
+    "retry": "Tentar de novo"
+  }
+}

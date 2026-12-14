@@ -52,11 +52,15 @@ export function useSectionTab(): SectionTabBinding {
 
   return {
     tab,
-    onTabChange: (next, options) =>
+    onTabChange: (next, options) => {
+      const withTab = (prev: Record<string, unknown>) => ({ ...prev, tab: next })
       void navigate({
         to: '.',
-        search: (prev: Record<string, unknown>) => ({ ...prev, tab: next }),
+        // Pelo mesmo motivo da leitura: nenhuma rota declara `tab` ainda, e o
+        // roteador recusaria o parâmetro que só este hook conhece.
+        search: withTab as never,
         replace: options?.replace,
-      }),
+      })
+    },
   }
 }

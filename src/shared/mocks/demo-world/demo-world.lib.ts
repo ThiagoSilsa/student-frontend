@@ -138,3 +138,32 @@ export function updateDemoStudent(
 ): DemoStudentState {
   return updateDemoStudentState(() => initialDemoStudentState(getDemoWorld().catalog), update)
 }
+
+/**
+ * Junta o histórico fabricado e o que a sessão gravou, numa atividade só.
+ *
+ * @param history - O histórico fabricado.
+ * @param session - O que a sessão gravou.
+ * @returns A atividade inteira do aluno demo.
+ */
+export function mergeDemoActivity(
+  history: StudentActivity,
+  session: StudentActivity,
+): StudentActivity {
+  return {
+    questionAnswers: [...history.questionAnswers, ...session.questionAnswers],
+    mockExamAttempts: [...history.mockExamAttempts, ...session.mockExamAttempts],
+    quizAnswers: [...history.quizAnswers, ...session.quizAnswers],
+    summaryReviews: [...history.summaryReviews, ...session.summaryReviews],
+  }
+}
+
+/**
+ * A atividade inteira do aluno demo: o histórico fabricado mais o que a
+ * sessão gravou (ADR 0002, decisão 6).
+ *
+ * @returns A atividade.
+ */
+export function readDemoActivity(): StudentActivity {
+  return mergeDemoActivity(getDemoWorld().history, readDemoStudent().activity)
+}

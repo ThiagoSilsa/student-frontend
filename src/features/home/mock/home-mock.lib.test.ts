@@ -1,0 +1,201 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import {
+  buildDemoMockExams,
+  buildDemoStudentHistory,
+  parseStudyCatalog,
+  readRawSeed,
+} from '#/shared/mocks/demo-world'
+import { homeSummarySchema } from '../schemas/home.schema'
+import type { QuestionAnswer } from '#/shared/types/student-activity.types'
+import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
+
+import {
+  DAILY_GOAL_TARGET,
+  buildErrorNotebook,
+  buildHomeSummary,
+  computeStreak,
+  countAnsweredOn,
+  findContinueStudying,
+  findNextMockExam,
+  rankStudent,
+} from './home-mock.lib'
+
+/** Quinta, 17/12/2026, 12h de Brasília. A semana começa na segunda, 14/12. */
+const NOW = new Date('2026-12-17T15:00:00Z')
+
+let catalog: StudyCatalog
+let mockExams: MockExam[]
+let angra: string
+
+beforeAll(async () => {
+  catalog = parseStudyCatalog(await readRawSeed())
+  mockExams = buildDemoMockExams(catalog)
+  angra = catalog.courses[0].id
+})
+
+let sequence = 0
+function answer(at: string, overrides: Partial<QuestionAnswer> = {}): QuestionAnswer {
+  sequence += 1
+  return {
+    id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
+    questionId: catalog.questions[0].id,
+    choiceIndex: 0,
+    correct: true,
+    answeredAt: at,
+    origin: 'questions',
+    ...overrides,
+  }
+}
+
+describe('countAnsweredOn', () => {
+  it('conta pelo dia de Brasília, e não pelo UTC (regras do Início, §3.1)', () => {
+    // 02h30 UTC do dia 17 ainda é 16/12 em Brasília.
+    const answers = [answer('2026-12-17T02:30:00Z'), answer('2026-12-17T12:00:00Z')]
+    expect(countAnsweredOn(answers, '2026-12-17')).toBe(1)
+    expect(countAnsweredOn(answers, '2026-12-16')).toBe(1)
+  })
+})
+
+describe('computeStreak', () => {
+  it('conta os dias seguidos até hoje (§3.2)', () => {
+    const answers = ['15', '16', '17'].map((day) => answer(`2026-12-${day}T22:00:00Z`))
+    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 3, studiedToday: true })
+  })
+
+  it('sem resposta hoje, conta até ontem e avisa', () => {
+    const answers = ['15', '16'].map((day) => answer(`2026-12-${day}T22:00:00Z`))
+    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 2, studiedToday: false })
+  })
+
+  it('zera com um dia sem resposta', () => {
+    const answers = [answer('2026-12-14T22:00:00Z')]
+    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 0, studiedToday: false })
+  })
+})
+
+describe('findContinueStudying', () => {
+  it('usa a resposta mais recente do curso fora de simulado (§4)', () => {
+    const inAngra = catalog.questions.filter((question) => question.courseIds.includes(angra))
+    const [first, second] = inAngra
+    const answers = [
+      answer('2026-12-16T22:00:00Z', { questionId: first.id }),
+      answer('2026-12-17T10:00:00Z', { questionId: second.id }),
+      answer('2026-12-17T14:00:00Z', { questionId: first.id, origin: 'mock_exam' }),
+    ]
+
+    const found = findContinueStudying(catalog, answers, angra)
+
+    expect(found?.topicId).toBe(second.topicId)
+    expect(found?.answeredAt).toBe('2026-12-17T10:00:00Z')
+  })
+
+  it('dá nulo sem resposta no curso', () => {
+    expect(findContinueStudying(catalog, [], angra)).toBeNull()
+  })
+})
+
+describe('buildErrorNotebook', () => {
+  it('conta as questões erradas sem repetir, na semana passada e na atual (§6)', () => {
+    const [q1, q2] = catalog.questions
+    const answers = [
+      answer('2026-12-08T22:00:00Z', { questionId: q1.id, correct: false }),
+      answer('2026-12-09T22:00:00Z', { questionId: q1.id, correct: false }),
+      answer('2026-12-10T22:00:00Z', { questionId: q2.id, correct: false }),
+      answer('2026-12-11T22:00:00Z', { questionId: q2.id, correct: true }),
+      answer('2026-12-15T22:00:00Z', { questionId: q1.id, correct: false }),
+    ]
+
+    expect(buildErrorNotebook(answers, NOW)).toEqual({
+      lastWeekStart: '2026-12-07',
+      lastWeekEnd: '2026-12-13',
+      lastWeekQuestions: 2,
+      currentWeekQuestions: 1,
+    })
+  })
+})
+
+describe('rankStudent', () => {
+  it('ordena por acertos e desempata pela taxa (§7)', () => {
+    const crowd = [
+      { correct: 30, answered: 40 },
+      { correct: 20, answered: 25 },
+      { correct: 20, answered: 40 },
+      { correct: 5, answered: 10 },
+    ]
+    expect(rankStudent(crowd, { correct: 20, answered: 30 })).toEqual({
+      position: 3,
+      total: 5,
+      correct: 20,
+      answered: 30,
+      gapToNext: 1,
+    })
+  })
+
+  it('não tem quem alcançar em primeiro', () => {
+    expect(rankStudent([{ correct: 3, answered: 9 }], { correct: 9, answered: 10 }).gapToNext).toBe(
+      null,
+    )
+  })
+
+  it('diz quantos acertos faltam para a posição de cima', () => {
+    expect(
+      rankStudent([{ correct: 18, answered: 20 }], { correct: 11, answered: 20 }).gapToNext,
+    ).toBe(7)
+  })
+})
+
+describe('findNextMockExam', () => {
+  it('aponta o primeiro simulado do curso que o aluno não fez (§8)', () => {
+    const [first, second] = mockExams.filter((exam) => exam.courseId === angra)
+    const attempt = {
+      id: '00000000-0000-4000-8000-000000000001',
+      mockExamId: first.id,
+      courseId: angra,
+      startedAt: '2026-12-12T13:00:00Z',
+      finishedAt: '2026-12-12T15:00:00Z',
+      answers: [{ questionId: first.questionIds[0], choiceIndex: 0 }],
+      correctCount: 1,
+    }
+
+    expect(findNextMockExam(mockExams, { mockExamAttempts: [attempt] }, angra)).toMatchObject({
+      status: 'pending',
+      id: second.id,
+    })
+    expect(
+      findNextMockExam(
+        mockExams,
+        { mockExamAttempts: [attempt, { ...attempt, mockExamId: second.id }] },
+        angra,
+      ),
+    ).toMatchObject({ status: 'all-done', correct: 1, total: 1 })
+  })
+
+  it('diz que não há simulado num curso sem simulado', () => {
+    expect(findNextMockExam([], { mockExamAttempts: [] }, angra)).toEqual({ status: 'none' })
+  })
+})
+
+describe('buildHomeSummary', () => {
+  it('monta o Início do aluno demo dentro do contrato', () => {
+    const activity = buildDemoStudentHistory({
+      catalog,
+      mockExams,
+      courseIds: [angra],
+      now: NOW,
+    })
+    const summary = buildHomeSummary({
+      catalog,
+      mockExams,
+      activity,
+      crowdScores: [{ studentId: angra, name: 'Turma', correct: 1, answered: 2 }],
+      courseId: angra,
+      now: NOW,
+    })
+
+    expect(homeSummarySchema.parse(summary)).toEqual(summary)
+    expect(summary.today).toBe('2026-12-17')
+    expect(summary.dailyGoal.target).toBe(DAILY_GOAL_TARGET)
+    expect(summary.errorNotebook.lastWeekQuestions).toBeGreaterThan(0)
+  })
+})

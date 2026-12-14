@@ -10,6 +10,8 @@ import {
   getDemoWorld,
   initialDemoStudentState,
   loadDemoWorld,
+  mergeDemoActivity,
+  readDemoActivity,
   readDemoStudent,
   setDemoWorld,
   updateDemoStudent,
@@ -75,5 +77,28 @@ describe('readDemoStudent / updateDemoStudent', () => {
     updateDemoStudent((state) => ({ ...state, activeCourseId: second }))
 
     expect(readDemoStudent().activeCourseId).toBe(second)
+  })
+})
+
+describe('mergeDemoActivity / readDemoActivity', () => {
+  it('soma o histórico fabricado e o que a sessão gravou', () => {
+    const world = buildDemoWorld(catalog, new Date('2026-12-17T15:00:00Z'))
+    setDemoWorld(world)
+    const extra = {
+      ...world.history.questionAnswers[0],
+      id: '0b6f6c1e-8d2a-4f3b-9c1d-2e3f4a5b6c7d',
+    }
+    updateDemoStudent((state) => ({
+      ...state,
+      activity: { ...state.activity, questionAnswers: [extra] },
+    }))
+
+    const merged = readDemoActivity()
+
+    expect(merged.questionAnswers).toHaveLength(world.history.questionAnswers.length + 1)
+    expect(merged.questionAnswers.at(-1)).toEqual(extra)
+    expect(mergeDemoActivity(world.history, world.history).mockExamAttempts).toHaveLength(
+      world.history.mockExamAttempts.length * 2,
+    )
   })
 })

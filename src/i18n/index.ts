@@ -15,6 +15,8 @@ import loginPt from '#/features/login/i18n/pt.json'
 import loginEn from '#/features/login/i18n/en.json'
 import coursesPt from '#/features/courses/i18n/pt.json'
 import coursesEn from '#/features/courses/i18n/en.json'
+import homePt from '#/features/home/i18n/pt.json'
+import homeEn from '#/features/home/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
 import notFoundEn from '#/features/not-found/i18n/en.json'
 
@@ -42,6 +44,7 @@ i18n
         common: commonPt,
         login: loginPt,
         courses: coursesPt,
+        home: homePt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
         languageSelector: languageSelectorPt,
@@ -54,6 +57,7 @@ i18n
         common: commonEn,
         login: loginEn,
         courses: coursesEn,
+        home: homeEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
         languageSelector: languageSelectorEn,
@@ -78,6 +82,7 @@ i18n
       'common',
       'login',
       'courses',
+      'home',
       'notFound',
       'demoSession',
       'languageSelector',

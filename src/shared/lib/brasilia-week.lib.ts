@@ -82,3 +82,28 @@ export function addCivilDays(civilDate: string, days: number): string {
   const [year, month, day] = civilDate.split('-').map(Number)
   return new Date(Date.UTC(year, month - 1, day) + days * DAY_MS).toISOString().slice(0, 10)
 }
+
+/**
+ * Quantos dias civis vão de uma data a outra.
+ *
+ * @param from - Data `AAAA-MM-DD` de partida.
+ * @param to - Data `AAAA-MM-DD` de chegada.
+ * @returns A diferença em dias; negativa quando `to` vem antes.
+ */
+export function civilDaysBetween(from: string, to: string): number {
+  const toUtc = (value: string) => {
+    const [year, month, day] = value.split('-').map(Number)
+    return Date.UTC(year, month - 1, day)
+  }
+  return Math.round((toUtc(to) - toUtc(from)) / DAY_MS)
+}
+
+/**
+ * A hora de Brasília de um instante, de 0 a 23.
+ *
+ * @param instant - Instante real.
+ * @returns A hora em Brasília.
+ */
+export function brasiliaHour(instant: Date): number {
+  return shifted(instant).getUTCHours()
+}

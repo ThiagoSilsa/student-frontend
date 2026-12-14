@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-// Components
-import { UnderConstructionPage } from '#/shared/components'
+// Pages
+import { HomePage } from '#/features/home/routes'
 
-/** Página em construção: a fase que a constrói troca o componente. */
+/** O Início do aluno (regras do Início). */
 export const Route = createFileRoute('/_private/home')({
-  component: () => <UnderConstructionPage page="home" />,
+  component: HomePage,
 })

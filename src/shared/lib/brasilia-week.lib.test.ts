@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import {
   addCivilDays,
   brasiliaCivilDate,
+  brasiliaHour,
   brasiliaInstant,
   brasiliaWeekKey,
   brasiliaWeekStart,
+  civilDaysBetween,
 } from './brasilia-week.lib'
 
 describe('brasiliaCivilDate', () => {
@@ -42,5 +44,20 @@ describe('addCivilDays', () => {
   it('soma e subtrai dias atravessando o mês', () => {
     expect(addCivilDays('2026-12-30', 3)).toBe('2027-01-02')
     expect(addCivilDays('2026-12-01', -1)).toBe('2026-11-30')
+  })
+})
+
+describe('civilDaysBetween', () => {
+  it('conta os dias civis, atravessando mês e ano', () => {
+    expect(civilDaysBetween('2026-12-14', '2027-01-24')).toBe(41)
+    expect(civilDaysBetween('2026-12-14', '2026-12-14')).toBe(0)
+    expect(civilDaysBetween('2026-12-15', '2026-12-14')).toBe(-1)
+  })
+})
+
+describe('brasiliaHour', () => {
+  it('dá a hora de Brasília, três horas atrás do UTC', () => {
+    expect(brasiliaHour(new Date('2026-12-14T02:30:00Z'))).toBe(23)
+    expect(brasiliaHour(new Date('2026-12-14T15:00:00Z'))).toBe(12)
   })
 })
