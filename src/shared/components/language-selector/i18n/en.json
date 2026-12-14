@@ -1,6 +1,5 @@
 {
   "label": "Interface language",
-  "follow-browser": "Browser default",
   "languages": {
     "pt": "Portuguese",
     "en": "English"

@@ -12,7 +12,13 @@ const LANGUAGE_TAGS: Record<AppLanguage, string> = {
   en: 'en-US',
 }
 
-/** Chave da escolha manual. Escrita só quando alguém mexe no seletor. */
+/**
+ * O idioma em que o produto sempre começa (regras de acesso e contas, §7.1).
+ * O do navegador não conta: só a escolha da pessoa troca o idioma.
+ */
+export const DEFAULT_LANGUAGE: AppLanguage = 'pt'
+
+/** Chave da escolha de idioma. Escrita só quando alguém mexe no seletor. */
 export const LANGUAGE_OVERRIDE_KEY = 'student.language'
 
 /**
@@ -22,7 +28,7 @@ export const LANGUAGE_OVERRIDE_KEY = 'student.language'
  * `pt` e `en`. Locale sem pacote devolve `undefined` em vez de um palpite —
  * quem chama decide o que fazer, e a decisão está em `resolveLanguage`.
  *
- * @param locale Locale de origem (escolha guardada ou navegador).
+ * @param locale Locale de origem (a escolha guardada).
  * @returns Idioma da interface, ou `undefined` se não houver pacote.
  */
 export function localeToLanguage(locale: string | undefined | null): AppLanguage | undefined {
@@ -33,32 +39,25 @@ export function localeToLanguage(locale: string | undefined | null): AppLanguage
   return APP_LANGUAGES.find((language) => language === base)
 }
 
-type ResolveLanguageInput = {
-  /** Escolha manual de quem usa. Vale sobre tudo. */
-  override?: string | null
-  /** O que vale quando não há escolha — em geral, o navegador. */
-  fallback: string
-}
-
 /**
- * Decide o idioma da interface: a escolha manual, que é a única feita de
- * propósito, e na falta dela o idioma de partida (o do navegador). Locale sem
- * pacote de tradução não conta, e nada reconhecível cai no primeiro idioma.
+ * Decide o idioma da interface (regras de acesso e contas, §7.1 e §7.2): a
+ * escolha guardada, a única feita de propósito, e sem ela o português. O
+ * idioma do navegador nunca entra na conta.
  *
- * @param input Escolha manual e idioma de partida.
+ * @param stored A escolha guardada, se houver.
  * @returns Idioma da interface.
  */
-export function resolveLanguage({ override, fallback }: ResolveLanguageInput): AppLanguage {
-  return localeToLanguage(override) ?? localeToLanguage(fallback) ?? APP_LANGUAGES[0]
+export function resolveLanguage(stored: string | undefined | null): AppLanguage {
+  return localeToLanguage(stored) ?? DEFAULT_LANGUAGE
 }
 
 /**
- * A etiqueta BCP 47 de um idioma. Idioma sem pacote cai no de partida, como em
+ * A etiqueta BCP 47 de um idioma. Idioma sem pacote cai no português, como em
  * `resolveLanguage`.
  *
  * @param language Idioma (`pt`, `en`, ou um locale como `pt-BR`).
  * @returns A etiqueta, como `pt-BR`.
  */
 export function languageTag(language: string | undefined | null): string {
-  return LANGUAGE_TAGS[localeToLanguage(language) ?? APP_LANGUAGES[0]]
+  return LANGUAGE_TAGS[resolveLanguage(language)]
 }

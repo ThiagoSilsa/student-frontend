@@ -5,7 +5,7 @@ import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 
 // Lib
-import { LANGUAGE_OVERRIDE_KEY } from '#/shared/lib/resolve-language.lib'
+import { DEFAULT_LANGUAGE, LANGUAGE_OVERRIDE_KEY } from '#/shared/lib/resolve-language.lib'
 
 // Widgets
 import { widgetNamespaces, widgetsEn, widgetsPt } from './widgets'
@@ -70,7 +70,7 @@ i18n
       },
     },
 
-    fallbackLng: 'en',
+    fallbackLng: DEFAULT_LANGUAGE,
 
     /*
       Tradução vazia é tradução: renderiza nada. O padrão do i18next 27 trata o
@@ -102,16 +102,16 @@ i18n
     },
 
     /*
-      Lê a chave da escolha manual e **não escreve nenhuma**: quem grava é o
-      `LanguageProvider`, e só quando alguém mexe no seletor. Com `caches`, todo
-      `changeLanguage` gravaria — inclusive o que apenas aplica o idioma da
-      empresa —, e a opção "Padrão" perderia como se distinguir de uma escolha.
+      Lê só a escolha guardada, e **não escreve nenhuma**: quem grava é o
+      `LanguageProvider`, e só quando alguém mexe no seletor. O navegador fica
+      de fora de propósito: sem escolha, o produto começa em português
+      (regras de acesso e contas, §7.1), e o `fallbackLng` é que leva até ele.
 
       Ler aqui, e não só no provedor, é o que evita o piscar: a primeira
-      renderização já sai no idioma escolhido, sem passar pelo do navegador.
+      renderização já sai no idioma escolhido.
     */
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       lookupLocalStorage: LANGUAGE_OVERRIDE_KEY,
       caches: [],
     },

@@ -21,21 +21,18 @@ describe('localeToLanguage', () => {
   )
 })
 
-describe('resolveLanguage', () => {
-  it('a escolha manual vem antes do navegador', () => {
-    expect(resolveLanguage({ override: 'en', fallback: 'pt-BR' })).toBe('en')
+describe('resolveLanguage (regras de acesso e contas, §7)', () => {
+  it('vale a escolha guardada', () => {
+    expect(resolveLanguage('en')).toBe('en')
+    expect(resolveLanguage('pt')).toBe('pt')
   })
 
-  it('sem escolha manual, vale o de partida', () => {
-    expect(resolveLanguage({ override: null, fallback: 'en-US' })).toBe('en')
+  it.each([null, undefined, ''])('sem escolha guardada (%s), começa em português', (stored) => {
+    expect(resolveLanguage(stored)).toBe('pt')
   })
 
-  it('escolha manual sem pacote cai no de partida', () => {
-    expect(resolveLanguage({ override: 'es', fallback: 'en-US' })).toBe('en')
-  })
-
-  it('nada reconhecível cai no primeiro idioma', () => {
-    expect(resolveLanguage({ override: null, fallback: 'fr-FR' })).toBe('pt')
+  it('escolha guardada sem pacote cai no português', () => {
+    expect(resolveLanguage('es-ES')).toBe('pt')
   })
 })
 
@@ -48,7 +45,7 @@ describe('languageTag', () => {
     expect(languageTag(language)).toBe(expected)
   })
 
-  it('idioma sem pacote cai no primeiro idioma', () => {
+  it('idioma sem pacote cai no português', () => {
     expect(languageTag('es-ES')).toBe('pt-BR')
     expect(languageTag(undefined)).toBe('pt-BR')
   })

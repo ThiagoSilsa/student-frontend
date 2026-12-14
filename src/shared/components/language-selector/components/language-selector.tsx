@@ -24,16 +24,13 @@ import { cn } from '#/shared/lib/utils'
 // Types
 import type { AppLanguage } from '#/shared/lib/resolve-language.lib'
 
-/** Valor da opção que devolve a decisão ao navegador. */
-const FOLLOW_BROWSER = 'default'
-
 type LanguageSelectorProps = {
   /** Rótulo completo em vez das duas letras. Usado onde há espaço. */
   verbose?: boolean
   className?: string
 
   /**
-   * `select` é o campo da barra lateral, com a bandeira e "Padrão". `ghost` é
+   * `select` é o campo da barra lateral, com a bandeira e o idioma. `ghost` é
    * o botão discreto das telas sem sessão: globo e as duas letras do idioma
    * em uso, sem fundo até o ponteiro passar e sem a seta.
    */
@@ -47,9 +44,9 @@ const GHOST_TRIGGER_CLASSES =
 /**
  * Seleção do idioma da interface.
  *
- * A primeira opção é "Padrão do navegador", que **apaga** a escolha manual e
- * devolve a decisão ao idioma do navegador. Sem ela, quem trocasse uma vez
- * ficaria preso à própria escolha, sem caminho de volta.
+ * Oferece só os idiomas com pacote e marca o que está em uso. Não há opção
+ * de seguir o navegador: o produto começa em português e só a escolha da
+ * pessoa troca o idioma (regras de acesso e contas, §7).
  *
  * @param verbose Mostra "Português" em vez de "PT".
  * @param className Classes do gatilho.
@@ -61,15 +58,12 @@ export function LanguageSelector({
   appearance = 'select',
 }: LanguageSelectorProps) {
   const { t } = useTranslation('languageSelector')
-  const { language, override, setLanguage } = useLanguagePreference()
+  const { language, setLanguage } = useLanguagePreference()
 
   const label = (value: AppLanguage) => (verbose ? t(`languages.${value}`) : t(`short.${value}`))
 
   return (
-    <Select
-      value={override ?? FOLLOW_BROWSER}
-      onValueChange={(next) => setLanguage(next === FOLLOW_BROWSER ? null : (next as AppLanguage))}
-    >
+    <Select value={language} onValueChange={(next) => setLanguage(next as AppLanguage)}>
       {appearance === 'ghost' ? (
         <SelectTrigger
           className={cn(GHOST_TRIGGER_CLASSES, className)}
@@ -90,13 +84,6 @@ export function LanguageSelector({
       )}
 
       <SelectContent position="popper">
-        <SelectItem value={FOLLOW_BROWSER}>
-          <span className="flex items-center gap-2">
-            <FlagIcon language={language} className="h-3 w-4.5 shrink-0 rounded-xs" />
-            {t('follow-browser')}
-          </span>
-        </SelectItem>
-
         {APP_LANGUAGES.map((value) => (
           <SelectItem key={value} value={value}>
             <span className="flex items-center gap-2">

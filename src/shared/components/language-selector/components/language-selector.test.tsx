@@ -11,7 +11,6 @@ vi.mock('react-i18next', () => ({
 vi.mock('#/app/providers/language-provider', () => ({
   useLanguagePreference: () => ({
     language: 'pt',
-    override: null,
     setLanguage: vi.fn(),
   }),
 }))
@@ -20,15 +19,17 @@ vi.mock('#/app/providers/language-provider', () => ({
 // LanguageSelector
 // ---------------------------------------------------------------------------
 describe('LanguageSelector', () => {
-  it('should show the "Padrão" option on the select appearance', () => {
+  it('marca o idioma em uso, sem opção de seguir o navegador (regras de acesso e contas, §7.2)', () => {
     render(<LanguageSelector />)
 
-    expect(screen.getByRole('combobox', { name: 'label' }).textContent).toContain('follow-browser')
+    const trigger = screen.getByRole('combobox', { name: 'label' })
+
+    expect(trigger.textContent).toContain('short.pt')
+    expect(trigger.textContent).not.toContain('follow-browser')
   })
 
   /*
-    O botão discreto mostra o idioma em uso, mesmo quando ele vem do navegador:
-    "Padrão" ali não diria qual idioma a tela está.
+    O botão discreto mostra só as duas letras do idioma em uso.
   */
   it('should show the short code of the language in use on the ghost appearance', () => {
     render(<LanguageSelector appearance="ghost" />)
