@@ -1,0 +1,130 @@
+name: Pull Request
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: pr-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint + Build
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Format
+        run: npm run check
+
+      # Os três passos seguintes são o `npm run lint`, separados para o log
+      # mostrar qual deles falhou ou estourou a memória. O generate vem
+      # primeiro porque o ESLint usa os tipos, e o src/routeTree.gen.ts, fora
+      # do git, não existe no checkout limpo. Ele é leve e roda direto, sem
+      # heap calculado nem medição; o ESLint e o typecheck têm o heap tirado
+      # da memória da máquina (scripts/ci-step.sh).
+      - name: Generate route tree
+        run: npm run generate
+
+      - name: Lint
+        run: scripts/ci-step.sh eslint
+
+      - name: Typecheck
+        run: scripts/ci-step.sh typecheck
+
+      - name: Env vs docker compose
+        run: npm run check:env
+
+      - name: Build
+        run: scripts/ci-step.sh build
+
+  unit-tests:
+    name: Unit Tests (${{ matrix.shard }}/3)
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
+    timeout-minutes: 15
+    # Três shards: com 2 workers e o happy-dom, o shard leva ~3 min e empata
+    # com o Lint + Build, que já é o job mais longo. Com 4, a run não termina
+    # antes e usa uma máquina a mais; com 2, o shard passa o lint em ~1,3 min
+    # (crm-frontend#1194).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Fora do modo watch, o Vitest usa o número de CPUs menos 1 como padrão,
+      # e na máquina de 2 vCPU isso dá um worker só, com os arquivos do shard em
+      # série. Aqui é um por núcleo, dois na m7a.large, o tipo preferido, que
+      # tem dois núcleos físicos (ci-runners-aws#21; crm-frontend#1194), e
+      # menos se a memória não comportar (scripts/ci-step.sh).
+      - name: Unit tests
+        run: scripts/ci-step.sh test --shard=${{ matrix.shard }}/3
+
+  ci:
+    name: CI
+    if: ${{ !cancelled() }}
+    needs: [quality, unit-tests]
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
+    timeout-minutes: 5
+
+    steps:
+      # Existe para o ruleset ter um nome só a exigir, em vez de listar cada
+      # job — assim renomear job ou mudar shard não trava o repositório.
+      #
+      # O `if` e a conferência abaixo não são zelo: sem eles, um job que falha
+      # faz este ser PULADO, e o GitHub conta check pulado como aprovado. O
+      # agregador carimbaria verde justamente quando quebrou.
+      #
+      # O `if` é `!cancelled()`, e não `always()`, porque `always()` roda este
+      # job também na execução que um push novo cancelou. Com os runners
+      # ocupados, ele espera na fila, a execução velha não termina, e a do
+      # commit novo fica presa atrás dela no grupo de `concurrency`. Com
+      # `!cancelled()` ele sai como CANCELADO, e não pulado, e o check
+      # cancelado continua barrando o merge.
+      - name: Conferir o resultado dos demais jobs
+        run: |
+          resultados="${{ join(needs.*.result, ' ') }}"
+          echo "Resultados: $resultados"
+
+          for resultado in $resultados; do
+            case "$resultado" in
+              success|skipped) ;;
+              *) echo "Job com resultado '$resultado' — CI reprovado." >&2; exit 1 ;;
+            esac
+          done

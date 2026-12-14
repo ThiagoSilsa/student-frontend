@@ -1,0 +1,86 @@
+name: Dependabot auto-merge
+
+# Sincronizado a partir de Techlithy/workflows. Editar aqui não adianta: a
+# próxima execução do sync sobrescreve o arquivo.
+#
+# Habilita o auto-merge nativo do GitHub nas PRs de patch e minor do Dependabot.
+# Quem espera o CI é o próprio GitHub: a PR fica enfileirada e entra na branch
+# padrão sozinha quando o check obrigatório passa — não há cron nem polling.
+# Major fica de fora de propósito: CI verde não cobre breaking change.
+#
+# O gatilho é `pull_request_target` porque run do Dependabot em `pull_request`
+# recebe GITHUB_TOKEN somente leitura, e habilitar auto-merge exige escrita.
+# Nenhum passo faz checkout do código da PR, que é o cuidado que esse gatilho
+# pede.
+#
+# A chamada vai pela API, não pelo `gh`: o job roda nos runners self-hosted de
+# `vars.CI_RUNNER`, e lá o binário do `gh` não existe. Era `gh: command not
+# found` em toda PR desde que este workflow nasceu, escondido atrás de um
+# `::warning::` que deixava o run verde. Nada de binário externo aqui — só o
+# Node que o próprio runner já garante para rodar actions.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
+    timeout-minutes: 5
+    steps:
+      - name: Ler os metadados da atualização
+        id: metadados
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Habilitar auto-merge em patch e minor
+        if: ${{ steps.metadados.outputs.update-type == 'version-update:semver-patch' || steps.metadados.outputs.update-type == 'version-update:semver-minor' }}
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const numero = context.payload.pull_request.number;
+
+            const mutation = `
+              mutation($pullRequestId: ID!) {
+                enablePullRequestAutoMerge(
+                  input: { pullRequestId: $pullRequestId, mergeMethod: SQUASH }
+                ) {
+                  pullRequest { number }
+                }
+              }
+            `;
+
+            try {
+              await github.graphql(mutation, {
+                pullRequestId: context.payload.pull_request.node_id,
+              });
+              core.info(`Auto-merge habilitado na PR #${numero}.`);
+            } catch (erro) {
+              // "Clean status" aqui não quer dizer PR boa: quer dizer que não há
+              // check pendente para o GitHub esperar, então não há o que
+              // enfileirar. Na prática é branch padrão sem check obrigatório.
+              // Mergear direto nesse caso seria mergear no escuro — sem check
+              // obrigatório, nada garante que a suíte sequer rodou.
+              const semFila = (erro.errors ?? []).some((e) =>
+                /clean status/i.test(e.message ?? ''),
+              );
+
+              if (!semFila) throw erro;
+
+              core.warning(
+                `PR #${numero}: a branch padrão não tem check obrigatório, ` +
+                  'então o GitHub não enfileira a PR. Ligue o ruleset ' +
+                  '`Require CI` neste repositório.',
+              );
+            }
+
+      - name: Registrar o major deixado para revisão
+        if: ${{ steps.metadados.outputs.update-type == 'version-update:semver-major' }}
+        env:
+          PACOTES: ${{ steps.metadados.outputs.dependency-names }}
+        run: |
+          echo "::notice::Atualizacao major em ${PACOTES}: auto-merge nao aplicado, revisar a mao."

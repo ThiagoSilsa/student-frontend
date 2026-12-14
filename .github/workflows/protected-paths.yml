@@ -1,0 +1,210 @@
+name: Protected paths
+
+# Sincronizado a partir de Techlithy/workflows. Editar aqui não adianta: a
+# próxima execução do sync sobrescreve o arquivo.
+#
+# Barra a PR que mexe num caminho de `vars.PROTECTED_PATHS` até alguém de
+# `vars.PROTECTED_PATHS_OWNERS` aprovar o último commit. As regras, a sintaxe
+# das variáveis e os limites estão no README do Techlithy/workflows, seção
+# "Caminhos protegidos".
+#
+# O gatilho principal é `pull_request_target` porque ele roda a versão deste
+# arquivo que está na branch padrão: a PR que edita o próprio check continua
+# conferida pela versão de antes. Nenhum passo faz checkout do código da PR,
+# que é o cuidado que esse gatilho pede.
+#
+# `edited` entra porque trocar a base da PR (pilha que passa a mirar a `main`)
+# só dispara esse evento, e a lista de arquivos muda junto.
+#
+# A PR em draft não roda: o job pulado conta como aprovado, mas draft não
+# entra, e o `ready_for_review` confere de novo.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# O SHA entra no grupo porque o evento atrasado de um commit antigo cancelava o
+# run do commit novo, que ficava sem check (api-settings#67).
+concurrency:
+  group: protected-paths-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: true
+
+jobs:
+  protected-paths:
+    name: Protected paths
+    if: ${{ github.event.pull_request.draft == false }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["ubuntu-latest"]') }}
+    timeout-minutes: 5
+    steps:
+      - name: Conferir os caminhos protegidos
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PROTECTED_PATHS: ${{ vars.PROTECTED_PATHS }}
+          PROTECTED_PATHS_OWNERS: ${{ vars.PROTECTED_PATHS_OWNERS }}
+        with:
+          script: |
+            const patterns = (process.env.PROTECTED_PATHS ?? '')
+              .split(/\r?\n/)
+              .map((line) => line.trim())
+              .filter((line) => line && !line.startsWith('#'));
+            const owners = (process.env.PROTECTED_PATHS_OWNERS ?? '')
+              .split(/[\s,]+/)
+              .filter(Boolean);
+            const isOwner = (login) =>
+              owners.some((owner) => owner.toLowerCase() === (login ?? '').toLowerCase());
+
+            // Variável que não chega ao run não pode virar trava aberta. Para
+            // desligar a regra, desliga-se o ruleset.
+            if (patterns.length === 0) {
+              core.setFailed('A variável PROTECTED_PATHS da organização não chegou a este run, ou está vazia.');
+              return;
+            }
+
+            // O padrão pega o caminho exato e, se for pasta, tudo dentro dela,
+            // com ou sem a barra no fim.
+            const toRegExp = (pattern) => {
+              const body = pattern.replace(/^\/+|\/+$/g, '');
+              let source = '';
+              for (let i = 0; i < body.length; i += 1) {
+                if (body.startsWith('**/', i)) {
+                  source += '(?:.*/)?';
+                  i += 2;
+                } else if (body.startsWith('**', i)) {
+                  source += '.*';
+                  i += 1;
+                } else if (body[i] === '*') {
+                  source += '[^/]*';
+                } else if (body[i] === '?') {
+                  source += '[^/]';
+                } else {
+                  source += body[i].replace(/[.+^${}()|[\]\\]/g, '\\$&');
+                }
+              }
+              return new RegExp(`^${source}(?:/|$)`, 'i');
+            };
+            const matchers = patterns.map(toRegExp);
+
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+            // O check vai para o commit do evento. Se já chegou outro, quem
+            // decide é o run dele; conferir aqui misturaria os dois commits.
+            if (pr.head.sha !== context.payload.pull_request.head.sha) {
+              core.setFailed('A PR recebeu um commit novo depois deste evento; o run desse commit decide.');
+              return;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+            if (files.length < pr.changed_files) {
+              core.setFailed(
+                `A API listou ${files.length} dos ${pr.changed_files} arquivos da PR, ` +
+                  'e sem a lista inteira não há como conferir.',
+              );
+              return;
+            }
+
+            // O arquivo que sai de um caminho protegido por renomeação também conta.
+            const touched = [
+              ...new Set(
+                files
+                  .flatMap((file) => [file.filename, file.previous_filename])
+                  .filter((path) => path && matchers.some((matcher) => matcher.test(path))),
+              ),
+            ];
+            if (touched.length === 0) {
+              core.info('Nenhum caminho protegido nesta PR.');
+              return;
+            }
+            const touchedList = touched.map((path) => `- ${path}`).join('\n');
+            core.info(`Caminhos protegidos nesta PR:\n${touchedList}`);
+
+            if (isOwner(pr.user.login)) {
+              const commits = await github.paginate(github.rest.pulls.listCommits, {
+                owner,
+                repo,
+                pull_number,
+                per_page: 100,
+              });
+              // Quem reescreve o commit de outro (rebase, amend) vira o
+              // committer e mantém o autor. `web-flow` é o próprio GitHub,
+              // que assina o que se faz pela interface.
+              const foreign = commits.filter(
+                (commit) =>
+                  !isOwner(commit.author?.login) ||
+                  !(isOwner(commit.committer?.login) || commit.committer?.login === 'web-flow'),
+              );
+              if (commits.length === pr.commits && foreign.length === 0) {
+                core.info(`PR de @${pr.user.login}, com todos os commits de PROTECTED_PATHS_OWNERS.`);
+                return;
+              }
+              // Sem login é e-mail de commit que não está ligado a nenhuma conta.
+              const identity = (user, gitUser) => (user?.login ? `@${user.login}` : `${gitUser.email} (sem conta)`);
+              const foreignList = foreign
+                .map(
+                  (commit) =>
+                    `- ${commit.sha.slice(0, 7)}: autor ${identity(commit.author, commit.commit.author)}, ` +
+                    `committer ${identity(commit.committer, commit.commit.committer)}`,
+                )
+                .join('\n');
+              core.info(
+                commits.length === pr.commits
+                  ? `A PR é de @${pr.user.login}, mas estes commits são de fora de PROTECTED_PATHS_OWNERS, ` +
+                      `e vale só a aprovação:\n${foreignList}`
+                  : `A PR tem ${pr.commits} commits e a API listou ${commits.length}; vale só a aprovação.`,
+              );
+            }
+
+            // Vale a última revisão de cada dono que aprova, pede mudança ou é
+            // descartada; comentário não muda o estado. Como no GitHub, um
+            // pedido de mudança de qualquer dono barra a aprovação de outro.
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+            const latestByOwner = new Map();
+            for (const review of reviews) {
+              if (!isOwner(review.user?.login)) continue;
+              if (!['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)) continue;
+              latestByOwner.set(review.user.login.toLowerCase(), review);
+            }
+            const latest = [...latestByOwner.values()];
+            const changesRequested = latest.find((review) => review.state === 'CHANGES_REQUESTED');
+            const approval = latest.find(
+              (review) => review.state === 'APPROVED' && review.commit_id === pr.head.sha,
+            );
+            if (approval && !changesRequested) {
+              core.info(`Aprovada por @${approval.user.login} no último commit.`);
+              return;
+            }
+
+            if (changesRequested) {
+              core.setFailed(
+                `@${changesRequested.user.login} pediu mudanças, e a PR mexe em caminhos protegidos:\n${touchedList}`,
+              );
+              return;
+            }
+            const approvers = owners.filter((login) => !login.endsWith('[bot]'));
+            if (approvers.length === 0) {
+              core.setFailed(
+                'A PR mexe em caminhos protegidos, e a variável PROTECTED_PATHS_OWNERS ' +
+                  `não tem ninguém que possa aprovar:\n${touchedList}`,
+              );
+              return;
+            }
+            core.setFailed(
+              'A PR mexe em caminhos protegidos e só entra com a aprovação de ' +
+                `${approvers.map((login) => `@${login}`).join(' ou ')} no último commit:\n${touchedList}`,
+            );
