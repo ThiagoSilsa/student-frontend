@@ -85,3 +85,18 @@ Sair encerra a sessão na aba e nas abas abertas a partir dela, apaga os dados c
 
 - [ADR 0001: protótipo sobre o esqueleto do crm-frontend](../arquitetura/adr/0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md).
 - Código: `src/shared/lib/auth-access.ts`, `src/shared/constants/staff-permissions.constant.ts`, `src/app/guards/`, `src/app/providers/auth-provider.tsx`.
+- Código do idioma (seção 7): `src/shared/lib/resolve-language.lib.ts`, `src/app/providers/language-provider.tsx`, `src/i18n/index.ts`, `src/shared/components/language-selector/`.
+
+## 7. Idioma da interface
+
+### 7.1. Sempre começa em português
+
+O produto abre em português, no login e nas áreas do aluno e da equipe. O idioma do navegador e do sistema não muda nada: quem usa o navegador em inglês também vê a tela em português.
+
+### 7.2. Trocar é uma escolha da pessoa
+
+O seletor de idioma, no login e na barra lateral, oferece Português e Inglês e marca o idioma em uso. A tela só muda de idioma quando a pessoa escolhe outro ali. A escolha fica guardada no navegador e vale nas próximas visitas, até a pessoa trocar de novo. Não há opção de seguir o navegador.
+
+### 7.3. Datas e números
+
+Datas, horas e números seguem o idioma da interface, e não o do navegador.
