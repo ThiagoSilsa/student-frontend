@@ -100,7 +100,14 @@ export function QuestionsPage() {
           total={total}
           onChange={changeFilter}
           onClear={clearFilters}
-          action={<CreateNotebookFromFilters courseId={courseId} filters={filters} total={total} />}
+          action={
+            <CreateNotebookFromFilters
+              courseId={courseId}
+              filters={filters}
+              total={total}
+              statusAt={statusAt}
+            />
+          }
         />
 
         {list.isError ? (

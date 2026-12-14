@@ -102,6 +102,8 @@ export type CreateNotebookFromFiltersProps = {
   filters: QuestionFilters
   /** Quantas questões os filtros trazem, quando a lista responder. */
   total: number | undefined
+  /** O instante da lista: o caderno leva as questões que ela mostra. */
+  statusAt: string
 }
 
 /** Props da área de resolução. */

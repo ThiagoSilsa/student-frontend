@@ -41,13 +41,30 @@ export function useQuestionNotebooks(questionId: string, enabled: boolean) {
   return { notebooks, containing }
 }
 
-/** Depois de mudar um caderno: a lista de cadernos e os cadernos da questão se refazem. */
+/** Se a chave é a lista de questões de um caderno (`['notebooks', id, 'questions', ...]`). */
+function isNotebookQuestionList(queryKey: readonly unknown[]): boolean {
+  return queryKey[0] === studentQueryKeys.notebooks[0] && queryKey[2] === 'questions'
+}
+
+/**
+ * Depois de mudar um caderno: a lista de cadernos, o caderno e os cadernos da
+ * questão se refazem. As questões de um caderno só ficam velhas, sem buscar: a
+ * lista que o aluno resolve não muda debaixo dele (regras de Questões, §3.3 e §4.8).
+ */
 async function refreshNotebooks(
   queryClient: ReturnType<typeof useQueryClient>,
   questionId: string | null,
 ) {
   await Promise.all([
-    queryClient.invalidateQueries({ queryKey: studentQueryKeys.notebooks }),
+    queryClient.invalidateQueries({
+      queryKey: studentQueryKeys.notebooks,
+      predicate: (query) => !isNotebookQuestionList(query.queryKey),
+    }),
+    queryClient.invalidateQueries({
+      queryKey: studentQueryKeys.notebooks,
+      predicate: (query) => isNotebookQuestionList(query.queryKey),
+      refetchType: 'none',
+    }),
     questionId
       ? queryClient.invalidateQueries({ queryKey: questionQueryKeys.notebooksOf(questionId) })
       : Promise.resolve(),

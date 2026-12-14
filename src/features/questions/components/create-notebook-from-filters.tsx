@@ -40,6 +40,7 @@ export function CreateNotebookFromFilters({
   courseId,
   filters,
   total,
+  statusAt,
 }: CreateNotebookFromFiltersProps) {
   const { t } = useTranslation('questions')
   const navigate = useNavigate()
@@ -95,6 +96,7 @@ export function CreateNotebookFromFilters({
               source: 'filters',
               name: name.trim(),
               courseId,
+              statusAt,
               filters: Object.fromEntries(
                 Object.entries(filters).filter(
                   (entry): entry is [string, string] => typeof entry[1] === 'string',
