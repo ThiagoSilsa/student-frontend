@@ -65,6 +65,8 @@ export function useExamSession(attempt: AttemptView) {
 
   const save = useMutation({
     mutationFn: (choice: SavedChoice) => mockExamsService.saveChoice(attempt.id, choice),
+    // Uma de cada vez, na ordem dos cliques: o servidor nunca fica com uma marcação velha.
+    scope: { id: `mock-exam-save:${attempt.id}` },
     onSuccess: (saved) => unsaved.current.delete(saved.questionId),
     onError: (error, choice) => {
       if (getKnownAPIErrorKey(error) === DELIVERED_KEY) {
@@ -102,6 +104,12 @@ export function useExamSession(attempt: AttemptView) {
       queryClient.setQueryData(attemptKey, finished)
     },
     onError: (error) => {
+      // Entregue em outra aba ou pelo tempo: a tela passa ao resultado.
+      if (getKnownAPIErrorKey(error) === DELIVERED_KEY) {
+        setConfirming(false)
+        void refreshAttempt()
+        return
+      }
       toast.error(tCommon(getAPIErrorTranslationKey(error)))
     },
   })

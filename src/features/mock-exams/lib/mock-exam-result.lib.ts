@@ -1,6 +1,6 @@
 // Types
 import type { AlternativeAppearance } from '#/shared/components/question-view'
-import type { AttemptQuestion, AttemptSummary } from '../types/mock-exams.types'
+import type { AttemptQuestion } from '../types/mock-exams.types'
 
 /*
   O resultado e a revisão (regras de Simulados, §7 e §8).
@@ -65,10 +65,11 @@ export function timeStats(input: {
   questionCount: number
 }): { spentMs: number; averageMs: number; allowedAverageMs: number } {
   const spentMs = Math.max(0, Date.parse(input.finishedAt) - Date.parse(input.startedAt))
+  const count = Math.max(1, input.questionCount)
   return {
     spentMs,
-    averageMs: spentMs / input.questionCount,
-    allowedAverageMs: (input.durationMinutes * 60_000) / input.questionCount,
+    averageMs: spentMs / count,
+    allowedAverageMs: (input.durationMinutes * 60_000) / count,
   }
 }
 
@@ -104,14 +105,4 @@ export function clampReview(review: number | undefined, count: number): number |
  */
 export function formatPoints(value: number, locale: string): string {
   return value.toLocaleString(locale, { maximumFractionDigits: 1 })
-}
-
-/**
- * A tentativa mais recente.
- *
- * @param attempts - As tentativas, da mais recente à mais antiga.
- * @returns A primeira, ou `null`.
- */
-export function latestAttempt(attempts: readonly AttemptSummary[]): AttemptSummary | null {
-  return attempts[0] ?? null
 }
