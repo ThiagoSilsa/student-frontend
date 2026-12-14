@@ -1,0 +1,362 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { buildQuestionStatistics, parseStudyCatalog, readRawSeed } from '#/shared/mocks/demo-world'
+import type { QuestionComment, QuestionReport } from '#/shared/types/community.types'
+import type { QuestionAnswer } from '#/shared/types/student-activity.types'
+import type { Question, StudyCatalog } from '#/shared/types/study-catalog.types'
+
+import { questionFilterOptionsSchema, questionToSolveSchema } from '../schemas/questions.schema'
+import {
+  buildFilterOptions,
+  buildHistory,
+  buildStatistics,
+  filterQuestions,
+  groupAnswersByQuestion,
+  lastAnswerStatus,
+  listQuestionComments,
+  matchesStatus,
+  myReportFor,
+  readQuestionFilters,
+  summarizePreviousAnswers,
+  toQuestionToSolve,
+} from './questions-mock.lib'
+
+let catalog: StudyCatalog
+let angra: string
+let free: string
+
+beforeAll(async () => {
+  catalog = parseStudyCatalog(await readRawSeed())
+  angra = catalog.courses[0].id
+  free = catalog.courses.find((course) => course.kind === 'free')?.id ?? ''
+})
+
+let sequence = 0
+
+/** Uma resposta a uma questão, num instante. */
+function answer(question: Question, at: string, correct: boolean): QuestionAnswer {
+  sequence += 1
+  return {
+    id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
+    questionId: question.id,
+    choiceIndex: correct ? question.correctIndex : (question.correctIndex + 1) % 4,
+    correct,
+    answeredAt: at,
+    origin: 'questions',
+  }
+}
+
+/** Uma denúncia do aluno. */
+function report(question: Question, patch: Partial<QuestionReport>): QuestionReport {
+  return {
+    id: '11111111-1111-4111-8111-111111111111',
+    questionId: question.id,
+    questionVersion: question.version,
+    type: 'wrong_answer',
+    text: '',
+    createdAt: '2026-12-10T10:00:00.000Z',
+    status: 'open',
+    teamReply: null,
+    resolvedAt: null,
+    ...patch,
+  }
+}
+
+describe('groupAnswersByQuestion', () => {
+  it('agrupa em ordem cronológica e corta no instante, incluído (regras de Questões, §3.3)', () => {
+    const [question] = catalog.questions
+    const late = answer(question, '2026-12-12T10:00:00.000Z', true)
+    const early = answer(question, '2026-12-10T10:00:00.000Z', false)
+    const after = answer(question, '2026-12-13T10:00:00.000Z', false)
+
+    const grouped = groupAnswersByQuestion([late, after, early], '2026-12-12T10:00:00.000Z')
+
+    expect(grouped.get(question.id)).toEqual([early, late])
+    expect(groupAnswersByQuestion([late, after, early]).get(question.id)).toHaveLength(3)
+  })
+})
+
+describe('lastAnswerStatus / matchesStatus', () => {
+  it('sai da última resposta (§3.3)', () => {
+    const [question] = catalog.questions
+    const wrongThenRight = [
+      answer(question, '2026-12-10T10:00:00.000Z', false),
+      answer(question, '2026-12-11T10:00:00.000Z', true),
+    ]
+
+    expect(lastAnswerStatus(undefined)).toBe('unanswered')
+    expect(lastAnswerStatus([])).toBe('unanswered')
+    expect(lastAnswerStatus(wrongThenRight)).toBe('correct')
+    expect(matchesStatus('answered', wrongThenRight)).toBe(true)
+    expect(matchesStatus('wrong', wrongThenRight)).toBe(false)
+    expect(matchesStatus('unanswered', undefined)).toBe(true)
+    expect(matchesStatus('answered', undefined)).toBe(false)
+  })
+})
+
+describe('filterQuestions', () => {
+  it('traz só as questões do curso, na ordem do código (§2)', () => {
+    const found = filterQuestions({ catalog, courseId: angra, filters: {}, answers: new Map() })
+
+    expect(found.length).toBeGreaterThan(0)
+    expect(found.every((question) => question.courseIds.includes(angra))).toBe(true)
+    expect(found.map((question) => question.code)).toEqual(
+      [...found.map((question) => question.code)].sort((a, b) => a - b),
+    )
+  })
+
+  it('recorta por cada filtro (§3.1)', () => {
+    const all = filterQuestions({ catalog, courseId: angra, filters: {}, answers: new Map() })
+    const sample = all.find((question) => question.board !== null) ?? all[0]
+    const disciplineId = catalog.topics.find((topic) => topic.id === sample.topicId)?.disciplineId
+
+    const found = filterQuestions({
+      catalog,
+      courseId: angra,
+      filters: {
+        disciplineId,
+        topicId: sample.topicId,
+        subtopicId: sample.subtopicId ?? undefined,
+        origin: sample.origin,
+        board: sample.board ?? undefined,
+        year: sample.year ? String(sample.year) : undefined,
+        difficulty: sample.difficulty,
+        format: sample.format,
+      },
+      answers: new Map(),
+    })
+
+    expect(found).toContain(sample)
+    expect(
+      found.every(
+        (question) =>
+          question.topicId === sample.topicId &&
+          question.difficulty === sample.difficulty &&
+          question.format === sample.format,
+      ),
+    ).toBe(true)
+  })
+
+  it('recorta pela situação com as respostas dadas (§3.3)', () => {
+    const [first, second] = filterQuestions({
+      catalog,
+      courseId: angra,
+      filters: {},
+      answers: new Map(),
+    })
+    const answers = groupAnswersByQuestion([answer(first, '2026-12-10T10:00:00.000Z', false)])
+
+    const wrong = filterQuestions({
+      catalog,
+      courseId: angra,
+      filters: { status: 'wrong' },
+      answers,
+    })
+    const unanswered = filterQuestions({
+      catalog,
+      courseId: angra,
+      filters: { status: 'unanswered' },
+      answers,
+    })
+
+    expect(wrong).toEqual([first])
+    expect(unanswered).toContain(second)
+    expect(unanswered).not.toContain(first)
+  })
+
+  it('filtro sem questão devolve lista vazia', () => {
+    expect(
+      filterQuestions({ catalog, courseId: angra, filters: { year: '1900' }, answers: new Map() }),
+    ).toEqual([])
+  })
+})
+
+describe('readQuestionFilters', () => {
+  it('lê só os filtros do contrato, sem os vazios', () => {
+    const query = new URLSearchParams('courseId=x&topicId=t&board=&status=wrong&limit=20')
+
+    expect(readQuestionFilters(query)).toEqual({ topicId: 't', status: 'wrong' })
+  })
+})
+
+describe('summarizePreviousAnswers', () => {
+  it('conta as respostas e lê a última (§4.2)', () => {
+    const [question] = catalog.questions
+    const answers = [
+      answer(question, '2026-12-10T10:00:00.000Z', true),
+      answer(question, '2026-12-11T10:00:00.000Z', false),
+    ]
+
+    expect(summarizePreviousAnswers(answers)).toEqual({
+      count: 2,
+      correctCount: 1,
+      lastCorrect: false,
+      lastAnsweredAt: '2026-12-11T10:00:00.000Z',
+    })
+    expect(summarizePreviousAnswers(undefined)).toBeNull()
+    expect(summarizePreviousAnswers([])).toBeNull()
+  })
+})
+
+describe('myReportFor', () => {
+  it('mostra a aberta antes da mais recente e diz se a questão mudou (§9.2 e §9.3)', () => {
+    const [question, other] = catalog.questions
+    const edited = { ...question, version: question.version + 1 }
+    const reports = [
+      report(question, { id: '22222222-2222-4222-8222-222222222222', status: 'open' }),
+      report(question, {
+        status: 'resolved',
+        createdAt: '2026-12-12T10:00:00.000Z',
+        teamReply: 'Corrigida.',
+      }),
+      report(other, { id: '33333333-3333-4333-8333-333333333333' }),
+    ]
+
+    expect(myReportFor(edited, reports)).toMatchObject({
+      id: '22222222-2222-4222-8222-222222222222',
+      status: 'open',
+      changedSince: true,
+    })
+    expect(myReportFor(question, reports.slice(1))).toMatchObject({
+      status: 'resolved',
+      teamReply: 'Corrigida.',
+      changedSince: false,
+    })
+    expect(myReportFor(question, [])).toBeNull()
+  })
+})
+
+describe('toQuestionToSolve', () => {
+  it('monta a questão sem o gabarito, dentro do contrato (ADR 0002, adendo de Questões)', () => {
+    const [question] = catalog.questions
+
+    const solved = toQuestionToSolve({ catalog, question, answers: undefined, reports: [] })
+
+    expect(questionToSolveSchema.parse(solved)).toEqual(solved)
+    expect(solved).not.toHaveProperty('correctIndex')
+    expect(solved).not.toHaveProperty('comment')
+    expect(solved.previousAnswers).toBeNull()
+    expect(solved.discipline.name.length).toBeGreaterThan(0)
+  })
+
+  it('recusa questão fora da classificação', () => {
+    const [question] = catalog.questions
+    const orphan = { ...question, topicId: '00000000-0000-4000-8000-000000000000' }
+
+    expect(() =>
+      toQuestionToSolve({ catalog, question: orphan, answers: [], reports: [] }),
+    ).toThrow()
+  })
+})
+
+describe('buildFilterOptions', () => {
+  it('lista as opções do curso com as contagens, dentro do contrato (§3.1)', () => {
+    const options = buildFilterOptions(catalog, angra)
+    const sum = (list: { count: number }[]) => list.reduce((total, item) => total + item.count, 0)
+
+    expect(questionFilterOptionsSchema.parse(options)).toEqual(options)
+    expect(sum(options.disciplines)).toBe(options.total)
+    expect(sum(options.difficulties)).toBe(options.total)
+    expect(sum(options.origins)).toBe(options.total)
+    expect(options.years.map((year) => year.id)).toEqual(
+      [...options.years.map((year) => year.id)].sort().reverse(),
+    )
+    expect(
+      options.subtopics.every((subtopic) =>
+        options.topics.some((topic) => topic.id === subtopic.topicId),
+      ),
+    ).toBe(true)
+  })
+
+  it('o curso livre não tem as disciplinas de Direito', () => {
+    const options = buildFilterOptions(catalog, free)
+
+    expect(options.total).toBeGreaterThan(0)
+    expect(options.disciplines.length).toBeLessThan(
+      buildFilterOptions(catalog, angra).disciplines.length,
+    )
+  })
+})
+
+describe('buildStatistics', () => {
+  it('soma as respostas do aluno à estatística da turma (§7)', () => {
+    const [question] = catalog.questions
+    const crowd = buildQuestionStatistics(question)
+    const mine = [answer(question, '2026-12-10T10:00:00.000Z', true)]
+
+    const stats = buildStatistics(question, mine)
+
+    expect(stats.totalAnswers).toBe(crowd.totalAnswers + 1)
+    expect(stats.choiceCounts[question.correctIndex]).toBe(
+      crowd.choiceCounts[question.correctIndex] + 1,
+    )
+    expect(stats.choiceCounts.reduce((total, count) => total + count, 0)).toBe(stats.totalAnswers)
+  })
+
+  it('ignora resposta com alternativa que não existe', () => {
+    const [question] = catalog.questions
+    const broken = { ...answer(question, '2026-12-10T10:00:00.000Z', true), choiceIndex: 9 }
+
+    expect(buildStatistics(question, [broken]).totalAnswers).toBe(
+      buildQuestionStatistics(question).totalAnswers,
+    )
+  })
+})
+
+describe('buildHistory', () => {
+  it('ordena da resposta mais recente à mais antiga (§8)', () => {
+    const [question] = catalog.questions
+    const old = answer(question, '2026-12-10T10:00:00.000Z', true)
+    const recent = answer(question, '2026-12-11T10:00:00.000Z', false)
+
+    expect(buildHistory([old, recent])).toEqual([recent, old])
+    expect(buildHistory([])).toEqual([])
+  })
+})
+
+describe('listQuestionComments', () => {
+  const ME = '44444444-4444-4444-8444-444444444444'
+
+  /** Um comentário numa questão. */
+  function comment(id: string, questionId: string, patch: Partial<QuestionComment> = {}) {
+    return {
+      id,
+      questionId,
+      authorId: '55555555-5555-4555-8555-555555555555',
+      authorName: 'Ana',
+      text: 'Boa.',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      likes: 3,
+      status: 'visible' as const,
+      ...patch,
+    }
+  }
+
+  it('mostra os visíveis da questão, dos mais recentes, com a curtida e a denúncia do aluno (§6)', () => {
+    const [question, other] = catalog.questions
+    const crowd = [
+      comment('66666666-6666-4666-8666-666666666666', question.id),
+      comment('77777777-7777-4777-8777-777777777777', question.id, { status: 'hidden' }),
+      comment('88888888-8888-4888-8888-888888888888', other.id),
+    ]
+    const mine = comment('99999999-9999-4999-8999-999999999999', question.id, {
+      authorId: ME,
+      createdAt: '2026-12-12T10:00:00.000Z',
+      likes: 0,
+    })
+
+    const views = listQuestionComments(question.id, crowd, {
+      authorId: ME,
+      community: {
+        comments: [mine],
+        commentLikes: [{ commentId: crowd[0].id, likedAt: '2026-12-12T11:00:00.000Z' }],
+        commentReports: [{ commentId: crowd[0].id, reportedAt: '2026-12-12T11:00:00.000Z' }],
+        questionReports: [],
+      },
+    })
+
+    expect(views.map((view) => view.id)).toEqual([mine.id, crowd[0].id])
+    expect(views[0]).toMatchObject({ mine: true, likedByMe: false, likes: 0 })
+    expect(views[1]).toMatchObject({ mine: false, likedByMe: true, likes: 4, reportedByMe: true })
+  })
+})

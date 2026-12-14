@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+
+import { toQuestionFilters, toQuestionListQuery } from './questions-query.mapper'
+
+const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
+const TOPIC = '3d29eb96-500f-56e2-b3c8-4c1034971378'
+
+describe('toQuestionFilters', () => {
+  it('tira a posição e os filtros vazios', () => {
+    expect(
+      toQuestionFilters({ topicId: TOPIC, status: 'wrong', position: 4, board: undefined }),
+    ).toEqual({ topicId: TOPIC, status: 'wrong' })
+  })
+
+  it('sem filtro, fica vazio', () => {
+    expect(toQuestionFilters({})).toEqual({})
+  })
+})
+
+describe('toQuestionListQuery', () => {
+  it('leva o curso, os filtros na ordem do painel, o instante e a página', () => {
+    const query = toQuestionListQuery({
+      courseId: COURSE,
+      filters: { status: 'unanswered', topicId: TOPIC, year: '2024' },
+      statusAt: '2026-12-14T12:00:00.000Z',
+      offset: 20,
+      limit: 20,
+    })
+
+    expect([...new URLSearchParams(query).keys()]).toEqual([
+      'courseId',
+      'topicId',
+      'year',
+      'status',
+      'statusAt',
+      'limit',
+      'offset',
+    ])
+    expect(new URLSearchParams(query).get('statusAt')).toBe('2026-12-14T12:00:00.000Z')
+  })
+
+  it('escapa o valor da banca', () => {
+    const query = toQuestionListQuery({
+      courseId: COURSE,
+      filters: { board: 'A & B' },
+      statusAt: '2026-12-14T12:00:00.000Z',
+      offset: 0,
+      limit: 20,
+    })
+
+    expect(query).toContain('board=A+%26+B')
+  })
+})

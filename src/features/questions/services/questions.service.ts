@@ -1,0 +1,204 @@
+// Controller
+import baseController from '#/shared/controller/base.controller'
+
+// Shared schemas
+import { questionStatisticsSchema } from '#/shared/schemas/community.schema'
+
+// Schemas
+import {
+  answerQuestionResultSchema,
+  commentLikeResultSchema,
+  myQuestionReportSchema,
+  questionCommentListSchema,
+  questionCommentViewSchema,
+  questionFilterOptionsSchema,
+  questionHistorySchema,
+  questionListSchema,
+} from '../schemas/questions.schema'
+
+// Mappers
+import { toQuestionListQuery } from '../mappers/questions-query.mapper'
+
+// Types
+import type { QuestionStatistics } from '#/shared/types/community.types'
+import type {
+  AnswerQuestionPayload,
+  AnswerQuestionResult,
+  CommentLikeResult,
+  MyQuestionReport,
+  QuestionCommentList,
+  QuestionCommentView,
+  QuestionFilterOptions,
+  QuestionHistory,
+  QuestionList,
+  QuestionListRequest,
+  ReportQuestionPayload,
+} from '../types/questions.types'
+
+/** O caminho de uma questão, com o id escapado. */
+const questionPath = (questionId: string) => `/questions/${encodeURIComponent(questionId)}`
+
+/** O caminho de um comentário, com o id escapado. */
+const commentPath = (commentId: string) => `/comments/${encodeURIComponent(commentId)}`
+
+/** Questões: listar, filtrar, responder e a parte coletiva (regras de Questões). Não conhece React. */
+class QuestionsService {
+  /**
+   * Um bloco de questões do curso, sem o gabarito (§2, §3 e §4.1).
+   *
+   * @param request - Curso, filtros, instante da situação e página.
+   * @returns As questões do bloco e o total do recorte.
+   */
+  async list(request: QuestionListRequest): Promise<QuestionList> {
+    return questionListSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `/questions?${toQuestionListQuery(request)}`,
+        method: 'GET',
+      }),
+    )
+  }
+
+  /**
+   * As opções dos filtros no curso, com quantas questões cada uma tem (§3.1).
+   *
+   * @param courseId - O curso ativo.
+   * @returns As opções.
+   */
+  async getFilterOptions(courseId: string): Promise<QuestionFilterOptions> {
+    return questionFilterOptionsSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `/questions/filters?courseId=${encodeURIComponent(courseId)}`,
+        method: 'GET',
+      }),
+    )
+  }
+
+  /**
+   * Responde a questão (§4.5).
+   *
+   * @param questionId - A questão.
+   * @param payload - A alternativa e a origem.
+   * @returns A resposta gravada e a correção.
+   */
+  async answer(questionId: string, payload: AnswerQuestionPayload): Promise<AnswerQuestionResult> {
+    return answerQuestionResultSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/answers`,
+        method: 'POST',
+        body: payload,
+      }),
+    )
+  }
+
+  /**
+   * A estatística da questão, de todos os alunos (§7).
+   *
+   * @param questionId - A questão.
+   * @returns O total e as respostas por alternativa.
+   */
+  async getStatistics(questionId: string): Promise<QuestionStatistics> {
+    return questionStatisticsSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/stats`,
+        method: 'GET',
+      }),
+    )
+  }
+
+  /**
+   * O histórico do aluno na questão (§8).
+   *
+   * @param questionId - A questão.
+   * @returns As respostas, da mais recente à mais antiga.
+   */
+  async getHistory(questionId: string): Promise<QuestionHistory> {
+    return questionHistorySchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/history`,
+        method: 'GET',
+      }),
+    )
+  }
+
+  /**
+   * Os comentários visíveis da questão (§6.1).
+   *
+   * @param questionId - A questão.
+   * @returns Os comentários, dos mais recentes aos mais antigos.
+   */
+  async listComments(questionId: string): Promise<QuestionCommentList> {
+    return questionCommentListSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/comments`,
+        method: 'GET',
+      }),
+    )
+  }
+
+  /**
+   * Comenta a questão (§6.2).
+   *
+   * @param questionId - A questão.
+   * @param text - O comentário.
+   * @returns O comentário criado.
+   */
+  async createComment(questionId: string, text: string): Promise<QuestionCommentView> {
+    return questionCommentViewSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/comments`,
+        method: 'POST',
+        body: { text },
+      }),
+    )
+  }
+
+  /**
+   * Curte ou descurte um comentário (§6.3).
+   *
+   * @param commentId - O comentário.
+   * @returns Se ficou curtido e o total de curtidas.
+   */
+  async toggleCommentLike(commentId: string): Promise<CommentLikeResult> {
+    return commentLikeResultSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${commentPath(commentId)}/like`,
+        method: 'POST',
+      }),
+    )
+  }
+
+  /**
+   * Denuncia um comentário (§6.4).
+   *
+   * @param commentId - O comentário.
+   * @returns O comentário, marcado como denunciado pelo aluno.
+   */
+  async reportComment(commentId: string): Promise<QuestionCommentView> {
+    return questionCommentViewSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${commentPath(commentId)}/report`,
+        method: 'POST',
+      }),
+    )
+  }
+
+  /**
+   * Reporta um problema na questão (§9).
+   *
+   * @param questionId - A questão.
+   * @param payload - O tipo e a explicação.
+   * @returns A denúncia, como a tela a mostra.
+   */
+  async report(questionId: string, payload: ReportQuestionPayload): Promise<MyQuestionReport> {
+    return myQuestionReportSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${questionPath(questionId)}/reports`,
+        method: 'POST',
+        body: payload,
+      }),
+    )
+  }
+}
+
+const questionsService = new QuestionsService()
+export default questionsService

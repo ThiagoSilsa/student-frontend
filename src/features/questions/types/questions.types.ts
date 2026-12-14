@@ -1,0 +1,57 @@
+import type { z } from 'zod'
+
+import type {
+  answerQuestionPayloadSchema,
+  answerQuestionResultSchema,
+  commentLikeResultSchema,
+  myQuestionReportSchema,
+  previousAnswersSchema,
+  questionCommentListSchema,
+  questionCommentViewSchema,
+  questionCorrectionSchema,
+  questionFilterOptionsSchema,
+  questionHistorySchema,
+  questionListSchema,
+  questionStatusSchema,
+  questionToSolveSchema,
+  reportQuestionPayloadSchema,
+  solveOriginSchema,
+} from '../schemas/questions.schema'
+import type { questionsSearchSchema } from '../schemas/questions-search.schema'
+
+/* Tipos de Questões, derivados dos schemas do contrato. */
+
+export type QuestionStatus = z.infer<typeof questionStatusSchema>
+export type SolveOrigin = z.infer<typeof solveOriginSchema>
+export type PreviousAnswers = z.infer<typeof previousAnswersSchema>
+export type MyQuestionReport = z.infer<typeof myQuestionReportSchema>
+export type QuestionToSolve = z.infer<typeof questionToSolveSchema>
+export type QuestionList = z.infer<typeof questionListSchema>
+export type QuestionFilterOptions = z.infer<typeof questionFilterOptionsSchema>
+export type AnswerQuestionPayload = z.infer<typeof answerQuestionPayloadSchema>
+export type QuestionCorrection = z.infer<typeof questionCorrectionSchema>
+export type AnswerQuestionResult = z.infer<typeof answerQuestionResultSchema>
+export type QuestionHistory = z.infer<typeof questionHistorySchema>
+export type QuestionCommentView = z.infer<typeof questionCommentViewSchema>
+export type QuestionCommentList = z.infer<typeof questionCommentListSchema>
+export type CommentLikeResult = z.infer<typeof commentLikeResultSchema>
+export type ReportQuestionPayload = z.input<typeof reportQuestionPayloadSchema>
+
+/** O endereço de Questões, já lido (regras de Questões, §3.4). */
+export type QuestionsSearch = z.output<typeof questionsSearchSchema>
+
+/** Os filtros de Questões, sem a posição. */
+export type QuestionFilters = Omit<QuestionsSearch, 'position'>
+
+/** O nome de cada filtro, na ordem do painel (§3.1). */
+export type QuestionFilterKey = keyof QuestionFilters
+
+/** O que a consulta da lista leva, além dos filtros (ADR 0002, adendo de Questões). */
+export type QuestionListRequest = {
+  courseId: string
+  filters: QuestionFilters
+  /** O instante em que os filtros foram aplicados (§3.3). */
+  statusAt: string
+  offset: number
+  limit: number
+}

@@ -1,6 +1,7 @@
 import { loadDemoWorld } from '#/shared/mocks/demo-world'
 
 import { registerHomeMockRoutes } from '#/features/home/mock/home-mock.routes'
+import { registerQuestionsMockRoutes } from '#/features/questions/mock/questions-mock.routes'
 
 import { registerShellMockRoutes } from './shell-mock.routes'
 
@@ -13,6 +14,7 @@ import { registerShellMockRoutes } from './shell-mock.routes'
 const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = [
   registerShellMockRoutes,
   registerHomeMockRoutes,
+  registerQuestionsMockRoutes,
 ]
 
 /** Carrega a amostra, monta o mundo e registra as rotas dos domínios. */

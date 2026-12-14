@@ -1,0 +1,190 @@
+{
+  "title": "Questions",
+  "subtitle_one": "{{course}} · {{count}} question in the course",
+  "subtitle_other": "{{course}} · {{count}} questions in the course",
+  "filters": {
+    "summary_one": "{{count}} question with these filters",
+    "summary_other": "{{count}} questions with these filters",
+    "group-content": "Content",
+    "group-exam": "Exam",
+    "group-progress": "Your progress",
+    "discipline": "Subject",
+    "topic": "Topic",
+    "subtopic": "Subtopic",
+    "origin": "Source",
+    "board": "Exam board",
+    "year": "Year",
+    "difficulty": "Difficulty",
+    "format": "Format",
+    "status": "Status",
+    "all-feminine": "All",
+    "all-masculine": "All",
+    "subtopic-needs-topic": "Choose a topic first",
+    "option": "{{name}} ({{count}})",
+    "unavailable": "Unavailable",
+    "loading": "Loading…"
+  },
+  "origin": {
+    "past_exam": "Past exam",
+    "original": "Original"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "format": {
+    "classificacao": "Classification",
+    "palavra": "Word of the law",
+    "caso": "Case study",
+    "respectivamente": "Matching",
+    "reescrita": "Rewriting",
+    "troca": "Swapped term",
+    "rol": "List"
+  },
+  "status": {
+    "unanswered": "Not answered",
+    "answered": "Answered",
+    "correct": "I got right",
+    "wrong": "I got wrong"
+  },
+  "pager": {
+    "label": "Question navigation",
+    "position": "Question {{position}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "go-to": "Go to question {{position}}",
+    "current": "Question {{position}}, open"
+  },
+  "header": {
+    "code": "Question #{{code}}",
+    "trail": "Classification",
+    "original": "Original",
+    "board": "Exam board",
+    "year": "Year",
+    "organization": "Agency",
+    "position": "Position",
+    "difficulty": "Difficulty",
+    "format": "Format",
+    "previous-correct": "You got it right last time ({{date}})",
+    "previous-wrong": "You got it wrong last time ({{date}})",
+    "previous-count": "{{correct}} of {{count}} right"
+  },
+  "alternatives": {
+    "label": "Options",
+    "choose": "Option {{letter}}",
+    "cut": "Strike out option {{letter}}",
+    "uncut": "Undo striking out option {{letter}}",
+    "state-correct": "correct",
+    "state-wrong": "your answer, wrong",
+    "state-cut": "struck out",
+    "state-selected": "selected"
+  },
+  "answer": {
+    "submit": "Answer",
+    "next": "Next question",
+    "correct": "You got it right!",
+    "wrong": "You got it wrong. Answer: {{letter}}",
+    "pick-one": "Select an option to answer."
+  },
+  "tabs": {
+    "label": "About the question",
+    "solution": "Answer key",
+    "comments": "Comments",
+    "statistics": "Statistics",
+    "history": "History"
+  },
+  "solution": {
+    "locked": "Answer the question to see the explained answer key.",
+    "result-correct": "You got it right · Answer {{letter}}",
+    "result-wrong": "You got it wrong · Answer {{letter}}",
+    "article": "Legal basis",
+    "excerpts": "Excerpts",
+    "comment": "Explanation"
+  },
+  "statistics": {
+    "locked": "Answer the question to see how students answered.",
+    "empty": "This question has no answers yet.",
+    "total_one": "{{count}} answer",
+    "total_other": "{{count}} answers",
+    "accuracy": "{{percent}}% right",
+    "alternative": "Option {{letter}}: {{percent}}% of answers ({{count}})",
+    "correct": "Correct",
+    "yours": "Your answer"
+  },
+  "history": {
+    "empty": "You haven't answered this question yet.",
+    "summary_one": "{{count}} answer, {{correct}} right",
+    "summary_other": "{{count}} answers, {{correct}} right",
+    "item": "On {{date}} you answered {{letter}}",
+    "correct": "Right",
+    "wrong": "Wrong",
+    "origin": {
+      "questions": "",
+      "notebook": "in a notebook",
+      "mock_exam": "in a mock exam"
+    }
+  },
+  "comments": {
+    "empty": "No one has commented on this question yet. Be the first!",
+    "field": "Your comment",
+    "placeholder": "Share how you solved it, a tip or a question.",
+    "counter": "{{count}} of {{max}}",
+    "send": "Comment",
+    "sent": "Comment posted.",
+    "mine": "You",
+    "like": "Like {{name}}'s comment",
+    "unlike": "Unlike {{name}}'s comment",
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "report": "Report",
+    "reported": "Reported by you",
+    "report-title": "Report this comment?",
+    "report-description": "The moderation team will review the comment. It stays on the list until then.",
+    "report-confirm": "Report",
+    "report-cancel": "Cancel",
+    "report-done": "Report sent to moderation."
+  },
+  "report": {
+    "open": "Report a problem",
+    "title": "Report a problem in question #{{code}}",
+    "description": "The team checks the question and replies here.",
+    "type": "What is the problem?",
+    "types": {
+      "wrong_answer": "The answer key is wrong",
+      "multiple_or_no_correct": "More than one option is correct, or none",
+      "statement_error": "Error in the statement or options",
+      "outdated": "The question is outdated (the law changed)",
+      "other": "Another problem"
+    },
+    "text": "Explain, if you want",
+    "text-required": "Explain the problem",
+    "text-placeholder": "For example, which option you think is right and why.",
+    "text-missing": "Explain the problem to send it.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sent": "Problem reported. Thanks for letting us know!",
+    "notice": "You reported this question on {{date}}: {{type}}",
+    "status-open": "Under review",
+    "status-resolved": "Resolved",
+    "changed": "Changed since your report",
+    "team-reply": "Team reply"
+  },
+  "shortcuts": {
+    "title": "Shortcuts",
+    "select": "selects",
+    "cut": "strikes out",
+    "enter": "answers or goes to the next one",
+    "arrows": "previous and next"
+  },
+  "empty": {
+    "course": "This course has no questions yet.",
+    "filters": "No question matches the filters.",
+    "clear": "Clear filters"
+  },
+  "error": {
+    "title": "Couldn't load the questions.",
+    "panel": "Couldn't load this part.",
+    "retry": "Try again"
+  }
+}

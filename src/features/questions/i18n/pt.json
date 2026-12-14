@@ -1,0 +1,190 @@
+{
+  "title": "Questões",
+  "subtitle_one": "{{course}} · {{count}} questão no curso",
+  "subtitle_other": "{{course}} · {{count}} questões no curso",
+  "filters": {
+    "summary_one": "{{count}} questão com estes filtros",
+    "summary_other": "{{count}} questões com estes filtros",
+    "group-content": "Conteúdo",
+    "group-exam": "Prova",
+    "group-progress": "Seu progresso",
+    "discipline": "Disciplina",
+    "topic": "Assunto",
+    "subtopic": "Subassunto",
+    "origin": "Origem",
+    "board": "Banca",
+    "year": "Ano",
+    "difficulty": "Dificuldade",
+    "format": "Formato",
+    "status": "Situação",
+    "all-feminine": "Todas",
+    "all-masculine": "Todos",
+    "subtopic-needs-topic": "Escolha um assunto antes",
+    "option": "{{name}} ({{count}})",
+    "unavailable": "Indisponível",
+    "loading": "Carregando…"
+  },
+  "origin": {
+    "past_exam": "Prova anterior",
+    "original": "Inédita"
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Média",
+    "hard": "Difícil"
+  },
+  "format": {
+    "classificacao": "Classificação",
+    "palavra": "Palavra da lei",
+    "caso": "Caso prático",
+    "respectivamente": "Correspondência",
+    "reescrita": "Reescrita",
+    "troca": "Troca de termo",
+    "rol": "Enumeração"
+  },
+  "status": {
+    "unanswered": "Não respondidas",
+    "answered": "Respondidas",
+    "correct": "Que acertei",
+    "wrong": "Que errei"
+  },
+  "pager": {
+    "label": "Navegação entre as questões",
+    "position": "Questão {{position}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "go-to": "Ir para a questão {{position}}",
+    "current": "Questão {{position}}, aberta"
+  },
+  "header": {
+    "code": "Questão #{{code}}",
+    "trail": "Classificação",
+    "original": "Inédita",
+    "board": "Banca",
+    "year": "Ano",
+    "organization": "Órgão",
+    "position": "Cargo",
+    "difficulty": "Dificuldade",
+    "format": "Formato",
+    "previous-correct": "Você acertou da última vez ({{date}})",
+    "previous-wrong": "Você errou da última vez ({{date}})",
+    "previous-count": "{{correct}} de {{count}} certas"
+  },
+  "alternatives": {
+    "label": "Alternativas",
+    "choose": "Alternativa {{letter}}",
+    "cut": "Cortar a alternativa {{letter}}",
+    "uncut": "Desfazer o corte da alternativa {{letter}}",
+    "state-correct": "certa",
+    "state-wrong": "sua resposta, errada",
+    "state-cut": "cortada",
+    "state-selected": "marcada"
+  },
+  "answer": {
+    "submit": "Responder",
+    "next": "Próxima questão",
+    "correct": "Você acertou!",
+    "wrong": "Você errou. Gabarito: {{letter}}",
+    "pick-one": "Marque uma alternativa para responder."
+  },
+  "tabs": {
+    "label": "Sobre a questão",
+    "solution": "Gabarito",
+    "comments": "Comentários",
+    "statistics": "Estatística",
+    "history": "Histórico"
+  },
+  "solution": {
+    "locked": "Responda a questão para ver o gabarito comentado.",
+    "result-correct": "Você acertou · Gabarito {{letter}}",
+    "result-wrong": "Você errou · Gabarito {{letter}}",
+    "article": "Fundamento",
+    "excerpts": "Trechos",
+    "comment": "Comentário"
+  },
+  "statistics": {
+    "locked": "Responda a questão para ver como os alunos responderam.",
+    "empty": "Esta questão ainda não tem respostas.",
+    "total_one": "{{count}} resposta",
+    "total_other": "{{count}} respostas",
+    "accuracy": "{{percent}}% de acerto",
+    "alternative": "Alternativa {{letter}}: {{percent}}% das respostas ({{count}})",
+    "correct": "Certa",
+    "yours": "Sua resposta"
+  },
+  "history": {
+    "empty": "Você ainda não respondeu esta questão.",
+    "summary_one": "{{count}} resposta, {{correct}} certa",
+    "summary_other": "{{count}} respostas, {{correct}} certas",
+    "item": "Em {{date}} respondeu {{letter}}",
+    "correct": "Certo",
+    "wrong": "Errado",
+    "origin": {
+      "questions": "",
+      "notebook": "no caderno",
+      "mock_exam": "no simulado"
+    }
+  },
+  "comments": {
+    "empty": "Ninguém comentou esta questão ainda. Seja o primeiro!",
+    "field": "Seu comentário",
+    "placeholder": "Compartilhe como você resolveu, um macete ou uma dúvida.",
+    "counter": "{{count}} de {{max}}",
+    "send": "Comentar",
+    "sent": "Comentário publicado.",
+    "mine": "Você",
+    "like": "Curtir o comentário de {{name}}",
+    "unlike": "Descurtir o comentário de {{name}}",
+    "likes_one": "{{count}} curtida",
+    "likes_other": "{{count}} curtidas",
+    "report": "Denunciar",
+    "reported": "Denunciado por você",
+    "report-title": "Denunciar este comentário?",
+    "report-description": "A equipe de moderação vai analisar o comentário. Ele continua na lista até a análise.",
+    "report-confirm": "Denunciar",
+    "report-cancel": "Cancelar",
+    "report-done": "Denúncia enviada para a moderação."
+  },
+  "report": {
+    "open": "Reportar problema",
+    "title": "Reportar um problema na questão #{{code}}",
+    "description": "A equipe confere a questão e responde aqui.",
+    "type": "Qual é o problema?",
+    "types": {
+      "wrong_answer": "O gabarito está errado",
+      "multiple_or_no_correct": "Mais de uma alternativa está correta, ou nenhuma",
+      "statement_error": "Erro no enunciado ou nas alternativas",
+      "outdated": "A questão está desatualizada (a lei mudou)",
+      "other": "Outro problema"
+    },
+    "text": "Explique, se quiser",
+    "text-required": "Explique o problema",
+    "text-placeholder": "Por exemplo, qual alternativa você acha certa e por quê.",
+    "text-missing": "Explique o problema para enviar.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "sent": "Problema reportado. Obrigado por avisar!",
+    "notice": "Você reportou esta questão em {{date}}: {{type}}",
+    "status-open": "Em análise",
+    "status-resolved": "Resolvida",
+    "changed": "Alterada desde a sua denúncia",
+    "team-reply": "Resposta da equipe"
+  },
+  "shortcuts": {
+    "title": "Atalhos",
+    "select": "marca",
+    "cut": "corta",
+    "enter": "responde ou passa para a próxima",
+    "arrows": "anterior e próxima"
+  },
+  "empty": {
+    "course": "Este curso ainda não tem questões.",
+    "filters": "Nenhuma questão corresponde aos filtros.",
+    "clear": "Limpar filtros"
+  },
+  "error": {
+    "title": "Não foi possível carregar as questões.",
+    "panel": "Não foi possível carregar esta parte.",
+    "retry": "Tentar de novo"
+  }
+}

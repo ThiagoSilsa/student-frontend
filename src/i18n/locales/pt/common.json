@@ -41,7 +41,13 @@
     "insufficientPermissions": "Você não tem permissões suficientes para realizar esta ação.",
     "course-not-found": "Curso não encontrado.",
     "course-required": "Escolha ao menos um curso.",
-    "course-not-enrolled": "Este curso não está entre os seus cursos."
+    "course-not-enrolled": "Este curso não está entre os seus cursos.",
+    "question-not-found": "Questão não encontrada.",
+    "choice-not-found": "Essa alternativa não existe nesta questão.",
+    "comment-not-found": "Comentário não encontrado.",
+    "own-comment": "Não dá para curtir nem denunciar o próprio comentário.",
+    "comment-already-reported": "Você já denunciou este comentário.",
+    "report-already-open": "Você já tem uma denúncia em análise nesta questão."
   },
   "no-access": {
     "title": "Sem Acesso",

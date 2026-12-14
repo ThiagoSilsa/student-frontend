@@ -1,0 +1,279 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import { clearAuthSession, setAuthSession } from '#/shared/lib/auth-storage'
+import {
+  demoUserFromAccount,
+  findDemoAccountByEmail,
+  resetMockRoutes,
+  resolveMockResponse,
+} from '#/shared/mocks'
+import {
+  buildDemoWorld,
+  getDemoWorld,
+  parseStudyCatalog,
+  readRawSeed,
+  restoreDemoStudentState,
+  setDemoWorld,
+} from '#/shared/mocks/demo-world'
+import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
+import type { StudyCatalog } from '#/shared/types/study-catalog.types'
+
+import {
+  answerQuestionResultSchema,
+  commentLikeResultSchema,
+  myQuestionReportSchema,
+  questionCommentListSchema,
+  questionCommentViewSchema,
+  questionFilterOptionsSchema,
+  questionHistorySchema,
+  questionListSchema,
+} from '../schemas/questions.schema'
+import { questionStatisticsSchema } from '#/shared/schemas/community.schema'
+import { registerQuestionsMockRoutes } from './questions-mock.routes'
+
+let catalog: StudyCatalog
+let angra: string
+
+beforeAll(async () => {
+  catalog = parseStudyCatalog(await readRawSeed())
+  angra = catalog.courses[0].id
+})
+
+beforeEach(() => {
+  stubMemoryStorage('localStorage')
+  restoreDemoStudentState()
+  setDemoWorld(buildDemoWorld(catalog, new Date()))
+  const account = findDemoAccountByEmail('aluno@demo.techlithy.com')
+  if (!account) throw new Error('conta demo do aluno ausente')
+  setAuthSession({ accessToken: 'token-demo', user: demoUserFromAccount(account) })
+  resetMockRoutes()
+  registerQuestionsMockRoutes()
+})
+
+afterEach(() => {
+  restoreDemoStudentState()
+  setDemoWorld(null)
+  clearAuthSession()
+  resetMockRoutes()
+})
+
+async function call(endpoint: string, method = 'GET', body?: unknown) {
+  const response = resolveMockResponse({ endpoint, method, body })
+  return { status: response.status, body: (await response.json()) as Record<string, unknown> }
+}
+
+/** A primeira questão do curso, pela lista. */
+async function firstQuestionId(): Promise<string> {
+  const { body } = await call(`/questions?courseId=${angra}&limit=1`)
+  return questionListSchema.parse(body).data[0].id
+}
+
+/** Um comentário da turma, de outro aluno. */
+function crowdCommentId(): string {
+  return getDemoWorld().comments[0].id
+}
+
+describe('GET /questions', () => {
+  it('devolve a página do curso sem o gabarito, dentro do contrato', async () => {
+    const { status, body } = await call(`/questions?courseId=${angra}&limit=5&offset=0`)
+    const list = questionListSchema.parse(body)
+
+    expect(status).toBe(200)
+    expect(list.data).toHaveLength(5)
+    expect(list.count).toBeGreaterThan(5)
+    expect(list.data[0]).not.toHaveProperty('correctIndex')
+  })
+
+  it('a situação vale no instante do filtro: responder depois não muda a lista (§3.3)', async () => {
+    const statusAt = new Date().toISOString()
+    const endpoint = `/questions?courseId=${angra}&status=unanswered&statusAt=${statusAt}&limit=3`
+    const before = questionListSchema.parse((await call(endpoint)).body)
+
+    await call(`/questions/${before.data[0].id}/answers`, 'POST', {
+      choiceIndex: 0,
+      origin: 'questions',
+    })
+    const after = questionListSchema.parse((await call(endpoint)).body)
+    const now = questionListSchema.parse(
+      (await call(`/questions?courseId=${angra}&status=unanswered&limit=3`)).body,
+    )
+
+    expect(after.data.map((question) => question.id)).toEqual(
+      before.data.map((question) => question.id),
+    )
+    expect(now.data.map((question) => question.id)).not.toContain(before.data[0].id)
+  })
+
+  it('recusa curso ausente, desconhecido e fora dos cursos do aluno', async () => {
+    const free = catalog.courses.find((course) => course.kind === 'free')
+
+    expect((await call('/questions')).status).toBe(400)
+    expect((await call('/questions?courseId=00000000-0000-4000-8000-000000000000')).status).toBe(
+      404,
+    )
+    expect((await call(`/questions?courseId=${free?.id}`)).status).toBe(422)
+  })
+
+  it('mostra a denúncia antiga resolvida com o selo de questão alterada (§9.3)', async () => {
+    const resolved = getDemoWorld().questionReports.find((report) => report.status === 'resolved')
+    const question = getDemoWorld().catalog.questions.find((q) => q.id === resolved?.questionId)
+    const courseId = question?.courseIds.find((id) =>
+      catalog.courses.slice(0, 2).some((c) => c.id === id),
+    )
+    const list = questionListSchema.parse(
+      (await call(`/questions?courseId=${courseId}&topicId=${question?.topicId}&limit=100`)).body,
+    )
+
+    expect(list.data.find((item) => item.id === question?.id)?.myReport).toMatchObject({
+      status: 'resolved',
+      changedSince: true,
+    })
+  })
+})
+
+describe('GET /questions/filters', () => {
+  it('devolve as opções do curso', async () => {
+    const { status, body } = await call(`/questions/filters?courseId=${angra}`)
+
+    expect(status).toBe(200)
+    expect(questionFilterOptionsSchema.parse(body).courseId).toBe(angra)
+  })
+
+  it('recusa sem curso', async () => {
+    expect((await call('/questions/filters')).status).toBe(400)
+  })
+})
+
+describe('POST /questions/:id/answers', () => {
+  it('grava a resposta e devolve a correção; o histórico e a estatística a mostram (§4.5, §7 e §8)', async () => {
+    const id = await firstQuestionId()
+    const statsBefore = questionStatisticsSchema.parse((await call(`/questions/${id}/stats`)).body)
+
+    const { status, body } = await call(`/questions/${id}/answers`, 'POST', {
+      choiceIndex: 1,
+      origin: 'questions',
+    })
+    const result = answerQuestionResultSchema.parse(body)
+    const history = questionHistorySchema.parse((await call(`/questions/${id}/history`)).body)
+    const stats = questionStatisticsSchema.parse((await call(`/questions/${id}/stats`)).body)
+
+    expect(status).toBe(201)
+    expect(result.answer.correct).toBe(result.correction.correctIndex === 1)
+    expect(history.answers[0]).toEqual(result.answer)
+    expect(stats.totalAnswers).toBe(statsBefore.totalAnswers + 1)
+  })
+
+  it('recusa corpo inválido, questão desconhecida e alternativa que não existe', async () => {
+    const id = await firstQuestionId()
+
+    expect((await call(`/questions/${id}/answers`, 'POST', { choiceIndex: -1 })).status).toBe(400)
+    expect(
+      (
+        await call('/questions/00000000-0000-4000-8000-000000000000/answers', 'POST', {
+          choiceIndex: 0,
+          origin: 'questions',
+        })
+      ).status,
+    ).toBe(404)
+    expect(
+      (await call(`/questions/${id}/answers`, 'POST', { choiceIndex: 7, origin: 'questions' })).body
+        .code,
+    ).toBe('ALTERNATIVA_INEXISTENTE')
+  })
+})
+
+describe('comentários', () => {
+  it('comenta e o comentário aparece no topo, marcado como do aluno (§6.1 e §6.2)', async () => {
+    const id = await firstQuestionId()
+
+    const created = await call(`/questions/${id}/comments`, 'POST', { text: '  Ótima questão.  ' })
+    const list = questionCommentListSchema.parse((await call(`/questions/${id}/comments`)).body)
+
+    expect(created.status).toBe(201)
+    expect(questionCommentViewSchema.parse(created.body)).toMatchObject({
+      text: 'Ótima questão.',
+      mine: true,
+    })
+    expect(list.data[0].id).toBe(created.body.id)
+  })
+
+  it('recusa comentário vazio ou longo demais', async () => {
+    const id = await firstQuestionId()
+
+    expect((await call(`/questions/${id}/comments`, 'POST', { text: '   ' })).status).toBe(400)
+    expect(
+      (await call(`/questions/${id}/comments`, 'POST', { text: 'a'.repeat(1001) })).status,
+    ).toBe(400)
+  })
+
+  it('curte e descurte o comentário de outro aluno (§6.3)', async () => {
+    const commentId = crowdCommentId()
+
+    const liked = commentLikeResultSchema.parse(
+      (await call(`/comments/${commentId}/like`, 'POST')).body,
+    )
+    const unliked = commentLikeResultSchema.parse(
+      (await call(`/comments/${commentId}/like`, 'POST')).body,
+    )
+
+    expect(liked.liked).toBe(true)
+    expect(unliked).toMatchObject({ liked: false, likes: liked.likes - 1 })
+  })
+
+  it('não curte nem denuncia o próprio comentário', async () => {
+    const id = await firstQuestionId()
+    const created = await call(`/questions/${id}/comments`, 'POST', { text: 'Meu.' })
+
+    expect((await call(`/comments/${String(created.body.id)}/like`, 'POST')).body.code).toBe(
+      'COMENTARIO_PROPRIO',
+    )
+    expect((await call(`/comments/${String(created.body.id)}/report`, 'POST')).status).toBe(422)
+  })
+
+  it('denuncia uma vez só (§6.4)', async () => {
+    const commentId = crowdCommentId()
+
+    const first = await call(`/comments/${commentId}/report`, 'POST')
+    const second = await call(`/comments/${commentId}/report`, 'POST')
+
+    expect(questionCommentViewSchema.parse(first.body).reportedByMe).toBe(true)
+    expect(second.status).toBe(409)
+    expect(
+      (await call('/comments/00000000-0000-4000-8000-000000000000/report', 'POST')).status,
+    ).toBe(404)
+  })
+})
+
+describe('POST /questions/:id/reports', () => {
+  it('abre uma denúncia por vez e pede explicação em "outro" (§9.1 e §9.2)', async () => {
+    const id = await firstQuestionId()
+
+    const missingText = await call(`/questions/${id}/reports`, 'POST', { type: 'other', text: ' ' })
+    const created = await call(`/questions/${id}/reports`, 'POST', {
+      type: 'wrong_answer',
+      text: '',
+    })
+    const again = await call(`/questions/${id}/reports`, 'POST', { type: 'outdated', text: '' })
+    const list = questionListSchema.parse((await call(`/questions?courseId=${angra}&limit=1`)).body)
+
+    expect(missingText.status).toBe(400)
+    expect(created.status).toBe(201)
+    expect(myQuestionReportSchema.parse(created.body)).toMatchObject({
+      status: 'open',
+      changedSince: false,
+    })
+    expect(again.body.code).toBe('DENUNCIA_JA_ABERTA')
+    expect(list.data[0].myReport?.id).toBe(created.body.id)
+  })
+
+  it('recusa questão desconhecida', async () => {
+    expect(
+      (
+        await call('/questions/00000000-0000-4000-8000-000000000000/reports', 'POST', {
+          type: 'outdated',
+          text: '',
+        })
+      ).status,
+    ).toBe(404)
+  })
+})

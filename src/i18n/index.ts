@@ -17,6 +17,8 @@ import coursesPt from '#/features/courses/i18n/pt.json'
 import coursesEn from '#/features/courses/i18n/en.json'
 import homePt from '#/features/home/i18n/pt.json'
 import homeEn from '#/features/home/i18n/en.json'
+import questionsPt from '#/features/questions/i18n/pt.json'
+import questionsEn from '#/features/questions/i18n/en.json'
 import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
 import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
@@ -31,6 +33,8 @@ import periodFilterPt from '#/shared/components/period-filter/i18n/pt.json'
 import periodFilterEn from '#/shared/components/period-filter/i18n/en.json'
 import filtersPanelPt from '#/shared/components/filters-panel/i18n/pt.json'
 import filtersPanelEn from '#/shared/components/filters-panel/i18n/en.json'
+import richTextPt from '#/shared/components/rich-text/i18n/pt.json'
+import richTextEn from '#/shared/components/rich-text/i18n/en.json'
 
 // Comum
 import commonPt from './locales/pt/common.json'
@@ -47,12 +51,14 @@ i18n
         login: loginPt,
         courses: coursesPt,
         home: homePt,
+        questions: questionsPt,
         pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
         languageSelector: languageSelectorPt,
         periodFilter: periodFilterPt,
         filtersPanel: filtersPanelPt,
+        richText: richTextPt,
       },
 
       en: {
@@ -61,12 +67,14 @@ i18n
         login: loginEn,
         courses: coursesEn,
         home: homeEn,
+        questions: questionsEn,
         pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
         languageSelector: languageSelectorEn,
         periodFilter: periodFilterEn,
         filtersPanel: filtersPanelEn,
+        richText: richTextEn,
       },
     },
 
@@ -87,12 +95,14 @@ i18n
       'login',
       'courses',
       'home',
+      'questions',
       'pomodoro',
       'notFound',
       'demoSession',
       'languageSelector',
       'periodFilter',
       'filtersPanel',
+      'richText',
     ],
 
     defaultNS: 'common',

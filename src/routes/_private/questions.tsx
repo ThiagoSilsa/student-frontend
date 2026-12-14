@@ -1,18 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-// Components
-import { UnderConstructionPage } from '#/shared/components'
+// Pages
+import { QuestionsPage } from '#/features/questions/routes'
 
-/** Os filtros que outras telas já mandam para Questões pelo endereço. */
-type QuestionsSearch = {
-  /** O assunto, vindo de "Continuar de onde parou" no Início (regras do Início, §4). */
-  topicId?: string
-}
+// Schemas
+import { questionsSearchSchema } from '#/features/questions/schemas/questions-search.schema'
 
-/** Página em construção: a fase que a constrói troca o componente e amplia os filtros. */
+/**
+ * Questões (regras de Questões): os filtros e a posição ficam no endereço
+ * (§3.4). O `topicId` também chega do "Continuar de onde parou" do Início.
+ */
 export const Route = createFileRoute('/_private/questions')({
-  validateSearch: (search: Record<string, unknown>): QuestionsSearch => ({
-    topicId: typeof search.topicId === 'string' ? search.topicId : undefined,
-  }),
-  component: () => <UnderConstructionPage page="questions" />,
+  validateSearch: questionsSearchSchema,
+  component: QuestionsPage,
 })
