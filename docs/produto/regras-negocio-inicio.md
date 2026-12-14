@@ -26,6 +26,14 @@ Questões respondidas hoje, de 0h a 23h59 no horário de Brasília, sobre a meta
 
 Dias seguidos, até hoje, com ao menos uma questão respondida. Se o aluno ainda não respondeu hoje, a sequência conta até ontem e o card avisa que falta responder hoje para mantê-la. Um dia sem resposta zera a sequência. A sequência é global.
 
+### 3.3. Os últimos 7 dias
+
+O card da meta mostra os últimos 7 dias, de 6 dias atrás até hoje, com o dia da semana de cada um. Dia com ao menos uma questão respondida (o mesmo critério da sequência, §3.2) tem fogo. Dia sem resposta fica sem fogo. Hoje sem resposta ainda aparece como dia em aberto, e não como dia perdido.
+
+O fogo cresce com a sequência: o tamanho dele é o número de dias seguidos até aquele dia, de 1 a 7. Do sétimo dia seguido em diante, o fogo para de crescer e fica igual. Ex.: com 10 dias seguidos até hoje, os 7 dias aparecem com o fogo no tamanho máximo. Com resposta só ontem e hoje, ontem tem o fogo do 1º dia e hoje o do 2º.
+
+Cada dia diz, para quem usa leitor de tela, a data e quantos dias seguidos tinha, ou que não houve resposta.
+
 ## 4. Continuar de onde parou
 
 Mostra a última questão que o aluno respondeu em Questões ou num caderno, entre as questões do curso ativo: a disciplina, o assunto e quando foi ("hoje às 20:15", "ontem às 19:40", "há 3 dias"). O botão abre Questões filtrada por esse assunto. Respostas de simulado não contam, porque o simulado não se retoma por assunto. Sem resposta no curso, o card convida a começar pelas questões do curso.
