@@ -23,6 +23,8 @@ import notebooksPt from '#/features/notebooks/i18n/pt.json'
 import notebooksEn from '#/features/notebooks/i18n/en.json'
 import mockExamsPt from '#/features/mock-exams/i18n/pt.json'
 import mockExamsEn from '#/features/mock-exams/i18n/en.json'
+import learnPt from '#/features/learn/i18n/pt.json'
+import learnEn from '#/features/learn/i18n/en.json'
 import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
 import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
@@ -60,6 +62,7 @@ i18n
         questions: questionsPt,
         notebooks: notebooksPt,
         mockExams: mockExamsPt,
+        learn: learnPt,
         pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
@@ -79,6 +82,7 @@ i18n
         questions: questionsEn,
         notebooks: notebooksEn,
         mockExams: mockExamsEn,
+        learn: learnEn,
         pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
@@ -110,6 +114,7 @@ i18n
       'questions',
       'notebooks',
       'mockExams',
+      'learn',
       'pomodoro',
       'notFound',
       'demoSession',

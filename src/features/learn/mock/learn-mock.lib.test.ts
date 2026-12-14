@@ -1,0 +1,147 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { parseStudyCatalog, readRawSeed } from '#/shared/mocks/demo-world'
+import type { StudyCatalog, Summary } from '#/shared/types/study-catalog.types'
+
+import {
+  learnIndexSchema,
+  learnSearchResultSchema,
+  learnTopicViewSchema,
+} from '../schemas/learn.schema'
+import {
+  LEARN_SEARCH_MAX_POINTS,
+  buildLearnIndex,
+  buildTopicView,
+  countSummaryPoints,
+  courseMaterial,
+  latestSummaryReviews,
+  searchSummaries,
+  summaryPractice,
+} from './learn-mock.lib'
+
+let catalog: StudyCatalog
+let angra: string
+let freeCourse: string
+let first: Summary
+
+beforeAll(async () => {
+  catalog = parseStudyCatalog(await readRawSeed())
+  angra = catalog.courses.find((course) => course.kind === 'contest')?.id ?? ''
+  freeCourse = catalog.courses.find((course) => course.kind === 'free')?.id ?? ''
+  first = courseMaterial(catalog, angra).summaries[0]
+})
+
+const at = (minutes: number) => new Date(Date.UTC(2026, 11, 10, 12, minutes)).toISOString()
+
+describe('latestSummaryReviews (regras de Aprendizado, §5.2)', () => {
+  it('vale o último registro de cada resumo, em qualquer ordem', () => {
+    const latest = latestSummaryReviews([
+      { summaryId: 'a', reviewedAt: at(2), reviewed: false },
+      { summaryId: 'a', reviewedAt: at(1), reviewed: true },
+      { summaryId: 'b', reviewedAt: at(1), reviewed: true },
+    ])
+    expect(latest.get('a')).toEqual({ reviewed: false, reviewedAt: at(2) })
+    expect(latest.get('b')).toEqual({ reviewed: true, reviewedAt: at(1) })
+    expect(latestSummaryReviews([]).size).toBe(0)
+  })
+})
+
+describe('buildLearnIndex (§2.2)', () => {
+  it('lista os assuntos do curso por disciplina, com os revisados', () => {
+    const index = buildLearnIndex(catalog, angra, [
+      { summaryId: first.id, reviewedAt: at(1), reviewed: true },
+    ])
+    expect(learnIndexSchema.parse(index)).toEqual(index)
+    const topics = index.disciplines.flatMap((discipline) => discipline.topics)
+    expect(topics.reduce((sum, topic) => sum + topic.summaryCount, 0)).toBe(29)
+    expect(topics.reduce((sum, topic) => sum + topic.reviewedCount, 0)).toBe(1)
+    expect(topics.some((topic) => topic.hasMindMap)).toBe(true)
+  })
+
+  it('o curso livre só mostra o material dele', () => {
+    const index = buildLearnIndex(catalog, freeCourse, [])
+    const topics = index.disciplines.flatMap((discipline) => discipline.topics)
+    expect(topics.reduce((sum, topic) => sum + topic.summaryCount, 0)).toBe(6)
+  })
+})
+
+describe('buildTopicView (§3, §4 e §6)', () => {
+  it('traz os resumos inteiros, o revisado, o treino e o mapa com os resumos dos ramos', () => {
+    const view = buildTopicView(catalog, angra, first.topicId, [
+      { summaryId: first.id, reviewedAt: at(1), reviewed: true },
+    ])
+    expect(view).not.toBeNull()
+    expect(learnTopicViewSchema.parse(view)).toEqual(view)
+    expect(view?.summaries[0]).toMatchObject({
+      id: first.id,
+      review: { reviewedAt: at(1) },
+      pointCount: countSummaryPoints(first),
+    })
+    expect(view?.mindMap?.branches.some((branch) => branch.summaryId === first.id)).toBe(true)
+  })
+
+  it('desmarcado não está revisado', () => {
+    const view = buildTopicView(catalog, angra, first.topicId, [
+      { summaryId: first.id, reviewedAt: at(1), reviewed: true },
+      { summaryId: first.id, reviewedAt: at(2), reviewed: false },
+    ])
+    expect(view?.summaries[0].review).toBeNull()
+  })
+
+  it('assunto sem material no curso dá nulo', () => {
+    const outside = catalog.topics.find(
+      (topic) =>
+        topic.parentId === null &&
+        !catalog.summaries.some((s) => s.topicId === topic.id && s.courseIds.includes(freeCourse)),
+    )
+    expect(buildTopicView(catalog, freeCourse, outside?.id ?? '', [])).toBeNull()
+    expect(buildTopicView(catalog, angra, 'nada', [])).toBeNull()
+  })
+})
+
+describe('summaryPractice (§4)', () => {
+  it('usa o subassunto quando ele tem questões no curso; senão, o assunto', () => {
+    const practice = summaryPractice(catalog, angra, first)
+    expect(practice.topicId).toBe(first.topicId)
+    if (practice.subtopicId) {
+      expect(practice.subtopicId).toBe(first.subtopicId)
+    }
+    expect(practice.questionCount).toBeGreaterThan(0)
+
+    const withoutSubtopic = summaryPractice(catalog, angra, { ...first, subtopicId: null })
+    const inTopic = catalog.questions.filter(
+      (q) => q.topicId === first.topicId && q.courseIds.includes(angra),
+    )
+    expect(withoutSubtopic).toEqual({
+      topicId: first.topicId,
+      subtopicId: null,
+      questionCount: inTopic.length,
+    })
+  })
+})
+
+describe('searchSummaries (§7)', () => {
+  it('acha sem acento nem caixa, e ignora o negrito', () => {
+    const result = searchSummaries(catalog, angra, 'COMPREENSAO')
+    expect(learnSearchResultSchema.parse(result)).toEqual(result)
+    expect(result.total).toBeGreaterThan(0)
+    expect(result.groups[0].points.length).toBeGreaterThan(0)
+  })
+
+  it('para no limite de pontos e diz que há mais', () => {
+    const result = searchSummaries(catalog, angra, 'de')
+    const shown = result.groups.reduce((sum, group) => sum + group.points.length, 0)
+    expect(result.total).toBeGreaterThan(LEARN_SEARCH_MAX_POINTS)
+    expect(shown).toBe(LEARN_SEARCH_MAX_POINTS)
+    expect(result.truncated).toBe(true)
+  })
+
+  it('sem resultado, nenhum grupo', () => {
+    expect(searchSummaries(catalog, angra, 'xyzxyz')).toEqual({
+      query: 'xyzxyz',
+      total: 0,
+      truncated: false,
+      groups: [],
+    })
+  })
+})

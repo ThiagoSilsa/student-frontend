@@ -1,0 +1,137 @@
+// React
+import { useEffect, useState } from 'react'
+
+// i18n
+import { useTranslation } from 'react-i18next'
+
+// Providers
+import { useStudentCourse } from '#/app/providers/student-course-provider'
+
+// Hooks
+import { useLearnIndex, useLearnSearch, useLearnTopic } from '../hooks/use-learn'
+import { useLearnSearchParams } from '../hooks/use-learn-search-params'
+
+// Components
+import { Header } from '#/shared/components/header'
+import { PageLayout } from '#/shared/components/page-layout'
+import { LearnSearchBox } from '../components/learn-search-box'
+import { LearnSearchResults } from '../components/learn-search-results'
+import {
+  LearnEmptyCourse,
+  LearnError,
+  LearnSkeleton,
+  LearnTopicSkeleton,
+} from '../components/learn-state'
+import { LearnTopicNav } from '../components/learn-topic-nav'
+import { TopicPanel } from '../components/topic-panel'
+
+// Constants
+import { LEARN_SEARCH_DEBOUNCE_MS, LEARN_SEARCH_MIN_LENGTH } from '../constants/learn.constants'
+
+// Types
+import type { LearnView } from '../types/learn.types'
+
+/**
+ * O Aprendizado do curso ativo (regras de Aprendizado): o índice de assuntos,
+ * o assunto aberto com os resumos ou o mapa e a busca. O assunto, o modo, o
+ * resumo a abrir e a busca ficam no endereço (§2.3, §6.1 e §7.3).
+ */
+export function LearnPage() {
+  const { t } = useTranslation('learn')
+  const { activeCourse } = useStudentCourse()
+  const courseId = activeCourse?.id ?? null
+  const { search, update } = useLearnSearchParams()
+
+  const index = useLearnIndex(courseId)
+  const topics = index.data?.disciplines.flatMap((discipline) => discipline.topics) ?? []
+  // §2.3: sem assunto, ou com um que não é do curso, abre o primeiro.
+  const topicId = topics.some((topic) => topic.id === search.topicId)
+    ? (search.topicId ?? null)
+    : (topics[0]?.id ?? null)
+  const topic = useLearnTopic(courseId, index.data ? topicId : null)
+
+  // §7: o campo responde na hora; o endereço e a busca, depois da pausa.
+  const [text, setText] = useState(search.q ?? '')
+  useEffect(() => {
+    const next = text.trim() === '' ? undefined : text
+    if (next === search.q) return
+    const timer = window.setTimeout(() => update({ ...search, q: next }), LEARN_SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [text, search, update])
+  const query = (search.q ?? '').trim()
+  const searching = query.length >= LEARN_SEARCH_MIN_LENGTH
+  const results = useLearnSearch(courseId, query)
+
+  const selectTopic = (nextTopicId: string) => {
+    setText('')
+    update({ topicId: nextTopicId })
+  }
+  const changeView = (view: LearnView, summaryId?: string) =>
+    update({ topicId: topicId ?? undefined, view: view === 'map' ? 'map' : undefined, summaryId })
+  const openSummary = (nextTopicId: string, summaryId: string) => {
+    setText('')
+    update({ topicId: nextTopicId, summaryId })
+  }
+
+  const content = searching ? (
+    results.isError ? (
+      <LearnError onRetry={() => void results.refetch()} />
+    ) : results.data ? (
+      <LearnSearchResults result={results.data} onOpenSummary={openSummary} />
+    ) : (
+      <LearnTopicSkeleton />
+    )
+  ) : topic.isError ? (
+    <LearnError onRetry={() => void topic.refetch()} />
+  ) : topic.data ? (
+    <TopicPanel
+      topic={topic.data}
+      view={search.view === 'map' ? 'map' : 'summaries'}
+      focusSummaryId={search.summaryId ?? null}
+      onViewChange={changeView}
+    />
+  ) : (
+    <LearnTopicSkeleton />
+  )
+
+  return (
+    <PageLayout>
+      <Header title={t('title')} subtitle={activeCourse ? activeCourse.name : undefined} />
+      {index.isError ? (
+        <LearnError onRetry={() => void index.refetch()} />
+      ) : !index.data ? (
+        <LearnSkeleton />
+      ) : topics.length === 0 ? (
+        <LearnEmptyCourse />
+      ) : (
+        <div className="flex flex-col gap-5">
+          <LearnSearchBox value={text} onChange={setText} />
+          <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+            <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+              <details className="group lg:hidden">
+                <summary className="bg-card cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium">
+                  {t('nav.toggle')}
+                </summary>
+                <div className="mt-3">
+                  <LearnTopicNav
+                    disciplines={index.data.disciplines}
+                    activeTopicId={searching ? null : topicId}
+                    onSelect={selectTopic}
+                  />
+                </div>
+              </details>
+              <div className="hidden lg:block">
+                <LearnTopicNav
+                  disciplines={index.data.disciplines}
+                  activeTopicId={searching ? null : topicId}
+                  onSelect={selectTopic}
+                />
+              </div>
+            </aside>
+            {content}
+          </div>
+        </div>
+      )}
+    </PageLayout>
+  )
+}

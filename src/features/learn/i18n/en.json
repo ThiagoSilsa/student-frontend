@@ -1,0 +1,67 @@
+{
+  "title": "Learn",
+  "search": {
+    "label": "Search the summaries",
+    "placeholder": "Search the summaries (e.g. 30 days, Internal Affairs, leave)",
+    "clear": "Clear the search",
+    "found_one": "{{count}} point found for “{{query}}”",
+    "found_other": "{{count}} points found for “{{query}}”",
+    "none": "Nothing found for “{{query}}”",
+    "none-hint": "Try another word, a number (e.g. 120 days) or the name of a position.",
+    "truncated": "Showing the first {{shown}} of {{total}} points. Narrow the search to see the rest.",
+    "open-summary": "Open the summary",
+    "group-count_one": "{{count}} point",
+    "group-count_other": "{{count}} points"
+  },
+  "nav": {
+    "label": "Course topics",
+    "toggle": "Topics",
+    "summaries_one": "{{count}} summary",
+    "summaries_other": "{{count}} summaries",
+    "reviewed": "{{reviewed}} of {{total}} reviewed",
+    "map-only": "Mind map only"
+  },
+  "topic": {
+    "open-map": "See the mind map",
+    "back-to-summaries": "Back to the summaries",
+    "open-all": "Open all",
+    "close-all": "Close all",
+    "open-examples": "Open all examples",
+    "close-examples": "Close all examples",
+    "examples-note": "The “In practice” boxes are made-up examples to help you understand; what the exam asks is the text of the law."
+  },
+  "summary": {
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "reviewed-badge": "Reviewed",
+    "pitfalls": "Exam pitfalls",
+    "mnemonic": "To remember:",
+    "train": "Practice this topic ({{count}})",
+    "train-none": "No questions on this topic in the course yet",
+    "mark-reviewed": "Mark as reviewed",
+    "reviewed-on": "Reviewed on {{date}}",
+    "reviewed-on-label": "Reviewed on {{date}}. Click to undo.",
+    "column-article": "Law"
+  },
+  "point": {
+    "show-excerpt": "See the text of the law: {{article}}",
+    "hide-excerpt": "Close the text of the law: {{article}}",
+    "doctrine": "Doctrine",
+    "doctrine-title": "Scholarly position, no text of law",
+    "doctrine-note": "This point comes from legal scholarship, with no text of law.",
+    "example": "In practice",
+    "pitfall": "Pitfall"
+  },
+  "map": {
+    "hint": "Each branch is a summary of the topic. Tap the article to see the text of the law.",
+    "open-summary": "Open the summary “{{title}}”"
+  },
+  "empty": {
+    "title": "This course has no Learn material yet.",
+    "home": "Go to Home"
+  },
+  "error": {
+    "title": "Could not load Learn.",
+    "retry": "Try again"
+  }
+}
