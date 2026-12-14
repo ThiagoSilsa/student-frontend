@@ -33,6 +33,8 @@ import performancePt from '#/features/performance/i18n/pt.json'
 import performanceEn from '#/features/performance/i18n/en.json'
 import rankingPt from '#/features/ranking/i18n/pt.json'
 import rankingEn from '#/features/ranking/i18n/en.json'
+import accountPt from '#/features/account/i18n/pt.json'
+import accountEn from '#/features/account/i18n/en.json'
 import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
 import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
@@ -75,6 +77,7 @@ i18n
         quiz: quizPt,
         performance: performancePt,
         ranking: rankingPt,
+        account: accountPt,
         pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
@@ -99,6 +102,7 @@ i18n
         quiz: quizEn,
         performance: performanceEn,
         ranking: rankingEn,
+        account: accountEn,
         pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
@@ -135,6 +139,7 @@ i18n
       'quiz',
       'performance',
       'ranking',
+      'account',
       'pomodoro',
       'notFound',
       'demoSession',
