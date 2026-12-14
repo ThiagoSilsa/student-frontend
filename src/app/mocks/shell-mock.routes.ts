@@ -4,6 +4,7 @@ import {
   guardMockContract,
   jsonResponse,
   mockRoute,
+  paginateRows,
   readMockBody,
   registerMockRoutes,
 } from '#/shared/mocks'
@@ -19,6 +20,8 @@ import {
   updateMyCoursesSchema,
 } from '#/shared/schemas/student-profile.schema'
 import type { Course } from '#/shared/types/study-catalog.types'
+
+import { searchCourses } from './course-search.lib'
 import type { CourseList, Me, StudentCourse } from '#/shared/types/student-profile.types'
 
 /*
@@ -69,7 +72,12 @@ export function registerShellMockRoutes(): void {
       guardMockContract(() => jsonResponse(buildMe(readDemoStudent()))),
     ),
 
-    mockRoute('GET', '/courses', () => jsonResponse(listOf(getDemoWorld().catalog.courses))),
+    // §5.9: a busca do catálogo, paginada por `limit` e `offset` (10 por padrão).
+    mockRoute('GET', '/courses', ({ query }) => {
+      const found = searchCourses(getDemoWorld().catalog.courses, query.get('search') ?? '')
+      const page = paginateRows(found, query)
+      return jsonResponse({ ...page, data: page.data.map(withCounts) })
+    }),
 
     mockRoute('GET', '/me/courses', () => {
       const { courses } = getDemoWorld().catalog

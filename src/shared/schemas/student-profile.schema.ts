@@ -40,7 +40,11 @@ export const studentCourseSchema = courseSchema.extend({
   contentCounts: courseContentCountsSchema,
 })
 
-/** Lista de cursos, no envelope de listas da API. */
+/**
+ * Lista de cursos, no envelope de listas da API. Na busca do catálogo
+ * (`GET /courses?search=`), `count` é o total encontrado, que pode passar do
+ * que `data` traz (regras de cursos e recorte, §5.9).
+ */
 export const courseListSchema = z.object({
   data: z.array(studentCourseSchema),
   count: z.int().nonnegative(),

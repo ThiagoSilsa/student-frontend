@@ -86,6 +86,20 @@ describe('GET /courses e GET /me/courses', () => {
     ])
   })
 
+  it('busca no catálogo pelo nome, sem acento (regras, §5.9)', async () => {
+    const found = await call('GET', '/courses?search=sao%20goncalo')
+
+    expect(found.body.count).toBe(1)
+    expect((found.body.data as { id: string }[]).map((course) => course.id)).toEqual([saoGoncalo])
+  })
+
+  it('pagina o catálogo por limit e offset, com o total', async () => {
+    const second = await call('GET', '/courses?limit=2&offset=2')
+
+    expect(second.body.count).toBe(3)
+    expect((second.body.data as { id: string }[]).map((course) => course.id)).toEqual([free])
+  })
+
   it('traz o tamanho do conteúdo de cada curso, dentro do contrato', async () => {
     const all = await call('GET', '/courses')
     const parsed = courseListSchema.parse(all.body)
