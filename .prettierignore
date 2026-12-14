@@ -10,3 +10,6 @@ coverage
 .vite
 public
 .github
+# Amostra gerada por scripts/mock-seed (ADR 0002): o gerador decide o formato.
+src/shared/mocks/seed
+
