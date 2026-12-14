@@ -7,6 +7,7 @@ import { useAuth } from '#/app/providers/auth-provider'
 // Components
 import { AppSidebar } from './sidebar'
 import { MobileNavbar } from './mobile-navbar'
+import { StudyToolsFloating } from '#/widgets/study-tools/components/study-tools-floating'
 import { DemoSessionBanner, ScrollRestorationSettler, SidebarProvider } from '#/shared/components'
 
 // Shared hooks
@@ -103,6 +104,9 @@ function MainLayoutComponent({ children }: { children: React.ReactNode }) {
 
         {children}
       </main>
+
+      {/* O botão das ferramentas de estudo, em toda página da área do aluno (regras do Pomodoro, §2.1). */}
+      <StudyToolsFloating />
     </SidebarProvider>
   )
 }

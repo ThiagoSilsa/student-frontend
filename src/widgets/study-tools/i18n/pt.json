@@ -1,0 +1,13 @@
+{
+  "title": "Ferramentas de estudo",
+  "open": "Abrir as ferramentas de estudo",
+  "open-with-timer": "Abrir as ferramentas de estudo. Pomodoro: faltam {{clock}}",
+  "close": "Fechar as ferramentas de estudo",
+  "back": "Voltar às ferramentas",
+  "tools": {
+    "pomodoro": {
+      "title": "Pomodoro",
+      "description": "Foco e pausas no tempo certo"
+    }
+  }
+}
