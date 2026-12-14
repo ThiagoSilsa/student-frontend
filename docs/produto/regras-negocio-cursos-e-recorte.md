@@ -120,6 +120,12 @@ Trocar de curso não muda de página: a página aberta passa a mostrar o recorte
 
 O menu da área do aluno mostra as mesmas páginas em qualquer curso, com uma exceção: **Quiz** some do menu e da busca do menu quando o curso ativo não tem nenhum quiz. Quem abre `/quiz` pelo endereço num curso sem quiz vê a página dizendo que o curso não tem quiz, com o link para o Início.
 
+### 5.9. Busca na escolha de cursos
+
+O catálogo tem um curso por edital, e por isso a tela de escolha (§5.5) começa por uma busca. Ela procura no nome do curso, no nome curto, na banca e no cargo, sem diferenciar maiúsculas, minúsculas e acentos; com mais de uma palavra, o curso precisa ter todas. A lista mostra até 30 cursos, em ordem alfabética. Quando a busca acha mais, a tela diz quantos cursos há e pede para refinar a busca. Sem resultado, a tela diz que nenhum curso corresponde à busca.
+
+Os cursos marcados ficam numa faixa "Escolhidos", acima da lista, mesmo quando a busca não os mostra: o aluno vê o que escolheu e pode desmarcar ali.
+
 ## 6. Questão
 
 ### 6.1. Código público
