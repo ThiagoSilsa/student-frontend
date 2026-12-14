@@ -17,6 +17,8 @@ import coursesPt from '#/features/courses/i18n/pt.json'
 import coursesEn from '#/features/courses/i18n/en.json'
 import homePt from '#/features/home/i18n/pt.json'
 import homeEn from '#/features/home/i18n/en.json'
+import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
+import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
 import notFoundEn from '#/features/not-found/i18n/en.json'
 
@@ -45,6 +47,7 @@ i18n
         login: loginPt,
         courses: coursesPt,
         home: homePt,
+        pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
         languageSelector: languageSelectorPt,
@@ -58,6 +61,7 @@ i18n
         login: loginEn,
         courses: coursesEn,
         home: homeEn,
+        pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
         languageSelector: languageSelectorEn,
@@ -83,6 +87,7 @@ i18n
       'login',
       'courses',
       'home',
+      'pomodoro',
       'notFound',
       'demoSession',
       'languageSelector',

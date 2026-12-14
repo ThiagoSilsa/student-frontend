@@ -1,0 +1,41 @@
+{
+  "title": "Pomodoro",
+  "description": "Foco e pausas no tempo certo",
+  "phases-label": "Etapa",
+  "phase": {
+    "focus": "Foco",
+    "short-break": "Pausa curta",
+    "long-break": "Pausa longa"
+  },
+  "cycle": "Foco {{current}} de {{total}}",
+  "progress": "Andamento da etapa",
+  "controls": {
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "reset": "Reiniciar a etapa",
+    "skip": "Pular para a próxima etapa"
+  },
+  "notifications-off": "Notificações desligadas: o aviso vem pelo som e na tela.",
+  "settings": {
+    "open": "Ajustar tempos",
+    "focusMinutes": "Foco (min)",
+    "shortBreakMinutes": "Pausa curta (min)",
+    "longBreakMinutes": "Pausa longa (min)",
+    "focusesBeforeLongBreak": "Focos até a pausa longa",
+    "range": "De {{min}} a {{max}}",
+    "sound": "Aviso sonoro",
+    "restore": "Restaurar padrão",
+    "done": "Concluir"
+  },
+  "finished": {
+    "focus": "Foco concluído",
+    "short-break": "Pausa concluída",
+    "long-break": "Pausa longa concluída",
+    "next": {
+      "focus": "Hora de voltar ao foco.",
+      "short-break": "Hora de uma pausa curta.",
+      "long-break": "Hora de uma pausa longa."
+    }
+  }
+}
