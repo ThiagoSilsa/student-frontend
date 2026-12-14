@@ -191,6 +191,7 @@ describe('findNextMockExam', () => {
       finishedAt: '2026-12-12T15:00:00Z',
       answers: [{ questionId: first.questionIds[0], choiceIndex: 0 }],
       correctCount: 1,
+      timedOut: false,
     }
 
     expect(findNextMockExam(mockExams, { mockExamAttempts: [attempt] }, angra)).toMatchObject({

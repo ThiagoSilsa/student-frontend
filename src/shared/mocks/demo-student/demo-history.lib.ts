@@ -209,6 +209,7 @@ function buildMockExamAttempts(
         finishedAt: finished.toISOString(),
         answers,
         correctCount,
+        timedOut: false,
       },
     ]
   })

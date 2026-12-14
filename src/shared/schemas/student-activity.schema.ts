@@ -28,7 +28,11 @@ export const questionAnswerSchema = z.object({
   notebookId: z.uuid().nullable().default(null),
 })
 
-/** Um simulado entregue. Questão em branco fica com `choiceIndex` nulo. */
+/**
+ * Um simulado entregue. Questão em branco fica com `choiceIndex` nulo.
+ * `timedOut` diz que a entrega foi a do fim do tempo (regras de Simulados,
+ * §4.5); o padrão mantém válido o que foi guardado antes da F5.
+ */
 export const mockExamAttemptSchema = z.object({
   id: z.uuid(),
   mockExamId: z.uuid(),
@@ -39,6 +43,7 @@ export const mockExamAttemptSchema = z.object({
     z.object({ questionId: z.uuid(), choiceIndex: z.int().nonnegative().nullable() }),
   ),
   correctCount: z.int().nonnegative(),
+  timedOut: z.boolean().default(false),
 })
 
 /**
