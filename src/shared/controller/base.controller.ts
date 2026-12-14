@@ -6,6 +6,7 @@ import { redirectToLogin } from '../lib/redirect-to-login'
 // Mock (mecanismo de demonstração por conta mockada)
 import { isMockSession } from '../mocks/mock-session.lib'
 import { resolveMockResponse } from '../mocks/mock-registry'
+import { whenMockReady } from '../mocks/mock-readiness.lib'
 
 // Types
 import type { BaseControllerObject } from '../schemas/base-controller.schema'
@@ -28,8 +29,10 @@ export class BaseController {
     // Sessão de demonstração (ADR 0001, decisão 3): nenhuma requisição sai do
     // navegador. O router de mocks devolve um Response montado localmente e o
     // restante — status, content-type, blob, texto, erro — segue pelo mesmo
-    // handleResponse.
+    // handleResponse. Antes, espera as rotas e a amostra da demonstração, que
+    // só uma sessão demo baixa (ADR 0002, decisão 5).
     if (isMockSession()) {
+      await whenMockReady()
       const response = resolveMockResponse({ endpoint, method, body })
       return this.handleResponse(response, responseType)
     }

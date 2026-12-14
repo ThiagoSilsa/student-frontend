@@ -32,6 +32,9 @@ export {
 
 export { MockContractError, guardMockContract, readMockBody } from './mock-contract.lib'
 
+export { setMockLoader, whenMockReady } from './mock-readiness.lib'
+export type { MockLoader } from './mock-readiness.lib'
+
 export { mockEmail, mockPerson, normalizeSearch } from './mock-people.lib'
 
 export {
