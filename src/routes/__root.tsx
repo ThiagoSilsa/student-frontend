@@ -1,20 +1,22 @@
 import { createRootRouteWithContext } from '@tanstack/react-router'
 
-import { RootDocument } from '#/app/layouts/root-document'
 import appCss from '#/styles/globals.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import { RootDocument } from '#/app/layouts/root-document'
+import { NotFoundPage } from '#/features/not-found/routes'
+
+import i18n from '../i18n'
 
 interface MyRouterContext {
   queryClient: QueryClient
 }
-
-import '../i18n'
 /**
- * The root route of your application. This is where you can define the HTML document structure,
- * including the head and body. You can also include any global components or providers here.
+ * A rota raiz: o documento HTML, o título do app (nome provisório no i18n) e
+ * a página de endereço não encontrado.
  */
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  notFoundComponent: NotFoundPage,
   head: () => ({
     meta: [
       {
@@ -25,7 +27,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Techlithy CRM Template',
+        title: i18n.t('common:app.name'),
       },
     ],
     links: [
