@@ -1,0 +1,43 @@
+{
+  "title": "Ranking",
+  "subtitle": "Ranking semanal de {{course}}",
+  "week": {
+    "label": "Semana",
+    "current": "Semana atual ({{from}} a {{to}})",
+    "past": "{{from}} a {{to}}",
+    "partial": "Parcial: muda a cada resposta e fecha no domingo, {{date}}, às 23h59.",
+    "closed": "Fechada no domingo, {{date}}, às 23h59. Esta semana não muda mais."
+  },
+  "me": {
+    "title": "Sua posição",
+    "position": "{{position}}º",
+    "of_one": "de {{count}} aluno",
+    "of_other": "de {{count}} alunos",
+    "correct_zero": "Nenhum acerto nesta semana, nas questões do curso",
+    "correct_one": "{{count}} acerto nesta semana, nas questões do curso",
+    "correct_other": "{{count}} acertos nesta semana, nas questões do curso",
+    "accuracy": "Taxa de acerto: {{value}}",
+    "first": "Você está em primeiro!",
+    "gap_one": "Falta {{count}} acerto para alcançar a posição de cima.",
+    "gap_other": "Faltam {{count}} acertos para alcançar a posição de cima."
+  },
+  "rule": "Conta o número de acertos na semana nas questões do curso, de qualquer origem; empate em acertos fica com a maior taxa de acerto, e empate nos dois divide a posição.",
+  "table": {
+    "caption": "Ranking da semana",
+    "position": "Posição",
+    "student": "Aluno",
+    "correct": "Acertos",
+    "answered": "Respostas",
+    "accuracy": "Taxa",
+    "you": "Você",
+    "podium": "{{position}}º lugar",
+    "position-value": "{{position}}º"
+  },
+  "dash": "—",
+  "percent": "{{value}}%",
+  "empty": "Escolha um curso para ver o ranking.",
+  "error": {
+    "title": "Não foi possível carregar o ranking.",
+    "retry": "Tentar de novo"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Ranking",
+  "subtitle": "Weekly ranking of {{course}}",
+  "week": {
+    "label": "Week",
+    "current": "This week ({{from}} to {{to}})",
+    "past": "{{from}} to {{to}}",
+    "partial": "Partial: it changes with every answer and closes on Sunday, {{date}}, at 11:59 pm.",
+    "closed": "Closed on Sunday, {{date}}, at 11:59 pm. This week no longer changes."
+  },
+  "me": {
+    "title": "Your position",
+    "position": "#{{position}}",
+    "of_one": "of {{count}} student",
+    "of_other": "of {{count}} students",
+    "correct_zero": "No correct answer this week, on the course's questions",
+    "correct_one": "{{count}} correct answer this week, on the course's questions",
+    "correct_other": "{{count}} correct answers this week, on the course's questions",
+    "accuracy": "Accuracy: {{value}}",
+    "first": "You are in first place!",
+    "gap_one": "{{count}} more correct answer to reach the position above.",
+    "gap_other": "{{count}} more correct answers to reach the position above."
+  },
+  "rule": "It counts the correct answers in the week on the course's questions, from any source; a tie in correct answers goes to the higher accuracy, and a tie in both shares the position.",
+  "table": {
+    "caption": "This week's ranking",
+    "position": "Position",
+    "student": "Student",
+    "correct": "Correct",
+    "answered": "Answers",
+    "accuracy": "Accuracy",
+    "you": "You",
+    "podium": "Place {{position}}",
+    "position-value": "#{{position}}"
+  },
+  "dash": "—",
+  "percent": "{{value}}%",
+  "empty": "Choose a course to see the ranking.",
+  "error": {
+    "title": "Could not load the ranking.",
+    "retry": "Try again"
+  }
+}

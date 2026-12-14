@@ -8,6 +8,7 @@ import { registerLearnMockRoutes } from '#/features/learn/mock/learn-mock.routes
 import { registerFlashcardsMockRoutes } from '#/features/flashcards/mock/flashcards-mock.routes'
 import { registerQuizMockRoutes } from '#/features/quiz/mock/quiz-mock.routes'
 import { registerPerformanceMockRoutes } from '#/features/performance/mock/performance-mock.routes'
+import { registerRankingMockRoutes } from '#/features/ranking/mock/ranking-mock.routes'
 
 import { registerShellMockRoutes } from './shell-mock.routes'
 
@@ -27,6 +28,7 @@ const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = [
   registerFlashcardsMockRoutes,
   registerQuizMockRoutes,
   registerPerformanceMockRoutes,
+  registerRankingMockRoutes,
 ]
 
 /** Carrega a amostra, monta o mundo e registra as rotas dos domínios. */

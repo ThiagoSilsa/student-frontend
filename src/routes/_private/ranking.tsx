@@ -1,9 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-// Components
-import { UnderConstructionPage } from '#/shared/components'
+// Pages
+import { RankingPage } from '#/features/ranking/routes'
 
-/** Página em construção: a fase que a constrói troca o componente. */
+// Schemas
+import { rankingSearchSchema } from '#/features/ranking/schemas/ranking-search.schema'
+
+/** Ranking (regras de Ranking): a semana escolhida fica no endereço (§6). */
 export const Route = createFileRoute('/_private/ranking')({
-  component: () => <UnderConstructionPage page="ranking" />,
+  validateSearch: rankingSearchSchema,
+  component: RankingPage,
 })
