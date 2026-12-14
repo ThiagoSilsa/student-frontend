@@ -11,4 +11,13 @@ dist-ssr
 __unconfig*
 todos.json
 .vscode
+.temp
 automated-commit.py
+/src/routeTree.gen.ts
+
+# Ignore
+*.txt
+.agents
+
+# Specs e tickets locais (não versionar)
+.scratch

@@ -1,5 +1,5 @@
 {
-  "projectName": "crm-frontend-template",
+  "projectName": "Techlithy-crm",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "npm",
@@ -12,11 +12,5 @@
   "routerOnly": false,
   "version": 1,
   "framework": "react",
-  "chosenAddOns": [
-    "eslint",
-    "shadcn",
-    "table",
-    "form",
-    "tanstack-query"
-  ]
+  "chosenAddOns": ["eslint", "shadcn", "table", "form", "tanstack-query"]
 }
