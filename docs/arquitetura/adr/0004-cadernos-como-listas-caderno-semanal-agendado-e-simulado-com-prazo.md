@@ -56,10 +56,31 @@ O simulado não repete as regras de nota: usa as seções do edital do curso (pe
 - **Caderno semanal calculado na hora, sem tarefa:** dispensa o agendamento, mas o caderno não teria id próprio nem estado (reinício), e mudaria se a regra mudasse.
 - **Cronômetro só no navegador:** mais simples, mas o tempo para ao fechar a aba e se perde ao trocar de aparelho.
 
+## Adendo (2026-12-14) — o ranking semanal fecha com a mesma tarefa do caderno de erros
+
+A F7 traz o Ranking (`/ranking`), semanal e por curso (D21). A semana em andamento é parcial e as fechadas não mudam. As regras estão em [Ranking](../../produto/regras-negocio-ranking.md).
+
+### Decisão
+
+- A tarefa da decisão 4, na virada de domingo para segunda (0h de Brasília), também fecha o ranking da semana: para cada curso, grava o placar de cada aluno matriculado (acertos e respostas nas questões do curso) e a posição. Ela entrega os simulados vencidos antes, como já faz para o caderno. A chave (curso, semana, aluno) a torna idempotente.
+- A regra mora numa lib pura, `shared/lib/weekly-ranking.lib.ts`, com teste: o placar de uma semana, a ordem (acertos, depois taxa, comparada sem arredondar), a posição dividida no empate e quanto falta para subir. O card do Início e a página de Ranking usam a mesma lib, no relógio real.
+- `GET /ranking?courseId=&week=` devolve a semana pedida (a em andamento ou uma das quatro anteriores), a lista e a posição do aluno. No protótipo não há tarefa: a rota deriva as semanas fechadas do histórico na leitura, e o placar da turma fictícia é estável por aluno, curso e semana.
+- A rota devolve o nome dos outros alunos já abreviado (primeiro nome e inicial): o nome inteiro nunca sai do servidor.
+
+### Consequências
+
+- Mudar o critério muda a parcial na hora, mas as semanas fechadas no backend continuam com a foto do fechamento.
+- O ranking de um curso grande pede paginação; com a turma do protótipo (31 alunos), a lista vem inteira.
+
+### Alternativas consideradas
+
+- **Ranking calculado na hora para toda semana:** dispensa a tarefa, mas uma semana fechada mudaria se o aluno saísse do curso ou se a regra mudasse.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.
 - [Regras de negócio: Cadernos](../../produto/regras-negocio-cadernos.md).
 - [Regras de negócio: Simulados](../../produto/regras-negocio-simulados.md).
+- [Regras de negócio: Ranking](../../produto/regras-negocio-ranking.md).
 - [Regras de negócio: Questões](../../produto/regras-negocio-questoes.md), §3.7, §4.8 e §4.9.
 - `old-project/entregas/simulador/js/sessao.js`: simulado, nota e vereditos.

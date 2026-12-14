@@ -20,7 +20,7 @@ Abaixo da saudação, o nome do curso ativo. Num concurso com data de prova, mos
 
 ### 3.1. Meta do dia
 
-Questões respondidas hoje, de 0h a 23h59 no horário de Brasília, sobre a meta. Contam todas as respostas do aluno, em qualquer curso e de qualquer origem (Questões, caderno, simulado): a meta é global. A meta começa em **20 questões por dia**, e o aluno a ajusta em Minha conta (F7). Ao chegar na meta, o card diz que a meta do dia foi cumprida, e o número continua subindo.
+Questões respondidas hoje, de 0h a 23h59 no horário de Brasília, sobre a meta. Contam todas as respostas do aluno, em qualquer curso e de qualquer origem (Questões, caderno, simulado): a meta é global. A meta começa em **20 questões por dia**, e o aluno a ajusta em Minha conta ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.1). Ao chegar na meta, o card diz que a meta do dia foi cumprida, e o número continua subindo.
 
 ### 3.2. Sequência
 
@@ -40,7 +40,7 @@ Mostra a última questão que o aluno respondeu em Questões ou num caderno, ent
 
 ## 5. Flashcards do dia
 
-O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o aluno ajusta em Minha conta (F7), como a meta. O card mostra quantos cards há para hoje e o tamanho do baralho, e abre Flashcards. Curso sem flashcard diz que o curso ainda não tem flashcards.
+O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o aluno ajusta em Minha conta ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.2), como a meta. O card mostra quantos cards há para hoje e o tamanho do baralho, e abre Flashcards. Curso sem flashcard diz que o curso ainda não tem flashcards.
 
 ### 5.1. O lote segue a revisão espaçada
 
@@ -52,7 +52,11 @@ O caderno de erros é global (§3.1 de cursos e recorte). O card mostra o cadern
 
 ## 7. Posição no ranking
 
-O ranking é semanal e do curso ativo. O card mostra a parcial da semana em andamento: a posição do aluno entre os alunos do curso, quantos alunos há e quantos acertos ele tem na semana nas questões do curso. O critério é o número de acertos, com desempate pela taxa de acerto **(premissa)**; empate nos dois divide a posição. Quando não é o primeiro, o card diz quantos acertos faltam para alcançar a posição de cima. O botão abre Ranking.
+O ranking é semanal e do curso ativo. O card mostra a parcial da semana em andamento: a posição do aluno entre os alunos do curso, quantos alunos há e quantos acertos ele tem na semana nas questões do curso. O critério é o número de acertos, com desempate pela taxa de acerto (D21); empate nos dois divide a posição ([regras de Ranking](regras-negocio-ranking.md), §3). Quando não é o primeiro, o card diz quantos acertos faltam para alcançar a posição de cima. O botão abre Ranking.
+
+### 7.1. Relógio do ranking
+
+A parcial do card é contada no relógio real, como a página de Ranking, e não no relógio da demonstração: uma resposta dada agora entra na parcial na próxima vez que o Início carregar.
 
 ## 8. Próximo simulado
 
@@ -67,4 +71,5 @@ Enquanto o Início carrega, cada card mostra o contorno do conteúdo. Se a carga
 - [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §5.
 - [Regras do Pomodoro e do botão flutuante](regras-negocio-pomodoro.md).
 - [Regras de Flashcards](regras-negocio-flashcards.md), §3 e §4.
+- [Regras de Ranking](regras-negocio-ranking.md) e [de conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.
 - `plano/PRODUTO.md`, seções 4 e 7.

@@ -99,10 +99,31 @@ A página de Questões (F4) lista as questões do curso para o aluno resolver, e
 - **Gabarito na listagem:** dispensa a ida ao servidor na correção, mas entrega a resposta a quem só abriu a questão.
 - **Buscar todos os ids do recorte de uma vez:** também estabiliza a lista, mas pesa num recorte de milhares de questões.
 
+## Adendo (2026-12-14) — o desempenho é agregado no servidor, global, no relógio real
+
+A F7 traz o Desempenho (`/performance`): taxa de acerto por disciplina e assunto, evolução, questões que mais erra e o histórico de simulados e quizzes. As regras estão em [Desempenho](../../produto/regras-negocio-desempenho.md).
+
+### Decisão
+
+- `GET /me/performance` devolve o Desempenho pronto, sem curso: os números gerais, as linhas por disciplina com os assuntos dentro, as séries por dia (28 dias) e por semana (12 semanas), as 10 questões mais erradas com as tentativas, as tentativas de simulado e o resumo de cada quiz respondido. A tela não recebe o histórico cru para agregar.
+- A chave da consulta fica fora do recorte do curso (`['performance']`): trocar de curso não a invalida. Responder uma questão a marca como velha, como as outras (adendo de Questões).
+- Os dias e as semanas são os de Brasília, contados no **relógio real**, como as escritas da sessão; antes de agregar, a rota entrega os simulados vencidos (ADR 0004, decisão 5).
+- A nota do simulado no critério do edital não é recalculada aqui: o Desempenho mostra acertos e leva ao resultado da tentativa.
+
+### Consequências
+
+- O `student-backend` pode responder de uma visão materializada por aluno sem mudar a tela.
+- A agregação mora na rota de mock (`features/performance/mock/`), com teste, e é a especificação do cálculo.
+
+### Alternativas consideradas
+
+- **Agregar no navegador a partir do histórico:** a tela baixaria todas as respostas do aluno a cada visita, e a regra ficaria em dois lugares quando o backend existir.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.
 - [Regras de negócio: cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md).
 - [Regras de negócio: Questões](../../produto/regras-negocio-questoes.md).
+- [Regras de negócio: Desempenho](../../produto/regras-negocio-desempenho.md).
 - `old-project/ferramentas/recorte.py` e `old-project/entregas/simulador/concursos.js`: regra do recorte por artigo e editais.
 - `crm-frontend/src/shared/mocks/README.md`: relógio da demonstração.

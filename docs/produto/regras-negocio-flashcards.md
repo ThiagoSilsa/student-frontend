@@ -59,7 +59,7 @@ Para o aluno, cada card está numa de três situações:
 
 ### 4.1. O limite
 
-O lote do dia tem até **20 cards** por dia, número que o aluno ajusta em Minha conta (F7), como a meta de questões ([regras do Início](regras-negocio-inicio.md), §5). O dia é o de Brasília, de 0h a 23h59.
+O lote do dia tem até **20 cards** por dia, número que o aluno ajusta em Minha conta ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.2), como a meta de questões ([regras do Início](regras-negocio-inicio.md), §5). O baralho devolve o limite em vigor. O dia é o de Brasília, de 0h a 23h59.
 
 ### 4.2. Quais cards
 
