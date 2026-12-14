@@ -63,6 +63,10 @@ Ao trocar de curso, a página volta à primeira questão. O filtro cujo valor o 
 
 Curso sem questões diz que o curso ainda não tem questões. Filtros sem resultado dizem que nenhuma questão corresponde aos filtros e oferecem limpar os filtros.
 
+### 3.7. Criar caderno com os filtros
+
+O botão "Criar caderno" grava num caderno novo as questões que os filtros em uso trazem, no curso ativo ([regras de Cadernos](regras-negocio-cadernos.md), §3.1). A janela pede o nome e diz quantas questões entram; sem questão, ou com mais de 500, o botão não cria. Criado o caderno, o aviso oferece abri-lo.
+
 ## 4. Resolver
 
 ### 4.1. Uma questão por vez
@@ -106,6 +110,14 @@ Os atalhos não valem enquanto o aluno escreve (comentário, denúncia) nem com 
 ### 4.7. Navegar
 
 A próxima e a anterior trocam a questão sem perder o que foi feito nas outras nesta visita. Na última questão, "Próxima" fica desativada.
+
+### 4.8. Resolver um caderno
+
+A mesma tela resolve um caderno ([regras de Cadernos](regras-negocio-cadernos.md), §4): as questões são as do caderno, na ordem dele, sem os filtros, com o nome do caderno no título e o caminho de volta a Cadernos. Tudo o mais (§4.1 a §4.7, §5 a §9) vale igual. A resposta leva a origem "caderno" e o caderno.
+
+### 4.9. Salvar no caderno
+
+No cabeçalho da questão, "Salvar no caderno" acrescenta a questão a um caderno do aluno, tira de um caderno que já a tem ou cria um caderno novo com ela ([regras de Cadernos](regras-negocio-cadernos.md), §3.4).
 
 ## 5. Gabarito
 
@@ -175,7 +187,7 @@ Quando a equipe responde, a resposta aparece junto da denúncia, com a situaçã
 
 ## 10. O que a resposta muda
 
-Cada resposta entra no histórico global do aluno com a origem (Questões ou caderno). Ela conta na meta do dia e na sequência ([regras do Início](regras-negocio-inicio.md), §3), no "Continuar de onde parou" (§4 das mesmas regras), no ranking da semana dos cursos que têm a questão, no caderno de erros quando está errada e, a partir da F7, no Desempenho. Voltar ao Início mostra os números novos.
+Cada resposta entra no histórico global do aluno com a origem (Questões ou caderno) e, no caderno, o caderno de onde veio. Ela conta na meta do dia e na sequência ([regras do Início](regras-negocio-inicio.md), §3), no "Continuar de onde parou" (§4 das mesmas regras), no ranking da semana dos cursos que têm a questão, no caderno de erros quando está errada e, a partir da F7, no Desempenho. Voltar ao Início mostra os números novos.
 
 ## 11. Carregamento e erro
 
@@ -185,5 +197,6 @@ Enquanto a questão carrega, a página mostra o contorno dela. Se a carga falhar
 
 - [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3, §5.7 e §6.
 - [Regras do Início](regras-negocio-inicio.md), §3 e §4.
+- [Regras de Cadernos](regras-negocio-cadernos.md), §3.1, §3.4 e §4.
 - `plano/PRODUTO.md`, seções 4 e 7.
 - `old-project/entregas/simulador/js/inicio.js`, `sessao.js`, `app.js` e `reporte.js`: comportamento de referência.

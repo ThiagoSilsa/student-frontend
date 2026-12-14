@@ -44,7 +44,7 @@ O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o
 
 ## 6. Caderno de erros da semana
 
-O caderno de erros é global (§3.1 de cursos e recorte). O card mostra o caderno da semana passada (de segunda a domingo, no horário de Brasília): quantas questões ele tem, sem repetir, e as datas da semana. Semana passada sem erro não tem caderno, e o card diz isso. O card também mostra quantas questões o aluno já errou na semana em andamento, que formam o caderno do próximo domingo à noite. O botão abre Cadernos.
+O caderno de erros é global (§3.1 de cursos e recorte). O card mostra o caderno da semana passada (de segunda a domingo, no horário de Brasília): quantas questões ele tem, sem repetir, e as datas da semana. Semana passada sem erro não tem caderno, e o card diz isso. O card também mostra quantas questões o aluno já errou na semana em andamento, que formam o caderno do próximo domingo à noite. O botão abre Cadernos, na aba dos cadernos de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5 e §6.1).
 
 ## 7. Posição no ranking
 
