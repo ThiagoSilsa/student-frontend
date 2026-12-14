@@ -99,6 +99,12 @@ describe('cards do Início', () => {
     expect(screen.getByText('Faltam 3 acertos para subir.')).toBeTruthy()
   })
 
+  it('diz "nenhum acerto" em vez de "0 acerto"', () => {
+    render(<RankingCard summary={{ ...SUMMARY, ranking: { ...SUMMARY.ranking, correct: 0 } }} />)
+
+    expect(screen.getByText('Nenhum acerto na semana, nas questões do curso')).toBeTruthy()
+  })
+
   it('mostra o próximo simulado e o curso sem simulado (§8)', () => {
     const { rerender } = render(<MockExamCard summary={SUMMARY} />)
     expect(screen.getByText('40 questões · 120 min')).toBeTruthy()

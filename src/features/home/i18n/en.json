@@ -55,6 +55,7 @@
     "title": "Weekly ranking",
     "position": "#{{position}}",
     "of": "of {{total}} students",
+    "correct_zero": "No correct answers this week, in the course questions",
     "correct_one": "{{count}} correct answer this week, in the course questions",
     "correct_other": "{{count}} correct answers this week, in the course questions",
     "first": "You're in first place!",

@@ -55,6 +55,7 @@
     "title": "Ranking da semana",
     "position": "{{position}}º",
     "of": "de {{total}} alunos",
+    "correct_zero": "Nenhum acerto na semana, nas questões do curso",
     "correct_one": "{{count}} acerto na semana, nas questões do curso",
     "correct_other": "{{count}} acertos na semana, nas questões do curso",
     "first": "Você está em primeiro!",
