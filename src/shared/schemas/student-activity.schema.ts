@@ -13,7 +13,11 @@ import { z } from 'zod'
 /** De onde veio a resposta a uma questão. */
 export const answerOriginSchema = z.enum(['questions', 'notebook', 'mock_exam'])
 
-/** Uma resposta a uma questão. */
+/**
+ * Uma resposta a uma questão. A dada num caderno leva o caderno
+ * (`notebookId`), de onde sai o progresso dele (ADR 0004, decisão 2); fora de
+ * caderno, é nulo. O padrão mantém válido o que foi guardado antes da F5.
+ */
 export const questionAnswerSchema = z.object({
   id: z.uuid(),
   questionId: z.uuid(),
@@ -21,6 +25,7 @@ export const questionAnswerSchema = z.object({
   correct: z.boolean(),
   answeredAt: z.iso.datetime(),
   origin: answerOriginSchema,
+  notebookId: z.uuid().nullable().default(null),
 })
 
 /** Um simulado entregue. Questão em branco fica com `choiceIndex` nulo. */
@@ -34,6 +39,22 @@ export const mockExamAttemptSchema = z.object({
     z.object({ questionId: z.uuid(), choiceIndex: z.int().nonnegative().nullable() }),
   ),
   correctCount: z.int().nonnegative(),
+})
+
+/**
+ * Um simulado em andamento (ADR 0004, decisão 5): o prazo e a marcação de cada
+ * questão, ainda sem correção. Nada daqui entra no histórico antes da entrega
+ * (regras de Simulados, §4.2 e §5).
+ */
+export const mockExamDraftSchema = z.object({
+  id: z.uuid(),
+  mockExamId: z.uuid(),
+  courseId: z.uuid(),
+  startedAt: z.iso.datetime(),
+  expiresAt: z.iso.datetime(),
+  choices: z.array(
+    z.object({ questionId: z.uuid(), choiceIndex: z.int().nonnegative().nullable() }),
+  ),
 })
 
 /** Uma resposta a um item de quiz: a lista (classificar) ou a opção (escolha). */

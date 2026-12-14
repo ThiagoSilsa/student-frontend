@@ -44,6 +44,7 @@ function answer(at: string, overrides: Partial<QuestionAnswer> = {}): QuestionAn
     correct: true,
     answeredAt: at,
     origin: 'questions',
+    notebookId: null,
     ...overrides,
   }
 }

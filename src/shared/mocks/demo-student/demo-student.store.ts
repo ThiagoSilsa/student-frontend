@@ -1,7 +1,11 @@
 import { z } from 'zod'
 
 import { studentCommunitySchema } from '#/shared/schemas/community.schema'
-import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
+import { notebookRecordSchema, notebookResetSchema } from '#/shared/schemas/notebook.schema'
+import {
+  mockExamDraftSchema,
+  studentActivitySchema,
+} from '#/shared/schemas/student-activity.schema'
 
 /*
   O que o aluno demo faz na sessão: cursos escolhidos, curso ativo e a
@@ -16,6 +20,10 @@ import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
   A parte coletiva (comentários, curtidas e denúncias, regras de Questões,
   §6 e §9) entrou depois, com padrão vazio: um estado guardado antes dela
   continua válido, sem subir a versão (ADR 0002, adendo de Questões).
+
+  Os cadernos do aluno, os reinícios de caderno e os simulados em andamento
+  (regras de Cadernos e de Simulados; ADR 0004) entraram na F5, também com
+  padrão vazio.
 
   A versão do formato vai junto. Uma versão diferente, ou um conteúdo que não
   passa no schema, é descartada, e a demonstração volta ao estado inicial.
@@ -36,6 +44,9 @@ export const demoStudentStateSchema = z.object({
   activeCourseId: z.uuid().nullable(),
   activity: studentActivitySchema,
   community: studentCommunitySchema.default(() => emptyDemoCommunity()),
+  notebooks: z.array(notebookRecordSchema).default(() => []),
+  notebookResets: z.array(notebookResetSchema).default(() => []),
+  mockExamDrafts: z.array(mockExamDraftSchema).default(() => []),
 })
 
 export type DemoStudentState = z.infer<typeof demoStudentStateSchema>

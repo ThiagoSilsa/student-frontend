@@ -22,6 +22,9 @@ function initial(): DemoStudentState {
     activeCourseId: COURSE_A,
     activity: EMPTY_DEMO_ACTIVITY,
     community: emptyDemoCommunity(),
+    notebooks: [],
+    notebookResets: [],
+    mockExamDrafts: [],
   }
 }
 

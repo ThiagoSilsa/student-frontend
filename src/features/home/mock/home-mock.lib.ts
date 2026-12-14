@@ -1,5 +1,11 @@
 // Lib
-import { addCivilDays, brasiliaCivilDate, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
+import {
+  addCivilDays,
+  brasiliaCivilDate,
+  brasiliaWeekKey,
+  brasiliaWeekStart,
+} from '#/shared/lib/brasilia-week.lib'
+import { buildWeeklyErrorNotebook, currentWeekErrors } from '#/shared/lib/weekly-error-notebook.lib'
 
 // Constants
 import { STREAK_WINDOW_DAYS } from '../constants/home.constants'
@@ -21,8 +27,6 @@ export const DAILY_GOAL_TARGET = 20
 
 /** O lote diário de flashcards antes de o aluno ajustar (§5). */
 export const FLASHCARDS_PER_DAY = 20
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
  * Quantas questões o aluno respondeu num dia de Brasília, de qualquer origem (§3.1).
@@ -117,32 +121,9 @@ export function findContinueStudying(
 }
 
 /**
- * Questões erradas, sem repetir, entre dois instantes (§6).
- *
- * @param answers - As respostas do aluno.
- * @param from - Início, incluído.
- * @param to - Fim, excluído.
- * @returns O número de questões.
- */
-export function countWrongQuestions(
-  answers: readonly QuestionAnswer[],
-  from: Date,
-  to: Date,
-): number {
-  const wrong = new Set(
-    answers
-      .filter((answer) => !answer.correct)
-      .filter((answer) => {
-        const at = new Date(answer.answeredAt).getTime()
-        return at >= from.getTime() && at < to.getTime()
-      })
-      .map((answer) => answer.questionId),
-  )
-  return wrong.size
-}
-
-/**
- * O caderno de erros da semana passada e os erros da semana em andamento (§6).
+ * O caderno de erros da semana passada e os erros da semana em andamento
+ * (§6). As contas são as da tarefa do caderno semanal (regras de Cadernos,
+ * §5), para o card e a página de Cadernos nunca divergirem.
  *
  * @param answers - As respostas do aluno.
  * @param now - O instante de referência.
@@ -152,14 +133,13 @@ export function buildErrorNotebook(
   answers: readonly QuestionAnswer[],
   now: Date,
 ): HomeSummary['errorNotebook'] {
-  const weekStart = brasiliaWeekStart(now)
-  const lastWeekStart = new Date(weekStart.getTime() - 7 * DAY_MS)
-  const lastWeekStartDate = brasiliaCivilDate(lastWeekStart)
+  const lastWeekStartDate = addCivilDays(brasiliaWeekKey(now), -7)
   return {
     lastWeekStart: lastWeekStartDate,
     lastWeekEnd: addCivilDays(lastWeekStartDate, 6),
-    lastWeekQuestions: countWrongQuestions(answers, lastWeekStart, weekStart),
-    currentWeekQuestions: countWrongQuestions(answers, weekStart, new Date(now.getTime() + 1)),
+    lastWeekQuestions:
+      buildWeeklyErrorNotebook(answers, lastWeekStartDate)?.questionIds.length ?? 0,
+    currentWeekQuestions: currentWeekErrors(answers, now).wrongQuestions,
   }
 }
 

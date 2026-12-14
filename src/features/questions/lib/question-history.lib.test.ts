@@ -12,6 +12,7 @@ function answer(correct: boolean): QuestionAnswer {
     correct,
     answeredAt: '2026-12-10T10:00:00.000Z',
     origin: 'questions',
+    notebookId: null,
   }
 }
 

@@ -25,6 +25,7 @@ function answer(questionIndex: number, daysAgo: number, correct: boolean): Quest
     correct,
     answeredAt: new Date(NOW.getTime() - daysAgo * DAY_MS).toISOString(),
     origin: 'questions',
+    notebookId: null,
   }
 }
 

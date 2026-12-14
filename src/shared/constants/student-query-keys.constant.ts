@@ -16,4 +16,13 @@ export const studentQueryKeys = {
   courseCatalog: ['courses'] as const,
   /** O começo da chave de toda consulta recortada pelo curso. */
   courseScope: (courseId: string) => [...COURSE_SCOPE_KEY, courseId] as const,
+  /**
+   * `GET /notebooks`: os cadernos são globais, fora do recorte do curso, e
+   * Cadernos e Questões usam as mesmas chaves (ADR 0004).
+   */
+  notebooks: ['notebooks'] as const,
+  /** A lista de cadernos, toda ou só a de um tipo (`custom`, `weekly_errors`). */
+  notebookList: (kind: string = 'all') => ['notebooks', 'list', kind] as const,
+  /** Um caderno e o que depende dele (as questões para resolver). */
+  notebook: (notebookId: string) => ['notebooks', notebookId] as const,
 }

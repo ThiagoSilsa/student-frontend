@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  allNotebookSources,
+  appendQuestions,
+  findNotebookSource,
+  lastReset,
+  notebookProgress,
+  toNotebookDetail,
+  toNotebookView,
+  weeklyNotebookId,
+} from './notebooks-mock.lib'
+
+import type { NotebookRecord } from '#/shared/types/notebook.types'
+import type { QuestionAnswer } from '#/shared/types/student-activity.types'
+
+const NOTEBOOK = '5b0c2d8e-1f3a-4b6c-9d7e-8f9a0b1c2d3e'
+const OTHER = '6c1d3e9f-2a4b-4c7d-8e8f-9a0b1c2d3e4f'
+const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
+const Q1 = '11111111-1111-4111-8111-111111111111'
+const Q2 = '22222222-2222-4222-8222-222222222222'
+const Q3 = '33333333-3333-4333-8333-333333333333'
+
+let sequence = 0
+
+function answer(
+  questionId: string,
+  answeredAt: string,
+  correct: boolean,
+  notebookId: string | null = NOTEBOOK,
+): QuestionAnswer {
+  sequence += 1
+  return {
+    id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(sequence).padStart(12, '0')}`,
+    questionId,
+    choiceIndex: correct ? 0 : 1,
+    correct,
+    answeredAt,
+    origin: notebookId ? 'notebook' : 'questions',
+    notebookId,
+  }
+}
+
+function record(patch: Partial<NotebookRecord> = {}): NotebookRecord {
+  return {
+    id: NOTEBOOK,
+    name: 'Revisão',
+    source: 'filters',
+    courseId: COURSE,
+    filters: { difficulty: 'hard' },
+    questionIds: [Q1, Q2, Q3],
+    createdAt: '2026-12-10T12:00:00.000Z',
+    updatedAt: '2026-12-10T12:00:00.000Z',
+    ...patch,
+  }
+}
+
+describe('notebookProgress', () => {
+  it('conta só as respostas dadas no caderno, pela última a cada questão (regras de Cadernos, §4.4)', () => {
+    const answers = [
+      answer(Q1, '2026-12-11T10:00:00.000Z', false),
+      answer(Q1, '2026-12-11T11:00:00.000Z', true),
+      answer(Q2, '2026-12-11T12:00:00.000Z', false),
+      // Em Questões e noutro caderno: não contam.
+      answer(Q3, '2026-12-11T13:00:00.000Z', true, null),
+      answer(Q3, '2026-12-11T14:00:00.000Z', true, OTHER),
+    ]
+
+    expect(
+      notebookProgress({
+        notebookId: NOTEBOOK,
+        questionIds: [Q1, Q2, Q3],
+        answers,
+        since: '2026-12-10T12:00:00.000Z',
+      }),
+    ).toEqual({ progress: { answered: 2, correct: 1, wrong: 1 }, nextPosition: 3, solved: false })
+  })
+
+  it('depois do reinício, só contam as respostas novas (§4.5)', () => {
+    const answers = [
+      answer(Q1, '2026-12-11T10:00:00.000Z', true),
+      answer(Q2, '2026-12-12T10:00:00.000Z', true),
+    ]
+
+    const summary = notebookProgress({
+      notebookId: NOTEBOOK,
+      questionIds: [Q1, Q2],
+      answers,
+      since: '2026-12-12T00:00:00.000Z',
+    })
+
+    expect(summary.progress).toEqual({ answered: 1, correct: 1, wrong: 0 })
+    expect(summary.nextPosition).toBe(1)
+  })
+
+  it('resolvido com todas respondidas volta à primeira; o vazio não está resolvido (§4.2)', () => {
+    const answers = [answer(Q1, '2026-12-11T10:00:00.000Z', true)]
+    const since = '2026-12-10T00:00:00.000Z'
+
+    expect(
+      notebookProgress({ notebookId: NOTEBOOK, questionIds: [Q1], answers, since }),
+    ).toMatchObject({ solved: true, nextPosition: 1 })
+    expect(
+      notebookProgress({ notebookId: NOTEBOOK, questionIds: [], answers, since }),
+    ).toMatchObject({ solved: false, nextPosition: 1, progress: { answered: 0 } })
+  })
+
+  it('a questão tirada do caderno sai do progresso (§4.6)', () => {
+    const answers = [answer(Q1, '2026-12-11T10:00:00.000Z', true)]
+
+    expect(
+      notebookProgress({
+        notebookId: NOTEBOOK,
+        questionIds: [Q2],
+        answers,
+        since: '2026-12-10T00:00:00.000Z',
+      }).progress.answered,
+    ).toBe(0)
+  })
+})
+
+describe('lastReset', () => {
+  it('dá o reinício mais recente do caderno, ou nulo', () => {
+    const resets = [
+      { notebookId: NOTEBOOK, resetAt: '2026-12-11T10:00:00.000Z' },
+      { notebookId: NOTEBOOK, resetAt: '2026-12-12T10:00:00.000Z' },
+      { notebookId: OTHER, resetAt: '2026-12-13T10:00:00.000Z' },
+    ]
+
+    expect(lastReset(NOTEBOOK, resets)).toBe('2026-12-12T10:00:00.000Z')
+    expect(lastReset(Q1, resets)).toBeNull()
+  })
+})
+
+describe('toNotebookView / toNotebookDetail', () => {
+  it('mostra o caderno do aluno com o curso de origem (§6.2)', () => {
+    const view = toNotebookView({
+      source: { kind: 'custom', record: record() },
+      answers: [],
+      resets: [],
+      courses: [{ id: COURSE, name: 'GCM de Angra dos Reis' }],
+    })
+
+    expect(view).toMatchObject({
+      id: NOTEBOOK,
+      kind: 'custom',
+      name: 'Revisão',
+      weekStart: null,
+      source: 'filters',
+      course: { id: COURSE, name: 'GCM de Angra dos Reis' },
+      questionCount: 3,
+      resetAt: null,
+    })
+    expect(view).not.toHaveProperty('questionIds')
+  })
+
+  it('o caderno de erros nasce no fechamento, sem nome, com a semana (§5.4)', () => {
+    const detail = toNotebookDetail({
+      source: {
+        kind: 'weekly_errors',
+        content: {
+          weekStart: '2026-12-07',
+          weekEnd: '2026-12-13',
+          closedAt: '2026-12-14T03:00:00.000Z',
+          questionIds: [Q2, Q1],
+        },
+      },
+      answers: [],
+      resets: [],
+      courses: [],
+    })
+
+    expect(detail).toMatchObject({
+      id: weeklyNotebookId('2026-12-07'),
+      kind: 'weekly_errors',
+      name: null,
+      weekStart: '2026-12-07',
+      source: null,
+      course: null,
+      createdAt: '2026-12-14T03:00:00.000Z',
+      questionIds: [Q2, Q1],
+    })
+  })
+})
+
+describe('allNotebookSources / findNotebookSource', () => {
+  it('traz os do aluno, do mais recente, e depois os de erros das semanas fechadas (§6.1)', () => {
+    const older = record({ id: OTHER, createdAt: '2026-12-01T12:00:00.000Z' })
+    const answers = [answer(Q1, '2026-12-09T12:00:00.000Z', false, null)]
+
+    const sources = allNotebookSources([older, record()], answers, new Date('2026-12-16T12:00:00Z'))
+
+    expect(sources.map((source) => source.kind)).toEqual(['custom', 'custom', 'weekly_errors'])
+    expect(findNotebookSource(sources, weeklyNotebookId('2026-12-07'))?.kind).toBe('weekly_errors')
+    expect(findNotebookSource(sources, OTHER)).toMatchObject({ record: { id: OTHER } })
+    expect(findNotebookSource(sources, Q3)).toBeUndefined()
+  })
+})
+
+describe('appendQuestions', () => {
+  it('acrescenta no fim, sem repetir (§2.4 e §3.4)', () => {
+    expect(appendQuestions([Q1, Q2], [Q2, Q3])).toEqual([Q1, Q2, Q3])
+  })
+})
+
+describe('weeklyNotebookId', () => {
+  it('é estável por semana', () => {
+    expect(weeklyNotebookId('2026-12-07')).toBe(weeklyNotebookId('2026-12-07'))
+    expect(weeklyNotebookId('2026-12-07')).not.toBe(weeklyNotebookId('2026-11-30'))
+  })
+})

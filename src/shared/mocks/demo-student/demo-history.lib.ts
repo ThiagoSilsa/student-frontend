@@ -109,6 +109,8 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
         correct,
         answeredAt: answeredAt.toISOString(),
         origin: random() < NOTEBOOK_SHARE ? 'notebook' : 'questions',
+        // O histórico fabricado é de antes dos cadernos da demonstração.
+        notebookId: null,
       })
       minute += randomInt(random, 1, 3)
     }
@@ -129,6 +131,7 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
         correct: answer.choiceIndex === question.correctIndex,
         answeredAt: attempt.finishedAt,
         origin: 'mock_exam',
+        notebookId: null,
       })
     }
   }

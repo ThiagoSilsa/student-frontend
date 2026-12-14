@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import type {
   answerOriginSchema,
   mockExamAttemptSchema,
+  mockExamDraftSchema,
   questionAnswerSchema,
   quizAnswerSchema,
   studentActivitySchema,
@@ -14,6 +15,7 @@ import type {
 export type AnswerOrigin = z.infer<typeof answerOriginSchema>
 export type QuestionAnswer = z.infer<typeof questionAnswerSchema>
 export type MockExamAttempt = z.infer<typeof mockExamAttemptSchema>
+export type MockExamDraft = z.infer<typeof mockExamDraftSchema>
 export type QuizAnswer = z.infer<typeof quizAnswerSchema>
 export type SummaryReview = z.infer<typeof summaryReviewSchema>
 export type StudentActivity = z.infer<typeof studentActivitySchema>

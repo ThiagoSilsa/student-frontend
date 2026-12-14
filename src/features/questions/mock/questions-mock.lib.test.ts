@@ -43,6 +43,7 @@ function answer(question: Question, at: string, correct: boolean): QuestionAnswe
     correct,
     answeredAt: at,
     origin: 'questions',
+    notebookId: null,
   }
 }
 

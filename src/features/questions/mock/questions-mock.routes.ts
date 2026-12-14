@@ -7,6 +7,7 @@ import {
   readMockBody,
   realNowIso,
   registerMockRoutes,
+  resolveMockBody,
 } from '#/shared/mocks'
 import {
   demoUuid,
@@ -109,6 +110,22 @@ function findComment(commentId: string): QuestionComment | undefined {
   )
 }
 
+/**
+ * As questões de um caderno, na ordem dele (§4.8; ADR 0004, decisão 3),
+ * pedidas a Cadernos pelo mecanismo, sem importar a feature. `null` quando o
+ * caderno não existe.
+ */
+function notebookQuestionIds(notebookId: string): string[] | null {
+  if (!UUID.test(notebookId)) return null
+  try {
+    return resolveMockBody<{ questionIds: string[] }>({
+      endpoint: `/notebooks/${encodeURIComponent(notebookId)}`,
+    }).questionIds
+  } catch {
+    return null
+  }
+}
+
 /** O instante da situação (§3.3): o que a tela mandou, ou agora. */
 function readStatusAt(query: URLSearchParams): string {
   const raw = query.get('statusAt')
@@ -118,32 +135,46 @@ function readStatusAt(query: URLSearchParams): string {
 /** Registra as rotas de Questões no router de mocks. */
 export function registerQuestionsMockRoutes(): void {
   registerMockRoutes([
-    // §2, §3 e §4.1: as questões do curso, sem o gabarito, na ordem do código.
+    // §2, §3 e §4.1: as questões do curso, sem o gabarito, na ordem do código;
+    // §4.8: ou as do caderno, na ordem dele. Devolve o corpo, que Cadernos
+    // também pede pelo mecanismo para criar o caderno por filtro.
     mockRoute('GET', '/questions', ({ query }) => {
-      const course = readCourse(query)
-      if (course instanceof Response) return course
-
       const { catalog } = getDemoWorld()
       const answers = groupAnswersByQuestion(
         readDemoActivity().questionAnswers,
         readStatusAt(query),
       )
-      const found = filterQuestions({
-        catalog,
-        courseId: course.courseId,
-        filters: readQuestionFilters(query),
-        answers,
-      })
+
+      let found: Question[]
+      const notebookId = query.get('notebookId')
+      if (notebookId !== null) {
+        const ids = notebookQuestionIds(notebookId)
+        if (!ids) return refuse('CADERNO_NAO_ENCONTRADO', 404)
+        const byId = new Map(catalog.questions.map((question) => [question.id, question]))
+        found = ids
+          .map((id) => byId.get(id))
+          .filter((question): question is Question => question !== undefined)
+      } else {
+        const course = readCourse(query)
+        if (course instanceof Response) return course
+        found = filterQuestions({
+          catalog,
+          courseId: course.courseId,
+          filters: readQuestionFilters(query),
+          answers,
+        })
+      }
+
       const page = paginateRows(found, query)
       const reports = allMyReports()
-      return jsonResponse({
+      return {
         data: page.data.map((question) =>
           toQuestionToSolve({ catalog, question, answers: answers.get(question.id), reports }),
         ),
         count: page.count,
         offset: page.offset,
         limit: page.limit,
-      })
+      }
     }),
 
     // §3.1: as opções dos filtros no curso.
@@ -159,9 +190,14 @@ export function registerQuestionsMockRoutes(): void {
       if (!parsed.success) return refuse('VALIDATION_ERROR', 400)
       const question = findQuestion(params.id)
       if (!question) return refuse('QUESTAO_NAO_ENCONTRADA', 404)
-      const { choiceIndex, origin } = parsed.data
+      const { choiceIndex, origin, notebookId = null } = parsed.data
       if (choiceIndex >= question.alternatives.length) {
         return refuse('ALTERNATIVA_INEXISTENTE', 422)
+      }
+      if (notebookId !== null) {
+        const ids = notebookQuestionIds(notebookId)
+        if (!ids) return refuse('CADERNO_NAO_ENCONTRADO', 404)
+        if (!ids.includes(question.id)) return refuse('QUESTAO_FORA_DO_CADERNO', 422)
       }
 
       const answer: QuestionAnswer = {
@@ -171,6 +207,7 @@ export function registerQuestionsMockRoutes(): void {
         correct: choiceIndex === question.correctIndex,
         answeredAt: realNowIso(),
         origin,
+        notebookId,
       }
       updateDemoStudent((state) => ({
         ...state,

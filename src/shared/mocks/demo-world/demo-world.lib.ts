@@ -68,6 +68,9 @@ export function initialDemoStudentState(catalog: StudyCatalog): DemoStudentState
     activeCourseId: courseIds[0] ?? null,
     activity: EMPTY_DEMO_ACTIVITY,
     community: emptyDemoCommunity(),
+    notebooks: [],
+    notebookResets: [],
+    mockExamDrafts: [],
   }
 }
 

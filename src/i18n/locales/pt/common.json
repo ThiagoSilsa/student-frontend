@@ -47,7 +47,17 @@
     "comment-not-found": "Comentário não encontrado.",
     "own-comment": "Não dá para curtir nem denunciar o próprio comentário.",
     "comment-already-reported": "Você já denunciou este comentário.",
-    "report-already-open": "Você já tem uma denúncia em análise nesta questão."
+    "report-already-open": "Você já tem uma denúncia em análise nesta questão.",
+    "notebook-not-found": "Caderno não encontrado.",
+    "notebook-read-only": "O caderno de erros da semana não se edita.",
+    "notebook-full": "O caderno chegou ao limite de 500 questões.",
+    "notebook-no-questions": "Nenhuma questão para o caderno: o filtro não traz questão, ou traz mais de 500.",
+    "question-already-in-notebook": "A questão já está neste caderno.",
+    "question-not-in-notebook": "A questão não está neste caderno.",
+    "mock-exam-not-found": "Simulado não encontrado.",
+    "attempt-not-found": "Tentativa não encontrada.",
+    "attempt-delivered": "Este simulado já foi entregue.",
+    "question-not-in-mock-exam": "A questão não está neste simulado."
   },
   "no-access": {
     "title": "Sem Acesso",

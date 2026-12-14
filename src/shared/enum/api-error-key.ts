@@ -23,4 +23,16 @@ export const apiErrorKeyMap: Record<string, string> = {
   COMENTARIO_PROPRIO: 'errors.own-comment',
   COMENTARIO_JA_DENUNCIADO: 'errors.comment-already-reported',
   DENUNCIA_JA_ABERTA: 'errors.report-already-open',
+  // Cadernos (regras de Cadernos, §2.4, §3 e §4).
+  CADERNO_NAO_ENCONTRADO: 'errors.notebook-not-found',
+  CADERNO_SOMENTE_LEITURA: 'errors.notebook-read-only',
+  CADERNO_CHEIO: 'errors.notebook-full',
+  CADERNO_SEM_QUESTOES: 'errors.notebook-no-questions',
+  QUESTAO_JA_NO_CADERNO: 'errors.question-already-in-notebook',
+  QUESTAO_FORA_DO_CADERNO: 'errors.question-not-in-notebook',
+  // Simulados (regras de Simulados, §3.2, §4 e §5).
+  SIMULADO_NAO_ENCONTRADO: 'errors.mock-exam-not-found',
+  TENTATIVA_NAO_ENCONTRADA: 'errors.attempt-not-found',
+  TENTATIVA_ENTREGUE: 'errors.attempt-delivered',
+  QUESTAO_FORA_DO_SIMULADO: 'errors.question-not-in-mock-exam',
 }
