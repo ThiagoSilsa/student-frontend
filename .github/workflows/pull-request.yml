@@ -54,8 +54,10 @@ jobs:
       - name: Typecheck
         run: scripts/ci-step.sh typecheck
 
-      - name: Env vs docker compose
-        run: npm run check:env
+      # A conferência do `.env.example` contra o docker compose (`check:env`, do
+      # crm-frontend) volta quando este repositório tiver o compose do deploy.
+      # Hoje não há compose nem variável que chegue ao build além da API, vazia
+      # no protótipo.
 
       - name: Build
         run: scripts/ci-step.sh build
