@@ -122,10 +122,10 @@ export function currentWeekErrors(
   now: Date,
 ): { weekStart: string; wrongQuestions: number } {
   const weekStart = brasiliaWeekKey(now)
+  // Toda resposta da semana conta, mesmo a gravada depois do instante: o
+  // Início ancora o relógio no carregamento, e Cadernos usa o relógio real.
   const ofWeek = answers.filter(
-    (answer) =>
-      new Date(answer.answeredAt).getTime() <= now.getTime() &&
-      brasiliaWeekKey(new Date(answer.answeredAt)) === weekStart,
+    (answer) => brasiliaWeekKey(new Date(answer.answeredAt)) === weekStart,
   )
   return { weekStart, wrongQuestions: orderedWrongQuestionIds(ofWeek).length }
 }

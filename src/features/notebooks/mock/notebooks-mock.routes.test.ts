@@ -13,9 +13,11 @@ import {
   buildDemoWorld,
   getDemoWorld,
   parseStudyCatalog,
+  readDemoStudent,
   readRawSeed,
   restoreDemoStudentState,
   setDemoWorld,
+  updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
 import {
@@ -99,6 +101,42 @@ describe('GET /notebooks', () => {
     expect(weekly?.progress.answered).toBe(0)
   })
 
+  it('entrega antes o simulado vencido na semana fechada: o erro dele entra no caderno dela', async () => {
+    const lastWeek = addCivilDays(brasiliaWeekKey(new Date()), -7)
+    const before = buildWeeklyErrorNotebook(getDemoWorld().history.questionAnswers, lastWeek)
+    const exam = getDemoWorld().mockExams.find((item) => item.courseId === angra)
+    if (!exam) throw new Error('simulado ausente')
+    const fresh = exam.questionIds
+      .map((id) => catalog.questions.find((question) => question.id === id))
+      .find((question) => question && !before?.questionIds.includes(question.id))
+    if (!fresh) throw new Error('questão fora do caderno ausente')
+    // Começou no domingo às 22h de Brasília (segunda 01:00Z) e venceu às 23h.
+    const sunday = addCivilDays(lastWeek, 6)
+    updateDemoStudent((state) => ({
+      ...state,
+      mockExamDrafts: [
+        {
+          id: '00000000-0000-4000-8000-0000000000d1',
+          mockExamId: exam.id,
+          courseId: exam.courseId,
+          startedAt: `${addCivilDays(sunday, 1)}T01:00:00.000Z`,
+          expiresAt: `${addCivilDays(sunday, 1)}T02:00:00.000Z`,
+          choices: [
+            {
+              questionId: fresh.id,
+              choiceIndex: (fresh.correctIndex + 1) % fresh.alternatives.length,
+            },
+          ],
+        },
+      ],
+    }))
+
+    const list = notebookListSchema.parse((await call('/notebooks')).body)
+    const weekly = list.data.find((notebook) => notebook.weekStart === lastWeek)
+    expect(weekly?.questionCount).toBe((before?.questionIds.length ?? 0) + 1)
+    expect(readDemoStudent().mockExamDrafts).toEqual([])
+  })
+
   it('filtra pelo tipo', async () => {
     await createHardNotebook()
     const { body } = await call('/notebooks?kind=custom')
@@ -118,6 +156,34 @@ describe('POST /notebooks', () => {
 
     expect(detail.questionIds).toEqual(hard)
     expect(detail).toMatchObject({ source: 'filters', course: { id: angra }, nextPosition: 1 })
+  })
+
+  it('por filtro de status, usa o instante da lista: a resposta dada depois não muda o caderno', async () => {
+    const listedAt = new Date(Date.now() - 60_000).toISOString()
+    const answered = new Set(
+      getDemoWorld().history.questionAnswers.map((answer) => answer.questionId),
+    )
+    const fresh = catalog.questions.find(
+      (question) => question.courseIds.includes(angra) && !answered.has(question.id),
+    )
+    if (!fresh) throw new Error('questão sem resposta ausente')
+    const answer = await call(`/questions/${fresh.id}/answers`, 'POST', {
+      choiceIndex: fresh.correctIndex,
+      origin: 'questions',
+    })
+    expect(answer.status).toBe(201)
+
+    const create = (statusAt?: string) =>
+      call('/notebooks', 'POST', {
+        source: 'filters',
+        name: 'Não respondidas',
+        courseId: angra,
+        filters: { status: 'unanswered' },
+        ...(statusAt ? { statusAt } : {}),
+      })
+    const atList = notebookViewSchema.parse((await create(listedAt)).body)
+    const atNow = notebookViewSchema.parse((await create()).body)
+    expect(atList.questionCount).toBe(atNow.questionCount + 1)
   })
 
   it('cria vazio ou já com a questão (§3.2 e §3.4)', async () => {

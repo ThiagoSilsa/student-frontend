@@ -1,6 +1,3 @@
-// Mocks
-import { demoUuid } from '#/shared/mocks/demo-world'
-
 // Local
 import {
   buildComposition,
@@ -11,11 +8,7 @@ import {
 } from './mock-exams-grading.lib'
 
 // Types
-import type {
-  MockExamAttempt,
-  MockExamDraft,
-  QuestionAnswer,
-} from '#/shared/types/student-activity.types'
+import type { MockExamAttempt, MockExamDraft } from '#/shared/types/student-activity.types'
 import type { Course, MockExam, Question, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type {
   AttemptSummary,
@@ -246,68 +239,4 @@ export function applyChoices(
       ? { questionId: choice.questionId, choiceIndex: changed.get(choice.questionId) ?? null }
       : choice,
   )
-}
-
-/**
- * A entrega (§5): a tentativa com a nota e as respostas marcadas, que entram
- * no histórico com a origem "simulado" e o instante da entrega. Em branco não
- * entra no histórico (§5.3).
- *
- * @param input - O rascunho, as questões, o instante da entrega e se foi o tempo.
- * @returns A tentativa e as respostas.
- */
-export function finishDraft(input: {
-  draft: MockExamDraft
-  questions: readonly Question[]
-  finishedAt: string
-  timedOut: boolean
-}): { attempt: MockExamAttempt; answers: QuestionAnswer[] } {
-  const { draft, questions, finishedAt, timedOut } = input
-  const graded = withChoices(questions, draft.choices)
-  const answers = graded.flatMap(({ question, choiceIndex }) =>
-    choiceIndex === null
-      ? []
-      : [
-          {
-            id: demoUuid(`resposta-simulado:${draft.id}:${question.id}`),
-            questionId: question.id,
-            choiceIndex,
-            correct: choiceIndex === question.correctIndex,
-            answeredAt: finishedAt,
-            origin: 'mock_exam' as const,
-            notebookId: null,
-          },
-        ],
-  )
-  return {
-    attempt: {
-      id: draft.id,
-      mockExamId: draft.mockExamId,
-      courseId: draft.courseId,
-      startedAt: draft.startedAt,
-      finishedAt,
-      answers: graded.map(({ question, choiceIndex }) => ({
-        questionId: question.id,
-        choiceIndex,
-      })),
-      correctCount: answers.filter((answer) => answer.correct).length,
-      timedOut,
-    },
-    answers,
-  }
-}
-
-/**
- * Os rascunhos cujo tempo acabou (§4.5): a leitura atrasada entrega no prazo.
- *
- * @param drafts - Os rascunhos.
- * @param now - O instante da leitura.
- * @returns Os vencidos e os que seguem em andamento.
- */
-export function splitExpiredDrafts(
-  drafts: readonly MockExamDraft[],
-  now: Date,
-): { expired: MockExamDraft[]; active: MockExamDraft[] } {
-  const expired = drafts.filter((draft) => Date.parse(draft.expiresAt) <= now.getTime())
-  return { expired, active: drafts.filter((draft) => !expired.includes(draft)) }
 }

@@ -100,6 +100,8 @@ export const createFilterNotebookPayloadSchema = z.object({
   name: notebookNameSchema,
   courseId: z.uuid(),
   filters: z.record(z.string(), z.string()),
+  /** O instante da lista: o status das questões vale nele (regras de Cadernos, §3.1). */
+  statusAt: z.iso.datetime().optional(),
 })
 
 /** O corpo de `POST /notebooks`. */

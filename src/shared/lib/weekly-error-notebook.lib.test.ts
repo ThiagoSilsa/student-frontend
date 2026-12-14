@@ -161,9 +161,12 @@ describe('currentWeekErrors', () => {
     })
   })
 
-  it('não conta a resposta depois do instante', () => {
-    const answers = [answer(Q1, '2026-12-16T18:00:00.000Z', false)]
+  it('conta a resposta da semana gravada depois do instante (o Início ancora o relógio)', () => {
+    const answers = [
+      answer(Q1, '2026-12-16T18:00:00.000Z', false),
+      answer(Q2, '2026-12-21T03:00:00.000Z', false),
+    ]
 
-    expect(currentWeekErrors(answers, new Date('2026-12-16T15:00:00.000Z')).wrongQuestions).toBe(0)
+    expect(currentWeekErrors(answers, new Date('2026-12-16T15:00:00.000Z')).wrongQuestions).toBe(1)
   })
 })

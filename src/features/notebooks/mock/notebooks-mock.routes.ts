@@ -12,6 +12,7 @@ import {
   getDemoWorld,
   readDemoActivity,
   readDemoStudent,
+  settleExpiredMockExamDrafts,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 
@@ -62,15 +63,24 @@ function now(): Date {
   return new Date(realNowIso())
 }
 
+/**
+ * As respostas do aluno, com os simulados vencidos já entregues no prazo
+ * (regras de Simulados, §4.5): a entrega atrasada não muda semana fechada.
+ */
+function answers() {
+  settleExpiredMockExamDrafts(now())
+  return readDemoActivity().questionAnswers
+}
+
 /** Os cadernos do aluno, dos dois tipos, no instante. */
 function sources(): NotebookSourceData[] {
-  return allNotebookSources(readDemoStudent().notebooks, readDemoActivity().questionAnswers, now())
+  return allNotebookSources(readDemoStudent().notebooks, answers(), now())
 }
 
 /** O que a vista precisa além do caderno. */
 function viewContext() {
   return {
-    answers: readDemoActivity().questionAnswers,
+    answers: answers(),
     resets: readDemoStudent().notebookResets,
     courses: getDemoWorld().catalog.courses,
   }
@@ -100,13 +110,15 @@ const NOT_A_FILTER = new Set(['courseId', 'notebookId', 'statusAt', 'limit', 'of
  * As questões que os filtros trazem agora, no curso (regras de Cadernos,
  * §3.1), pedidas a Questões pelo mecanismo.
  */
-function questionsOfFilters(courseId: string, filters: Record<string, string>): string[] | null {
-  const query = new URLSearchParams({
-    ...filters,
-    courseId,
-    statusAt: realNowIso(),
-    all: 'true',
-  })
+function questionsOfFilters(
+  courseId: string,
+  filters: Record<string, string>,
+  statusAt: string | undefined,
+): string[] | null {
+  // O instante da lista do aluno, nunca no futuro.
+  const current = realNowIso()
+  const at = statusAt && Date.parse(statusAt) < Date.parse(current) ? statusAt : current
+  const query = new URLSearchParams({ ...filters, courseId, statusAt: at, all: 'true' })
   try {
     const page = resolveMockBody<{ data: { id: string }[] }>({ endpoint: `/questions?${query}` })
     return page.data.map((question) => question.id)
@@ -169,7 +181,7 @@ export function registerNotebooksMockRoutes(): void {
         }
         const courseRefusal = refuseCourse(payload.courseId)
         if (courseRefusal) return courseRefusal
-        const found = questionsOfFilters(payload.courseId, payload.filters)
+        const found = questionsOfFilters(payload.courseId, payload.filters, payload.statusAt)
         if (!found) return refuse('VALIDATION_ERROR', 400)
         if (found.length === 0 || found.length > NOTEBOOK_MAX_QUESTIONS) {
           return refuse('CADERNO_SEM_QUESTOES', 422)

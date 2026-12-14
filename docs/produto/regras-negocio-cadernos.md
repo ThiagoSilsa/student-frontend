@@ -31,7 +31,7 @@ O nome tem de 1 a 80 caracteres (os espaços nas pontas não contam). Um caderno
 
 ### 3.1. Por filtro
 
-Na página de Questões, o botão **"Criar caderno"** usa os filtros em uso ([regras de Questões](regras-negocio-questoes.md), §3.7): o aluno dá o nome e vê quantas questões entram. O caderno recebe as questões que o filtro traz naquele instante, no curso ativo, na ordem do código. Filtro sem questão, ou com mais de 500, não cria caderno. O caderno guarda o curso e os filtros, para mostrar de onde veio.
+Na página de Questões, o botão **"Criar caderno"** usa os filtros em uso ([regras de Questões](regras-negocio-questoes.md), §3.7): o aluno dá o nome e vê quantas questões entram. O caderno recebe as questões que a lista mostra, no curso ativo, na ordem do código: o status (respondida, errada) vale no instante em que o aluno aplicou os filtros, o mesmo da lista ([regras de Questões](regras-negocio-questoes.md), §3.3), e o número da janela é o que entra. Filtro sem questão, ou com mais de 500, não cria caderno. O caderno guarda o curso e os filtros, para mostrar de onde veio.
 
 ### 3.2. Questão a questão
 

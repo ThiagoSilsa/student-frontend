@@ -7,9 +7,11 @@ import {
   registerMockRoutes,
 } from '#/shared/mocks'
 import {
+  finishDemoMockExamDraft,
   getDemoWorld,
   readDemoActivity,
   readDemoStudent,
+  settleExpiredMockExamDrafts,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 
@@ -22,9 +24,7 @@ import { saveChoicePayloadSchema, submitAttemptPayloadSchema } from '../schemas/
 // Local
 import {
   applyChoices,
-  finishDraft,
   questionsOf,
-  splitExpiredDrafts,
   startDraft,
   toAttemptView,
   toDetail,
@@ -62,27 +62,9 @@ function contextOf(mockExamId: string): MockExamContext | undefined {
   return { catalog, course, exam }
 }
 
-/** Grava a entrega de um rascunho: a tentativa, as respostas e o fim do rascunho. */
-function finish(draft: MockExamDraft, finishedAt: string, timedOut: boolean): void {
-  const context = contextOf(draft.mockExamId)
-  const questions = context ? questionsOf(context.catalog, context.exam) : []
-  const { attempt, answers } = finishDraft({ draft, questions, finishedAt, timedOut })
-  updateDemoStudent((state) => ({
-    ...state,
-    mockExamDrafts: state.mockExamDrafts.filter((item) => item.id !== draft.id),
-    activity: {
-      ...state.activity,
-      mockExamAttempts: [...state.activity.mockExamAttempts, attempt],
-      questionAnswers: [...state.activity.questionAnswers, ...answers],
-    },
-  }))
-}
-
 /** Entrega no prazo as tentativas cujo tempo acabou (§4.5) e devolve as em andamento. */
 function settleDrafts(): MockExamDraft[] {
-  const { expired, active } = splitExpiredDrafts(readDemoStudent().mockExamDrafts, now())
-  for (const draft of expired) finish(draft, draft.expiresAt, true)
-  return active
+  return settleExpiredMockExamDrafts(now())
 }
 
 /** A tentativa do caminho: em andamento ou entregue. */
@@ -202,9 +184,7 @@ export function registerMockExamsMockRoutes() {
       )
       if (!valid) return refuse('QUESTAO_FORA_DO_SIMULADO', 422)
       const final = { ...draft, choices: applyChoices(draft.choices, parsed.data.choices) }
-      finish(final, realNowIso(), false)
-      const attempt = readDemoActivity().mockExamAttempts.find((item) => item.id === draft.id)
-      if (!attempt) return refuse('TENTATIVA_NAO_ENCONTRADA', 404)
+      const attempt = finishDemoMockExamDraft(final, realNowIso(), false)
       return jsonResponse(toAttemptView(context, { kind: 'finished', attempt }))
     }),
   ])

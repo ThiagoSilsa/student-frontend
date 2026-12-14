@@ -107,6 +107,9 @@ function buildScoreLines(course: Course, choices: readonly GradedChoice[]): Scor
         parts: [],
       }
       lines.push(line)
+    } else if (line.minimum !== null) {
+      // Seções de áreas diferentes na mesma linha: vale o mínimo mais alto.
+      line.minimum = Math.max(line.minimum, lineMinimum(course, section) ?? 0)
     }
     line.questionCount += mine.length
     line.correctCount += correct.length

@@ -123,7 +123,9 @@ export function findContinueStudying(
 /**
  * O caderno de erros da semana passada e os erros da semana em andamento
  * (§6). As contas são as da tarefa do caderno semanal (regras de Cadernos,
- * §5), para o card e a página de Cadernos nunca divergirem.
+ * §5), as mesmas da página de Cadernos. O Início usa o relógio ancorado no
+ * carregamento: se a sessão atravessar a segunda 0h, o card fica na semana do
+ * carregamento até a página recarregar.
  *
  * @param answers - As respostas do aluno.
  * @param now - O instante de referência.

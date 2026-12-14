@@ -56,5 +56,12 @@ export {
 } from './demo-world.lib'
 export type { DemoWorld } from './demo-world.lib'
 
+export {
+  finishDemoMockExamDraft,
+  finishDraft,
+  settleExpiredMockExamDrafts,
+  splitExpiredDrafts,
+} from './demo-mock-exam-drafts.lib'
+
 export { demoUuid, hashText, randomInt, seededRandom } from '../demo-random.lib'
 export type { SeededRandom } from '../demo-random.lib'
