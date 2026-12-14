@@ -48,7 +48,8 @@ function buildMe(state: DemoStudentState): Me {
   if (!account) throw new MockContractError('NAO_AUTENTICADO', 401)
   return {
     id: account.id,
-    name: account.name,
+    // O nome que o aluno escolheu em Minha conta vale mais que o da conta (ADR 0006, decisão 2).
+    name: state.profile.name ?? account.name,
     email: account.email,
     courseIds: state.courseIds,
     activeCourseId: state.activeCourseId,

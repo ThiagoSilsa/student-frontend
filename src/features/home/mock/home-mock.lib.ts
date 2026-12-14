@@ -1,18 +1,18 @@
 // Lib
-import {
-  addCivilDays,
-  brasiliaCivilDate,
-  brasiliaWeekKey,
-  brasiliaWeekStart,
-} from '#/shared/lib/brasilia-week.lib'
+import { addCivilDays, brasiliaCivilDate, brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
 import { buildWeeklyErrorNotebook, currentWeekErrors } from '#/shared/lib/weekly-error-notebook.lib'
-import { FLASHCARDS_PER_DAY, buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
+import { buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
+import { positionAmong, weeklyScoreOf } from '#/shared/lib/weekly-ranking.lib'
+
+// Constants
+import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
 
 // Constants
 import { STREAK_WINDOW_DAYS } from '../constants/home.constants'
 
 // Types
 import type { WeeklyScore } from '#/shared/types/community.types'
+import type { StudentPreferences } from '#/shared/schemas/student-preferences.schema'
 import type { QuestionAnswer, StudentActivity } from '#/shared/types/student-activity.types'
 import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
@@ -24,7 +24,7 @@ import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
 */
 
 /** A meta de questões por dia antes de o aluno ajustar (§3.1). */
-export const DAILY_GOAL_TARGET = 20
+export const DAILY_GOAL_TARGET = DEFAULT_STUDENT_PREFERENCES.dailyGoal
 
 /**
  * Quantas questões o aluno respondeu num dia de Brasília, de qualquer origem (§3.1).
@@ -143,14 +143,10 @@ export function buildErrorNotebook(
   }
 }
 
-/** A taxa de acerto de um placar, zero sem resposta. */
-function rateOf(score: { correct: number; answered: number }): number {
-  return score.answered > 0 ? score.correct / score.answered : 0
-}
-
 /**
- * A posição do aluno no ranking parcial da semana (§7): acertos, com
- * desempate pela taxa de acerto; empate nos dois divide a posição.
+ * A posição do aluno no ranking parcial da semana (§7), pelas regras de
+ * Ranking (§3): acertos, com desempate pela taxa de acerto; empate nos dois
+ * divide a posição.
  *
  * @param crowd - O placar dos outros alunos do curso.
  * @param mine - O placar do aluno.
@@ -160,26 +156,13 @@ export function rankStudent(
   crowd: readonly Pick<WeeklyScore, 'correct' | 'answered'>[],
   mine: { correct: number; answered: number },
 ): HomeSummary['ranking'] {
-  const myRate = rateOf(mine)
-  const ahead = crowd.filter(
-    (score) =>
-      score.correct > mine.correct || (score.correct === mine.correct && rateOf(score) > myRate),
-  )
-  const nearest = ahead.reduce<number | null>(
-    (min, score) => (min === null || score.correct < min ? score.correct : min),
-    null,
-  )
-  return {
-    position: ahead.length + 1,
-    total: crowd.length + 1,
-    correct: mine.correct,
-    answered: mine.answered,
-    gapToNext: nearest === null ? null : Math.max(1, nearest - mine.correct),
-  }
+  const { position, total, gapToNext } = positionAmong(crowd, mine)
+  return { position, total, correct: mine.correct, answered: mine.answered, gapToNext }
 }
 
 /**
- * O placar do aluno na semana em andamento, nas questões do curso (§7).
+ * O placar do aluno na semana em andamento, nas questões do curso (§7; regras
+ * de Ranking, §3.1).
  *
  * @param catalog - Catálogo.
  * @param answers - As respostas do aluno.
@@ -193,17 +176,16 @@ export function studentWeeklyScore(
   courseId: string,
   now: Date,
 ): { correct: number; answered: number } {
-  const inCourse = new Set(
-    catalog.questions
-      .filter((question) => question.courseIds.includes(courseId))
-      .map((question) => question.id),
-  )
-  const weekStart = brasiliaWeekStart(now).getTime()
-  const week = answers.filter((answer) => {
-    const at = new Date(answer.answeredAt).getTime()
-    return inCourse.has(answer.questionId) && at >= weekStart && at <= now.getTime()
+  return weeklyScoreOf({
+    answers,
+    courseQuestionIds: new Set(
+      catalog.questions
+        .filter((question) => question.courseIds.includes(courseId))
+        .map((question) => question.id),
+    ),
+    weekStart: brasiliaWeekKey(now),
+    until: now,
   })
-  return { correct: week.filter((answer) => answer.correct).length, answered: week.length }
 }
 
 /**
@@ -254,7 +236,7 @@ export interface HomeSummaryInput {
   catalog: StudyCatalog
   mockExams: readonly MockExam[]
   activity: StudentActivity
-  /** O placar dos outros alunos do curso na semana em andamento. */
+  /** O placar dos outros alunos do curso na semana em andamento, em `rankingNow`. */
   crowdScores: readonly WeeklyScore[]
   courseId: string
   now: Date
@@ -264,6 +246,14 @@ export interface HomeSummaryInput {
    * Flashcards. Sem ele, vale `now`.
    */
   flashcardsNow?: Date
+  /**
+   * O instante real, para a parcial do ranking (§7.1): a mesma conta da página
+   * de Ranking, que inclui as respostas dadas depois do carregamento. Sem ele,
+   * vale `now`.
+   */
+  rankingNow?: Date
+  /** A meta do dia e o lote de flashcards do aluno (ADR 0006, decisão 1). */
+  preferences?: StudentPreferences
 }
 
 /**
@@ -273,7 +263,15 @@ export interface HomeSummaryInput {
  * @returns O Início.
  */
 export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
-  const { catalog, activity, courseId, now, flashcardsNow = now } = input
+  const {
+    catalog,
+    activity,
+    courseId,
+    now,
+    flashcardsNow = now,
+    rankingNow = now,
+    preferences = DEFAULT_STUDENT_PREFERENCES,
+  } = input
   const answers = activity.questionAnswers
   const today = brasiliaCivilDate(now)
   const deck = catalog.flashcards
@@ -284,13 +282,13 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
     deck,
     reviews: activity.flashcardReviews,
     today: brasiliaCivilDate(flashcardsNow),
-    perDay: FLASHCARDS_PER_DAY,
+    perDay: preferences.flashcardsPerDay,
   })
 
   return {
     courseId,
     today,
-    dailyGoal: { target: DAILY_GOAL_TARGET, answeredToday: countAnsweredOn(answers, today) },
+    dailyGoal: { target: preferences.dailyGoal, answeredToday: countAnsweredOn(answers, today) },
     streak: computeStreak(answers, today),
     continueStudying: findContinueStudying(catalog, answers, courseId),
     flashcards: {
@@ -299,7 +297,10 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
       deckSize: deck.length,
     },
     errorNotebook: buildErrorNotebook(answers, now),
-    ranking: rankStudent(input.crowdScores, studentWeeklyScore(catalog, answers, courseId, now)),
+    ranking: rankStudent(
+      input.crowdScores,
+      studentWeeklyScore(catalog, answers, courseId, rankingNow),
+    ),
     nextMockExam: findNextMockExam(input.mockExams, activity, courseId),
   }
 }

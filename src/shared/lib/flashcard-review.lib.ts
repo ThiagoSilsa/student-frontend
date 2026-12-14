@@ -1,3 +1,6 @@
+// Constants
+import { FLASHCARDS_PER_DAY_LIMITS } from '#/shared/constants/student-preferences.constant'
+
 // Lib
 import { addCivilDays, brasiliaCivilDate } from './brasilia-week.lib'
 
@@ -11,8 +14,11 @@ import type { FlashcardReview } from '#/shared/types/student-activity.types'
   do cálculo no `student-backend`; o Início e Flashcards usam a mesma conta.
 */
 
-/** O lote do dia antes de o aluno ajustar (§4.1; D24). A F7 leva para as preferências. */
-export const FLASHCARDS_PER_DAY = 20
+/**
+ * O lote do dia antes de o aluno ajustar (§4.1; D24). O limite em vigor é a
+ * preferência do aluno (ADR 0006, decisão 1), que começa neste valor.
+ */
+export const FLASHCARDS_PER_DAY = FLASHCARDS_PER_DAY_LIMITS.default
 
 /** A última caixa (§3.2). */
 export const FLASHCARD_MAX_BOX = 5

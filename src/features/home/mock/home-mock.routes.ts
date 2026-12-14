@@ -5,6 +5,7 @@ import {
   getDemoWorld,
   readDemoActivity,
   readDemoStudent,
+  settleExpiredMockExamDrafts,
 } from '#/shared/mocks/demo-world'
 
 // Lib
@@ -37,10 +38,15 @@ export function registerHomeMockRoutes(): void {
         return refuse('CURSO_NAO_ENCONTRADO', 404)
       }
       // O Início é o de um dos cursos do aluno (regras de cursos e recorte, §5.2).
-      if (!readDemoStudent().courseIds.includes(courseId)) {
+      const student = readDemoStudent()
+      if (!student.courseIds.includes(courseId)) {
         return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
       }
 
+      // Simulado vencido entra no prazo antes de contar (regras de Simulados,
+      // §4.5). Flashcards e ranking contam no relógio real (§5.1 e §7.1).
+      const realNow = new Date(realNowIso())
+      settleExpiredMockExamDrafts(realNow)
       const now = demoNow()
       return jsonResponse(
         buildHomeSummary({
@@ -50,12 +56,14 @@ export function registerHomeMockRoutes(): void {
           crowdScores: buildCrowdWeeklyScores({
             catalog: world.catalog,
             courseId,
-            weekKey: brasiliaWeekKey(now),
-            now,
+            weekKey: brasiliaWeekKey(realNow),
+            now: realNow,
           }),
           courseId,
           now,
-          flashcardsNow: new Date(realNowIso()),
+          flashcardsNow: realNow,
+          rankingNow: realNow,
+          preferences: readDemoStudent().preferences,
         }),
       )
     }),

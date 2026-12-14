@@ -35,4 +35,7 @@ export const apiErrorKeyMap: Record<string, string> = {
   TENTATIVA_NAO_ENCONTRADA: 'errors.attempt-not-found',
   TENTATIVA_ENTREGUE: 'errors.attempt-delivered',
   QUESTAO_FORA_DO_SIMULADO: 'errors.question-not-in-mock-exam',
+  // Minha conta (regras de conta e privacidade, §6.5).
+  ASSINATURA_JA_CANCELADA: 'errors.subscription-already-canceled',
+  ASSINATURA_ATIVA: 'errors.subscription-active',
 }

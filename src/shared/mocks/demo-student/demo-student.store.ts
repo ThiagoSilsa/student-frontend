@@ -6,6 +6,8 @@ import {
   mockExamDraftSchema,
   studentActivitySchema,
 } from '#/shared/schemas/student-activity.schema'
+import { studentPreferencesSchema } from '#/shared/schemas/student-preferences.schema'
+import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
 
 /*
   O que o aluno demo faz na sessão: cursos escolhidos, curso ativo e a
@@ -24,6 +26,10 @@ import {
   Os cadernos do aluno, os reinícios de caderno e os simulados em andamento
   (regras de Cadernos e de Simulados; ADR 0004) entraram na F5, também com
   padrão vazio.
+
+  O perfil, as preferências de estudo e a assinatura (regras de conta e
+  privacidade; ADR 0006, decisão 6) entraram na F7, com padrão: o nome nulo
+  vale o da conta, as preferências começam em 20 e a assinatura, ativa.
 
   A versão do formato vai junto. Uma versão diferente, ou um conteúdo que não
   passa no schema, é descartada, e a demonstração volta ao estado inicial.
@@ -47,6 +53,19 @@ export const demoStudentStateSchema = z.object({
   notebooks: z.array(notebookRecordSchema).default(() => []),
   notebookResets: z.array(notebookResetSchema).default(() => []),
   mockExamDrafts: z.array(mockExamDraftSchema).default(() => []),
+  profile: z.object({ name: z.string().trim().min(1).nullable() }).default(() => ({ name: null })),
+  preferences: studentPreferencesSchema.default(() => ({ ...DEFAULT_STUDENT_PREFERENCES })),
+  /*
+    O cancelamento da assinatura simulada e o dia em que ela começou, guardado
+    ao cancelar: o início ativo acompanha o mundo, que é montado a cada carga,
+    e a cancelada precisa de um início fixo para o período pago não andar.
+  */
+  subscription: z
+    .object({
+      canceledAt: z.iso.datetime().nullable(),
+      startedOn: z.iso.date().nullable().default(null),
+    })
+    .default(() => ({ canceledAt: null, startedOn: null })),
 })
 
 export type DemoStudentState = z.infer<typeof demoStudentStateSchema>

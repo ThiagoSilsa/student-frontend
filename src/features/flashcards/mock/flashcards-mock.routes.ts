@@ -14,7 +14,6 @@ import {
 } from '#/shared/mocks/demo-world'
 
 // Lib
-import { FLASHCARDS_PER_DAY } from '#/shared/lib/flashcard-review.lib'
 import { randomUuid } from '#/shared/lib/uuid'
 
 // Schemas
@@ -61,8 +60,8 @@ function deckInput(courseId: string) {
     courseId,
     reviews: readDemoActivity().flashcardReviews,
     now: new Date(realNowIso()),
-    // §4.1: o limite fica constante até a F7 levá-lo às preferências do aluno.
-    perDay: FLASHCARDS_PER_DAY,
+    // §4.1: o limite é a preferência do aluno (ADR 0006, decisão 1).
+    perDay: readDemoStudent().preferences.flashcardsPerDay,
   }
 }
 

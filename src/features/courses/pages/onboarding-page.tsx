@@ -16,7 +16,7 @@ import { useStudentCourse } from '#/app/providers/student-course-provider'
 
 // Hooks
 import { useCourseCatalog } from '../hooks/use-course-catalog'
-import { useSaveMyCourses } from '../hooks/use-save-my-courses'
+import { useSaveMyCourses } from '#/shared/hooks/use-save-my-courses'
 import { useDebouncedValue } from '#/shared/hooks/use-debounced-value'
 
 // Lib

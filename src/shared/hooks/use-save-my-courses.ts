@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
 // Services
-import coursesService from '../services/courses.service'
+import studentProfileService from '#/shared/services/student-profile.service'
 
 // Constants
 import { COURSE_SCOPE_KEY, studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
@@ -16,6 +16,8 @@ import { getAPIErrorTranslationKey } from '#/shared/lib/api-error'
 
 /**
  * Grava os cursos do aluno (regras de cursos e recorte, §5.1, §5.3 e §5.5).
+ * Fica em `shared` porque a escolha de cursos e Minha conta o usam (ADR 0006,
+ * decisão 5).
  *
  * O aluno devolvido entra no cache na hora; a lista dos cursos dele e o que é
  * recortado pelo curso são buscados de novo, porque o curso ativo pode ter
@@ -28,7 +30,7 @@ export function useSaveMyCourses() {
   const { t } = useTranslation('common')
 
   return useMutation({
-    mutationFn: (courseIds: string[]) => coursesService.updateMyCourses(courseIds),
+    mutationFn: (courseIds: string[]) => studentProfileService.updateMyCourses(courseIds),
     onSuccess: async (me) => {
       queryClient.setQueryData(studentQueryKeys.me, me)
       await Promise.all([

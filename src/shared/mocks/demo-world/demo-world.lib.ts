@@ -15,6 +15,7 @@ import {
 } from '../demo-student/demo-student.store'
 import type { DemoStudentState } from '../demo-student/demo-student.store'
 import { demoNow } from '../mock-date.lib'
+import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
 
 /*
   O mundo da demonstração do aluno: o catálogo, os simulados, o histórico
@@ -71,6 +72,9 @@ export function initialDemoStudentState(catalog: StudyCatalog): DemoStudentState
     notebooks: [],
     notebookResets: [],
     mockExamDrafts: [],
+    profile: { name: null },
+    preferences: { ...DEFAULT_STUDENT_PREFERENCES },
+    subscription: { canceledAt: null, startedOn: null },
   }
 }
 

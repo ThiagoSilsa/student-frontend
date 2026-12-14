@@ -54,4 +54,15 @@ describe('studentProfileService', () => {
       body: { courseId: ME.activeCourseId },
     })
   })
+
+  it('grava os cursos em PUT /me/courses', async () => {
+    makeRequest.mockResolvedValue(ME)
+
+    await expect(studentProfileService.updateMyCourses(ME.courseIds)).resolves.toEqual(ME)
+    expect(makeRequest).toHaveBeenCalledWith({
+      endpoint: '/me/courses',
+      method: 'PUT',
+      body: { courseIds: ME.courseIds },
+    })
+  })
 })

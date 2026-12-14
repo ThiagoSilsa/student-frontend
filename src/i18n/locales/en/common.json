@@ -57,7 +57,9 @@
     "mock-exam-not-found": "Mock exam not found.",
     "attempt-not-found": "Attempt not found.",
     "attempt-delivered": "This mock exam has already been submitted.",
-    "question-not-in-mock-exam": "The question is not in this mock exam."
+    "question-not-in-mock-exam": "The question is not in this mock exam.",
+    "subscription-already-canceled": "This subscription is already canceled.",
+    "subscription-active": "This subscription is already active."
   },
   "no-access": {
     "title": "No access",

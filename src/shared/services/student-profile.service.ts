@@ -37,6 +37,23 @@ class StudentProfileService {
   }
 
   /**
+   * Troca os cursos do aluno (§5.1 e §5.3). Mora aqui porque a escolha de
+   * cursos e Minha conta a usam (ADR 0006, decisão 5).
+   *
+   * @param courseIds - Os cursos escolhidos, ao menos um, na ordem em que o aluno entrou neles.
+   * @returns O aluno, com os cursos e o curso ativo novos.
+   */
+  async updateMyCourses(courseIds: string[]): Promise<Me> {
+    return meSchema.parse(
+      await baseController.makeRequest({
+        endpoint: '/me/courses',
+        method: 'PUT',
+        body: { courseIds },
+      }),
+    )
+  }
+
+  /**
    * Troca o curso ativo (§5.2).
    *
    * @param courseId - Um dos cursos do aluno.

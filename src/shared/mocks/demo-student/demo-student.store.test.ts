@@ -25,6 +25,9 @@ function initial(): DemoStudentState {
     notebooks: [],
     notebookResets: [],
     mockExamDrafts: [],
+    profile: { name: null },
+    preferences: { dailyGoal: 20, flashcardsPerDay: 20 },
+    subscription: { canceledAt: null, startedOn: null },
   }
 }
 
@@ -43,6 +46,29 @@ describe('demo-student.store', () => {
     storage.setItem(DEMO_STUDENT_STORAGE_KEY, JSON.stringify(before))
 
     expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
+  })
+
+  it('lê o estado guardado antes da F7, com perfil, preferências e assinatura no padrão (ADR 0006, decisão 6)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const {
+      profile: _profile,
+      preferences: _preferences,
+      subscription: _sub,
+      ...before
+    } = initial()
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, JSON.stringify(before))
+
+    expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
+  })
+
+  it('descarta preferência fora dos limites', () => {
+    const storage = stubMemoryStorage('localStorage')
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...initial(), preferences: { dailyGoal: 1, flashcardsPerDay: 20 } }),
+    )
+
+    expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] })).courseIds).toEqual([])
   })
 
   it('devolve uma parte coletiva nova a cada chamada', () => {

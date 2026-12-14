@@ -279,4 +279,44 @@ describe('buildHomeSummary', () => {
     expect(buildHomeSummary(input).flashcards.reviewedToday).toBe(0)
     expect(buildHomeSummary({ ...input, flashcardsNow: nextDay }).flashcards.reviewedToday).toBe(1)
   })
+
+  it('a meta e o lote seguem as preferências do aluno (ADR 0006, decisão 1)', () => {
+    const activity = buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW })
+    const summary = buildHomeSummary({
+      catalog,
+      mockExams,
+      activity,
+      crowdScores: [],
+      courseId: angra,
+      now: NOW,
+      preferences: { dailyGoal: 35, flashcardsPerDay: 8 },
+    })
+
+    expect(summary.dailyGoal.target).toBe(35)
+    expect(summary.flashcards.dueToday).toBe(8)
+  })
+
+  it('a parcial do ranking conta a resposta dada depois do carregamento (§7.1)', () => {
+    const question = catalog.questions.find((item) => item.courseIds.includes(angra))
+    if (!question) throw new Error('questão de Angra ausente')
+    const later = new Date(NOW.getTime() + 60 * 60 * 1000)
+    const activity = {
+      ...buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW }),
+      questionAnswers: [
+        {
+          id: question.id,
+          questionId: question.id,
+          choiceIndex: question.correctIndex,
+          correct: true,
+          answeredAt: later.toISOString(),
+          origin: 'questions' as const,
+          notebookId: null,
+        },
+      ],
+    }
+    const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW, activity }
+
+    expect(buildHomeSummary(input).ranking.correct).toBe(0)
+    expect(buildHomeSummary({ ...input, rankingNow: later }).ranking.correct).toBe(1)
+  })
 })

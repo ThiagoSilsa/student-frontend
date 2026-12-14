@@ -57,7 +57,9 @@
     "mock-exam-not-found": "Simulado não encontrado.",
     "attempt-not-found": "Tentativa não encontrada.",
     "attempt-delivered": "Este simulado já foi entregue.",
-    "question-not-in-mock-exam": "A questão não está neste simulado."
+    "question-not-in-mock-exam": "A questão não está neste simulado.",
+    "subscription-already-canceled": "Esta assinatura já está cancelada.",
+    "subscription-active": "Esta assinatura já está ativa."
   },
   "no-access": {
     "title": "Sem Acesso",
