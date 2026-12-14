@@ -130,3 +130,21 @@ describe('amostra da demonstração', () => {
     expect([...byTopic.values()].every((levels) => levels.size === 3)).toBe(true)
   })
 })
+
+describe('disciplinas da amostra (regras de cursos e recorte, §4.3)', () => {
+  /** O nome da disciplina do assunto cujo nome começa pelo prefixo. */
+  function disciplineOf(topicPrefix: string): string | undefined {
+    const topic = catalog.topics.find((item) => item.name.startsWith(topicPrefix))
+    return catalog.disciplines.find((item) => item.id === topic?.disciplineId)?.name
+  }
+
+  it('põe o SUSP e o Estatuto Geral das Guardas na Legislação da Guarda', () => {
+    expect(disciplineOf('Lei 13.675/2018')).toBe('Legislação da Guarda')
+    expect(disciplineOf('Lei 13.022/2014')).toBe('Legislação da Guarda')
+  })
+
+  it('separa Direito Penal de Direito Processual Penal', () => {
+    expect(disciplineOf('CP, arts. 13')).toBe('Direito Penal')
+    expect(disciplineOf('CPP, arts. 4º')).toBe('Direito Processual Penal')
+  })
+})

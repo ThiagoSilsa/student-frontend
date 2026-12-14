@@ -13,10 +13,10 @@ import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
   demonstração. Funções puras: a rota de mock só junta as peças.
 */
 
-/** A meta padrão de questões por dia (§3.1, premissa). */
+/** A meta de questões por dia antes de o aluno ajustar (§3.1). */
 export const DAILY_GOAL_TARGET = 20
 
-/** O lote diário de flashcards (§5, premissa). */
+/** O lote diário de flashcards antes de o aluno ajustar (§5). */
 export const FLASHCARDS_PER_DAY = 20
 
 const DAY_MS = 24 * 60 * 60 * 1000

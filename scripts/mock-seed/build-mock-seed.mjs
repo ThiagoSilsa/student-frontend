@@ -34,6 +34,26 @@ const NAMESPACE = '6f1d2c8e-3b4a-5c6d-8e7f-9a0b1c2d3e4f'
 const FIRST_QUESTION_CODE = 100001
 
 /**
+ * Disciplinas que não seguem a seção do edital (regras de cursos e recorte,
+ * §4.3; decisão D22 do plano): Penal e Processual Penal separados, e a
+ * Legislação da Guarda com o SUSP e o Estatuto Geral das Guardas Municipais.
+ */
+const DISCIPLINE_OVERRIDES = {
+  disciplines: {
+    penal: { name: 'Direito Penal', shortName: 'Penal' },
+    'processual-penal': { name: 'Direito Processual Penal', shortName: 'Processual Penal' },
+    'legislacao-guarda': { name: 'Legislação da Guarda', shortName: 'Legislação da Guarda' },
+  },
+  topics: {
+    CP13: 'penal',
+    CP155: 'penal',
+    CPP4: 'processual-penal',
+    13675: 'legislacao-guarda',
+    13022: 'legislacao-guarda',
+  },
+}
+
+/**
  * Assuntos (blocos do simulador) que entram na amostra, por disciplina
  * canônica. Escolhidos para cobrir as seções dos dois editais, ter questões nos
  * dois cursos e questões de prova anterior.
@@ -369,7 +389,8 @@ function build(simulatorDir, apkgPath) {
   const contests = [sim.CONCURSOS.angra, sim.CONCURSOS.sg]
   const sampleTopics = new Set(SAMPLE_TOPICS)
 
-  // Disciplina canônica de cada bloco: a do primeiro edital em que ele aparece (Angra, depois SG).
+  // Disciplina canônica de cada bloco: a exceção de DISCIPLINE_OVERRIDES ou a do
+  // primeiro edital em que ele aparece (Angra, depois SG).
   const canonical = new Map()
   const disciplineInfo = new Map()
   const disciplineMoves = []
@@ -377,11 +398,18 @@ function build(simulatorDir, apkgPath) {
     for (const section of contest.materias) {
       for (const block of section.leis) {
         if (!sampleTopics.has(block)) continue
+        const override = DISCIPLINE_OVERRIDES.topics[block]
         if (!canonical.has(block)) {
-          canonical.set(block, section.id)
-          if (!disciplineInfo.has(section.id))
-            disciplineInfo.set(section.id, { name: section.nome, shortName: section.curto })
-        } else if (canonical.get(block) !== section.id) {
+          const key = override ?? section.id
+          canonical.set(block, key)
+          if (!disciplineInfo.has(key))
+            disciplineInfo.set(
+              key,
+              override
+                ? DISCIPLINE_OVERRIDES.disciplines[override]
+                : { name: section.nome, shortName: section.curto },
+            )
+        } else if (!override && canonical.get(block) !== section.id) {
           disciplineMoves.push(
             `${block}: ${canonical.get(block)} (canônica) × ${contest.id}:${section.id}`,
           )
