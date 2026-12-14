@@ -1,0 +1,45 @@
+{
+  "navbar": {
+    "toggleMenu": "Open menu"
+  },
+  "sidebar": {
+    "language": "Language",
+    "logout": "Log out",
+    "search": {
+      "placeholder": "Search pages",
+      "noResults": "No pages found"
+    },
+    "items": {
+      "home": "Home",
+      "home-desc": "Daily goal, streak and where to continue",
+      "home-keywords": ["home", "dashboard", "goal", "streak"],
+      "questions": "Questions",
+      "questions-desc": "Solve questions with filters and explained answers",
+      "questions-keywords": ["question", "exercise", "solve", "filter", "answer"],
+      "notebooks": "Notebooks",
+      "notebooks-desc": "Your notebooks and the weekly mistakes notebook",
+      "notebooks-keywords": ["notebook", "mistakes", "list", "review"],
+      "mock-exams": "Mock exams",
+      "mock-exams-desc": "Course exams with a timer and a cut-off score",
+      "mock-exams-keywords": ["mock", "exam", "test", "timer", "score"],
+      "flashcards": "Flashcards",
+      "flashcards-desc": "Course deck by subject and topic",
+      "flashcards-keywords": ["flashcard", "card", "memorize", "deck"],
+      "learn": "Learning",
+      "learn-desc": "Summaries and mind maps of the course topics",
+      "learn-keywords": ["summary", "mind map", "theory", "study"],
+      "quiz": "Quiz",
+      "quiz-desc": "Course quizzes by subject",
+      "quiz-keywords": ["quiz", "game", "classification"],
+      "performance": "Performance",
+      "performance-desc": "Accuracy by subject and topic, and progress",
+      "performance-keywords": ["performance", "statistics", "accuracy", "progress"],
+      "ranking": "Ranking",
+      "ranking-desc": "Weekly course ranking",
+      "ranking-keywords": ["ranking", "leaderboard", "position", "week"],
+      "account": "My account",
+      "account-desc": "Profile, courses, subscription and privacy",
+      "account-keywords": ["account", "profile", "subscription", "privacy", "courses"]
+    }
+  }
+}
