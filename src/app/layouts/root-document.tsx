@@ -1,33 +1,43 @@
+// Router
 import { HeadContent, Scripts } from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { TanStackDevtools } from '@tanstack/react-devtools'
 
-import TanStackQueryDevtools from '#/app/integrations/tanstack-query/devtools'
+// Providers
+import AppThemeProvider from '#/app/providers/theme-provider'
+import { AuthProvider } from '#/app/providers/auth-provider'
+import { LanguageProvider } from '#/app/providers/language-provider'
 
+// Mocks de domínio (registro no router de mocks — sessão demo)
+import { registerDomainMocks } from '#/app/mocks'
+
+// Toaster
+import { Toaster } from '#/shared/components/ui/sonner'
+import { TooltipProvider } from '#/shared/components/ui/tooltip'
+
+// Interfaces
 interface RootDocumentProps {
   children: React.ReactNode
 }
 
+// Registra os mocks de domínio antes do primeiro request (ADR 0001, decisão 3).
+registerDomainMocks()
+
 export function RootDocument({ children }: RootDocumentProps) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
-        <TanStackDevtools
-          config={{
-            position: 'bottom-right',
-          }}
-          plugins={[
-            {
-              name: 'Tanstack Router',
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-            TanStackQueryDevtools,
-          ]}
-        />
+        <AppThemeProvider>
+          <AuthProvider>
+            {/* Fora da área privada, porque o seletor de idioma também
+                aparece no login. */}
+            <LanguageProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+              <Toaster />
+            </LanguageProvider>
+          </AuthProvider>
+        </AppThemeProvider>
         <Scripts />
       </body>
     </html>
