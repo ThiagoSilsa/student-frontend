@@ -1,0 +1,132 @@
+import { readdirSync, statSync } from 'node:fs'
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import type { StudyCatalog } from '#/shared/types/study-catalog.types'
+
+import { parseStudyCatalog, readRawSeed } from './demo-catalog.lib'
+
+/*
+  A amostra gerada (ADR 0002, decisão 5) passa no contrato e é coerente: toda
+  referência aponta para algo que existe, e ela cabe no teto do plano.
+  Rodar o gerador de novo e esquecer um assunto ou um curso deixa este teste
+  vermelho, em vez de deixar a tela vazia.
+*/
+
+const SEED_DIR = 'src/shared/mocks/seed'
+
+/** Teto da amostra inteira (plano, F2). */
+const MAX_SEED_BYTES = 1.5 * 1024 * 1024
+
+let catalog: StudyCatalog
+
+beforeAll(async () => {
+  catalog = parseStudyCatalog(await readRawSeed())
+})
+
+describe('amostra da demonstração', () => {
+  it('cabe no teto de 1,5 MB', () => {
+    const total = readdirSync(SEED_DIR)
+      .filter((file) => file.endsWith('.json'))
+      .reduce((sum, file) => sum + statSync(`${SEED_DIR}/${file}`).size, 0)
+
+    expect(total).toBeLessThan(MAX_SEED_BYTES)
+  })
+
+  it('tem o tamanho combinado: ~300 questões, 30 resumos, 4 quizzes e ~150 flashcards', () => {
+    expect(catalog.questions.length).toBeGreaterThanOrEqual(250)
+    expect(catalog.summaries).toHaveLength(30)
+    expect(catalog.quizzes).toHaveLength(4)
+    expect(catalog.flashcards.length).toBeGreaterThanOrEqual(120)
+    expect(catalog.mindMaps.length).toBeGreaterThan(0)
+  })
+
+  it('não repete id em nenhuma parte', () => {
+    const ids = [
+      ...catalog.disciplines,
+      ...catalog.topics,
+      ...catalog.courses,
+      ...catalog.questions,
+      ...catalog.summaries,
+      ...catalog.mindMaps,
+      ...catalog.quizzes,
+      ...catalog.flashcards,
+    ].map((item) => item.id)
+
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('numera as questões em sequência a partir de 100001 (regras, §6.1)', () => {
+    const codes = catalog.questions.map((question) => question.code)
+
+    expect(codes).toEqual(codes.map((_, index) => 100001 + index))
+  })
+
+  it('aponta só para disciplinas, assuntos e cursos que existem', () => {
+    const disciplineIds = new Set(catalog.disciplines.map((discipline) => discipline.id))
+    const topicIds = new Set(catalog.topics.map((topic) => topic.id))
+    const courseIds = new Set(catalog.courses.map((course) => course.id))
+    const content = [
+      ...catalog.questions,
+      ...catalog.summaries,
+      ...catalog.mindMaps,
+      ...catalog.flashcards,
+    ]
+
+    expect(catalog.topics.every((topic) => disciplineIds.has(topic.disciplineId))).toBe(true)
+    expect(
+      catalog.topics.every((topic) => topic.parentId === null || topicIds.has(topic.parentId)),
+    ).toBe(true)
+    expect(content.every((item) => topicIds.has(item.topicId))).toBe(true)
+    expect(
+      catalog.questions.every(
+        (question) => question.subtopicId === null || topicIds.has(question.subtopicId),
+      ),
+    ).toBe(true)
+    expect(
+      [...content, ...catalog.quizzes].every((item) =>
+        item.courseIds.every((courseId) => courseIds.has(courseId)),
+      ),
+    ).toBe(true)
+    expect(
+      catalog.courses.every((course) =>
+        course.syllabus.every((section) =>
+          section.topics.every((topic) => topicIds.has(topic.topicId)),
+        ),
+      ),
+    ).toBe(true)
+  })
+
+  it('mostra a regra global × curso: há questões nos dois concursos', () => {
+    const shared = catalog.questions.filter((question) => question.courseIds.length > 1)
+
+    expect(shared.length).toBeGreaterThan(50)
+  })
+
+  it('tem questões de prova anterior, com banca e ano (regras, §6.2)', () => {
+    const pastExams = catalog.questions.filter((question) => question.origin === 'past_exam')
+
+    expect(pastExams.length).toBeGreaterThan(20)
+    expect(pastExams.every((question) => question.board && question.year)).toBe(true)
+  })
+
+  it('tem um curso sem quiz e um quiz em dois cursos (regras, §7.1 e §7.2)', () => {
+    const withoutQuiz = catalog.courses.filter(
+      (course) => !catalog.quizzes.some((quiz) => quiz.courseIds.includes(course.id)),
+    )
+
+    expect(withoutQuiz.map((course) => course.kind)).toEqual(['free'])
+    expect(catalog.quizzes.some((quiz) => quiz.courseIds.length > 1)).toBe(true)
+  })
+
+  it('equilibra a dificuldade em cada assunto', () => {
+    const byTopic = new Map<string, Set<string>>()
+    for (const question of catalog.questions) {
+      byTopic.set(
+        question.topicId,
+        (byTopic.get(question.topicId) ?? new Set()).add(question.difficulty),
+      )
+    }
+
+    expect([...byTopic.values()].every((levels) => levels.size === 3)).toBe(true)
+  })
+})
