@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PrivateRouteImport } from './routes/_private'
 import { Route as BackofficeRouteImport } from './routes/backoffice'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivateAccountRouteImport } from './routes/_private/account'
 import { Route as PrivateFlashcardsRouteImport } from './routes/_private/flashcards'
 import { Route as PrivateHomeRouteImport } from './routes/_private/home'
@@ -38,6 +39,11 @@ const PrivateRoute = PrivateRouteImport.update({
 const BackofficeRoute = BackofficeRouteImport.update({
   id: '/backoffice',
   path: '/backoffice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivateAccountRoute = PrivateAccountRouteImport.update({
@@ -139,6 +145,7 @@ const BackofficeTeamRoute = BackofficeTeamRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/backoffice': typeof BackofficeRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
   '/account': typeof PrivateAccountRoute
   '/flashcards': typeof PrivateFlashcardsRoute
   '/home': typeof PrivateHomeRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
+  '/onboarding': typeof OnboardingRoute
   '/account': typeof PrivateAccountRoute
   '/flashcards': typeof PrivateFlashcardsRoute
   '/home': typeof PrivateHomeRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_private': typeof PrivateRouteWithChildren
   '/backoffice': typeof BackofficeRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
   '/_private/account': typeof PrivateAccountRoute
   '/_private/flashcards': typeof PrivateFlashcardsRoute
   '/_private/home': typeof PrivateHomeRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/backoffice'
+    | '/onboarding'
     | '/account'
     | '/flashcards'
     | '/home'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/onboarding'
     | '/account'
     | '/flashcards'
     | '/home'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_private'
     | '/backoffice'
+    | '/onboarding'
     | '/_private/account'
     | '/_private/flashcards'
     | '/_private/home'
@@ -275,6 +287,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   PrivateRoute: typeof PrivateRouteWithChildren
   BackofficeRoute: typeof BackofficeRouteWithChildren
+  OnboardingRoute: typeof OnboardingRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
 
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/backoffice'
       fullPath: '/backoffice'
       preLoaderRoute: typeof BackofficeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_private/account': {
@@ -488,6 +508,7 @@ const BackofficeRouteWithChildren = BackofficeRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   PrivateRoute: PrivateRouteWithChildren,
   BackofficeRoute: BackofficeRouteWithChildren,
+  OnboardingRoute: OnboardingRoute,
   PublicIndexRoute: PublicIndexRoute,
 }
 export const routeTree = rootRouteImport

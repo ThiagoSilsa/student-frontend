@@ -69,5 +69,11 @@
     "label": "Visualização",
     "grid": "Cards",
     "list": "Lista"
+  },
+  "course": {
+    "switched": "Agora você está em {{course}}",
+    "load-error": "Não foi possível carregar os seus cursos.",
+    "retry": "Tentar de novo",
+    "loading": "Carregando os seus cursos"
   }
 }

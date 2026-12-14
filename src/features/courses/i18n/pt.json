@@ -1,0 +1,25 @@
+{
+  "kind": {
+    "contest": "Concurso",
+    "free": "Curso livre"
+  },
+  "card": {
+    "exam-date": "Prova",
+    "no-date": "Sem data marcada",
+    "exam-questions": "Questões na prova",
+    "content": "{{questions}} questões · {{summaries}} resumos · {{flashcards}} flashcards"
+  },
+  "onboarding": {
+    "title": "Escolha seus cursos",
+    "title-edit": "Seus cursos",
+    "description": "Você pode estudar para mais de um curso. O que você responde vale em todos os cursos que têm a mesma matéria.",
+    "selected_one": "{{count}} curso escolhido",
+    "selected_other": "{{count}} cursos escolhidos",
+    "none-selected": "Escolha ao menos um curso",
+    "confirm": "Continuar",
+    "back": "Voltar ao Início",
+    "logout": "Sair da conta",
+    "load-error": "Não foi possível carregar os cursos.",
+    "retry": "Tentar de novo"
+  }
+}

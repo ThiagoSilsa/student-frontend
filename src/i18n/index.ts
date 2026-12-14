@@ -13,6 +13,8 @@ import { widgetNamespaces, widgetsEn, widgetsPt } from './widgets'
 // Features
 import loginPt from '#/features/login/i18n/pt.json'
 import loginEn from '#/features/login/i18n/en.json'
+import coursesPt from '#/features/courses/i18n/pt.json'
+import coursesEn from '#/features/courses/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
 import notFoundEn from '#/features/not-found/i18n/en.json'
 
@@ -39,6 +41,7 @@ i18n
         ...widgetsPt,
         common: commonPt,
         login: loginPt,
+        courses: coursesPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
         languageSelector: languageSelectorPt,
@@ -50,6 +53,7 @@ i18n
         ...widgetsEn,
         common: commonEn,
         login: loginEn,
+        courses: coursesEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
         languageSelector: languageSelectorEn,
@@ -73,6 +77,7 @@ i18n
       ...widgetNamespaces,
       'common',
       'login',
+      'courses',
       'notFound',
       'demoSession',
       'languageSelector',

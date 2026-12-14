@@ -1,0 +1,25 @@
+{
+  "kind": {
+    "contest": "Public exam",
+    "free": "Open course"
+  },
+  "card": {
+    "exam-date": "Exam",
+    "no-date": "No date set",
+    "exam-questions": "Questions in the exam",
+    "content": "{{questions}} questions · {{summaries}} summaries · {{flashcards}} flashcards"
+  },
+  "onboarding": {
+    "title": "Choose your courses",
+    "title-edit": "Your courses",
+    "description": "You can study for more than one course. What you answer counts in every course that covers the same subject.",
+    "selected_one": "{{count}} course selected",
+    "selected_other": "{{count}} courses selected",
+    "none-selected": "Choose at least one course",
+    "confirm": "Continue",
+    "back": "Back to Home",
+    "logout": "Log out",
+    "load-error": "We couldn't load the courses.",
+    "retry": "Try again"
+  }
+}
