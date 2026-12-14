@@ -18,12 +18,13 @@ import { formatCivilDate } from './civil-date.lib'
  * sugere uma exatidão que o sistema não promete.
  *
  * @param value - Data ISO, ou `Date`.
+ * @param locale - Idioma da tela; sem ele, português (regras de acesso e contas, §7.3).
  * @returns Ex.: `01/08/2026, 14:30`.
  */
-export function formatDateTime(value: string | Date): string {
+export function formatDateTime(value: string | Date, locale = 'pt-BR'): string {
   const date = typeof value === 'string' ? new Date(value) : value
 
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

@@ -84,9 +84,13 @@ function minutesOf(step: number): number[] {
   return Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step)
 }
 
-/** Formata a data no locale do navegador: 31/07/2026 */
+/**
+ * Formata a data no idioma da interface (regras de acesso e contas, §7.3):
+ * 31/07/2026. Lê o `lang` da página, que o `LanguageProvider` mantém, e não o
+ * idioma do navegador.
+ */
 function formatDate(date: Date): string {
-  const locale = navigator.language || 'pt-BR'
+  const locale = document.documentElement.lang || 'pt-BR'
   return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
