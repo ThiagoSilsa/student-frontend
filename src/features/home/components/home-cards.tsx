@@ -135,7 +135,9 @@ export function ContinueCard({ summary }: CardProps) {
 /** Flashcards do dia (§5). */
 export function FlashcardsCard({ summary }: CardProps) {
   const { t } = useTranslation('home')
-  const { dueToday, deckSize } = summary.flashcards
+  const { dueToday, reviewedToday, deckSize } = summary.flashcards
+  // §5.1: com o lote concluído, o card diz isso e quantos foram revisados hoje.
+  const batchDone = dueToday === 0 && reviewedToday > 0
 
   return (
     <HomeCard
@@ -153,8 +155,16 @@ export function FlashcardsCard({ summary }: CardProps) {
         <HomeCardNote>{t('flashcards.empty')}</HomeCardNote>
       ) : (
         <>
-          <HomeCardNumber value={dueToday} suffix={t('flashcards.due', { count: dueToday })} />
-          <HomeCardNote>{t('flashcards.deck', { count: deckSize })}</HomeCardNote>
+          {batchDone ? (
+            <p className="text-base leading-snug font-semibold">{t('flashcards.done')}</p>
+          ) : (
+            <HomeCardNumber value={dueToday} suffix={t('flashcards.due', { count: dueToday })} />
+          )}
+          <HomeCardNote>
+            {reviewedToday > 0
+              ? t('flashcards.reviewed-today', { count: reviewedToday })
+              : t('flashcards.deck', { count: deckSize })}
+          </HomeCardNote>
         </>
       )}
     </HomeCard>

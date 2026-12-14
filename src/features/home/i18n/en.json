@@ -45,7 +45,10 @@
     "deck_one": "Course deck with {{count}} card",
     "deck_other": "Course deck with {{count}} cards",
     "empty": "This course has no flashcards yet.",
-    "action": "Review flashcards"
+    "action": "Review flashcards",
+    "done": "Today's batch is done",
+    "reviewed-today_one": "{{count}} card reviewed today",
+    "reviewed-today_other": "{{count}} cards reviewed today"
   },
   "errors": {
     "title": "Weekly error notebook",

@@ -45,7 +45,10 @@
     "deck_one": "Baralho do curso com {{count}} card",
     "deck_other": "Baralho do curso com {{count}} cards",
     "empty": "Este curso ainda não tem flashcards.",
-    "action": "Revisar flashcards"
+    "action": "Revisar flashcards",
+    "done": "Lote do dia concluído",
+    "reviewed-today_one": "{{count}} card revisado hoje",
+    "reviewed-today_other": "{{count}} cards revisados hoje"
   },
   "errors": {
     "title": "Caderno de erros da semana",

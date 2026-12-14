@@ -1,5 +1,5 @@
 // Mocks
-import { demoNow, jsonResponse, mockRoute, registerMockRoutes } from '#/shared/mocks'
+import { demoNow, jsonResponse, mockRoute, realNowIso, registerMockRoutes } from '#/shared/mocks'
 import {
   buildCrowdWeeklyScores,
   getDemoWorld,
@@ -55,6 +55,7 @@ export function registerHomeMockRoutes(): void {
           }),
           courseId,
           now,
+          flashcardsNow: new Date(realNowIso()),
         }),
       )
     }),

@@ -43,7 +43,7 @@ const SUMMARY: HomeSummary = {
     disciplineName: 'Língua Portuguesa',
     answeredAt: '2026-12-17T23:15:00Z',
   },
-  flashcards: { dueToday: 20, deckSize: 55 },
+  flashcards: { dueToday: 20, reviewedToday: 0, deckSize: 55 },
   errorNotebook: {
     lastWeekStart: '2026-12-07',
     lastWeekEnd: '2026-12-13',
@@ -109,8 +109,20 @@ describe('cards do Início', () => {
     const { rerender } = render(<FlashcardsCard summary={SUMMARY} />)
     expect(screen.getByText('Baralho do curso com 55 cards')).toBeTruthy()
 
-    rerender(<FlashcardsCard summary={{ ...SUMMARY, flashcards: { dueToday: 0, deckSize: 0 } }} />)
+    rerender(
+      <FlashcardsCard
+        summary={{ ...SUMMARY, flashcards: { dueToday: 0, reviewedToday: 0, deckSize: 0 } }}
+      />,
+    )
     expect(screen.getByText('Este curso ainda não tem flashcards.')).toBeTruthy()
+
+    rerender(
+      <FlashcardsCard
+        summary={{ ...SUMMARY, flashcards: { dueToday: 0, reviewedToday: 20, deckSize: 55 } }}
+      />,
+    )
+    expect(screen.getByText('Lote do dia concluído')).toBeTruthy()
+    expect(screen.getByText('20 cards revisados hoje')).toBeTruthy()
   })
 
   it('mostra o caderno da semana passada e os erros desta (§6)', () => {

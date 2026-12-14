@@ -58,9 +58,10 @@ export const homeSummarySchema = z.object({
       answeredAt: z.iso.datetime(),
     })
     .nullable(),
-  /** §5: do curso. */
+  /** §5: do curso; `dueToday` é o que falta do lote do dia (§5.1). */
   flashcards: z.object({
     dueToday: z.int().nonnegative(),
+    reviewedToday: z.int().nonnegative(),
     deckSize: z.int().nonnegative(),
   }),
   /** §6: global. */

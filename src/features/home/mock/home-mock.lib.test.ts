@@ -233,5 +233,50 @@ describe('buildHomeSummary', () => {
     expect(summary.today).toBe('2026-12-17')
     expect(summary.dailyGoal.target).toBe(DAILY_GOAL_TARGET)
     expect(summary.errorNotebook.lastWeekQuestions).toBeGreaterThan(0)
+    expect(summary.flashcards).toEqual({ dueToday: 20, reviewedToday: 0, deckSize: 143 })
+  })
+
+  it('o lote do dia desce a cada card revisado hoje (§5.1)', () => {
+    const deck = catalog.flashcards.filter((card) => card.courseIds.includes(angra))
+    const activity = {
+      ...buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW }),
+      flashcardReviews: deck.slice(0, 19).map((card, index) => ({
+        id: card.id,
+        flashcardId: card.id,
+        knew: index % 2 === 0,
+        reviewedAt: NOW.toISOString(),
+      })),
+    }
+    const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW }
+
+    expect(buildHomeSummary({ ...input, activity }).flashcards).toEqual({
+      dueToday: 1,
+      reviewedToday: 19,
+      deckSize: 143,
+    })
+    const done = {
+      ...activity,
+      flashcardReviews: [
+        ...activity.flashcardReviews,
+        { id: deck[19].id, flashcardId: deck[19].id, knew: true, reviewedAt: NOW.toISOString() },
+      ],
+    }
+    expect(buildHomeSummary({ ...input, activity: done }).flashcards.dueToday).toBe(0)
+  })
+
+  it('o lote conta o dia do relógio real, o mesmo da página de Flashcards (§5.1)', () => {
+    const deck = catalog.flashcards.filter((card) => card.courseIds.includes(angra))
+    // A demonstração abriu no dia 17; a revisão foi feita já no dia 18.
+    const nextDay = new Date('2026-12-18T03:30:00Z')
+    const activity = {
+      ...buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW }),
+      flashcardReviews: [
+        { id: deck[0].id, flashcardId: deck[0].id, knew: true, reviewedAt: nextDay.toISOString() },
+      ],
+    }
+    const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW, activity }
+
+    expect(buildHomeSummary(input).flashcards.reviewedToday).toBe(0)
+    expect(buildHomeSummary({ ...input, flashcardsNow: nextDay }).flashcards.reviewedToday).toBe(1)
   })
 })

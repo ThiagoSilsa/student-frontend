@@ -6,6 +6,7 @@ import {
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
 import { buildWeeklyErrorNotebook, currentWeekErrors } from '#/shared/lib/weekly-error-notebook.lib'
+import { FLASHCARDS_PER_DAY, buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
 
 // Constants
 import { STREAK_WINDOW_DAYS } from '../constants/home.constants'
@@ -24,9 +25,6 @@ import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
 
 /** A meta de questões por dia antes de o aluno ajustar (§3.1). */
 export const DAILY_GOAL_TARGET = 20
-
-/** O lote diário de flashcards antes de o aluno ajustar (§5). */
-export const FLASHCARDS_PER_DAY = 20
 
 /**
  * Quantas questões o aluno respondeu num dia de Brasília, de qualquer origem (§3.1).
@@ -260,6 +258,12 @@ export interface HomeSummaryInput {
   crowdScores: readonly WeeklyScore[]
   courseId: string
   now: Date
+  /**
+   * O instante real, para o lote de Flashcards: as revisões são gravadas no
+   * relógio real, e o lote do Início tem de contar o mesmo dia que a página de
+   * Flashcards. Sem ele, vale `now`.
+   */
+  flashcardsNow?: Date
 }
 
 /**
@@ -269,10 +273,19 @@ export interface HomeSummaryInput {
  * @returns O Início.
  */
 export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
-  const { catalog, activity, courseId, now } = input
+  const { catalog, activity, courseId, now, flashcardsNow = now } = input
   const answers = activity.questionAnswers
   const today = brasiliaCivilDate(now)
-  const deckSize = catalog.flashcards.filter((card) => card.courseIds.includes(courseId)).length
+  const deck = catalog.flashcards
+    .filter((card) => card.courseIds.includes(courseId))
+    .map((card) => card.id)
+  // §5.1: o que falta do lote, pela revisão espaçada de Flashcards.
+  const batch = buildDailyBatch({
+    deck,
+    reviews: activity.flashcardReviews,
+    today: brasiliaCivilDate(flashcardsNow),
+    perDay: FLASHCARDS_PER_DAY,
+  })
 
   return {
     courseId,
@@ -280,7 +293,11 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
     dailyGoal: { target: DAILY_GOAL_TARGET, answeredToday: countAnsweredOn(answers, today) },
     streak: computeStreak(answers, today),
     continueStudying: findContinueStudying(catalog, answers, courseId),
-    flashcards: { dueToday: Math.min(FLASHCARDS_PER_DAY, deckSize), deckSize },
+    flashcards: {
+      dueToday: batch.cardIds.length,
+      reviewedToday: batch.reviewedToday,
+      deckSize: deck.length,
+    },
     errorNotebook: buildErrorNotebook(answers, now),
     ranking: rankStudent(input.crowdScores, studentWeeklyScore(catalog, answers, courseId, now)),
     nextMockExam: findNextMockExam(input.mockExams, activity, courseId),
