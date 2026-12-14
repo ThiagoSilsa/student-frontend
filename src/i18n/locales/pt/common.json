@@ -1,4 +1,70 @@
 {
-  "welcome": "Bem-vindo",
-  "description": "Meu projeto React"
+  "app": {
+    "name": "Techlithy Estudos",
+    "logo-first": "TECH",
+    "logo-second": "LITHY",
+    "product": "ESTUDOS",
+    "logo-alt": "Logo da Techlithy"
+  },
+  "under-construction": {
+    "title": "Em construção",
+    "description": "Esta página ainda está sendo construída. Ela chega nas próximas fases do protótipo."
+  },
+  "pages": {
+    "home": "Início",
+    "questions": "Questões",
+    "notebooks": "Cadernos",
+    "mock-exams": "Simulados",
+    "flashcards": "Flashcards",
+    "learn": "Aprendizado",
+    "quiz": "Quiz",
+    "performance": "Desempenho",
+    "ranking": "Ranking",
+    "account": "Minha conta",
+    "backoffice-dashboard": "Painel",
+    "backoffice-goals": "Metas",
+    "backoffice-courses": "Cursos",
+    "backoffice-content": "Conteúdo",
+    "backoffice-reports": "Denúncias",
+    "backoffice-moderation": "Moderação",
+    "backoffice-students": "Alunos",
+    "backoffice-team": "Equipe"
+  },
+  "errors": {
+    "validation": "Erro de validação dos dados",
+    "generic": "Ocorreu um erro. Por favor, tente novamente mais tarde.",
+    "invalidCredentials": "Credenciais inválidas. Verifique seu e-mail e senha.",
+    "network": "Não foi possível conectar ao servidor. Tente novamente.",
+    "server": "Erro no servidor. Tente novamente mais tarde.",
+    "invalid-token": "Token inválido. Por favor, faça login novamente.",
+    "unexpected": "Ocorreu um erro inesperado. Tente novamente mais tarde.",
+    "insufficientPermissions": "Você não tem permissões suficientes para realizar esta ação."
+  },
+  "no-access": {
+    "title": "Sem Acesso",
+    "description": "Você não tem permissão para acessar essa página",
+    "lost": "Seu acesso a esta página mudou. Você voltou para a Home."
+  },
+  "detail": {
+    "back": "Voltar"
+  },
+  "autosaved": "Alterações salvas automaticamente",
+  "save": "Salvar",
+  "saving": "Salvando...",
+  "copy": {
+    "done": "Copiado.",
+    "done-short": "Copiado",
+    "failed": "Não foi possível copiar. Selecione o texto e copie à mão."
+  },
+  "reset": "Restaurar",
+  "theme": {
+    "dark": "Tema escuro",
+    "toLight": "Mudar para o tema claro",
+    "toDark": "Mudar para o tema escuro"
+  },
+  "view-toggle": {
+    "label": "Visualização",
+    "grid": "Cards",
+    "list": "Lista"
+  }
 }
