@@ -18,11 +18,17 @@ import { Logo, SidebarHeader } from '#/shared/components'
  * cabeçalho com o próprio rótulo e o próprio destino do clique.
  *
  * Abaixo da marca, onde o CRM tem o seletor de empresa, a área do aluno
- * recebe o seletor de curso (fase F3 do plano).
+ * recebe o seletor de curso (regras de cursos e recorte, §5.6). Ele chega
+ * pronto em `selector`, porque o cabeçalho é o mesmo do backoffice, que não
+ * tem curso.
  *
  * Memoizada.
  */
-export function SidebarHeaderComponent({ product, homePath = '/home' }: SidebarHeaderProps) {
+export function SidebarHeaderComponent({
+  product,
+  homePath = '/home',
+  selector,
+}: SidebarHeaderProps) {
   const navigate = useNavigate()
   const { t } = useTranslation('common')
 
@@ -56,6 +62,20 @@ export function SidebarHeaderComponent({ product, homePath = '/home' }: SidebarH
             </span>
           </div>
         </div>
+
+        {/*
+          A régua vai de ponta a ponta, como a de baixo do cabeçalho: `-mx-4`
+          cancela os dois recuos entre o conteúdo e a borda, e `px-4` os
+          devolve ao conteúdo. Recolhida, a barra só tem largura para o selo.
+        */}
+        {selector ? (
+          <div
+            data-slot="sidebar-header-course"
+            className="border-sidebar-border -mx-4 border-t px-4 pt-3 group-data-[collapsible=icon]:mx-0 group-data-[collapsible=icon]:border-t-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:pt-0"
+          >
+            {selector}
+          </div>
+        ) : null}
       </div>
     </SidebarHeader>
   )

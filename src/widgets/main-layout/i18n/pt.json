@@ -40,6 +40,11 @@
       "account": "Minha conta",
       "account-desc": "Perfil, cursos, assinatura e privacidade",
       "account-keywords": ["conta", "perfil", "assinatura", "privacidade", "cursos"]
+    },
+    "course": {
+      "label": "Seus cursos",
+      "switch": "Curso ativo: {{course}}. Trocar de curso",
+      "add": "Adicionar curso"
     }
   }
 }

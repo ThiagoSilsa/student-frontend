@@ -27,7 +27,8 @@ export const sidebarItems: SidebarItem[] = [
   { label: 'sidebar.items.mock-exams', icon: FileCheck2, path: '/mock-exams' },
   { label: 'sidebar.items.flashcards', icon: GalleryVerticalEnd, path: '/flashcards' },
   { label: 'sidebar.items.learn', icon: BookOpen, path: '/learn' },
-  { label: 'sidebar.items.quiz', icon: Puzzle, path: '/quiz' },
+  // Some num curso sem quiz (regras de cursos e recorte, §5.8).
+  { label: 'sidebar.items.quiz', icon: Puzzle, path: '/quiz', requiresContent: 'quizzes' },
   { label: 'sidebar.items.performance', icon: ChartNoAxesCombined, path: '/performance' },
   { label: 'sidebar.items.ranking', icon: Trophy, path: '/ranking' },
   { label: 'sidebar.items.account', icon: CircleUserRound, path: '/account' },

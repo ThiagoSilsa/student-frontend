@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react'
+
 import type { AuthRole, AuthUser } from '#/shared/types/auth.types'
+import type { CourseContentCounts, StudentCourse } from '#/shared/types/student-profile.types'
 
 export type SidebarGroup = {
   /** Chave i18n para o cabeçalho do grupo */
@@ -31,6 +34,11 @@ export type SidebarItem = {
   children?: SidebarItem[]
   /** Subgrupos com cabeçalho. Quando presente, substitui `children` na renderização. */
   groups?: SidebarGroup[]
+  /**
+   * O conteúdo do curso que o item precisa: sem nenhum item desse tipo no
+   * curso ativo, o item some do menu e da busca (regras de cursos e recorte, §5.8).
+   */
+  requiresContent?: keyof CourseContentCounts
 }
 
 export type SidebarFooterSectionProps = {
@@ -46,6 +54,20 @@ export type SidebarHeaderProps = {
   product?: string
   /** Para onde o clique no logo leva; sem ele, o Início do aluno. */
   homePath?: string
+  /**
+   * O que vai abaixo da marca: na área do aluno, o seletor de curso; no
+   * backoffice, nada.
+   */
+  selector?: ReactNode
+}
+
+export type SidebarCourseSelectorProps = {
+  /** Os cursos do aluno, na ordem em que ele entrou neles. */
+  courses: StudentCourse[]
+  activeCourseId: string
+  isSwitching: boolean
+  onSwitch: (courseId: string) => void
+  onAddCourse: () => void
 }
 
 export type user = AuthUser | null

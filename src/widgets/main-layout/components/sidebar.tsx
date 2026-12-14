@@ -6,11 +6,13 @@ import { sidebarItems } from '../config/sidebar-permission-buttons'
 
 // lib
 import { filterSidebarItems } from '../lib/filter-sidebar-items'
+import { filterSidebarItemsByCourse } from '../lib/filter-sidebar-by-course'
 
 // Components
 import { RenderSidebarItems } from './sidebar-menu-itens'
 import { SidebarFooterSection } from './sidebar-footer'
 import { SidebarHeaderSection } from './sidebar-header'
+import { SidebarCourseSection } from './sidebar-course-section'
 import {
   ScrollArea,
   Sidebar,
@@ -23,6 +25,7 @@ import {
 
 // Providers
 import { useAuth } from '#/app/providers/auth-provider'
+import { useStudentCourse } from '#/app/providers/student-course-provider'
 import SidebarSearch from './sidebar-search'
 
 /**
@@ -30,6 +33,8 @@ import SidebarSearch from './sidebar-search'
  */
 function AppSidebarComponent() {
   const { user, logout } = useAuth()
+  const { activeCourse } = useStudentCourse()
+  const counts = activeCourse?.contentCounts ?? null
 
   const { state, open, toggleSidebar, setOpen, isMobile } = useSidebar()
 
@@ -39,12 +44,15 @@ function AppSidebarComponent() {
   const displayState = isMobile ? 'expanded' : state
   const displaySetOpen = isMobile ? () => {} : setOpen
 
-  // Memoize permitted items to avoid recalculating on every render
-  const permittedItems = useMemo(() => filterSidebarItems(sidebarItems, user), [user])
+  // O acesso pelo papel e, depois, o que o curso ativo tem (regras de cursos e recorte, §5.8).
+  const permittedItems = useMemo(
+    () => filterSidebarItemsByCourse(filterSidebarItems(sidebarItems, user), counts),
+    [user, counts],
+  )
 
   return (
     <Sidebar variant="sidebar" collapsible="icon">
-      <SidebarHeaderSection state={displayState} />
+      <SidebarHeaderSection state={displayState} selector={<SidebarCourseSection />} />
       <SidebarSearch items={permittedItems} open={displayOpen} setOpen={displaySetOpen} />
       <SidebarContent>
         <ScrollArea className="h-full">
