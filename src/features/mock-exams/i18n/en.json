@@ -1,0 +1,152 @@
+{
+  "title": "Mock exams",
+  "facts": {
+    "questions_one": "{{count}} question",
+    "questions_other": "{{count}} questions",
+    "alternatives_one": "{{count}} option",
+    "alternatives_other": "{{count}} options"
+  },
+  "duration": {
+    "hours": "{{hours}} h",
+    "hours-minutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "minutes-seconds": "{{minutes}} min {{seconds}} s",
+    "seconds": "{{seconds}} s"
+  },
+  "list": {
+    "empty": "This course has no mock exam yet.",
+    "never": "You haven't taken this mock exam yet.",
+    "last_one": "Taken {{count}} time · last score {{points}} of {{max}} ({{percent}}%)",
+    "last_other": "Taken {{count}} times · last score {{points}} of {{max}} ({{percent}}%)",
+    "in-progress": "In progress: time runs out at {{time}}",
+    "open": "See the rules",
+    "continue": "Continue"
+  },
+  "verdict": {
+    "passed": "Passed",
+    "failed": "Eliminated",
+    "inconclusive": "No verdict"
+  },
+  "detail": {
+    "start": "Start",
+    "continue": "Continue",
+    "before": "Before you start",
+    "rule-correction": "Answers are graded only when you submit.",
+    "rule-time": "Time runs from the start, even off this page or with the browser closed.",
+    "rule-timeout": "When time runs out, the exam is submitted with what is marked.",
+    "rule-blank": "A blank question counts as wrong.",
+    "composition": "Composition",
+    "incomplete": "This mock exam is not the full exam ({{max}} of {{total}} points): the cutoff applies in proportion to its points.",
+    "cutoff": "Notice cutoff",
+    "attempts": "Attempts"
+  },
+  "composition": {
+    "section": "Subject",
+    "here": "Here",
+    "exam": "In the exam",
+    "weight": "Weight"
+  },
+  "cutoff": {
+    "none": "This course has no cutoff in the notice: the result shows only the score.",
+    "percent": "At least {{percent}}% of the points (the exam is worth {{total}}).",
+    "points": "At least {{points}} points, out of {{total}}.",
+    "by-area": "A minimum score in each subject, by the notice's area ({{minimums}}).",
+    "no-zero": "Scoring zero in a subject eliminates (at least 1 point in each).",
+    "points-count_one": "{{count}} point",
+    "points-count_other": "{{count}} points",
+    "or": " or ",
+    "notice-item": "Notice, item {{item}}"
+  },
+  "attempts": {
+    "none": "You haven't taken this mock exam yet.",
+    "open": "See result",
+    "score": "{{points}} of {{max}} points ({{percent}}%)",
+    "timed-out": "submitted when time ran out"
+  },
+  "exam": {
+    "subtitle": "Exam in progress: grading comes when you submit.",
+    "position": "Question {{position}} of {{total}}",
+    "code": "Question #{{code}}",
+    "previous": "Previous",
+    "next": "Next",
+    "next-question": "Next question",
+    "deliver": "Submit",
+    "grid": "Exam questions",
+    "marked-count": "{{marked}} of {{total}} marked",
+    "marked-hint": "Marked. Click again to unmark.",
+    "unmarked": "Not marked.",
+    "save-failed": "We couldn't save the mark. It will be sent again on the next change and on submit.",
+    "time-left": "Time left"
+  },
+  "deliver": {
+    "title": "Submit the exam?",
+    "blank_one": "{{count}} question is not marked and counts as wrong. After submitting, nothing changes.",
+    "blank_other": "{{count}} questions are not marked and count as wrong. After submitting, nothing changes.",
+    "all-marked": "Every question is marked. After submitting, nothing changes.",
+    "confirm": "Submit",
+    "cancel": "Back to the exam"
+  },
+  "shortcuts": {
+    "title": "Shortcuts",
+    "select": "mark",
+    "cut": "cut",
+    "next": "next",
+    "previous": "previous"
+  },
+  "result": {
+    "title": "{{name}}: result",
+    "subtitle": "Submitted on {{date}}",
+    "timed-out": "Time ran out: the exam was submitted with what was marked.",
+    "correct": "Right answers",
+    "correct-value": "{{correct}} of {{total}}",
+    "percent": "Percentage",
+    "blank": "Blank",
+    "time": "Time spent",
+    "average": "Average per question",
+    "average-value": "{{average}} (the exam allows {{allowed}})",
+    "score-title": "Score as in the notice",
+    "cutoff-title": "Cutoff",
+    "review-title": "Review",
+    "review-hint": "Green: right. Red: wrong. Gray: blank. Click a number to review the question.",
+    "review-grid": "Exam questions, to review",
+    "retry": "Retake",
+    "back-to-exam": "Back to the mock exam"
+  },
+  "score": {
+    "discipline": "Subject",
+    "correct": "Right",
+    "weight": "Weight",
+    "points": "Points",
+    "of": "{{value}}/{{total}}",
+    "total": "Total"
+  },
+  "conditions": {
+    "percent": "{{percent}}% of the points: {{points}} of {{max}}, minimum {{required}}.",
+    "points": "Minimum score: {{points}}, minimum {{required}}.",
+    "line-minimum_one": "At least {{count}} point per subject: {{lines}}.",
+    "line-minimum_other": "At least {{count}} points per subject: {{lines}}.",
+    "failing": "Below the minimum: {{lines}}.",
+    "met": "met",
+    "not-met": "not met"
+  },
+  "verdict-text": {
+    "passed": "{{points}} points, meeting every cutoff condition (notice, item {{item}}).",
+    "failed_one": "missed {{count}} cutoff condition (notice, item {{item}}).",
+    "failed_other": "missed {{count}} cutoff conditions (notice, item {{item}}).",
+    "inconclusive": "would pass, but only the full exam ({{total}} points) gives the verdict (notice, item {{item}}).",
+    "incomplete": "This mock exam was not the full exam ({{max}} of {{total}} points): questions from {{sections}} are missing. The minimums apply to the points here.",
+    "no-cutoff": "This course has no cutoff in the notice: only the score counts."
+  },
+  "review": {
+    "position": "Review: question {{position}} of {{total}}",
+    "close": "Close the review",
+    "correct": "You marked {{letter}} and got it right",
+    "wrong": "You marked {{letter}} and got it wrong",
+    "blank": "Blank",
+    "answer-key": "Answer: {{letter}}"
+  },
+  "error": {
+    "title": "We couldn't load the mock exam.",
+    "retry": "Try again"
+  }
+}

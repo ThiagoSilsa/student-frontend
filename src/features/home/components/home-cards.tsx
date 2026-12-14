@@ -240,9 +240,15 @@ export function MockExamCard({ summary }: CardProps) {
       title={t('mock-exam.title')}
       action={
         <Button asChild variant="outline" size="sm">
-          <Link to="/mock-exams">
-            <ActionLabel label={t('mock-exam.action')} />
-          </Link>
+          {exam.status === 'pending' ? (
+            <Link to="/mock-exams/$mockExamId" params={{ mockExamId: exam.id }}>
+              <ActionLabel label={t('mock-exam.action')} />
+            </Link>
+          ) : (
+            <Link to="/mock-exams">
+              <ActionLabel label={t('mock-exam.action')} />
+            </Link>
+          )}
         </Button>
       }
     >

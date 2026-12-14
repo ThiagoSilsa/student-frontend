@@ -52,7 +52,7 @@ O ranking é semanal e do curso ativo. O card mostra a parcial da semana em anda
 
 ## 8. Próximo simulado
 
-O próximo simulado é o primeiro simulado do curso ativo, na ordem do curso, que o aluno ainda não fez: nome, número de questões e duração. Se o aluno fez todos, o card mostra a nota do último simulado entregue no curso. Curso sem simulado diz que o curso ainda não tem simulado. O botão abre Simulados.
+O próximo simulado é o primeiro simulado do curso ativo, na ordem do curso, que o aluno ainda não fez: nome, número de questões e duração. Se o aluno fez todos, o card mostra a nota do último simulado entregue no curso. Curso sem simulado diz que o curso ainda não tem simulado. O botão abre o próximo simulado, nas regras de antes de começar ([regras de Simulados](regras-negocio-simulados.md), §3); sem próximo, abre Simulados.
 
 ## 9. Carregamento e erro
 
