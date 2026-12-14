@@ -1,0 +1,17 @@
+import { loadDemoWorld } from '#/shared/mocks/demo-world'
+
+import { registerShellMockRoutes } from './shell-mock.routes'
+
+/*
+  As rotas de mock dos domínios, num chunk carregado só pela sessão demo
+  (ADR 0002, decisão 5). Cada feature com rotas de mock entra nesta lista
+  (direção app → feature), e o mundo da demonstração carrega antes de
+  qualquer uma responder.
+*/
+const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = [registerShellMockRoutes]
+
+/** Carrega a amostra, monta o mundo e registra as rotas dos domínios. */
+export async function loadDomainMocks(): Promise<void> {
+  await loadDemoWorld()
+  for (const register of DOMAIN_MOCK_REGISTRARS) register()
+}

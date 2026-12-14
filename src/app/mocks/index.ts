@@ -1,17 +1,15 @@
+import { setMockLoader } from '#/shared/mocks'
+
 /**
  * Bootstrap dos mocks de domínio.
  *
- * Garante que cada feature registre suas rotas no router de mocks (direção
- * app → feature) antes do primeiro request — quando a sessão demo estiver
- * ativa, o `BaseController` responde por elas (ADR 0001, decisão 3). Rota sem
- * mock nunca chega à rede: GET devolve vazio e escrita devolve sucesso.
- *
- * Cada feature com rotas de mock entra nesta lista (a sessão do aluno e os
- * cursos chegam na fase F2 do plano).
+ * Registra **como** carregar as rotas de mock dos domínios e a amostra da
+ * demonstração (ADR 0002, decisão 5): o `BaseController` espera a prontidão
+ * na primeira requisição de uma sessão demo, e só então o chunk
+ * `domain-mocks` é baixado. Fora da sessão demo, nada carrega. Rota sem mock
+ * nunca chega à rede: GET devolve vazio e escrita devolve sucesso (ADR 0001,
+ * decisão 3).
  */
-const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = []
-
-/** Registra todas as rotas de mock dos domínios. */
 export function registerDomainMocks(): void {
-  for (const register of DOMAIN_MOCK_REGISTRARS) register()
+  setMockLoader(() => import('./domain-mocks').then((module) => module.loadDomainMocks()))
 }

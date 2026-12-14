@@ -12,4 +12,8 @@ export const apiErrorKeyMap: Record<string, string> = {
   PERMISSOES_INSUFICIENTES: 'errors.insufficientPermissions',
   // Rota só de um papel pedida por outro: a recusa do guard de papel.
   PERFIL_SEM_PERMISSAO_PARA_ACESSAR_ESTE_RECURSO: 'errors.insufficientPermissions',
+  // Cursos do aluno (regras de cursos e recorte, §5).
+  CURSO_NAO_ENCONTRADO: 'errors.course-not-found',
+  ALUNO_PRECISA_DE_UM_CURSO: 'errors.course-required',
+  CURSO_FORA_DOS_CURSOS_DO_ALUNO: 'errors.course-not-enrolled',
 }

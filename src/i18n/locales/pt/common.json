@@ -38,7 +38,10 @@
     "server": "Erro no servidor. Tente novamente mais tarde.",
     "invalid-token": "Token inválido. Por favor, faça login novamente.",
     "unexpected": "Ocorreu um erro inesperado. Tente novamente mais tarde.",
-    "insufficientPermissions": "Você não tem permissões suficientes para realizar esta ação."
+    "insufficientPermissions": "Você não tem permissões suficientes para realizar esta ação.",
+    "course-not-found": "Curso não encontrado.",
+    "course-required": "Escolha ao menos um curso.",
+    "course-not-enrolled": "Este curso não está entre os seus cursos."
   },
   "no-access": {
     "title": "Sem Acesso",

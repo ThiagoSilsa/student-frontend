@@ -38,7 +38,10 @@
     "server": "Server error. Please try again later.",
     "invalid-token": "Invalid token. Please log in again.",
     "unexpected": "An unexpected error occurred. Please try again later.",
-    "insufficientPermissions": "You do not have sufficient permissions to perform this action."
+    "insufficientPermissions": "You do not have sufficient permissions to perform this action.",
+    "course-not-found": "Course not found.",
+    "course-required": "Choose at least one course.",
+    "course-not-enrolled": "This course is not one of your courses."
   },
   "no-access": {
     "title": "No access",
