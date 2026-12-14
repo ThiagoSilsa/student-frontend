@@ -1,0 +1,79 @@
+{
+  "title": "Notebooks",
+  "subtitle": "Your notebooks and the weekly mistakes notebooks apply to every course.",
+  "tabs": {
+    "mine": "My notebooks",
+    "weekly": "Weekly mistakes",
+    "solved": "Solved"
+  },
+  "card": {
+    "weekly-title": "Mistakes of the week from {{from}} to {{to}}",
+    "origin-weekly": "Created when the week closed",
+    "origin-filters": "Created from filters",
+    "origin-filters-course": "Created from filters in {{course}}",
+    "origin-manual": "Question by question",
+    "empty": "Empty. In Questions, use \"Save to notebook\" to add questions.",
+    "answered_one": "{{answered}} of {{count}} question answered",
+    "answered_other": "{{answered}} of {{count}} questions answered",
+    "score": "Right: {{correct}} · Wrong: {{wrong}}",
+    "solved": "Solved",
+    "progress-label": "Notebook progress",
+    "start": "Solve",
+    "continue": "Continue",
+    "open": "Open",
+    "actions": "Notebook actions",
+    "rename": "Rename",
+    "reset": "Restart",
+    "delete": "Delete"
+  },
+  "empty": {
+    "mine": "You haven't created a notebook yet. Create an empty one here, or one from Questions with the filters you want.",
+    "weekly": "No week with mistakes yet. The mistakes notebook is created when each week closes, Sunday at 11:59 p.m.",
+    "solved": "You haven't solved any notebook yet."
+  },
+  "current-week": {
+    "errors_one": "This week you have already missed {{count}} question. It goes into the mistakes notebook that closes on Sunday, {{to}}, at 11:59 p.m.",
+    "errors_other": "This week you have already missed {{count}} questions. They go into the mistakes notebook that closes on Sunday, {{to}}, at 11:59 p.m.",
+    "none": "You haven't missed a question this week. The next mistakes notebook closes on Sunday, {{to}}, at 11:59 p.m."
+  },
+  "create": {
+    "open": "New notebook",
+    "title": "New notebook",
+    "description": "There are two ways to build a notebook.",
+    "by-filter-title": "From filters",
+    "by-filter": "In Questions, choose the filters and use \"Create notebook\": the questions the filter brings go into the notebook.",
+    "go-to-questions": "Go to Questions",
+    "by-question-title": "Question by question",
+    "by-question": "Create the empty notebook and add questions with \"Save to notebook\" on each question.",
+    "placeholder": "Notebook name",
+    "cancel": "Cancel",
+    "submit": "Create empty",
+    "created": "Notebook created."
+  },
+  "rename": {
+    "title": "Rename notebook",
+    "description": "The name has 1 to 80 characters.",
+    "label": "Name",
+    "cancel": "Cancel",
+    "save": "Save",
+    "renamed": "Notebook renamed."
+  },
+  "reset": {
+    "title": "Restart the notebook?",
+    "description": "Progress goes back to zero and solving starts from the first question. Your answers stay in each question's history.",
+    "confirm": "Restart",
+    "cancel": "Cancel",
+    "done": "Notebook restarted."
+  },
+  "delete": {
+    "title": "Delete the notebook?",
+    "description": "\"{{name}}\" leaves your list. Your answers stay in each question's history.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "deleted": "Notebook deleted."
+  },
+  "error": {
+    "title": "We couldn't load the notebooks.",
+    "retry": "Try again"
+  }
+}

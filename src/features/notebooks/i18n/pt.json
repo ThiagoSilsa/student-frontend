@@ -1,0 +1,79 @@
+{
+  "title": "Cadernos",
+  "subtitle": "Os seus cadernos e os cadernos de erros da semana valem em todos os cursos.",
+  "tabs": {
+    "mine": "Meus cadernos",
+    "weekly": "Erros da semana",
+    "solved": "Resolvidos"
+  },
+  "card": {
+    "weekly-title": "Erros da semana de {{from}} a {{to}}",
+    "origin-weekly": "Gerado no fechamento da semana",
+    "origin-filters": "Criado por filtro",
+    "origin-filters-course": "Criado por filtro em {{course}}",
+    "origin-manual": "Questão a questão",
+    "empty": "Vazio. Em Questões, use \"Salvar no caderno\" para acrescentar questões.",
+    "answered_one": "{{answered}} de {{count}} questão respondida",
+    "answered_other": "{{answered}} de {{count}} questões respondidas",
+    "score": "Acertos: {{correct}} · Erros: {{wrong}}",
+    "solved": "Resolvido",
+    "progress-label": "Progresso do caderno",
+    "start": "Resolver",
+    "continue": "Continuar",
+    "open": "Abrir",
+    "actions": "Ações do caderno",
+    "rename": "Renomear",
+    "reset": "Reiniciar",
+    "delete": "Apagar"
+  },
+  "empty": {
+    "mine": "Você ainda não criou caderno. Crie um vazio aqui, ou em Questões, com os filtros que quiser.",
+    "weekly": "Ainda não houve semana com erro. O caderno de erros nasce no fechamento de cada semana, domingo às 23h59.",
+    "solved": "Você ainda não resolveu nenhum caderno."
+  },
+  "current-week": {
+    "errors_one": "Nesta semana você já errou {{count}} questão. Ela forma o caderno de erros que fecha no domingo, {{to}}, às 23h59.",
+    "errors_other": "Nesta semana você já errou {{count}} questões. Elas formam o caderno de erros que fecha no domingo, {{to}}, às 23h59.",
+    "none": "Nesta semana você ainda não errou questão. O próximo caderno de erros fecha no domingo, {{to}}, às 23h59."
+  },
+  "create": {
+    "open": "Novo caderno",
+    "title": "Novo caderno",
+    "description": "Há dois jeitos de montar um caderno.",
+    "by-filter-title": "Por filtro",
+    "by-filter": "Em Questões, escolha os filtros e use \"Criar caderno\": as questões que o filtro traz entram no caderno.",
+    "go-to-questions": "Ir para Questões",
+    "by-question-title": "Questão a questão",
+    "by-question": "Crie o caderno vazio e acrescente as questões com \"Salvar no caderno\", em cada questão.",
+    "placeholder": "Nome do caderno",
+    "cancel": "Cancelar",
+    "submit": "Criar vazio",
+    "created": "Caderno criado."
+  },
+  "rename": {
+    "title": "Renomear caderno",
+    "description": "O nome tem de 1 a 80 caracteres.",
+    "label": "Nome",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "renamed": "Caderno renomeado."
+  },
+  "reset": {
+    "title": "Reiniciar o caderno?",
+    "description": "O progresso volta a zero e a resolução começa da primeira questão. As respostas continuam no histórico de cada questão.",
+    "confirm": "Reiniciar",
+    "cancel": "Cancelar",
+    "done": "Caderno reiniciado."
+  },
+  "delete": {
+    "title": "Apagar o caderno?",
+    "description": "\"{{name}}\" sai da sua lista. As respostas continuam no histórico de cada questão.",
+    "confirm": "Apagar",
+    "cancel": "Cancelar",
+    "deleted": "Caderno apagado."
+  },
+  "error": {
+    "title": "Não foi possível carregar os cadernos.",
+    "retry": "Tentar de novo"
+  }
+}

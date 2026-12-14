@@ -19,6 +19,8 @@ import homePt from '#/features/home/i18n/pt.json'
 import homeEn from '#/features/home/i18n/en.json'
 import questionsPt from '#/features/questions/i18n/pt.json'
 import questionsEn from '#/features/questions/i18n/en.json'
+import notebooksPt from '#/features/notebooks/i18n/pt.json'
+import notebooksEn from '#/features/notebooks/i18n/en.json'
 import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
 import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
@@ -54,6 +56,7 @@ i18n
         courses: coursesPt,
         home: homePt,
         questions: questionsPt,
+        notebooks: notebooksPt,
         pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
@@ -71,6 +74,7 @@ i18n
         courses: coursesEn,
         home: homeEn,
         questions: questionsEn,
+        notebooks: notebooksEn,
         pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
@@ -100,6 +104,7 @@ i18n
       'courses',
       'home',
       'questions',
+      'notebooks',
       'pomodoro',
       'notFound',
       'demoSession',

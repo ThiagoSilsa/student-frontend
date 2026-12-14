@@ -176,7 +176,7 @@ export function ErrorNotebookCard({ summary }: CardProps) {
       title={t('errors.title')}
       action={
         <Button asChild variant="outline" size="sm">
-          <Link to="/notebooks">
+          <Link to="/notebooks" search={{ tab: 'weekly' }}>
             <ActionLabel label={t('errors.action')} />
           </Link>
         </Button>
