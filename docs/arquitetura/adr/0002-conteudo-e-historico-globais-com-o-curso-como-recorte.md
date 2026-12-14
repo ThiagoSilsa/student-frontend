@@ -55,6 +55,27 @@ O histórico do aluno demo (quatro semanas de respostas, simulados, quizzes, rev
 - **Amostra no bundle principal:** dispensa a prontidão, mas faz todo visitante baixar 1,5 MB e acende o aviso de chunk grande no build.
 - **Histórico gravado no JSON:** fica preso à data do gerador e envelhece a cada dia.
 
+## Adendo (2026-12-14) — o curso ativo vive num contexto do app e recorta as consultas pela chave
+
+A casca do aluno (F3) precisa saber o curso ativo em toda tela: a barra lateral mostra o seletor e esconde o Quiz, e cada tela recortada pede os dados do curso. O CRM troca de empresa trocando o token e descartando todo o cache, porque cada empresa é um inquilino.
+
+### Decisão
+
+- O curso ativo vem de `GET /me` e fica num contexto do app (`StudentCourseProvider`), montado dentro da guarda da área do aluno e da escolha de cursos. A lista dos cursos do aluno (`GET /me/courses`) entra no mesmo contexto. A guarda de curso manda para `/onboarding` quem não tem curso.
+- Toda consulta recortada pelo curso leva o curso na chave, sempre no mesmo formato: `['course', courseId, ...]`. Trocar de curso grava o `/me` devolvido pela API no cache e invalida as chaves que começam por `['course']`. A troca muda a chave das telas abertas, que buscam o novo recorte; voltar ao curso anterior refaz a busca dele. As consultas globais (desempenho, cadernos) não são tocadas.
+- A lista de cursos (`GET /courses` e `GET /me/courses`) traz, além do curso, o tamanho do conteúdo de cada um (`contentCounts`: questões, resumos, mapas, quizzes, flashcards e simulados). A barra lateral usa o número de quizzes para esconder o Quiz, e a escolha de cursos mostra o tamanho do curso, sem baixar o conteúdo.
+
+### Consequências
+
+- O token não muda ao trocar de curso, e o cache global sobrevive à troca.
+- Uma consulta recortada que esquecer o curso na chave mostra o recorte errado depois da troca. O formato único da chave fica numa constante compartilhada.
+- O `student-backend` calcula `contentCounts` ao listar cursos, ou guarda os totais no curso.
+
+### Alternativas consideradas
+
+- **Descartar todo o cache na troca, como o CRM:** perde o que é global e não é necessário, porque o histórico não muda de dono.
+- **Curso ativo só no navegador:** dispensa a rota, mas o curso não acompanharia o aluno em outro aparelho (§5.2 das regras).
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

@@ -95,6 +95,24 @@ O aluno pode deixar um curso. O histórico não muda. Se ele deixa o curso ativo
 
 Quem entra pela primeira vez, sem curso, vê a escolha de cursos antes do Início (F3).
 
+### 5.5. Tela de escolha de cursos
+
+A tela de escolha (`/onboarding`) mostra todos os cursos do catálogo, cada um com o tipo (concurso ou curso livre), a banca, a data da prova (ou "Sem data marcada"), o número de questões da prova e o tamanho do conteúdo disponível (questões, resumos, flashcards). Os cursos do aluno chegam marcados. O aluno marca e desmarca à vontade; o botão de confirmar só fica ativo com ao menos um curso marcado (§5.3). Ao confirmar, os cursos marcados passam a ser os do aluno, o curso ativo segue a §5.2 e §5.3, e o aluno vai para o Início.
+
+Quem já tem curso chega a essa tela por "Adicionar curso" no seletor (§5.6) e pode voltar ao Início sem mudar nada. Quem não tem curso não sai dela, a não ser pelo botão de sair da conta.
+
+### 5.6. Seletor de curso
+
+O seletor fica no topo da barra lateral, abaixo da marca, no lugar em que o CRM mostra a empresa. Fechado, mostra o nome curto do curso ativo. Aberto, lista os cursos do aluno na ordem em que ele entrou neles, com o ativo marcado, e termina com "Adicionar curso", que abre a tela de escolha (§5.5). Escolher outro curso troca o curso ativo (§5.2) e fecha a lista; enquanto a troca não termina, a lista fica bloqueada. Se a troca falhar, o curso anterior continua ativo e o aluno vê o aviso de erro. Com a barra recolhida, o seletor mostra só o ícone do curso, e um clique abre a barra.
+
+### 5.7. O que muda ao trocar de curso
+
+Trocar de curso não muda de página: a página aberta passa a mostrar o recorte do novo curso (§3.1). O que é global (desempenho, cadernos, histórico, meta do dia e sequência) não muda. O aluno vê um aviso curto com o nome do curso escolhido.
+
+### 5.8. Menu por curso
+
+O menu da área do aluno mostra as mesmas páginas em qualquer curso, com uma exceção: **Quiz** some do menu e da busca do menu quando o curso ativo não tem nenhum quiz. Quem abre `/quiz` pelo endereço num curso sem quiz vê a página dizendo que o curso não tem quiz, com o link para o Início.
+
 ## 6. Questão
 
 ### 6.1. Código público
