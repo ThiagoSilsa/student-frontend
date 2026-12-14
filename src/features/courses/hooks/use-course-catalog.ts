@@ -1,5 +1,5 @@
 // TanStack Query
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 // Services
 import coursesService from '../services/courses.service'
@@ -8,15 +8,20 @@ import coursesService from '../services/courses.service'
 import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
 
 /**
- * O catálogo de cursos, para a escolha de cursos (regras de cursos e recorte, §5.5).
+ * Uma página da busca no catálogo de cursos, para a escolha de cursos (regras
+ * de cursos e recorte, §5.5 e §5.9). Enquanto a página nova carrega, a
+ * anterior fica na tela.
  *
- * @returns A consulta do catálogo.
+ * @param search - O que o aluno digitou, já com o atraso da digitação.
+ * @param page - A página, contada a partir de 1.
+ * @returns A consulta, com os cursos da página e o total encontrado.
  */
-export function useCourseCatalog() {
+export function useCourseCatalog(search: string, page: number) {
+  const term = search.trim()
   return useQuery({
-    queryKey: studentQueryKeys.courseCatalog,
-    queryFn: () => coursesService.listCourses(),
-    select: (list) => list.data,
+    queryKey: [...studentQueryKeys.courseCatalog, { search: term, page }],
+    queryFn: () => coursesService.listCourses({ search: term, page }),
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
   })
 }

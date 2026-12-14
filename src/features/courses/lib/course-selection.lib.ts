@@ -43,3 +43,21 @@ export function hasSelectionChanged(
   const set = new Set(current)
   return selected.some((id) => !set.has(id))
 }
+
+/**
+ * Guarda os cursos já vistos, para a faixa "Escolhidos" mostrar um curso
+ * marcado mesmo quando a busca não o traz (§5.9).
+ *
+ * @param known - Os cursos já vistos, por id.
+ * @param courses - Os cursos que acabaram de chegar.
+ * @returns O mesmo mapa quando nada é novo; um mapa novo quando algo mudou.
+ */
+export function rememberCourses<T extends { id: string }>(
+  known: ReadonlyMap<string, T>,
+  courses: readonly T[],
+): ReadonlyMap<string, T> {
+  if (courses.every((course) => known.get(course.id) === course)) return known
+  const next = new Map(known)
+  for (const course of courses) next.set(course.id, course)
+  return next
+}

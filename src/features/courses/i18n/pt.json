@@ -21,5 +21,24 @@
     "logout": "Sair da conta",
     "load-error": "Não foi possível carregar os cursos.",
     "retry": "Tentar de novo"
+  },
+  "search": {
+    "label": "Buscar cursos",
+    "placeholder": "Busque pelo concurso, cargo, cidade ou banca",
+    "empty": "Nenhum curso corresponde a \"{{search}}\".",
+    "range_one": "Mostrando {{from}}–{{to}} de {{count}} curso",
+    "range_other": "Mostrando {{from}}–{{to}} de {{count}} cursos"
+  },
+  "chosen": {
+    "label": "Escolhidos",
+    "remove": "Desmarcar {{course}}"
+  },
+  "pagination": {
+    "label": "Páginas da busca de cursos",
+    "previous": "Anterior",
+    "previous-label": "Página anterior",
+    "next": "Próxima",
+    "next-label": "Próxima página",
+    "page": "Página {{page}}"
   }
 }

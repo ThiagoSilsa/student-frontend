@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canConfirmSelection,
   hasSelectionChanged,
+  rememberCourses,
   toggleCourseSelection,
 } from './course-selection.lib'
 
@@ -28,5 +29,17 @@ describe('hasSelectionChanged', () => {
     expect(hasSelectionChanged(['a', 'b'], ['b', 'a'])).toBe(false)
     expect(hasSelectionChanged(['a', 'b'], ['a'])).toBe(true)
     expect(hasSelectionChanged(['a', 'b'], ['a', 'c'])).toBe(true)
+  })
+})
+
+describe('rememberCourses', () => {
+  it('acumula os cursos vistos e devolve o mesmo mapa sem novidade (regras, §5.9)', () => {
+    const a = { id: 'a' }
+    const b = { id: 'b' }
+    const first = rememberCourses(new Map(), [a])
+    const second = rememberCourses(first, [a, b])
+
+    expect([...second.keys()]).toEqual(['a', 'b'])
+    expect(rememberCourses(second, [b])).toBe(second)
   })
 })

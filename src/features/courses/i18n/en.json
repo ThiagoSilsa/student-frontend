@@ -21,5 +21,24 @@
     "logout": "Log out",
     "load-error": "We couldn't load the courses.",
     "retry": "Try again"
+  },
+  "search": {
+    "label": "Search courses",
+    "placeholder": "Search by exam, position, city or board",
+    "empty": "No course matches \"{{search}}\".",
+    "range_one": "Showing {{from}}–{{to}} of {{count}} course",
+    "range_other": "Showing {{from}}–{{to}} of {{count}} courses"
+  },
+  "chosen": {
+    "label": "Chosen",
+    "remove": "Unselect {{course}}"
+  },
+  "pagination": {
+    "label": "Course search pages",
+    "previous": "Previous",
+    "previous-label": "Previous page",
+    "next": "Next",
+    "next-label": "Next page",
+    "page": "Page {{page}}"
   }
 }

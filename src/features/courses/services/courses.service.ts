@@ -4,6 +4,9 @@ import baseController from '#/shared/controller/base.controller'
 // Schemas
 import { courseListSchema, meSchema } from '#/shared/schemas/student-profile.schema'
 
+// Constants
+import { COURSE_PAGE_SIZE } from '../constants/courses.constants'
+
 // Types
 import type { CourseList, Me } from '#/shared/types/student-profile.types'
 
@@ -13,13 +16,21 @@ import type { CourseList, Me } from '#/shared/types/student-profile.types'
  */
 class CoursesService {
   /**
-   * O catálogo de cursos.
+   * Uma página da busca no catálogo de cursos (§5.9).
    *
-   * @returns Todos os cursos, com o tamanho do conteúdo de cada um.
+   * @param params - O que o aluno digitou e a página, contada a partir de 1.
+   * @returns Os cursos da página, com o tamanho do conteúdo, e o total encontrado.
    */
-  async listCourses(): Promise<CourseList> {
+  async listCourses({
+    search = '',
+    page = 1,
+  }: { search?: string; page?: number } = {}): Promise<CourseList> {
+    const query = new URLSearchParams()
+    if (search.trim()) query.set('search', search.trim())
+    query.set('limit', String(COURSE_PAGE_SIZE))
+    query.set('offset', String((Math.max(1, page) - 1) * COURSE_PAGE_SIZE))
     return courseListSchema.parse(
-      await baseController.makeRequest({ endpoint: '/courses', method: 'GET' }),
+      await baseController.makeRequest({ endpoint: `/courses?${query.toString()}`, method: 'GET' }),
     )
   }
 
