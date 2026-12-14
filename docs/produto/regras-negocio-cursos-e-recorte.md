@@ -122,7 +122,7 @@ O menu da área do aluno mostra as mesmas páginas em qualquer curso, com uma ex
 
 ### 5.9. Busca na escolha de cursos
 
-O catálogo tem um curso por edital, e por isso a tela de escolha (§5.5) começa por uma busca. Ela procura no nome do curso, no nome curto, na banca e no cargo, sem diferenciar maiúsculas, minúsculas e acentos; com mais de uma palavra, o curso precisa ter todas. A lista mostra até 30 cursos, em ordem alfabética. Quando a busca acha mais, a tela diz quantos cursos há e pede para refinar a busca. Sem resultado, a tela diz que nenhum curso corresponde à busca.
+O catálogo tem um curso por edital, e por isso a tela de escolha (§5.5) começa por uma busca. Ela procura no nome do curso, no nome curto, na banca e no cargo, sem diferenciar maiúsculas, minúsculas e acentos; com mais de uma palavra, o curso precisa ter todas. A lista mostra 10 cursos por página, em ordem alfabética, com o total encontrado e a paginação abaixo dela. Mudar a busca volta à primeira página. Sem resultado, a tela diz que nenhum curso corresponde à busca.
 
 Os cursos marcados ficam numa faixa "Escolhidos", acima da lista, mesmo quando a busca não os mostra: o aluno vê o que escolheu e pode desmarcar ali.
 
