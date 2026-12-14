@@ -6,6 +6,7 @@ import { registerMockExamsMockRoutes } from '#/features/mock-exams/mock/mock-exa
 import { registerQuestionsMockRoutes } from '#/features/questions/mock/questions-mock.routes'
 import { registerLearnMockRoutes } from '#/features/learn/mock/learn-mock.routes'
 import { registerFlashcardsMockRoutes } from '#/features/flashcards/mock/flashcards-mock.routes'
+import { registerQuizMockRoutes } from '#/features/quiz/mock/quiz-mock.routes'
 
 import { registerShellMockRoutes } from './shell-mock.routes'
 
@@ -23,6 +24,7 @@ const DOMAIN_MOCK_REGISTRARS: ReadonlyArray<() => void> = [
   registerMockExamsMockRoutes,
   registerLearnMockRoutes,
   registerFlashcardsMockRoutes,
+  registerQuizMockRoutes,
 ]
 
 /** Carrega a amostra, monta o mundo e registra as rotas dos domínios. */

@@ -1,0 +1,98 @@
+{
+  "title": "Quiz",
+  "back": "Quizzes",
+  "kind": {
+    "classify": "Classify",
+    "choice": "Choose"
+  },
+  "list": {
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "mastered": "{{mastered}} of {{total}} mastered",
+    "pending_one": "{{count}} pending mistake",
+    "pending_other": "{{count}} pending mistakes",
+    "open": "Open quiz"
+  },
+  "empty": {
+    "title": "This course has no quiz.",
+    "text": "Quizzes show up here when the course has any.",
+    "home": "Go to Home"
+  },
+  "unavailable": {
+    "title": "This quiz is not in the active course.",
+    "text": "It may be in another of your courses. See this course's quizzes.",
+    "back": "See the course's quizzes"
+  },
+  "error": {
+    "title": "Could not load the quiz.",
+    "retry": "Try again"
+  },
+  "overview": {
+    "stats": {
+      "seen": "Seen",
+      "mastered": "Mastered",
+      "pending": "Pending mistakes",
+      "answers": "Answers"
+    },
+    "of-total": "of {{total}}",
+    "start": "Start",
+    "all": "All {{count}} items",
+    "wrong": "Only my mistakes ({{count}})",
+    "shuffled": "The item order is shuffled every round.",
+    "fixed-options": "The options always keep the same order.",
+    "shuffled-options": "The option order is shuffled too.",
+    "keys-classify": "Keys: each list's letter or 1 to {{count}}; Enter goes to the next one.",
+    "keys-choice": "Keys: A to E or 1 to 5; Enter goes to the next one.",
+    "guide-classify": "See the step-by-step to decide",
+    "guide-choice": "See what the exam board swaps the most",
+    "breakdown-classify": "Your mastery by list",
+    "breakdown-choice": "Your mastery by group",
+    "practice-hint": "Click a group to practice only it.",
+    "column-list": "List",
+    "column-group": "Group",
+    "column-items": "Items",
+    "column-mastered": "Mastered",
+    "practice-group": "Practice only the group {{group}}"
+  },
+  "run": {
+    "position": "Item {{current}} of {{total}}",
+    "hits_zero": "No correct answers",
+    "hits_one": "{{count}} correct",
+    "hits_other": "{{count}} correct",
+    "end": "End",
+    "progress": "Round progress",
+    "next": "Next",
+    "result": "See result",
+    "options": "Possible answers",
+    "sending": "Sending the answer…"
+  },
+  "correction": {
+    "right": "Correct!",
+    "wrong": "Wrong: you chose {{given}}.",
+    "answer-article": "It is {{answer}} ({{article}}).",
+    "answer-plain": "It is {{answer}}.",
+    "compare": "Compare with:",
+    "others": "Why it is not each of the others:",
+    "your-choice": "your answer",
+    "doctrine": "Doctrine",
+    "doctrine-title": "Legal scholars' position, without statutory text",
+    "history_one": "First answer to this item.",
+    "history_other": "You have answered this item {{count}} times and got it right {{correct}}."
+  },
+  "result": {
+    "title": "Result: {{correct}} of {{total}} ({{percent}}%)",
+    "mastery": "Overall mastery: {{mastered}} of {{total}} items with the last answer right.",
+    "confusion": "Where you mixed things up",
+    "item-was": "The item was",
+    "hit-rate": "Correct",
+    "marked": "Chose {{name}}",
+    "groups": "Accuracy by group",
+    "group": "Group",
+    "answered": "Answered",
+    "errors": "The ones you got wrong",
+    "error-line": "It was {{answer}}, you chose {{given}}.",
+    "none": "No mistakes. Well done!",
+    "redo": "Redo the mistakes ({{count}})",
+    "back": "Back to the quiz"
+  }
+}

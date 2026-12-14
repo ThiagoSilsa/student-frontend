@@ -27,6 +27,8 @@ import learnPt from '#/features/learn/i18n/pt.json'
 import learnEn from '#/features/learn/i18n/en.json'
 import flashcardsPt from '#/features/flashcards/i18n/pt.json'
 import flashcardsEn from '#/features/flashcards/i18n/en.json'
+import quizPt from '#/features/quiz/i18n/pt.json'
+import quizEn from '#/features/quiz/i18n/en.json'
 import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
 import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
@@ -66,6 +68,7 @@ i18n
         mockExams: mockExamsPt,
         learn: learnPt,
         flashcards: flashcardsPt,
+        quiz: quizPt,
         pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
@@ -87,6 +90,7 @@ i18n
         mockExams: mockExamsEn,
         learn: learnEn,
         flashcards: flashcardsEn,
+        quiz: quizEn,
         pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
@@ -120,6 +124,7 @@ i18n
       'mockExams',
       'learn',
       'flashcards',
+      'quiz',
       'pomodoro',
       'notFound',
       'demoSession',
