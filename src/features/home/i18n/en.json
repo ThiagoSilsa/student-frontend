@@ -19,7 +19,14 @@
     "streak_other": "{{count}}-day streak",
     "streak-zero": "No streak yet",
     "keep": "Answer today to keep your streak.",
-    "action": "Solve questions"
+    "action": "Solve questions",
+    "week": {
+      "label": "Last 7 days",
+      "flame_one": "{{date}}: {{count}} day in a row",
+      "flame_other": "{{date}}: {{count}} days in a row",
+      "missed": "{{date}}: no answers",
+      "open": "{{date}}: today, no answers yet"
+    }
   },
   "continue": {
     "title": "Pick up where you left off",

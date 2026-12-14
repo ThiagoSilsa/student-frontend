@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 
 import i18n from '#/i18n'
 
@@ -24,7 +24,19 @@ const SUMMARY: HomeSummary = {
   courseId: '6f1c4f0e-2b1a-5c3d-8e4f-0a1b2c3d4e5f',
   today: '2026-12-17',
   dailyGoal: { target: 20, answeredToday: 12 },
-  streak: { days: 5, studiedToday: false },
+  streak: {
+    days: 5,
+    studiedToday: false,
+    lastDays: [
+      { date: '2026-12-11', days: 0 },
+      { date: '2026-12-12', days: 1 },
+      { date: '2026-12-13', days: 2 },
+      { date: '2026-12-14', days: 3 },
+      { date: '2026-12-15', days: 4 },
+      { date: '2026-12-16', days: 5 },
+      { date: '2026-12-17', days: 0 },
+    ],
+  },
   continueStudying: {
     topicId: '7a1c4f0e-2b1a-5c3d-8e4f-0a1b2c3d4e5f',
     topicName: 'Crase',
@@ -62,6 +74,22 @@ describe('cards do Início', () => {
     expect(screen.getByRole('link', { name: /Resolver questões/ }).getAttribute('href')).toBe(
       '/questions',
     )
+  })
+
+  it('mostra os últimos 7 dias, com o fogo da sequência e hoje em aberto (§3.3)', () => {
+    render(<DailyGoalCard summary={SUMMARY} />)
+
+    const days = within(screen.getByRole('list', { name: 'Últimos 7 dias' })).getAllByRole(
+      'listitem',
+    )
+
+    expect(days).toHaveLength(7)
+    expect(days[0].getAttribute('aria-label')).toBe('sexta-feira, 11 de dezembro: sem resposta')
+    expect(days[5].getAttribute('aria-label')).toBe('quarta-feira, 16 de dezembro: 5 dias seguidos')
+    expect(days[6].getAttribute('aria-label')).toBe(
+      'quinta-feira, 17 de dezembro: hoje, ainda sem resposta',
+    )
+    expect(days[6].textContent).toBe('qui')
   })
 
   it('mostra onde continuar, com a hora de Brasília (§4)', () => {

@@ -58,19 +58,53 @@ describe('countAnsweredOn', () => {
 })
 
 describe('computeStreak', () => {
+  const days = (streak: { lastDays: { days: number }[] }) => streak.lastDays.map((day) => day.days)
+
   it('conta os dias seguidos até hoje (§3.2)', () => {
     const answers = ['15', '16', '17'].map((day) => answer(`2026-12-${day}T22:00:00Z`))
-    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 3, studiedToday: true })
+    const streak = computeStreak(answers, '2026-12-17')
+
+    expect(streak).toMatchObject({ days: 3, studiedToday: true })
+    expect(days(streak)).toEqual([0, 0, 0, 0, 1, 2, 3])
   })
 
   it('sem resposta hoje, conta até ontem e avisa', () => {
     const answers = ['15', '16'].map((day) => answer(`2026-12-${day}T22:00:00Z`))
-    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 2, studiedToday: false })
+    const streak = computeStreak(answers, '2026-12-17')
+
+    expect(streak).toMatchObject({ days: 2, studiedToday: false })
+    expect(days(streak)).toEqual([0, 0, 0, 0, 1, 2, 0])
   })
 
   it('zera com um dia sem resposta', () => {
     const answers = [answer('2026-12-14T22:00:00Z')]
-    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 0, studiedToday: false })
+    expect(computeStreak(answers, '2026-12-17')).toMatchObject({ days: 0, studiedToday: false })
+  })
+
+  it('traz os últimos 7 dias, de 6 dias atrás até hoje (§3.3)', () => {
+    const streak = computeStreak([], '2026-12-17')
+
+    expect(streak.lastDays.map((day) => day.date)).toEqual([
+      '2026-12-11',
+      '2026-12-12',
+      '2026-12-13',
+      '2026-12-14',
+      '2026-12-15',
+      '2026-12-16',
+      '2026-12-17',
+    ])
+  })
+
+  it('cada dia conta a sequência que vinha de antes da janela, e recomeça depois de um furo', () => {
+    // 01 a 13 seguidos, furo no dia 14, e 15 a 17 de novo.
+    const answers = [
+      ...Array.from({ length: 13 }, (_, index) =>
+        answer(`2026-12-${String(index + 1).padStart(2, '0')}T22:00:00Z`),
+      ),
+      ...['15', '16', '17'].map((day) => answer(`2026-12-${day}T22:00:00Z`)),
+    ]
+
+    expect(days(computeStreak(answers, '2026-12-17'))).toEqual([11, 12, 13, 0, 1, 2, 3])
   })
 })
 

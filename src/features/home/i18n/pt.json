@@ -19,7 +19,14 @@
     "streak_other": "{{count}} dias seguidos",
     "streak-zero": "Nenhuma sequência ainda",
     "keep": "Responda hoje para manter a sequência.",
-    "action": "Resolver questões"
+    "action": "Resolver questões",
+    "week": {
+      "label": "Últimos 7 dias",
+      "flame_one": "{{date}}: {{count}} dia seguido",
+      "flame_other": "{{date}}: {{count}} dias seguidos",
+      "missed": "{{date}}: sem resposta",
+      "open": "{{date}}: hoje, ainda sem resposta"
+    }
   },
   "continue": {
     "title": "Continuar de onde parou",

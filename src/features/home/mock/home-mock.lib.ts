@@ -1,6 +1,9 @@
 // Lib
 import { addCivilDays, brasiliaCivilDate, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
 
+// Constants
+import { STREAK_WINDOW_DAYS } from '../constants/home.constants'
+
 // Types
 import type { WeeklyScore } from '#/shared/types/community.types'
 import type { QuestionAnswer, StudentActivity } from '#/shared/types/student-activity.types'
@@ -34,26 +37,47 @@ export function countAnsweredOn(answers: readonly QuestionAnswer[], civilDate: s
 }
 
 /**
- * A sequência de dias com ao menos uma resposta, até hoje (§3.2). Sem
- * resposta hoje, conta até ontem: o dia ainda não acabou.
+ * Os dias seguidos com resposta que terminam num dia; 0 se o dia não teve resposta.
  *
- * @param answers - As respostas do aluno.
- * @param today - Hoje em Brasília.
- * @returns Os dias seguidos e se o aluno já respondeu hoje.
+ * @param days - Os dias com resposta.
+ * @param end - O dia em que a contagem termina.
+ * @returns Os dias seguidos.
  */
-export function computeStreak(
-  answers: readonly QuestionAnswer[],
-  today: string,
-): { days: number; studiedToday: boolean } {
-  const days = new Set(answers.map((answer) => brasiliaCivilDate(new Date(answer.answeredAt))))
-  const studiedToday = days.has(today)
-  let cursor = studiedToday ? today : addCivilDays(today, -1)
+function runEndingOn(days: ReadonlySet<string>, end: string): number {
+  let cursor = end
   let count = 0
   while (days.has(cursor)) {
     count += 1
     cursor = addCivilDays(cursor, -1)
   }
-  return { days: count, studiedToday }
+  return count
+}
+
+/**
+ * A sequência de dias com ao menos uma resposta, até hoje (§3.2), e os
+ * últimos 7 dias (§3.3). Sem resposta hoje, a sequência conta até ontem: o
+ * dia ainda não acabou.
+ *
+ * @param answers - As respostas do aluno.
+ * @param today - Hoje em Brasília.
+ * @returns Os dias seguidos, se o aluno já respondeu hoje e os últimos 7 dias,
+ * do mais antigo a hoje, cada um com os dias seguidos até ele.
+ */
+export function computeStreak(
+  answers: readonly QuestionAnswer[],
+  today: string,
+): HomeSummary['streak'] {
+  const days = new Set(answers.map((answer) => brasiliaCivilDate(new Date(answer.answeredAt))))
+  const studiedToday = days.has(today)
+  const lastDays = Array.from({ length: STREAK_WINDOW_DAYS }, (_, index) => {
+    const date = addCivilDays(today, index - (STREAK_WINDOW_DAYS - 1))
+    return { date, days: runEndingOn(days, date) }
+  })
+  return {
+    days: runEndingOn(days, studiedToday ? today : addCivilDays(today, -1)),
+    studiedToday,
+    lastDays,
+  }
 }
 
 /**

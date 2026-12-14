@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 
 // Components
+import { StreakWeek } from './streak-week'
 import { HomeCard, HomeCardNote, HomeCardNumber } from './home-card'
 import { Button } from '#/shared/components/ui/button'
 import { Progress } from '#/shared/components/ui/progress'
@@ -77,6 +78,7 @@ export function DailyGoalCard({ summary }: CardProps) {
         {days > 0 ? t('goal.streak', { count: days }) : t('goal.streak-zero')}
       </p>
       {!studiedToday && days > 0 ? <HomeCardNote>{t('goal.keep')}</HomeCardNote> : null}
+      <StreakWeek summary={summary} />
     </HomeCard>
   )
 }

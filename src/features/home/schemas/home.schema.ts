@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+// Constants
+import { STREAK_WINDOW_DAYS } from '../constants/home.constants'
+
 /*
   O Início do aluno (regras do Início): contrato de `GET /me/home?courseId=`.
   Uma resposta só, com o que é global (meta, sequência, caderno de erros) e o
@@ -34,10 +37,17 @@ export const homeSummarySchema = z.object({
     target: z.int().positive(),
     answeredToday: z.int().nonnegative(),
   }),
-  /** §3.2: global. */
+  /** §3.2 e §3.3: global. */
   streak: z.object({
     days: z.int().nonnegative(),
     studiedToday: z.boolean(),
+    /**
+     * Os últimos 7 dias, do mais antigo a hoje, cada um com os dias seguidos
+     * com resposta até ele (0 quando o dia não teve resposta).
+     */
+    lastDays: z
+      .array(z.object({ date: z.iso.date(), days: z.int().nonnegative() }))
+      .length(STREAK_WINDOW_DAYS),
   }),
   /** §4: do curso; nulo sem resposta no curso. */
   continueStudying: z
