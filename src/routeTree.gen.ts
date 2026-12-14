@@ -9,86 +9,507 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as RotaExemploIndexRouteImport } from './routes/rota-exemplo/index'
-import { Route as AboutIndexRouteImport } from './routes/about/index'
+import { Route as PrivateRouteImport } from './routes/_private'
+import { Route as BackofficeRouteImport } from './routes/backoffice'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PrivateAccountRouteImport } from './routes/_private/account'
+import { Route as PrivateFlashcardsRouteImport } from './routes/_private/flashcards'
+import { Route as PrivateHomeRouteImport } from './routes/_private/home'
+import { Route as PrivateLearnRouteImport } from './routes/_private/learn'
+import { Route as PrivateMockExamsRouteImport } from './routes/_private/mock-exams'
+import { Route as PrivateNotebooksRouteImport } from './routes/_private/notebooks'
+import { Route as PrivatePerformanceRouteImport } from './routes/_private/performance'
+import { Route as PrivateQuestionsRouteImport } from './routes/_private/questions'
+import { Route as PrivateQuizRouteImport } from './routes/_private/quiz'
+import { Route as PrivateRankingRouteImport } from './routes/_private/ranking'
+import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as BackofficeIndexRouteImport } from './routes/backoffice/index'
+import { Route as BackofficeContentRouteImport } from './routes/backoffice/content'
+import { Route as BackofficeCoursesRouteImport } from './routes/backoffice/courses'
+import { Route as BackofficeGoalsRouteImport } from './routes/backoffice/goals'
+import { Route as BackofficeModerationRouteImport } from './routes/backoffice/moderation'
+import { Route as BackofficeReportsRouteImport } from './routes/backoffice/reports'
+import { Route as BackofficeStudentsRouteImport } from './routes/backoffice/students'
+import { Route as BackofficeTeamRouteImport } from './routes/backoffice/team'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
+const PrivateRoute = PrivateRouteImport.update({
+  id: '/_private',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BackofficeRoute = BackofficeRouteImport.update({
+  id: '/backoffice',
+  path: '/backoffice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateAccountRoute = PrivateAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateFlashcardsRoute = PrivateFlashcardsRouteImport.update({
+  id: '/flashcards',
+  path: '/flashcards',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateHomeRoute = PrivateHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateLearnRoute = PrivateLearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateMockExamsRoute = PrivateMockExamsRouteImport.update({
+  id: '/mock-exams',
+  path: '/mock-exams',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateNotebooksRoute = PrivateNotebooksRouteImport.update({
+  id: '/notebooks',
+  path: '/notebooks',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivatePerformanceRoute = PrivatePerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateQuestionsRoute = PrivateQuestionsRouteImport.update({
+  id: '/questions',
+  path: '/questions',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateQuizRoute = PrivateQuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateRankingRoute = PrivateRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PublicIndexRoute = PublicIndexRouteImport.update({
+  id: '/_public/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RotaExemploIndexRoute = RotaExemploIndexRouteImport.update({
-  id: '/rota-exemplo/',
-  path: '/rota-exemplo/',
-  getParentRoute: () => rootRouteImport,
+const BackofficeIndexRoute = BackofficeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BackofficeRoute,
 } as any)
-const AboutIndexRoute = AboutIndexRouteImport.update({
-  id: '/about/',
-  path: '/about/',
-  getParentRoute: () => rootRouteImport,
+const BackofficeContentRoute = BackofficeContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => BackofficeRoute,
+} as any)
+const BackofficeCoursesRoute = BackofficeCoursesRouteImport.update({
+  id: '/courses',
+  path: '/courses',
+  getParentRoute: () => BackofficeRoute,
+} as any)
+const BackofficeGoalsRoute = BackofficeGoalsRouteImport.update({
+  id: '/goals',
+  path: '/goals',
+  getParentRoute: () => BackofficeRoute,
+} as any)
+const BackofficeModerationRoute = BackofficeModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => BackofficeRoute,
+} as any)
+const BackofficeReportsRoute = BackofficeReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => BackofficeRoute,
+} as any)
+const BackofficeStudentsRoute = BackofficeStudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => BackofficeRoute,
+} as any)
+const BackofficeTeamRoute = BackofficeTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => BackofficeRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/about/': typeof AboutIndexRoute
-  '/rota-exemplo/': typeof RotaExemploIndexRoute
+  '/': typeof PublicIndexRoute
+  '/backoffice': typeof BackofficeRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
+  '/account': typeof PrivateAccountRoute
+  '/flashcards': typeof PrivateFlashcardsRoute
+  '/home': typeof PrivateHomeRoute
+  '/learn': typeof PrivateLearnRoute
+  '/mock-exams': typeof PrivateMockExamsRoute
+  '/notebooks': typeof PrivateNotebooksRoute
+  '/performance': typeof PrivatePerformanceRoute
+  '/questions': typeof PrivateQuestionsRoute
+  '/quiz': typeof PrivateQuizRoute
+  '/ranking': typeof PrivateRankingRoute
+  '/backoffice/content': typeof BackofficeContentRoute
+  '/backoffice/courses': typeof BackofficeCoursesRoute
+  '/backoffice/goals': typeof BackofficeGoalsRoute
+  '/backoffice/moderation': typeof BackofficeModerationRoute
+  '/backoffice/reports': typeof BackofficeReportsRoute
+  '/backoffice/students': typeof BackofficeStudentsRoute
+  '/backoffice/team': typeof BackofficeTeamRoute
+  '/backoffice/': typeof BackofficeIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/about': typeof AboutIndexRoute
-  '/rota-exemplo': typeof RotaExemploIndexRoute
+  '/': typeof PublicIndexRoute
+  '/onboarding': typeof OnboardingRoute
+  '/account': typeof PrivateAccountRoute
+  '/flashcards': typeof PrivateFlashcardsRoute
+  '/home': typeof PrivateHomeRoute
+  '/learn': typeof PrivateLearnRoute
+  '/mock-exams': typeof PrivateMockExamsRoute
+  '/notebooks': typeof PrivateNotebooksRoute
+  '/performance': typeof PrivatePerformanceRoute
+  '/questions': typeof PrivateQuestionsRoute
+  '/quiz': typeof PrivateQuizRoute
+  '/ranking': typeof PrivateRankingRoute
+  '/backoffice/content': typeof BackofficeContentRoute
+  '/backoffice/courses': typeof BackofficeCoursesRoute
+  '/backoffice/goals': typeof BackofficeGoalsRoute
+  '/backoffice/moderation': typeof BackofficeModerationRoute
+  '/backoffice/reports': typeof BackofficeReportsRoute
+  '/backoffice/students': typeof BackofficeStudentsRoute
+  '/backoffice/team': typeof BackofficeTeamRoute
+  '/backoffice': typeof BackofficeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/about/': typeof AboutIndexRoute
-  '/rota-exemplo/': typeof RotaExemploIndexRoute
+  '/_private': typeof PrivateRouteWithChildren
+  '/backoffice': typeof BackofficeRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
+  '/_private/account': typeof PrivateAccountRoute
+  '/_private/flashcards': typeof PrivateFlashcardsRoute
+  '/_private/home': typeof PrivateHomeRoute
+  '/_private/learn': typeof PrivateLearnRoute
+  '/_private/mock-exams': typeof PrivateMockExamsRoute
+  '/_private/notebooks': typeof PrivateNotebooksRoute
+  '/_private/performance': typeof PrivatePerformanceRoute
+  '/_private/questions': typeof PrivateQuestionsRoute
+  '/_private/quiz': typeof PrivateQuizRoute
+  '/_private/ranking': typeof PrivateRankingRoute
+  '/backoffice/content': typeof BackofficeContentRoute
+  '/backoffice/courses': typeof BackofficeCoursesRoute
+  '/backoffice/goals': typeof BackofficeGoalsRoute
+  '/backoffice/moderation': typeof BackofficeModerationRoute
+  '/backoffice/reports': typeof BackofficeReportsRoute
+  '/backoffice/students': typeof BackofficeStudentsRoute
+  '/backoffice/team': typeof BackofficeTeamRoute
+  '/_public/': typeof PublicIndexRoute
+  '/backoffice/': typeof BackofficeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about/' | '/rota-exemplo/'
+  fullPaths:
+    | '/'
+    | '/backoffice'
+    | '/onboarding'
+    | '/account'
+    | '/flashcards'
+    | '/home'
+    | '/learn'
+    | '/mock-exams'
+    | '/notebooks'
+    | '/performance'
+    | '/questions'
+    | '/quiz'
+    | '/ranking'
+    | '/backoffice/content'
+    | '/backoffice/courses'
+    | '/backoffice/goals'
+    | '/backoffice/moderation'
+    | '/backoffice/reports'
+    | '/backoffice/students'
+    | '/backoffice/team'
+    | '/backoffice/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/rota-exemplo'
-  id: '__root__' | '/' | '/about/' | '/rota-exemplo/'
+  to:
+    | '/'
+    | '/onboarding'
+    | '/account'
+    | '/flashcards'
+    | '/home'
+    | '/learn'
+    | '/mock-exams'
+    | '/notebooks'
+    | '/performance'
+    | '/questions'
+    | '/quiz'
+    | '/ranking'
+    | '/backoffice/content'
+    | '/backoffice/courses'
+    | '/backoffice/goals'
+    | '/backoffice/moderation'
+    | '/backoffice/reports'
+    | '/backoffice/students'
+    | '/backoffice/team'
+    | '/backoffice'
+  id:
+    | '__root__'
+    | '/_private'
+    | '/backoffice'
+    | '/onboarding'
+    | '/_private/account'
+    | '/_private/flashcards'
+    | '/_private/home'
+    | '/_private/learn'
+    | '/_private/mock-exams'
+    | '/_private/notebooks'
+    | '/_private/performance'
+    | '/_private/questions'
+    | '/_private/quiz'
+    | '/_private/ranking'
+    | '/backoffice/content'
+    | '/backoffice/courses'
+    | '/backoffice/goals'
+    | '/backoffice/moderation'
+    | '/backoffice/reports'
+    | '/backoffice/students'
+    | '/backoffice/team'
+    | '/_public/'
+    | '/backoffice/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AboutIndexRoute: typeof AboutIndexRoute
-  RotaExemploIndexRoute: typeof RotaExemploIndexRoute
+  PrivateRoute: typeof PrivateRouteWithChildren
+  BackofficeRoute: typeof BackofficeRouteWithChildren
+  OnboardingRoute: typeof OnboardingRoute
+  PublicIndexRoute: typeof PublicIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_private': {
+      id: '/_private'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PrivateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/backoffice': {
+      id: '/backoffice'
+      path: '/backoffice'
+      fullPath: '/backoffice'
+      preLoaderRoute: typeof BackofficeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_private/account': {
+      id: '/_private/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof PrivateAccountRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/flashcards': {
+      id: '/_private/flashcards'
+      path: '/flashcards'
+      fullPath: '/flashcards'
+      preLoaderRoute: typeof PrivateFlashcardsRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/home': {
+      id: '/_private/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof PrivateHomeRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/learn': {
+      id: '/_private/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof PrivateLearnRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/mock-exams': {
+      id: '/_private/mock-exams'
+      path: '/mock-exams'
+      fullPath: '/mock-exams'
+      preLoaderRoute: typeof PrivateMockExamsRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/notebooks': {
+      id: '/_private/notebooks'
+      path: '/notebooks'
+      fullPath: '/notebooks'
+      preLoaderRoute: typeof PrivateNotebooksRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/performance': {
+      id: '/_private/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof PrivatePerformanceRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/questions': {
+      id: '/_private/questions'
+      path: '/questions'
+      fullPath: '/questions'
+      preLoaderRoute: typeof PrivateQuestionsRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/quiz': {
+      id: '/_private/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof PrivateQuizRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/ranking': {
+      id: '/_private/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof PrivateRankingRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_public/': {
+      id: '/_public/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/rota-exemplo/': {
-      id: '/rota-exemplo/'
-      path: '/rota-exemplo'
-      fullPath: '/rota-exemplo/'
-      preLoaderRoute: typeof RotaExemploIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/backoffice/': {
+      id: '/backoffice/'
+      path: '/'
+      fullPath: '/backoffice/'
+      preLoaderRoute: typeof BackofficeIndexRouteImport
+      parentRoute: typeof BackofficeRoute
     }
-    '/about/': {
-      id: '/about/'
-      path: '/about'
-      fullPath: '/about/'
-      preLoaderRoute: typeof AboutIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/backoffice/content': {
+      id: '/backoffice/content'
+      path: '/content'
+      fullPath: '/backoffice/content'
+      preLoaderRoute: typeof BackofficeContentRouteImport
+      parentRoute: typeof BackofficeRoute
+    }
+    '/backoffice/courses': {
+      id: '/backoffice/courses'
+      path: '/courses'
+      fullPath: '/backoffice/courses'
+      preLoaderRoute: typeof BackofficeCoursesRouteImport
+      parentRoute: typeof BackofficeRoute
+    }
+    '/backoffice/goals': {
+      id: '/backoffice/goals'
+      path: '/goals'
+      fullPath: '/backoffice/goals'
+      preLoaderRoute: typeof BackofficeGoalsRouteImport
+      parentRoute: typeof BackofficeRoute
+    }
+    '/backoffice/moderation': {
+      id: '/backoffice/moderation'
+      path: '/moderation'
+      fullPath: '/backoffice/moderation'
+      preLoaderRoute: typeof BackofficeModerationRouteImport
+      parentRoute: typeof BackofficeRoute
+    }
+    '/backoffice/reports': {
+      id: '/backoffice/reports'
+      path: '/reports'
+      fullPath: '/backoffice/reports'
+      preLoaderRoute: typeof BackofficeReportsRouteImport
+      parentRoute: typeof BackofficeRoute
+    }
+    '/backoffice/students': {
+      id: '/backoffice/students'
+      path: '/students'
+      fullPath: '/backoffice/students'
+      preLoaderRoute: typeof BackofficeStudentsRouteImport
+      parentRoute: typeof BackofficeRoute
+    }
+    '/backoffice/team': {
+      id: '/backoffice/team'
+      path: '/team'
+      fullPath: '/backoffice/team'
+      preLoaderRoute: typeof BackofficeTeamRouteImport
+      parentRoute: typeof BackofficeRoute
     }
   }
 }
 
+interface PrivateRouteChildren {
+  PrivateAccountRoute: typeof PrivateAccountRoute
+  PrivateFlashcardsRoute: typeof PrivateFlashcardsRoute
+  PrivateHomeRoute: typeof PrivateHomeRoute
+  PrivateLearnRoute: typeof PrivateLearnRoute
+  PrivateMockExamsRoute: typeof PrivateMockExamsRoute
+  PrivateNotebooksRoute: typeof PrivateNotebooksRoute
+  PrivatePerformanceRoute: typeof PrivatePerformanceRoute
+  PrivateQuestionsRoute: typeof PrivateQuestionsRoute
+  PrivateQuizRoute: typeof PrivateQuizRoute
+  PrivateRankingRoute: typeof PrivateRankingRoute
+}
+
+const PrivateRouteChildren: PrivateRouteChildren = {
+  PrivateAccountRoute: PrivateAccountRoute,
+  PrivateFlashcardsRoute: PrivateFlashcardsRoute,
+  PrivateHomeRoute: PrivateHomeRoute,
+  PrivateLearnRoute: PrivateLearnRoute,
+  PrivateMockExamsRoute: PrivateMockExamsRoute,
+  PrivateNotebooksRoute: PrivateNotebooksRoute,
+  PrivatePerformanceRoute: PrivatePerformanceRoute,
+  PrivateQuestionsRoute: PrivateQuestionsRoute,
+  PrivateQuizRoute: PrivateQuizRoute,
+  PrivateRankingRoute: PrivateRankingRoute,
+}
+
+const PrivateRouteWithChildren =
+  PrivateRoute._addFileChildren(PrivateRouteChildren)
+
+interface BackofficeRouteChildren {
+  BackofficeContentRoute: typeof BackofficeContentRoute
+  BackofficeCoursesRoute: typeof BackofficeCoursesRoute
+  BackofficeGoalsRoute: typeof BackofficeGoalsRoute
+  BackofficeModerationRoute: typeof BackofficeModerationRoute
+  BackofficeReportsRoute: typeof BackofficeReportsRoute
+  BackofficeStudentsRoute: typeof BackofficeStudentsRoute
+  BackofficeTeamRoute: typeof BackofficeTeamRoute
+  BackofficeIndexRoute: typeof BackofficeIndexRoute
+}
+
+const BackofficeRouteChildren: BackofficeRouteChildren = {
+  BackofficeContentRoute: BackofficeContentRoute,
+  BackofficeCoursesRoute: BackofficeCoursesRoute,
+  BackofficeGoalsRoute: BackofficeGoalsRoute,
+  BackofficeModerationRoute: BackofficeModerationRoute,
+  BackofficeReportsRoute: BackofficeReportsRoute,
+  BackofficeStudentsRoute: BackofficeStudentsRoute,
+  BackofficeTeamRoute: BackofficeTeamRoute,
+  BackofficeIndexRoute: BackofficeIndexRoute,
+}
+
+const BackofficeRouteWithChildren = BackofficeRoute._addFileChildren(
+  BackofficeRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AboutIndexRoute: AboutIndexRoute,
-  RotaExemploIndexRoute: RotaExemploIndexRoute,
+  PrivateRoute: PrivateRouteWithChildren,
+  BackofficeRoute: BackofficeRouteWithChildren,
+  OnboardingRoute: OnboardingRoute,
+  PublicIndexRoute: PublicIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

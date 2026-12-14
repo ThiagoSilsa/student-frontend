@@ -1,0 +1,19 @@
+{
+  "form": {
+    "title": "Sign in",
+    "description": "Sign in with your e-mail and password to study.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "youremail@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "footer": "By continuing, you confirm that you are authorized to access this environment.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "errors": {
+      "invalid-email": "Please enter a valid email address.",
+      "invalid-password": "Please enter a valid password."
+    }
+  }
+}

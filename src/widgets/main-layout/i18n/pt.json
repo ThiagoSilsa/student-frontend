@@ -1,0 +1,50 @@
+{
+  "navbar": {
+    "toggleMenu": "Abrir menu"
+  },
+  "sidebar": {
+    "language": "Idioma",
+    "logout": "Sair",
+    "search": {
+      "placeholder": "Buscar páginas",
+      "noResults": "Nenhuma página encontrada"
+    },
+    "items": {
+      "home": "Início",
+      "home-desc": "Meta do dia, sequência e por onde continuar",
+      "home-keywords": ["início", "painel", "meta", "sequência"],
+      "questions": "Questões",
+      "questions-desc": "Resolver questões com filtros e correção comentada",
+      "questions-keywords": ["questão", "exercício", "resolver", "filtro", "gabarito"],
+      "notebooks": "Cadernos",
+      "notebooks-desc": "Seus cadernos e o caderno de erros da semana",
+      "notebooks-keywords": ["caderno", "erros", "lista", "revisão"],
+      "mock-exams": "Simulados",
+      "mock-exams-desc": "Provas do curso com cronômetro e nota de corte",
+      "mock-exams-keywords": ["simulado", "prova", "cronômetro", "nota", "corte"],
+      "flashcards": "Flashcards",
+      "flashcards-desc": "Baralho do curso por disciplina e assunto",
+      "flashcards-keywords": ["flashcard", "cartão", "memorizar", "baralho"],
+      "learn": "Aprendizado",
+      "learn-desc": "Resumos e mapas mentais dos assuntos do curso",
+      "learn-keywords": ["resumo", "mapa mental", "teoria", "estudar"],
+      "quiz": "Quiz",
+      "quiz-desc": "Quizzes do curso por disciplina",
+      "quiz-keywords": ["quiz", "jogo", "classificação"],
+      "performance": "Desempenho",
+      "performance-desc": "Taxa de acerto por disciplina e assunto e evolução",
+      "performance-keywords": ["desempenho", "estatística", "acerto", "evolução"],
+      "ranking": "Ranking",
+      "ranking-desc": "Ranking semanal do curso",
+      "ranking-keywords": ["ranking", "classificação", "posição", "semana"],
+      "account": "Minha conta",
+      "account-desc": "Perfil, cursos, assinatura e privacidade",
+      "account-keywords": ["conta", "perfil", "assinatura", "privacidade", "cursos"]
+    },
+    "course": {
+      "label": "Seus cursos",
+      "switch": "Curso ativo: {{course}}. Trocar de curso",
+      "add": "Adicionar curso"
+    }
+  }
+}

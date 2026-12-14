@@ -1,0 +1,13 @@
+{
+  "title": "Study tools",
+  "open": "Open the study tools",
+  "open-with-timer": "Open the study tools. Pomodoro: {{clock}} left",
+  "close": "Close the study tools",
+  "back": "Back to the tools",
+  "tools": {
+    "pomodoro": {
+      "title": "Pomodoro",
+      "description": "Focus and breaks at the right time"
+    }
+  }
+}

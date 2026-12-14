@@ -1,0 +1,56 @@
+/**
+ * Barrel do mundo da demonstração do aluno: catálogo, histórico, turma e o
+ * store da sessão (ADR 0002).
+ *
+ * Fica separado do barrel do mecanismo (`#/shared/mocks`) de propósito: quem
+ * importa daqui são as rotas de mock dos domínios, que moram no chunk carregado
+ * sob demanda. A tela comum importa o mecanismo e não arrasta este código para
+ * o bundle principal.
+ */
+
+export {
+  buildDemoMockExams,
+  countCourseContent,
+  getDemoCatalog,
+  isInCourse,
+  loadDemoCatalog,
+  parseStudyCatalog,
+  readRawSeed,
+  setDemoCatalog,
+} from '../demo-catalog/demo-catalog.lib'
+
+export {
+  DEMO_CROWD_SIZE,
+  buildCrowdWeeklyScores,
+  buildDemoCrowd,
+  buildQuestionComments,
+  buildQuestionStatistics,
+  crowdStudentCourses,
+} from '../demo-student/demo-crowd.lib'
+export type { CrowdStudent } from '../demo-student/demo-crowd.lib'
+
+export { buildDemoStudentHistory } from '../demo-student/demo-history.lib'
+
+export {
+  DEMO_STUDENT_STORAGE_KEY,
+  EMPTY_DEMO_ACTIVITY,
+  restoreDemoStudentState,
+} from '../demo-student/demo-student.store'
+export type { DemoStudentState } from '../demo-student/demo-student.store'
+
+export {
+  buildDemoWorld,
+  getDemoWorld,
+  initialDemoCourseIds,
+  initialDemoStudentState,
+  loadDemoWorld,
+  mergeDemoActivity,
+  readDemoActivity,
+  readDemoStudent,
+  setDemoWorld,
+  updateDemoStudent,
+} from './demo-world.lib'
+export type { DemoWorld } from './demo-world.lib'
+
+export { demoUuid, hashText, randomInt, seededRandom } from '../demo-random.lib'
+export type { SeededRandom } from '../demo-random.lib'

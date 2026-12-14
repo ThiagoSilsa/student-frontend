@@ -1,0 +1,41 @@
+{
+  "title": "Pomodoro",
+  "description": "Focus and breaks at the right time",
+  "phases-label": "Phase",
+  "phase": {
+    "focus": "Focus",
+    "short-break": "Short break",
+    "long-break": "Long break"
+  },
+  "cycle": "Focus {{current}} of {{total}}",
+  "progress": "Phase progress",
+  "controls": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reset": "Restart the phase",
+    "skip": "Skip to the next phase"
+  },
+  "notifications-off": "Notifications are off: you'll get the sound and the on-screen alert.",
+  "settings": {
+    "open": "Adjust times",
+    "focusMinutes": "Focus (min)",
+    "shortBreakMinutes": "Short break (min)",
+    "longBreakMinutes": "Long break (min)",
+    "focusesBeforeLongBreak": "Focus sessions before a long break",
+    "range": "From {{min}} to {{max}}",
+    "sound": "Sound alert",
+    "restore": "Restore defaults",
+    "done": "Done"
+  },
+  "finished": {
+    "focus": "Focus complete",
+    "short-break": "Break complete",
+    "long-break": "Long break complete",
+    "next": {
+      "focus": "Time to get back to focus.",
+      "short-break": "Time for a short break.",
+      "long-break": "Time for a long break."
+    }
+  }
+}

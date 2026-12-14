@@ -1,0 +1,269 @@
+name: Deploy
+
+# Sincronizado a partir de Techlithy/workflows. Editar aqui não adianta: a
+# próxima execução do sync sobrescreve o arquivo.
+#
+# Substitui o passo manual de abrir o Portainer na VPS, achar a stack e clicar
+# em Actions → Pull and redeploy.
+#
+# Nada é configurado por repositório. Tudo vem da organização:
+#
+#   - vars.PORTAINER_CONTEXTS  mapa JSON repositório → { contexto, stack, endpoint, pull, estrategia, limpeza }
+#   - secrets {CONTEXTO}_PORTAINER_URL / _TOKEN / _REPO_TOKEN
+#
+# Cada aplicação tem VPS e Portainer próprios, por isso o prefixo por contexto:
+# um secret único por organização não comporta URLs e tokens diferentes. Incluir
+# um repositório no deploy é acrescentá-lo ao mapa — sem PR e sem sync.
+#
+# Há dois caminhos, e o campo `estrategia` do mapa escolhe:
+#
+#   - ausente (ou qualquer valor que não seja `rollout`): job `deploy`, o "Pull
+#     and redeploy" do Portainer, com queda;
+#   - `rollout`: job `deploy-rollout`, que roda o `deploy/rollout.sh` do próprio
+#     repositório direto no Docker da VPS e troca a versão sem queda.
+#
+# O `workflow_dispatch` pode forçar um dos dois numa execução só: serve de
+# canário antes de mexer no mapa e de volta ao Portainer numa emergência.
+#
+# O arquivo vai para todos os repositórios da lista, mas só age onde há entrada
+# no mapa. O `if` fica no job, e não num passo, de propósito: passo só roda
+# depois que o runner é alocado, e repositório sem runner com a label
+# `portainer` deixaria o job pendurado em "Waiting for a runner" a cada push.
+#
+# Roda no runner próprio porque o Portainer está atrás da VPN e runner do GitHub
+# não alcança. Cada VPS tem o seu runner, rotulado `portainer-{contexto}` — a
+# label precisa do contexto para o deploy não cair na máquina de outra VPS.
+#
+# Nenhuma variável de ambiente é enviada, de propósito. Sem `env_data` e sem
+# `env_file` a action devolve o Env atual da stack intacto. Passar uma só aqui
+# substituiria o conjunto inteiro.
+
+on:
+  push:
+    branches: [main]
+    # Commit que só mexe em .github/ não implanta. É o caso de toda escrita do
+    # sync deste repositório: sem o filtro, cada uma redeployaria as stacks do
+    # mapa. O GitHub avalia o workflow do próprio commit enviado, então o filtro
+    # já vale no commit que o entrega. O script de rollout também vem do sync,
+    # e só roda no próximo deploy: mudá-lo não precisa implantar nada.
+    paths-ignore:
+      - '.github/**'
+      - 'deploy/rollout.sh'
+      - 'deploy/lib/**'
+  workflow_dispatch:
+    inputs:
+      estrategia:
+        description: 'Caminho desta execução. "mapa" segue o campo estrategia de PORTAINER_CONTEXTS.'
+        type: choice
+        options: [mapa, rollout, portainer]
+        default: mapa
+
+permissions:
+  contents: read
+
+# Dois merges seguidos não redeployam ao mesmo tempo, por nenhum dos dois
+# caminhos: o segundo espera o primeiro terminar em vez de ser cancelado.
+concurrency:
+  group: deploy-portainer
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Sem entrada no mapa, o repositório não tem deploy configurado e o job nem
+    # é criado. Entrada existente porém incompleta cai no passo de conferência
+    # abaixo, que falha explicitamente.
+    #
+    # A estratégia desta execução é a do dispatch, quando ele força uma, e senão
+    # a do mapa. No push, `inputs.estrategia` vem vazio e cai no mapa. A mesma
+    # expressão está no `if` do `deploy-rollout`, com `==`: exatamente um dos
+    # dois jobs roda. O `if` de job não enxerga `env`, daí a repetição.
+    #
+    # Só a partir da branch padrão. A action manda a ref do run ao Portainer, e
+    # um dispatch de outra branch implantaria aquela branch e deixaria a stack
+    # seguindo-a até o próximo deploy da main.
+    if: >-
+      ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      && fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto != ''
+      && ((inputs.estrategia != 'mapa' && inputs.estrategia)
+      || fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].estrategia) != 'rollout' }}
+    # A label carrega o contexto porque cada VPS tem o seu Portainer e o seu
+    # runner. Com uma label generica `portainer` em todos, o GitHub escolheria
+    # qualquer maquina e o deploy de um contexto tentaria falar com o Portainer
+    # de outro. O `if` acima exige contexto preenchido justamente para o sufixo
+    # nunca sair vazio aqui.
+    runs-on: ${{ fromJSON(format('["self-hosted","portainer-{0}"]', fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto)) }}
+    timeout-minutes: 30
+    env:
+      CONTEXTO: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto }}
+      STACK: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].stack }}
+      ENDPOINT: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].endpoint }}
+      PULL: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].pull }}
+    steps:
+      # Sem esta conferência, contexto ausente viraria secret vazio e nome de
+      # stack vazio — e a action, não encontrando a stack pelo nome, criaria uma
+      # nova ao lado da que está em produção em vez de falhar.
+      - name: Conferir o mapeamento do repositório
+        if: ${{ env.CONTEXTO == '' || env.STACK == '' }}
+        run: |
+          echo "::error::A entrada de ${{ github.event.repository.name }} em vars.PORTAINER_CONTEXTS esta incompleta: faltam contexto e/ou stack."
+          exit 1
+
+      - name: Redeploy da stack no Portainer
+        uses: cssnr/portainer-stack-deploy-action@08a2399c37369f461c258deef9cc8a1cf2db3271 # v2.0.0
+        with:
+          url: ${{ secrets[format('{0}_PORTAINER_URL', env.CONTEXTO)] }}
+          token: ${{ secrets[format('{0}_PORTAINER_TOKEN', env.CONTEXTO)] }}
+          # Precisa bater exatamente com o nome da stack que está no ar: a action
+          # procura pelo nome e, se não encontrar, CRIA uma nova em vez de
+          # atualizar a existente.
+          name: ${{ env.STACK }}
+          # Vazio faz a action usar o primeiro endpoint. Vale fixar `endpoint` no
+          # mapa quando o Portainer administra mais de um environment: a escolha
+          # passa a depender da ordem que a API devolve.
+          endpoint: ${{ env.ENDPOINT }}
+          # O padrão da action é `docker-compose.yaml`, com "a".
+          file: docker-compose.yml
+          standalone: 'true'
+          # Stack cujos servicos todos constroem localmente nao tem o que puxar:
+          # o Compose deriva o nome `<projeto>-<servico>`, tenta busca-lo em
+          # registry e falha com "pull access denied". Nesses casos declare
+          # `"pull": "false"` na entrada do mapa. O padrao continua `true`, que e
+          # o necessario para stack com imagem de terceiros.
+          pull: ${{ env.PULL || 'true' }}
+          # Compose com `build:` obriga o Portainer a ter o código — ele mesmo
+          # clona o repositório, que é privado.
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets[format('{0}_PORTAINER_REPO_TOKEN', env.CONTEXTO)] }}
+
+  # Troca a versão sem queda: sobe a cópia nova ao lado da antiga e só desliga a
+  # antiga depois de a nova ficar pronta. Quem faz a troca é o
+  # `deploy/rollout.sh` do próprio repositório, direto no Docker da VPS; o
+  # Portainer só entrega o Env da stack. O que o script faz, cada falha e cada
+  # código de saída estão em "Deploy sem queda" no README do
+  # Techlithy/workflows.
+  deploy-rollout:
+    # Só a partir da branch padrão, como o `deploy`. Aqui há mais um motivo: o
+    # grupo de runners do CRM só aceita o deploy.yml da main, e um dispatch de
+    # outra branch ficaria na fila, segurando o grupo de concorrência, até
+    # expirar.
+    if: >-
+      ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      && fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto != ''
+      && ((inputs.estrategia != 'mapa' && inputs.estrategia)
+      || fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].estrategia) == 'rollout' }}
+    # O mesmo runner do Portainer: o script precisa do Docker da VPS, e o
+    # Portainer, de onde ele lê o Env, está atrás da VPN.
+    runs-on: ${{ fromJSON(format('["self-hosted","portainer-{0}"]', fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto)) }}
+    # O pior caso é o build, mais 180 s até a cópia nova ficar pronta, 15 s para
+    # o nginx achá-la e 60 s de desligamento da antiga.
+    timeout-minutes: 30
+    env:
+      CONTEXTO: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto }}
+      STACK: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].stack }}
+      ENDPOINT: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].endpoint }}
+    steps:
+      # O `if` do job já exige o contexto, então só falta conferir a stack. Sem
+      # ela, o script recusaria só depois do checkout.
+      - name: Conferir o mapeamento do repositório
+        if: ${{ env.STACK == '' }}
+        run: |
+          echo "::error::A entrada de ${{ github.event.repository.name }} em vars.PORTAINER_CONTEXTS esta incompleta: falta stack."
+          exit 1
+
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A ponta da branch padrão, e não o commit do run, como no Portainer.
+          # Sem isso, um dispatch a partir de outra branch poria aquele código
+          # em produção, e o "Re-run" de um run antigo voltaria a versão.
+          ref: ${{ github.event.repository.default_branch }}
+          # O script constrói imagens com o código do repositório. Sem o token
+          # no .git/config, nada que rode no build o alcança.
+          persist-credentials: false
+
+      - name: Conferir o script de rollout
+        run: |
+          if [ ! -f deploy/rollout.sh ]; then
+            echo "::error::${{ github.event.repository.name }} nao tem deploy/rollout.sh neste commit. Rode o Deploy com a estrategia portainer, ou tire o rollout da entrada no mapa."
+            exit 1
+          fi
+
+      - name: Rollout
+        env:
+          PORTAINER_URL: ${{ secrets[format('{0}_PORTAINER_URL', env.CONTEXTO)] }}
+          PORTAINER_TOKEN: ${{ secrets[format('{0}_PORTAINER_TOKEN', env.CONTEXTO)] }}
+        shell: bash
+        # O `exec` põe o script no lugar do shell do passo, e o cancelamento do
+        # job chega direto a ele. Sem o `exec`, o sinal para no shell do passo,
+        # e o script não fica sabendo do cancelamento.
+        run: exec bash deploy/rollout.sh
+
+  # Tira da VPS o que o deploy acabou de deixar para trás: cada build reusa o
+  # nome da imagem, e a anterior fica sem nome e sem uso. Só age com
+  # `"limpeza": "true"` na entrada do mapa: a imagem sem nome sai da VPS
+  # inteira, de qualquer stack, e ligar isso numa máquina é decisão de quem a
+  # conhece. O que sai, o que nunca sai e por quê: "Limpeza depois do deploy"
+  # no README do Techlithy/workflows.
+  cleanup:
+    needs: [deploy, deploy-rollout]
+    # Um dos dois caminhos rodou e deu certo. Sem o `!cancelled()`, o job
+    # pularia sempre, porque um dos dois `needs` é sempre `skipped`. O campo
+    # vale como texto ou booleano: `true == 'true'` é falso nas expressões.
+    if: >-
+      ${{ !cancelled()
+      && (needs.deploy.result == 'success' || needs.deploy-rollout.result == 'success')
+      && (fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].limpeza == 'true'
+      || fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].limpeza == true) }}
+    # A mesma máquina do deploy, que é onde as imagens ficaram.
+    runs-on: ${{ fromJSON(format('["self-hosted","portainer-{0}"]', fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].contexto)) }}
+    timeout-minutes: 15
+    env:
+      STACK: ${{ fromJSON(vars.PORTAINER_CONTEXTS || '{}')[github.event.repository.name].stack }}
+    steps:
+      - name: Limpar imagens e cache de build sem uso
+        # A versão nova já está no ar. Limpeza que falha não desfaz o deploy e
+        # não pinta o run de vermelho, o que também pularia o que espera um
+        # Deploy verde, como o certificado do crm-gateway. A falha aparece como
+        # aviso.
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker system df
+
+          # Nomes das imagens que os contêineres desta stack referenciam
+          # (`repo:tag`, sem digest; sem tag é `latest`), e os repositórios
+          # deles. Só nesses repositórios se procura versão antiga: a imagem de
+          # outra stack não é assunto deste deploy.
+          stack_refs=$(docker ps -aq --filter "label=com.docker.compose.project=$STACK" |
+            xargs -r docker inspect -f '{{.Config.Image}}' 2>/dev/null |
+            sed 's/@.*//; /:[^:\/]*$/!s/$/:latest/' | sort -u || true)
+          stack_repos=$(sed 's/:[^:/]*$//' <<<"$stack_refs" | sort -u)
+
+          # Versão antiga: outra tag de um desses repositórios, que a stack não
+          # referencia e nenhum contêiner usa. A tag que a stack referencia
+          # fica mesmo sem contêiner, como a das migrations, que rodam com
+          # --rm. A conferência de uso é refeita na hora de remover, e fica de
+          # fora a imagem com mais de um nome, porque o rm sem -f tira só o
+          # nome dela, mesmo em uso. O MinIO fica de fora sempre, porque a
+          # imagem dele não se baixa mais.
+          docker image ls --no-trunc --format '{{.ID}} {{.Repository}} {{.Tag}}' |
+            while read -r id repo tag; do
+              [ "$tag" != '<none>' ] || continue
+              case $repo in quay.io/minio/*) continue ;; esac
+              grep -qxF "$repo" <<<"$stack_repos" || continue
+              grep -qxF "$repo:$tag" <<<"$stack_refs" && continue
+              users=$(docker ps -aq --filter "ancestor=$id") || continue
+              [ -z "$users" ] || continue
+              tags=$(docker image inspect -f '{{len .RepoTags}}' "$id" 2>/dev/null) || continue
+              [ "$tags" = 1 ] || continue
+              echo "Removendo $repo:$tag, versão antiga sem contêiner."
+              docker image rm "$repo:$tag" >/dev/null ||
+                echo "::warning::Não consegui remover $repo:$tag."
+            done
+
+          # Sem nome e sem contêiner, de qualquer stack. Nunca com -a, que
+          # leva também imagem com nome e sem contêiner.
+          docker image prune -f
+          docker builder prune -f --filter until=720h
+          docker system df

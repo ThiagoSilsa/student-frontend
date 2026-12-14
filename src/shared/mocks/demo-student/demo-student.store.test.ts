@@ -1,0 +1,91 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { stubMemoryStorage, stubUnavailableStorage } from '../storage.test-support'
+import {
+  DEMO_STUDENT_STORAGE_KEY,
+  EMPTY_DEMO_ACTIVITY,
+  readDemoStudentState,
+  restoreDemoStudentState,
+  updateDemoStudentState,
+  writeDemoStudentState,
+} from './demo-student.store'
+import type { DemoStudentState } from './demo-student.store'
+
+const COURSE_A = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
+const COURSE_B = 'f6f2c339-205e-5a8e-8055-f4b9ef9333ea'
+
+function initial(): DemoStudentState {
+  return {
+    version: 1,
+    courseIds: [COURSE_A],
+    activeCourseId: COURSE_A,
+    activity: EMPTY_DEMO_ACTIVITY,
+  }
+}
+
+beforeEach(() => {
+  restoreDemoStudentState()
+})
+
+afterEach(() => {
+  restoreDemoStudentState()
+})
+
+describe('demo-student.store', () => {
+  it('começa do estado inicial quando nada foi guardado', () => {
+    stubMemoryStorage('localStorage')
+
+    expect(readDemoStudentState(initial)).toEqual(initial())
+  })
+
+  it('grava no navegador e lê de volta depois de recarregar (regras, §7.4)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const next = { ...initial(), courseIds: [COURSE_A, COURSE_B], activeCourseId: COURSE_B }
+
+    writeDemoStudentState(next)
+    expect(storage.setItem).toHaveBeenCalledWith(DEMO_STUDENT_STORAGE_KEY, JSON.stringify(next))
+
+    // Recarregar: a cópia em memória some, o navegador continua.
+    const saved = storage.getItem(DEMO_STUDENT_STORAGE_KEY)
+    restoreDemoStudentState()
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, saved ?? '')
+    expect(readDemoStudentState(initial)).toEqual(next)
+  })
+
+  it('descarta formato de outra versão ou inválido', () => {
+    const storage = stubMemoryStorage('localStorage')
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, JSON.stringify({ ...initial(), version: 0 }))
+    expect(readDemoStudentState(initial)).toEqual(initial())
+
+    restoreDemoStudentState()
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, '{não é json')
+    expect(readDemoStudentState(initial)).toEqual(initial())
+  })
+
+  it('aplica a mudança e grava numa operação só', () => {
+    stubMemoryStorage('localStorage')
+
+    const next = updateDemoStudentState(initial, (state) => ({ ...state, activeCourseId: null }))
+
+    expect(next.activeCourseId).toBeNull()
+    expect(readDemoStudentState(initial).activeCourseId).toBeNull()
+  })
+
+  it('restaurar apaga o que a sessão escreveu', () => {
+    const storage = stubMemoryStorage('localStorage')
+    writeDemoStudentState({ ...initial(), courseIds: [] })
+
+    restoreDemoStudentState()
+
+    expect(storage.removeItem).toHaveBeenCalledWith(DEMO_STUDENT_STORAGE_KEY)
+    expect(readDemoStudentState(initial)).toEqual(initial())
+  })
+
+  it('segue em memória sem armazenamento no navegador', () => {
+    stubUnavailableStorage('localStorage')
+
+    updateDemoStudentState(initial, (state) => ({ ...state, courseIds: [COURSE_B] }))
+
+    expect(readDemoStudentState(initial).courseIds).toEqual([COURSE_B])
+  })
+})

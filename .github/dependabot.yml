@@ -1,0 +1,85 @@
+# Sincronizado a partir de templates/dependabot.yml, em
+# Techlithy/workflows. Editar aqui não adianta: a próxima execução do sync
+# sobrescreve o arquivo.
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "01:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 40
+    groups:
+      # O NestJS versiona a família junta: `@nestjs/core` 11 exige peer
+      # `@nestjs/common` ^11, então subir um pacote sozinho quebra o `npm ci`
+      # com ERESOLVE antes de qualquer teste rodar. Sem o agrupamento, o
+      # Dependabot abre uma PR por pacote e todas nascem vermelhas — foram 10
+      # assim no crm-backend.
+      nestjs:
+        patterns:
+          - "@nestjs/*"
+      vite:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      apexcharts:
+        patterns:
+          - "apexcharts"
+          - "react-apexcharts"
+      tanstack:
+        patterns:
+          - "@tanstack/*"
+      docusaurus:
+        patterns:
+          - "@docusaurus/*"
+      typescript-eslint:
+        patterns:
+          - "@typescript-eslint/*"
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+    labels:
+      - "dependabot"
+    ignore:
+      # O major de @types/node acompanha a versão do Node do runtime, não a do
+      # código: subir aqui sem subir a imagem base troca a tipagem por uma que
+      # descreve outro runtime.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # p-limit virou ESM puro na v4 (`type: module`) e estes projetos compilam
+      # para CommonJS. O major abriria toda semana uma PR sem como passar.
+      - dependency-name: "p-limit"
+        update-types: ["version-update:semver-major"]
+      # O NestJS 12 publica `common`, `core`, `platform-express` e `testing`
+      # como ESM puro, e o Jest do crm-backend, único repositório deste
+      # template com NestJS, não carrega o `common` assim (crm-backend#1624).
+      # O major da família inteira espera a migração da crm-backend#1629, que
+      # retira este ignore, porque os majors novos dos pacotes à parte já
+      # pedem o `common` ^12, como o `swagger` 12. Patch e minor seguem.
+      - dependency-name: "@nestjs/*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "01:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependabot"

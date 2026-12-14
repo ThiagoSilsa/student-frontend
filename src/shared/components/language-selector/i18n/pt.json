@@ -1,0 +1,11 @@
+{
+  "label": "Idioma da interface",
+  "languages": {
+    "pt": "Português",
+    "en": "Inglês"
+  },
+  "short": {
+    "pt": "PT",
+    "en": "EN"
+  }
+}

@@ -11,6 +11,7 @@ export function getRouter() {
     routeTree,
     context,
     scrollRestoration: true,
+    scrollRestorationBehavior: 'smooth',
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
   })

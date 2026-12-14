@@ -1,102 +1,55 @@
-# Techlithy CRM Frontend Template
+# Techlithy Estudos — frontend
 
-Starter profissional para front-ends modernos com arquitetura feature-based, TanStack Start e foco em escalabilidade.
+Protótipo da plataforma de estudos para concursos: área do aluno e backoffice da equipe. "Techlithy Estudos" é um nome provisório.
 
-## Visao geral
+Ainda não existe backend. O app roda inteiro no navegador, com o modo de demonstração herdado do `crm-frontend`: os serviços falam HTTP pelo `BaseController`, e um roteador de mocks responde no lugar da API. As rotas de mock são o contrato do futuro `student-backend` (ver [ADR 0001](docs/arquitetura/adr/0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md)).
 
-- Objetivo: oferecer base reutilizavel para CRMs e apps B2B.
-- Principios: baixo acoplamento, alta coesao, simplicidade e type safety.
-- Rotas apenas conectam URL -> feature.
+## Como rodar
 
-## Stack principal
-
-- TanStack Start + TanStack Router
-- TypeScript
-- TailwindCSS
-- Zod
-- TanStack Query
-- Shadcn UI
-- ESLint + Prettier
-- Vitest
-
-## Estrutura do projeto
-
-```
-src/
-├── app/              # infraestrutura global
-├── features/         # dominios da aplicacao
-├── shared/           # reutilizaveis reais
-├── routes/           # composicao de rotas
-├── styles/           # estilos globais
-└── tests/            # setup e suites
-```
-
-## Como iniciar
+Requer Node 22 ou mais novo (o CI usa o 22) e npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Aplicacao disponivel em `http://localhost:3000`.
+O app sobe em `http://localhost:3002`.
+
+## Contas de demonstração
+
+As contas são fictícias e não fazem nenhuma requisição à rede. As regras estão em [`regras-negocio-acesso-e-contas.md`](docs/produto/regras-negocio-acesso-e-contas.md).
+
+| Conta                       | Senha       | Entra em                                            |
+| --------------------------- | ----------- | --------------------------------------------------- |
+| `aluno@demo.techlithy.com`  | `demo@2026` | área do aluno (`/home`)                             |
+| `equipe@demo.techlithy.com` | `demo@2026` | backoffice (`/backoffice`), com todas as permissões |
 
 ## Scripts
 
-```bash
-npm run dev
-npm run build
-npm run preview
-npm run test
-npm run lint
-npm run format
-npm run check
+| Comando           | O que faz                                         |
+| ----------------- | ------------------------------------------------- |
+| `npm run dev`     | servidor de desenvolvimento na porta 3002         |
+| `npm run build`   | build de produção                                 |
+| `npm run preview` | serve o build de produção                         |
+| `npm run test`    | testes (Vitest)                                   |
+| `npm run lint`    | ESLint, geração da route tree e checagem de tipos |
+| `npm run format`  | Prettier                                          |
+
+## Onde está cada coisa
+
+- Regras de código e de documentação: [`AGENTS.MD`](AGENTS.MD).
+- Regras de negócio: [`docs/produto/`](docs/produto/).
+- Decisões de arquitetura: [`docs/arquitetura/adr/`](docs/arquitetura/adr/).
+- Documentação técnica dos compartilhados: [`src/shared/docs/`](src/shared/docs/).
+- Modo de demonstração: [`src/shared/mocks/README.md`](src/shared/mocks/README.md).
+
 ```
-
-## Convencoes principais
-
-- Features concentram dominio e regras de negocio.
-- `shared/` e pequeno e generico.
-- Rotas sao finas e delegam para features.
-- Zod para validacao de dados e contratos.
-
-## Documentacao tecnica
-
-As documentacoes de tecnologia ficam em `src/shared/docs/` e sao exibidas na rota `/docs`.
-
-Tecnologias documentadas:
-
-- Feature-Based Architecture
-- TanStack Start
-- Zod
-- TypeScript
-- TailwindCSS
-- Vitest/Jest
-- Shadcn UI
-- ESLint
-- Prettier
-
-## Arquitetura
-
-Referencie a base em `public/docs/arquitetura.md` e mantenha as regras:
-
-- `app/` apenas infraestrutura global.
-- `features/` para dominio.
-- `shared/` apenas genericos.
-- `routes/` apenas composicao.
-
-## Rotas
-
-As rotas sao file-based em `src/routes` e delegam para as features:
-
-```tsx
-import { createFileRoute } from '#tanstack/react-router'
-import { DocsPage } from '#/features/docs'
-
-export const Route = createFileRoute('/docs')({
-  component: DocsPage,
-})
+src/
+├── app/        # infraestrutura global: providers, guards, layouts, registro dos mocks
+├── features/   # domínios (uma feature não importa outra)
+├── widgets/    # composição entre features: layout do aluno e do backoffice
+├── shared/     # componentes, libs e mecanismo de mock genéricos
+├── routes/     # rotas file-based, só ligam a URL à feature
+├── i18n/       # configuração e textos comuns (pt e en)
+└── styles/     # tema
 ```
-
-## Licenca
-
-Template interno da Techlithy. Ajuste conforme necessidades do projeto.

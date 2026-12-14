@@ -1,0 +1,15 @@
+{
+  "product": "BACKOFFICE",
+  "navigation": "Backoffice",
+  "items": {
+    "dashboard": "Dashboard",
+    "goals": "Goals",
+    "courses": "Courses",
+    "content": "Content",
+    "reports": "Reports",
+    "moderation": "Moderation",
+    "students": "Students",
+    "team": "Team"
+  },
+  "toggle-menu": "Open or close the menu"
+}

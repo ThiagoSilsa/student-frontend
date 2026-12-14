@@ -1,17 +1,85 @@
 {
-  "hero": {
-    "title": "Technology Documentation",
-    "description": "A quick overview of the CRM template focusing on architecture, patterns, and technical choices. Each technology has its own page with full details."
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
   },
-  "team": {
-    "title": "Owners"
+  "countdown": {
+    "days_one": "{{count}} day to the exam",
+    "days_other": "{{count}} days to the exam",
+    "today": "The exam is today"
   },
-  "tech": {
-    "title": "Key technologies",
-    "subtitle": "Click a card to scroll to the detailed documentation.",
-    "stack": "Core stack",
-    "label": "Technology",
-    "sectionTitle": "Technical documentation",
-    "cta": "View documentation"
+  "goal": {
+    "title": "Daily goal",
+    "progress": "of {{target}} questions",
+    "done": "Daily goal reached",
+    "remaining_one": "{{count}} question left to reach the goal",
+    "remaining_other": "{{count}} questions left to reach the goal",
+    "streak_one": "{{count}}-day streak",
+    "streak_other": "{{count}}-day streak",
+    "streak-zero": "No streak yet",
+    "keep": "Answer today to keep your streak.",
+    "action": "Solve questions",
+    "week": {
+      "label": "Last 7 days",
+      "flame_one": "{{date}}: {{count}} day in a row",
+      "flame_other": "{{date}}: {{count}} days in a row",
+      "missed": "{{date}}: no answers",
+      "open": "{{date}}: today, no answers yet"
+    }
+  },
+  "continue": {
+    "title": "Pick up where you left off",
+    "today": "Today at {{time}}",
+    "yesterday": "Yesterday at {{time}}",
+    "days-ago_one": "{{count}} day ago",
+    "days-ago_other": "{{count}} days ago",
+    "empty": "You haven't answered any questions in this course yet.",
+    "action": "Continue",
+    "start": "Start with the questions"
+  },
+  "flashcards": {
+    "title": "Today's flashcards",
+    "due_one": "card for today",
+    "due_other": "cards for today",
+    "deck_one": "Course deck with {{count}} card",
+    "deck_other": "Course deck with {{count}} cards",
+    "empty": "This course has no flashcards yet.",
+    "action": "Review flashcards"
+  },
+  "errors": {
+    "title": "Weekly error notebook",
+    "questions_one": "question to review",
+    "questions_other": "questions to review",
+    "none": "No notebook: no mistakes last week.",
+    "last-week": "Week of {{from}} to {{to}}",
+    "current_one": "This week, {{count}} wrong answer so far.",
+    "current_other": "This week, {{count}} wrong answers so far.",
+    "current-zero": "This week, no mistakes so far.",
+    "action": "Open notebooks"
+  },
+  "ranking": {
+    "title": "Weekly ranking",
+    "position": "#{{position}}",
+    "of": "of {{total}} students",
+    "correct_zero": "No correct answers this week, in the course questions",
+    "correct_one": "{{count}} correct answer this week, in the course questions",
+    "correct_other": "{{count}} correct answers this week, in the course questions",
+    "first": "You're in first place!",
+    "gap_one": "{{count}} more correct answer to move up.",
+    "gap_other": "{{count}} more correct answers to move up.",
+    "action": "See ranking"
+  },
+  "mock-exam": {
+    "title": "Next mock exam",
+    "details": "{{questions}} questions · {{minutes}} min",
+    "all-done": "You've taken every mock exam in this course.",
+    "last-score": "Last: {{name}}, {{correct}} of {{total}}",
+    "none": "This course has no mock exam yet.",
+    "action": "See mock exams"
+  },
+  "error": {
+    "title": "We couldn't load Home.",
+    "retry": "Try again"
   }
 }

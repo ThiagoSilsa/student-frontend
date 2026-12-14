@@ -1,5 +1,79 @@
 {
-  "welcome": "Welcome",
-  "description": "My Reacy Project"
+  "app": {
+    "name": "Techlithy Study",
+    "logo-first": "TECH",
+    "logo-second": "LITHY",
+    "product": "STUDY",
+    "logo-alt": "Techlithy logo"
+  },
+  "under-construction": {
+    "title": "Under construction",
+    "description": "This page is still being built. It arrives in the next phases of the prototype."
+  },
+  "pages": {
+    "home": "Home",
+    "questions": "Questions",
+    "notebooks": "Notebooks",
+    "mock-exams": "Mock exams",
+    "flashcards": "Flashcards",
+    "learn": "Learning",
+    "quiz": "Quiz",
+    "performance": "Performance",
+    "ranking": "Ranking",
+    "account": "My account",
+    "backoffice-dashboard": "Dashboard",
+    "backoffice-goals": "Goals",
+    "backoffice-courses": "Courses",
+    "backoffice-content": "Content",
+    "backoffice-reports": "Reports",
+    "backoffice-moderation": "Moderation",
+    "backoffice-students": "Students",
+    "backoffice-team": "Team"
+  },
+  "errors": {
+    "validation": "Data validation error",
+    "generic": "An error occurred. Please try again later.",
+    "invalidCredentials": "Invalid credentials. Check your email and password.",
+    "network": "Unable to connect to the server. Please try again.",
+    "server": "Server error. Please try again later.",
+    "invalid-token": "Invalid token. Please log in again.",
+    "unexpected": "An unexpected error occurred. Please try again later.",
+    "insufficientPermissions": "You do not have sufficient permissions to perform this action.",
+    "course-not-found": "Course not found.",
+    "course-required": "Choose at least one course.",
+    "course-not-enrolled": "This course is not one of your courses."
+  },
+  "no-access": {
+    "title": "No access",
+    "description": "You do not have permission to access this page.",
+    "lost": "Your access to this page changed. You are back on Home."
+  },
+  "detail": {
+    "back": "Back"
+  },
+  "autosaved": "Changes saved automatically",
+  "save": "Save",
+  "saving": "Saving...",
+  "copy": {
+    "done": "Copied.",
+    "done-short": "Copied",
+    "failed": "Couldn't copy. Select the text and copy it by hand."
+  },
+  "reset": "Reset",
+  "theme": {
+    "dark": "Dark theme",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "view-toggle": {
+    "label": "View",
+    "grid": "Cards",
+    "list": "List"
+  },
+  "course": {
+    "switched": "You are now in {{course}}",
+    "load-error": "We couldn't load your courses.",
+    "retry": "Try again",
+    "loading": "Loading your courses"
+  }
 }
-

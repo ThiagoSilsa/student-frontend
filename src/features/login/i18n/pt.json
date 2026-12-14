@@ -1,0 +1,19 @@
+{
+  "form": {
+    "title": "Entrar",
+    "description": "Entre com e-mail e senha para estudar.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "seuemail@exemplo.com",
+    "passwordLabel": "Senha",
+    "passwordPlaceholder": "Digite sua senha",
+    "submit": "Entrar",
+    "submitting": "Entrando...",
+    "footer": "Ao continuar, você confirma que tem autorização para acessar este ambiente.",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "errors": {
+      "invalid-email": "Por favor, insira um endereço de e-mail válido.",
+      "invalid-password": "Por favor, insira uma senha válida."
+    }
+  }
+}

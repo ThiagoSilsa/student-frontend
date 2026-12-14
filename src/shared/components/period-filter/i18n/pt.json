@@ -1,0 +1,10 @@
+{
+  "label": "Período",
+  "all": "Tudo",
+  "month": "Este mês",
+  "3m": "Últimos 3 meses",
+  "6m": "Últimos 6 meses",
+  "12m": "Últimos 12 meses",
+  "custom": "Personalizado",
+  "customPlaceholder": "Escolher intervalo"
+}

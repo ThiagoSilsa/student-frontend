@@ -1,0 +1,124 @@
+/* ── Sidebar entrance animation ────────────────────────────── */
+@keyframes sidebar-slide-in {
+  from {
+    transform: translateX(-20%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sidebar-gap-in {
+  from {
+    width: calc(var(--sidebar-width) * 0.8);
+  }
+  to {
+    width: var(--sidebar-width);
+  }
+}
+
+[data-slot='sidebar-container'] {
+  animation: sidebar-slide-in 0.35s ease-out;
+}
+
+[data-slot='sidebar-gap'] {
+  /* A animação de entrada só faz sentido com sidebar expandida.
+     Quando colapsada o gap já é estreito (4rem) e a animação com
+     --sidebar-width (16rem) causaria layout shift. */
+}
+
+[data-state='expanded'] [data-slot='sidebar-gap'] {
+  animation: sidebar-gap-in 0.35s ease-out;
+}
+
+/* ── Smooth collapse: botão acompanha a largura do sidebar ─── */
+/* Sobrescreve o size-8! do shadcn para evitar pulo no ícone.
+   O botão mantém width:100% e acompanha a transição do sidebar pai. */
+[data-slot='sidebar'][data-state='collapsed'] [data-slot='sidebar-menu-button'] {
+  width: 100% !important;
+  height: 2rem !important;
+  padding: 0.5rem !important;
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    padding 0.2s ease;
+}
+
+[data-slot='sidebar'][data-state='expanded'] [data-slot='sidebar-menu-button'] {
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    padding 0.2s ease;
+}
+
+/* ── Hover suave nos botões do sidebar ────────────────────── */
+[data-slot='sidebar-menu-button'] {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    width 0.2s ease,
+    height 0.2s ease,
+    padding 0.2s ease !important;
+}
+
+[data-slot='sidebar-header-text'],
+[data-slot='sidebar-label'],
+[data-slot='sidebar-badge'],
+[data-slot='sidebar-chevron'] {
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease,
+    width 0.15s ease,
+    visibility 0.15s ease;
+}
+
+[data-slot='sidebar'][data-state='collapsed'] [data-slot='sidebar-header-text'],
+[data-slot='sidebar'][data-state='collapsed'] [data-slot='sidebar-label'],
+[data-slot='sidebar'][data-state='collapsed'] [data-slot='sidebar-badge'],
+[data-slot='sidebar'][data-state='collapsed'] [data-slot='sidebar-chevron'] {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+/* ── Collapsible submenu fade + slide ──────────────────────── */
+@keyframes collapsible-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes collapsible-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+[data-slot='collapsible-content'][data-state='open'] {
+  animation: collapsible-fade-in 200ms ease-out;
+}
+
+[data-slot='collapsible-content'][data-state='closed'] {
+  animation: collapsible-fade-out 150ms ease-in forwards;
+}
+
+/* ── Chevron rotation animation ───────────────────────────── */
+[data-slot='collapsible'][data-state='open'] [data-slot='sidebar-chevron'] {
+  transform: rotate(90deg);
+}
+
+[data-slot='collapsible'][data-state='closed'] [data-slot='sidebar-chevron'] {
+  transform: rotate(0deg);
+}
