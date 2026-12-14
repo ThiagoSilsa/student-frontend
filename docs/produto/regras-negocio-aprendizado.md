@@ -1,0 +1,112 @@
+# Produto — Regras de Negócio: Aprendizado
+
+Decisões de arquitetura: [ADR 0005](../arquitetura/adr/0005-estudo-fora-das-questoes-revisao-espacada-eventos-de-revisao-e-quiz-corrigido-na-resposta.md) e [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), com os adendos.
+
+## 1. Objetivo
+
+Definir o Aprendizado (`/learn`): os resumos e os mapas mentais dos assuntos do curso ativo, a leitura de um resumo com o texto da lei, o "marcar como revisado", o "treinar este assunto" e a busca. O comportamento de referência é a aba Resumo do simulador antigo (`old-project`, `resumo.js`).
+
+## 2. O que aparece
+
+### 2.1. Do curso ativo
+
+Aparecem os resumos e os mapas que listam o curso ativo ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §3.2). Trocar de curso troca o que aparece; o que o aluno marcou como revisado não muda (§5).
+
+### 2.2. Disciplinas e assuntos
+
+A página lista as disciplinas do curso, na ordem da classificação, e em cada uma os assuntos que têm resumo ou mapa, na ordem da classificação. Cada assunto mostra quantos resumos tem e quantos o aluno já revisou ("2 de 3 revisados"), com uma barra de progresso.
+
+### 2.3. Assunto aberto
+
+Um assunto fica aberto por vez. Ao entrar na página sem assunto escolhido, abre o primeiro da lista. O assunto mostra o nome, a disciplina e o botão do mapa mental, quando há mapa. O assunto aberto fica no endereço: um link abre o mesmo assunto. Um assunto que não é do curso ativo (link antigo, troca de curso) dá lugar ao primeiro assunto do curso.
+
+### 2.4. Curso sem resumo
+
+Curso sem resumo nem mapa diz que o curso ainda não tem material de Aprendizado.
+
+## 3. O resumo
+
+### 3.1. Na lista do assunto
+
+Os resumos do assunto aparecem na ordem do assunto, fechados, cada um com o número, o título, os artigos que cobre, o número de pontos e o selo "Revisado" quando for o caso. Clicar abre ou fecha. "Abrir todos" e "Fechar todos" valem para o assunto inteiro.
+
+### 3.2. O que o resumo tem
+
+Aberto, o resumo mostra, nesta ordem:
+
+- a **ideia** do assunto, em destaque;
+- as **seções**, cada uma com o título e uma lista de pontos ou uma tabela;
+- as **pegadinhas da banca**, quando houver;
+- o **"Para lembrar"**, a frase de memorização, quando houver;
+- as ações: "Treinar este assunto" (§4) e "Marcar como revisado" (§5).
+
+O texto do resumo usa negrito como o conteúdo original.
+
+### 3.3. O artigo abre o trecho
+
+Cada ponto (e cada linha de tabela) termina com o artigo que o sustenta. Clicar no artigo abre, logo abaixo, o trecho da lei; clicar de novo fecha. Ponto sem trecho não tem o que abrir e mostra o artigo sem botão.
+
+### 3.4. Doutrina
+
+O ponto que é posição da doutrina, e não texto de lei, leva o selo "Doutrina". Ao abrir o artigo, o aviso diz que o ponto vem da doutrina, sem texto de lei.
+
+### 3.5. Na prática
+
+Alguns pontos e seções trazem uma história curta que mostra a regra na prática. Ela fica fechada, com o rótulo "Na prática", e abre com um clique. A página avisa que essas histórias são exemplos inventados para entender: o que cai na prova é o texto da lei. O botão "Abrir todos os exemplos" abre ou fecha todas as histórias do assunto aberto.
+
+## 4. Treinar este assunto
+
+"Treinar este assunto" abre Questões filtrada pelo assunto do resumo e, quando o resumo corresponde a um subassunto das questões, também pelo subassunto ([regras de Questões](regras-negocio-questoes.md), §3). O botão mostra quantas questões do curso entram ("Treinar este assunto (5)"). Sem nenhuma questão no curso, o botão fica desabilitado e diz que ainda não há questões do assunto.
+
+## 5. Marcar como revisado
+
+### 5.1. Global
+
+"Marcar como revisado" grava que o aluno revisou o resumo, com a data. A marcação é global: vale em qualquer curso que mostre o resumo ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1).
+
+### 5.2. Desfazer
+
+Num resumo revisado, o botão diz "Revisado em 12/12/2026" e, clicado, desfaz a marcação. Marcar de novo grava a data nova. Vale a última ação do aluno em cada resumo.
+
+### 5.3. Onde aparece
+
+O selo "Revisado" aparece no título do resumo (§3.1), e o assunto conta os revisados (§2.2). A contagem muda na hora.
+
+## 6. Mapa mental
+
+### 6.1. O mapa do assunto
+
+O mapa mental resume o assunto num centro (o nome e o subtítulo) e em ramos numerados. Cada ramo tem pontos, que podem ter pontos filhos. "Ver o mapa mental" troca os resumos pelo mapa; "Voltar aos resumos" desfaz. O modo também fica no endereço.
+
+### 6.2. Os pontos
+
+Como no resumo, o ponto com artigo abre o trecho da lei (§3.3), e o ponto de doutrina leva o selo (§3.4). O ponto que vem de uma pegadinha leva o selo "Pegadinha". O ramo com frase de memorização a mostra no pé, como "Para lembrar".
+
+### 6.3. Abrir o assunto
+
+O ramo que corresponde a um resumo do curso termina com "Abrir o resumo", que volta aos resumos com aquele aberto e à vista. O ramo cujo resumo não está no curso não tem o link.
+
+## 7. Busca
+
+### 7.1. Onde procura
+
+A busca procura nos resumos do curso ativo: no texto dos pontos, nas linhas das tabelas, no título da seção, no artigo e nas histórias "Na prática". Ela ignora acentos e maiúsculas e começa com 2 letras.
+
+### 7.2. Resultado
+
+Enquanto há busca, a lista de assuntos dá lugar ao resultado: quantos pontos foram encontrados e, por resumo, o assunto, o título e os pontos, com o termo realçado. Cada grupo tem "Abrir o resumo", que limpa a busca e abre o resumo. Sem resultado, a página diz que nada foi encontrado e sugere outra palavra. O resultado mostra até 60 pontos e diz quando há mais.
+
+### 7.3. No endereço
+
+O termo buscado fica no endereço. Apagar o termo volta ao assunto aberto.
+
+## 8. Carregamento e erro
+
+Enquanto a lista ou o assunto carregam, a página mostra o contorno do conteúdo. Se a carga falhar, a página mostra o erro e "Tentar de novo". Se a marcação de revisado falhar, o aviso aparece e o botão volta ao estado anterior.
+
+## 9. Referências
+
+- [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1, §3.2 e §4.
+- [Regras de Questões](regras-negocio-questoes.md), §3.
+- `old-project/entregas/simulador/js/resumo.js`, `resumos.js` e `mapas.js`.
+- `plano/PRODUTO.md`, seções 3 e 4.

@@ -1,0 +1,113 @@
+# Produto — Regras de Negócio: Quiz
+
+Decisões de arquitetura: [ADR 0005](../arquitetura/adr/0005-estudo-fora-das-questoes-revisao-espacada-eventos-de-revisao-e-quiz-corrigido-na-resposta.md) e [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), com os adendos.
+
+## 1. Objetivo
+
+Definir o Quiz (`/quiz`): os quizzes do curso ativo, os dois tipos do simulador antigo (classificar e escolher), a rodada com correção a cada item, o resultado e o histórico global de cada item. O comportamento de referência é a aba Quiz do simulador antigo (`old-project`, `quiz.js`).
+
+## 2. Os quizzes do curso
+
+### 2.1. Do curso ativo
+
+Aparecem os quizzes que listam o curso ativo. Um quiz pode estar em vários cursos ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1). Trocar de curso troca a lista.
+
+### 2.2. Por disciplina
+
+A lista agrupa os quizzes por disciplina, na ordem da classificação. Cada quiz mostra o nome, a pergunta que ele faz ("Princípio, diretriz ou objetivo?"), o tema, o número de itens e quantos o aluno domina (§6.2).
+
+### 2.3. Curso sem quiz
+
+O menu esconde o Quiz num curso sem quiz ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.8). Quem abre `/quiz` pelo endereço vê que o curso não tem quiz, com o link para o Início. Quem abre um quiz que não está no curso ativo (link antigo, troca de curso) vê que o quiz não está no curso, com o link para a lista.
+
+## 3. Os dois tipos
+
+### 3.1. Classificar
+
+O aluno lê um texto (o inciso de uma lei) e diz em que lista ele está: por exemplo, se é princípio, diretriz ou objetivo. As listas são as mesmas em todos os itens do quiz, sempre na mesma ordem, cada uma com uma tecla (§5.4).
+
+### 3.2. Escolher
+
+O aluno lê um caso curto e escolhe a resposta entre as opções do item. Os itens se dividem em grupos (como "Espécie do ato"). No quiz de **ordem fixa**, as opções aparecem sempre na ordem do item; no outro, a ordem é sorteada a cada vez.
+
+## 4. Antes de começar
+
+### 4.1. Apresentação
+
+A página do quiz mostra o tema, a pergunta, a descrição e os números do aluno nesse quiz: itens vistos, dominados (§6.2), erros pendentes (itens cuja última resposta foi errada) e respostas dadas.
+
+### 4.2. O roteiro
+
+"Ver o passo a passo para decidir" (classificar) ou "Ver o que a banca mais troca" (escolher) abre o roteiro do quiz: os passos, cada um com a regra.
+
+### 4.3. Domínio por lista ou grupo
+
+Uma tabela mostra, por lista (classificar) ou por grupo (escolher), quantos itens há e quantos o aluno domina. No quiz de escolher, clicar no grupo começa uma rodada só com ele.
+
+### 4.4. Começar
+
+- **"Todos os N itens"** começa uma rodada com todos os itens.
+- **"Só os que errei (N)"** começa uma rodada com os erros pendentes; sem erro pendente, fica desabilitado.
+
+A ordem dos itens é sorteada a cada rodada.
+
+## 5. A rodada
+
+### 5.1. O item
+
+A rodada mostra um item por vez, com a posição e os acertos da rodada ("Item 4 de 65 · 3 acertos") e uma barra de progresso. Classificar mostra a pergunta do quiz e o texto; escolher mostra o grupo, o caso e a pergunta.
+
+### 5.2. Responder
+
+Clicar numa lista ou numa opção responde na hora: não há marcar antes. A resposta é gravada no histórico (§6.1), e a correção aparece:
+
+- a lista ou opção certa fica verde e, se o aluno errou, a dele fica vermelha;
+- "Certo!" ou "Errado: você marcou …", e a resposta certa com o artigo;
+- **classificar:** a dica do item e, quando houver, "Compare com:" os itens parecidos de outras listas (os gêmeos), com a lista e o artigo de cada um;
+- **escolher:** o trecho da lei, a explicação da doutrina (com o selo "Doutrina"), a dica e "Por que não é cada uma das outras", com a opção que o aluno marcou destacada.
+
+A correção também diz quantas vezes o aluno já respondeu o item e quantas acertou, contando esta.
+
+### 5.3. Seguir e encerrar
+
+"Próximo" passa ao item seguinte; no último, vira "Ver resultado". "Encerrar" sai da rodada: com alguma resposta, mostra o resultado do que foi respondido; sem nenhuma, volta à apresentação. Enquanto uma resposta está a caminho, "Encerrar" espera por ela, para o resultado contá-la.
+
+### 5.4. Atalhos de teclado
+
+Classificar: a letra de cada lista (como `P`, `D` e `O`) ou `1` a `n`. Escolher: `A` a `E` ou `1` a `5`. Depois da correção, `Enter` passa ao próximo. Como em Questões, os atalhos não valem num campo de texto nem com uma janela aberta ([regras de Questões](regras-negocio-questoes.md), §4.6).
+
+### 5.5. Sair da página
+
+A rodada vive na página: sair, recarregar ou trocar de curso encerra a rodada sem resultado. As respostas já dadas ficam no histórico.
+
+## 6. Histórico
+
+### 6.1. Global, por item
+
+Cada resposta a um item é gravada com a resposta, se acertou e quando. O histórico é global: um quiz que está em dois cursos mostra o mesmo desempenho nos dois ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1).
+
+### 6.2. Domínio
+
+O aluno **domina** um item quando a última resposta a ele foi certa, e tem um **erro pendente** quando a última foi errada. Item nunca respondido não conta em nenhum dos dois.
+
+## 7. Resultado
+
+O resultado da rodada mostra:
+
+- os acertos sobre os itens respondidos, com a porcentagem;
+- o domínio geral do quiz (§6.2), já com a rodada;
+- **classificar:** "Onde você confundiu", uma tabela com cada lista certa nas linhas, a taxa de acerto e quantas vezes o aluno marcou cada lista;
+- **escolher:** a taxa de acerto de cada grupo da rodada;
+- os itens que o aluno errou, com a resposta certa, a marcada e a dica;
+- "Refazer os erros (N)", uma rodada nova só com eles, e "Voltar ao quiz". Sem erro, a página diz que não houve erro.
+
+## 8. Carregamento e erro
+
+Enquanto a lista ou o quiz carregam, a página mostra o contorno do conteúdo. Se a carga falhar, a página mostra o erro e "Tentar de novo". Se a gravação de uma resposta falhar, o aviso aparece e o item continua sem resposta, para o aluno tentar de novo.
+
+## 9. Referências
+
+- [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §5.8.
+- [Regras de Questões](regras-negocio-questoes.md), §4.6.
+- `old-project/entregas/simulador/js/quiz.js` e os arquivos `quiz-*.js`.
+- `plano/PRODUTO.md`, seções 3 e 4.

@@ -1,6 +1,6 @@
 # Produto — Regras de Negócio: Início
 
-Decisões de arquitetura: [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md) e adendos.
+Decisões de arquitetura: [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md) e adendos; [ADR 0005](../arquitetura/adr/0005-estudo-fora-das-questoes-revisao-espacada-eventos-de-revisao-e-quiz-corrigido-na-resposta.md), decisão 2.
 
 ## 1. Objetivo
 
@@ -40,7 +40,11 @@ Mostra a última questão que o aluno respondeu em Questões ou num caderno, ent
 
 ## 5. Flashcards do dia
 
-O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o aluno ajusta em Minha conta (F7), como a meta. O card mostra quantos cards há para hoje e o tamanho do baralho, e abre Flashcards. Curso sem flashcard diz que o curso ainda não tem flashcards. Enquanto a revisão de flashcards não existe, o lote do dia é o começo do baralho; a regra de quais cards voltam vem com a página de Flashcards.
+O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o aluno ajusta em Minha conta (F7), como a meta. O card mostra quantos cards há para hoje e o tamanho do baralho, e abre Flashcards. Curso sem flashcard diz que o curso ainda não tem flashcards.
+
+### 5.1. O lote segue a revisão espaçada
+
+Os cards para hoje são os que faltam do lote do dia, pela revisão espaçada de Flashcards ([regras de Flashcards](regras-negocio-flashcards.md), §3 e §4): os vencidos e os novos, até o limite menos os cards do baralho já revisados hoje. O número desce a cada card revisado. Com o lote do dia concluído, o card diz isso e quantos cards foram revisados hoje.
 
 ## 6. Caderno de erros da semana
 
@@ -62,4 +66,5 @@ Enquanto o Início carrega, cada card mostra o contorno do conteúdo. Se a carga
 
 - [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §5.
 - [Regras do Pomodoro e do botão flutuante](regras-negocio-pomodoro.md).
+- [Regras de Flashcards](regras-negocio-flashcards.md), §3 e §4.
 - `plano/PRODUTO.md`, seções 4 e 7.

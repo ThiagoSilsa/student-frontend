@@ -1,0 +1,64 @@
+# ADR 0005 — Estudo fora das questões: revisão espaçada, eventos de revisão e quiz corrigido na resposta
+
+|                   |                                                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Número do ADR** | 0005                                                                                                                                                           |
+| **Título**        | Flashcards com revisão espaçada em caixas, calculada do histórico global; revisões gravadas como eventos; o item do quiz chega sem resposta e corrige no envio |
+| **Data**          | 2026-12-14                                                                                                                                                     |
+| **Responsável**   | Thiago Santos                                                                                                                                                  |
+
+## Contexto
+
+A F6 traz as três formas de estudo que não são questões: Aprendizado (resumos e mapas), Flashcards e Quiz. O conteúdo é global e o curso só recorta (ADR 0002, decisão 1). O responsável decidiu que os flashcards chegam prontos por curso e que a primeira versão é simples (D12), e que o lote de flashcards do dia começa em 20 e é ajustável pelo aluno (D24). O Início, feito na F3, mostrava o começo do baralho enquanto não havia regra de revisão.
+
+As regras do que o aluno vê estão em [Aprendizado](../../produto/regras-negocio-aprendizado.md), [Flashcards](../../produto/regras-negocio-flashcards.md) e [Quiz](../../produto/regras-negocio-quiz.md).
+
+## Decisão
+
+### 1. A revisão de flashcard é um histórico global de respostas
+
+Cada "sabia" ou "não sabia" vira um registro (`FlashcardReview`: card, `knew`, instante) na atividade do aluno, sem curso, como as respostas às questões. O estado de cada card (caixa, última revisão, dia em que volta) não é guardado: é calculado desse histórico, na ordem do tempo.
+
+### 2. Revisão espaçada em cinco caixas (Leitner)
+
+O card novo não tem caixa; "sabia" sobe uma caixa até a 5, e "não sabia" volta à 1. O card volta depois de 1, 3, 7, 14 ou 30 dias, conforme a caixa, contados do dia civil de Brasília da última revisão. O lote do dia junta os vencidos (do mais atrasado) e os novos (na ordem do baralho), até o limite do dia menos os cards do baralho já revisados hoje. A regra mora numa lib pura (`shared/lib/flashcard-review.lib.ts`), com teste, usada pela rota do Início e pela de Flashcards; ela é a especificação do cálculo no `student-backend`.
+
+### 3. A revisão de resumo é um evento que se desfaz
+
+O registro de resumo revisado (`SummaryReview`) ganha `reviewed`: marcar grava `true`, desmarcar grava `false`, e vale o último registro de cada resumo. O histórico fabricado da demonstração continua válido (o padrão é `true`), e desmarcar um resumo revisado no histórico fabricado não precisa apagar nada.
+
+### 4. O item do quiz chega sem resposta, e a correção vem no envio
+
+Como em Questões (adendo de Questões ao ADR 0002), `GET /quizzes/:id` devolve os itens sem a resposta, a dica, os trechos e as explicações; `POST /quizzes/:id/answers` grava a resposta no histórico global (`QuizAnswer`) e devolve a correção, com os gêmeos (classificar) ou o porquê das outras opções (escolher) e o histórico do aluno no item. A rodada (fila sorteada, ordem das opções, acertos) vive na página e não vai ao servidor; as respostas vão uma a uma, na hora.
+
+### 5. Aprendizado: índice leve, assunto inteiro e busca no servidor
+
+`GET /learn?courseId=` devolve o índice (disciplinas, assuntos, número de resumos e de revisados). `GET /learn/topics/:id?courseId=` devolve os resumos do assunto inteiros e o mapa, com o estado de revisado e quantas questões do curso cada "Treinar" abre. `GET /learn/search?courseId=&q=` procura nos resumos do curso. O resumo ganha `subtopicId`, o subassunto das questões que ele resume, para o "Treinar" filtrar sem depender do título.
+
+### 6. Campos novos com padrão
+
+`flashcardReviews` (padrão vazio), `SummaryReview.reviewed` (padrão `true`), `Summary.subtopicId` e `ClassifyQuizItem.twinIds` entram nos schemas. Os dois primeiros têm padrão: o store da demonstração guardado antes da F6 continua válido, sem trocar a versão. Os dois últimos vêm do gerador da amostra.
+
+## Consequências
+
+- O Início e Flashcards nunca divergem no lote do dia: os dois usam a mesma lib sobre o mesmo histórico.
+- Trocar os intervalos das caixas muda a hora de volta de todos os cards de uma vez, sem migração, porque nada do estado é guardado. O custo é ler o histórico de revisões do aluno a cada consulta, que o backend resolve com um índice em (aluno, card).
+- Um card em dois cursos volta no mesmo dia nos dois baralhos.
+- A ida ao servidor a cada item do quiz é o preço de não entregar a resposta na listagem.
+- O limite do lote é uma constante até a F7, que o leva para as preferências do aluno (D24).
+
+## Alternativas consideradas
+
+- **Estado do card guardado (caixa e data de volta):** consulta mais barata, mas duplica o histórico e pode divergir dele, como o progresso do caderno (ADR 0004, decisão 2).
+- **SM-2 (o algoritmo do Anki), com fator de facilidade:** mais fino, mas pede quatro botões de resposta e contradiz o "sabia ou não sabia" simples de propósito (D12).
+- **Revisão de flashcard por curso:** o mesmo card teria dois históricos, contra a regra central (ADR 0002, decisão 1).
+- **Quiz com a resposta na listagem:** dispensa a ida ao servidor, mas entrega a resposta a quem só abriu o quiz, ao contrário de Questões.
+- **Busca de resumos no navegador:** dispensa a rota, mas obriga a baixar todos os resumos do curso para buscar.
+
+## Referências
+
+- [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.
+- [ADR 0004](0004-cadernos-como-listas-caderno-semanal-agendado-e-simulado-com-prazo.md), decisão 2.
+- [Regras de negócio: Aprendizado](../../produto/regras-negocio-aprendizado.md), [Flashcards](../../produto/regras-negocio-flashcards.md) e [Quiz](../../produto/regras-negocio-quiz.md).
+- [Regras de negócio: Início](../../produto/regras-negocio-inicio.md), §5.
+- `old-project/entregas/simulador/js/resumo.js` e `quiz.js`.
