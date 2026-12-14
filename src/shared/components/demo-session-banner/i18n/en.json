@@ -1,0 +1,9 @@
+{
+  "title": "Demo mode",
+  "description": "Fictional data — no request is sent to the API.",
+  "profile": "Profile: {{profile}}",
+  "profiles": {
+    "student": "Student",
+    "staff": "Staff"
+  }
+}

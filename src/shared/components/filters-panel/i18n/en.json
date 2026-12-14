@@ -1,0 +1,9 @@
+{
+  "trigger": "Filters",
+  "trigger-label": "Filters: {{count}} in use",
+  "title": "Filters",
+  "clear-all": "Clear all",
+  "clear-filters": "Clear filters",
+  "edit": "Change {{label}}",
+  "remove": "Remove the {{label}} filter"
+}

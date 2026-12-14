@@ -1,0 +1,9 @@
+{
+  "title": "Modo de demonstração",
+  "description": "Dados fictícios — nenhuma requisição é enviada à API.",
+  "profile": "Perfil: {{profile}}",
+  "profiles": {
+    "student": "Aluno",
+    "staff": "Equipe"
+  }
+}
