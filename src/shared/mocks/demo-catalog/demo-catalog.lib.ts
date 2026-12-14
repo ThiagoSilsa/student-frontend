@@ -11,6 +11,7 @@ import {
   topicSchema,
 } from '#/shared/schemas/study-catalog.schema'
 import type { Course, MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
+import type { CourseContentCounts } from '#/shared/types/student-profile.types'
 
 import { demoUuid } from '../demo-random.lib'
 
@@ -132,6 +133,32 @@ export function setDemoCatalog(next: StudyCatalog | null): void {
  */
 export function isInCourse(item: { courseIds: readonly string[] }, courseId: string): boolean {
   return item.courseIds.includes(courseId)
+}
+
+/**
+ * O tamanho do conteúdo de um curso: quantos itens de cada tipo estão no
+ * recorte dele (regras de cursos e recorte, §5.5 e §5.8).
+ *
+ * @param data - Catálogo.
+ * @param mockExams - Simulados da demonstração.
+ * @param courseId - Curso.
+ * @returns As contagens.
+ */
+export function countCourseContent(
+  data: StudyCatalog,
+  mockExams: readonly MockExam[],
+  courseId: string,
+): CourseContentCounts {
+  const count = (items: readonly { courseIds: readonly string[] }[]) =>
+    items.filter((item) => isInCourse(item, courseId)).length
+  return {
+    questions: count(data.questions),
+    summaries: count(data.summaries),
+    mindMaps: count(data.mindMaps),
+    quizzes: count(data.quizzes),
+    flashcards: count(data.flashcards),
+    mockExams: mockExams.filter((exam) => exam.courseId === courseId).length,
+  }
 }
 
 /** Simulados por curso na demonstração. */

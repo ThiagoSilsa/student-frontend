@@ -7,14 +7,19 @@ import {
   readMockBody,
   registerMockRoutes,
 } from '#/shared/mocks'
-import { getDemoWorld, readDemoStudent, updateDemoStudent } from '#/shared/mocks/demo-world'
+import {
+  countCourseContent,
+  getDemoWorld,
+  readDemoStudent,
+  updateDemoStudent,
+} from '#/shared/mocks/demo-world'
 import type { DemoStudentState } from '#/shared/mocks/demo-world'
 import {
   updateActiveCourseSchema,
   updateMyCoursesSchema,
 } from '#/shared/schemas/student-profile.schema'
 import type { Course } from '#/shared/types/study-catalog.types'
-import type { CourseList, Me } from '#/shared/types/student-profile.types'
+import type { CourseList, Me, StudentCourse } from '#/shared/types/student-profile.types'
 
 /*
   Rotas transversais da área do aluno (regras de cursos e recorte, §5): quem
@@ -47,8 +52,14 @@ function buildMe(state: DemoStudentState): Me {
   }
 }
 
+/** O curso com o tamanho do conteúdo dele (ADR 0002, adendo de 2026-12-14). */
+function withCounts(course: Course): StudentCourse {
+  const { catalog, mockExams } = getDemoWorld()
+  return { ...course, contentCounts: countCourseContent(catalog, mockExams, course.id) }
+}
+
 function listOf(courses: Course[]): CourseList {
-  return { data: courses, count: courses.length }
+  return { data: courses.map(withCounts), count: courses.length }
 }
 
 /** Registra as rotas transversais no router de mocks. */

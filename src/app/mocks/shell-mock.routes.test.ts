@@ -14,6 +14,7 @@ import {
   restoreDemoStudentState,
   setDemoWorld,
 } from '#/shared/mocks/demo-world'
+import { courseListSchema } from '#/shared/schemas/student-profile.schema'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
 
@@ -83,6 +84,15 @@ describe('GET /courses e GET /me/courses', () => {
       angra,
       saoGoncalo,
     ])
+  })
+
+  it('traz o tamanho do conteúdo de cada curso, dentro do contrato', async () => {
+    const all = await call('GET', '/courses')
+    const parsed = courseListSchema.parse(all.body)
+    const byId = new Map(parsed.data.map((course) => [course.id, course.contentCounts]))
+
+    expect(byId.get(angra)?.quizzes).toBeGreaterThan(0)
+    expect(byId.get(free)?.quizzes).toBe(0)
   })
 })
 

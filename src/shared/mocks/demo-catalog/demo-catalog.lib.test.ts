@@ -4,6 +4,7 @@ import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 
 import {
   buildDemoMockExams,
+  countCourseContent,
   getDemoCatalog,
   isInCourse,
   loadDemoCatalog,
@@ -73,5 +74,25 @@ describe('buildDemoMockExams', () => {
       )
     }
     expect(buildDemoMockExams(catalog)).toEqual(exams)
+  })
+})
+
+describe('countCourseContent', () => {
+  it('conta só o que está no recorte do curso (regras, §5.5)', () => {
+    const mockExams = buildDemoMockExams(catalog)
+    const [angra] = catalog.courses
+    const counts = countCourseContent(catalog, mockExams, angra.id)
+
+    expect(counts.questions).toBe(catalog.questions.filter((q) => isInCourse(q, angra.id)).length)
+    expect(counts.questions).toBeGreaterThan(0)
+    expect(counts.mockExams).toBe(2)
+    expect(counts.quizzes).toBeGreaterThan(0)
+  })
+
+  it('dá zero quiz ao curso livre da amostra, que esconde o Quiz do menu (regras, §5.8)', () => {
+    const free = catalog.courses.find((course) => course.kind === 'free')
+    if (!free) throw new Error('curso livre ausente da amostra')
+
+    expect(countCourseContent(catalog, [], free.id).quizzes).toBe(0)
   })
 })

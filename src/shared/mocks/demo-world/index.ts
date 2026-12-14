@@ -10,6 +10,7 @@
 
 export {
   buildDemoMockExams,
+  countCourseContent,
   getDemoCatalog,
   isInCourse,
   loadDemoCatalog,

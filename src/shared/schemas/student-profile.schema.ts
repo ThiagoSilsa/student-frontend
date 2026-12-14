@@ -20,9 +20,29 @@ export const meSchema = z.object({
   activeCourseId: z.uuid().nullable(),
 })
 
+/**
+ * O tamanho do conteúdo de um curso: quantos itens de cada tipo aparecem no
+ * recorte dele (ADR 0002, adendo de 2026-12-14). O menu esconde o Quiz sem
+ * quiz (regras de cursos e recorte, §5.8), e a escolha de cursos mostra o
+ * tamanho (§5.5).
+ */
+export const courseContentCountsSchema = z.object({
+  questions: z.int().nonnegative(),
+  summaries: z.int().nonnegative(),
+  mindMaps: z.int().nonnegative(),
+  quizzes: z.int().nonnegative(),
+  flashcards: z.int().nonnegative(),
+  mockExams: z.int().nonnegative(),
+})
+
+/** Um curso como as listas de cursos o devolvem: o curso e o tamanho do conteúdo. */
+export const studentCourseSchema = courseSchema.extend({
+  contentCounts: courseContentCountsSchema,
+})
+
 /** Lista de cursos, no envelope de listas da API. */
 export const courseListSchema = z.object({
-  data: z.array(courseSchema),
+  data: z.array(studentCourseSchema),
   count: z.int().nonnegative(),
 })
 
