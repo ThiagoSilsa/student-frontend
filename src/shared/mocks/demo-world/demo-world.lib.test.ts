@@ -1,0 +1,79 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
+import type { StudyCatalog } from '#/shared/types/study-catalog.types'
+
+import { parseStudyCatalog, readRawSeed, setDemoCatalog } from '../demo-catalog/demo-catalog.lib'
+import { restoreDemoStudentState } from '../demo-student/demo-student.store'
+import { stubMemoryStorage } from '../storage.test-support'
+import {
+  buildDemoWorld,
+  getDemoWorld,
+  initialDemoStudentState,
+  loadDemoWorld,
+  readDemoStudent,
+  setDemoWorld,
+  updateDemoStudent,
+} from './demo-world.lib'
+
+const NOW = new Date('2026-12-17T15:00:00Z')
+
+let catalog: StudyCatalog
+
+beforeAll(async () => {
+  catalog = parseStudyCatalog(await readRawSeed())
+})
+
+beforeEach(() => {
+  stubMemoryStorage('localStorage')
+  restoreDemoStudentState()
+})
+
+afterEach(() => {
+  setDemoWorld(null)
+  setDemoCatalog(null)
+  restoreDemoStudentState()
+})
+
+describe('initialDemoStudentState', () => {
+  it('matricula nos dois concursos, com o primeiro ativo (regras, §7.1)', () => {
+    const contests = catalog.courses.filter((course) => course.kind === 'contest').map((c) => c.id)
+    const state = initialDemoStudentState(catalog)
+
+    expect(state.courseIds).toEqual(contests)
+    expect(state.activeCourseId).toBe(contests[0])
+    expect(state.activity.questionAnswers).toEqual([])
+  })
+})
+
+describe('buildDemoWorld', () => {
+  it('monta simulados, histórico e comentários do mesmo instante', () => {
+    const world = buildDemoWorld(catalog, NOW)
+
+    expect(world.mockExams.length).toBeGreaterThan(0)
+    expect(world.history.questionAnswers.length).toBeGreaterThan(100)
+    expect(world.comments.length).toBeGreaterThan(0)
+    expect(world.builtAt).toBe(NOW)
+  })
+})
+
+describe('loadDemoWorld / getDemoWorld', () => {
+  it('recusa a leitura antes de carregar e monta uma vez só', async () => {
+    expect(() => getDemoWorld()).toThrow(/ainda não carregou/)
+
+    const world = await loadDemoWorld()
+
+    expect(getDemoWorld()).toBe(world)
+    await expect(loadDemoWorld()).resolves.toBe(world)
+  })
+})
+
+describe('readDemoStudent / updateDemoStudent', () => {
+  it('lê o estado inicial e grava a mudança', () => {
+    setDemoWorld(buildDemoWorld(catalog, NOW))
+    const [, second] = readDemoStudent().courseIds
+
+    updateDemoStudent((state) => ({ ...state, activeCourseId: second }))
+
+    expect(readDemoStudent().activeCourseId).toBe(second)
+  })
+})

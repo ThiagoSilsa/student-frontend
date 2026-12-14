@@ -14,10 +14,13 @@ que é dona dos dados. Regra de fronteira (`AGENTS.MD`): `shared` nunca importa
 2. O login é **100% local**: forja a sessão (`demo-accounts` + `mock-session`),
    sem rede.
 3. Toda requisição de API passa pelo `BaseController.makeRequest`. Quando
-   `isMockSession()`, ele **não faz `fetch`**: pergunta ao router de mocks e
-   devolve a resposta local.
-4. Cada feature **registra** suas rotas pelo bootstrap `registerDomainMocks()`
-   (`src/app/mocks/index.ts`, chamado no `root-document.tsx`).
+   `isMockSession()`, ele **não faz `fetch`**: espera a prontidão
+   (`whenMockReady`), pergunta ao router de mocks e devolve a resposta local.
+4. O bootstrap `registerDomainMocks()` (`src/app/mocks/index.ts`, chamado no
+   `root-document.tsx`) só registra **como** carregar. Na primeira requisição
+   demo, o chunk `src/app/mocks/domain-mocks.ts` é baixado: ele carrega a
+   amostra, monta o mundo da demonstração e registra as rotas de cada domínio
+   (ADR 0002, decisão 5). Quem só abre o login não baixa nada.
 5. Sem rota registrada: GET responde envelope vazio e mutação responde sucesso
    genérico — nunca cai na API real. Em dev, um `console.info` lista o endpoint.
 6. A faixa global `DemoSessionBanner` indica, nas duas áreas, que a sessão é
@@ -42,6 +45,8 @@ publicada tem dado por trás.
 | `mock-people.lib.ts`             | `mockPerson`, `mockEmail` e `normalizeSearch`: pessoas fictícias determinísticas.                           |
 | `mock-date.lib.ts`               | O relógio da demonstração: a âncora da semeadura e o relógio real da escrita.                               |
 | `mock-contract.lib.ts`           | `guardMockContract` e `readMockBody`: recusam o corpo fora do contrato.                                     |
+| `mock-readiness.lib.ts`          | `setMockLoader` e `whenMockReady`: a carga sob demanda dos mocks dos domínios.                              |
+| `demo-random.lib.ts`             | `seededRandom`, `randomInt`, `hashText` e `demoUuid`: variação determinística, sem sorteio.                 |
 | `mock.types.ts`                  | Tipos comuns do mecanismo.                                                                                  |
 | `index.ts`                       | Barrel público — consuma **só** daqui.                                                                      |
 
@@ -73,5 +78,30 @@ JSON quando a chamada é HTTP, e entrega o valor cru quando alguém pede o corpo
 
 A guarda `mock-date-clocks.test.ts` confere que só o `mock-date.lib.ts` cria o
 instante real e que só as semeaduras listadas nela ancoram o relógio.
+
+## O mundo da demonstração do aluno (ADR 0002)
+
+Além do mecanismo, `shared/mocks` guarda o mundo que as rotas do aluno
+consultam. Ele é dono do fato, como o catálogo de leads no CRM, e o consumo é
+pelo barrel `#/shared/mocks/demo-world`, que só as rotas de mock importam. Assim
+o código dele fica fora do bundle principal.
+
+| Pasta ou arquivo                     | Papel                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `seed/*.json`                        | A amostra do simulador antigo, gravada por `scripts/mock-seed/build-mock-seed.mjs`. Não editar à mão.   |
+| `demo-catalog/demo-catalog.lib.ts`   | Carrega cada JSON sob demanda, valida pelo schema e monta os simulados da demonstração.                 |
+| `demo-student/demo-history.lib.ts`   | O histórico fabricado do aluno demo: quatro semanas, a partir do relógio da demonstração.               |
+| `demo-student/demo-crowd.lib.ts`     | Os 30 alunos fictícios: estatística das questões, comentários e placar semanal.                         |
+| `demo-student/demo-student.store.ts` | O que a sessão escreve, no `localStorage`, com versão e "restaurar" (regras de cursos e recorte, §7.4). |
+| `demo-world/demo-world.lib.ts`       | Junta tudo uma vez por carregamento; `readDemoStudent` e `updateDemoStudent` para as rotas.             |
+
+Para gerar a amostra de novo (o resultado é idêntico a cada execução):
+
+```bash
+node scripts/mock-seed/build-mock-seed.mjs ../old-project/entregas/simulador
+```
+
+O teste `demo-catalog/seed.schema.test.ts` confere o contrato, as referências
+e o teto de 1,5 MB.
 
 Veja o glossário em `glossario.md` para os termos do mecanismo.

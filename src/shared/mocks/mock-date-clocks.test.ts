@@ -32,9 +32,12 @@ const DONO_DO_RELOGIO = '/src/shared/mocks/mock-date.lib.ts'
  */
 const SEMEADURAS: string[] = []
 
-/** As sementes do mundo demo: libs e stores de mock de cada feature e do mecanismo. */
+/**
+ * As sementes do mundo demo: libs e stores de mock de cada feature, do
+ * mecanismo (com o catálogo e o aluno demo, em subpastas) e as rotas do app.
+ */
 const SEED_SOURCES = import.meta.glob(
-  ['/src/features/**/{mock,lib}/*.ts', '/src/shared/mocks/*.ts'],
+  ['/src/features/**/{mock,lib}/*.ts', '/src/shared/mocks/**/*.ts', '/src/app/mocks/*.ts'],
   {
     query: '?raw',
     import: 'default',
