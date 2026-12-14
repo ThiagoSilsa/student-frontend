@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { brasiliaWeekKey, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
+import {
+  brasiliaCivilDate,
+  brasiliaWeekKey,
+  brasiliaWeekStart,
+} from '#/shared/lib/brasilia-week.lib'
+import { buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
 import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
 import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 
@@ -115,5 +120,27 @@ describe('buildDemoStudentHistory', () => {
 
     expect(history.quizAnswers.length).toBeGreaterThan(50)
     expect(history.summaryReviews.length).toBeGreaterThan(5)
+    expect(history.summaryReviews.every((review) => review.reviewed)).toBe(true)
+  })
+
+  it('revisou parte do baralho do curso ativo até ontem, com vencidos e novos hoje (regras de Flashcards, §7)', () => {
+    const { flashcardReviews } = build()
+    const today = brasiliaCivilDate(NOW)
+    const deck = catalog.flashcards
+      .filter((card) => card.courseIds.includes(courseIds[0]))
+      .map((card) => card.id)
+    const reviewed = new Set(flashcardReviews.map((review) => review.flashcardId))
+
+    expect(reviewed.size).toBe(45)
+    expect([...reviewed].every((id) => deck.includes(id))).toBe(true)
+    expect(flashcardReviews.some((review) => !review.knew)).toBe(true)
+    expect(
+      flashcardReviews.every((review) => brasiliaCivilDate(new Date(review.reviewedAt)) < today),
+    ).toBe(true)
+
+    const batch = buildDailyBatch({ deck, reviews: flashcardReviews, today, perDay: 20 })
+    expect(batch.reviewedToday).toBe(0)
+    expect(batch.cardIds.some((id) => reviewed.has(id))).toBe(true)
+    expect(batch.cardIds.some((id) => !reviewed.has(id))).toBe(true)
   })
 })

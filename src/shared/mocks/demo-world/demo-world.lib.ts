@@ -169,6 +169,7 @@ export function mergeDemoActivity(
     mockExamAttempts: [...history.mockExamAttempts, ...session.mockExamAttempts],
     quizAnswers: [...history.quizAnswers, ...session.quizAnswers],
     summaryReviews: [...history.summaryReviews, ...session.summaryReviews],
+    flashcardReviews: [...history.flashcardReviews, ...session.flashcardReviews],
   }
 }
 

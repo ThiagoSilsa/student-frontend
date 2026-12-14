@@ -66,6 +66,7 @@ export const EMPTY_DEMO_ACTIVITY: DemoStudentState['activity'] = {
   mockExamAttempts: [],
   quizAnswers: [],
   summaryReviews: [],
+  flashcardReviews: [],
 }
 
 /** Cópia em memória: vale quando o navegador não guarda. */

@@ -142,10 +142,15 @@ export const summarySectionSchema = z.object({
   example: z.string().optional(),
 })
 
-/** Resumo de um assunto (Aprendizado). */
+/**
+ * Resumo de um assunto (Aprendizado). `subtopicId` é o subassunto das
+ * questões que ele resume, que o "Treinar este assunto" usa (regras de
+ * Aprendizado, §4; ADR 0005, decisão 5); nulo quando nenhuma questão o tem.
+ */
 export const summarySchema = z.object({
   id: z.uuid(),
   topicId: z.uuid(),
+  subtopicId: z.uuid().nullable(),
   order: z.int().positive(),
   title: z.string().min(1),
   articles: z.string(),
@@ -199,13 +204,18 @@ const quizBaseShape = {
   courseIds: courseIdsSchema,
 }
 
-/** Item de quiz de classificar: o aluno diz em que lista o texto está. */
+/**
+ * Item de quiz de classificar: o aluno diz em que lista o texto está. Os
+ * gêmeos (`twinIds`) são os itens parecidos de outras listas, que a correção
+ * mostra em "Compare com" (regras de Quiz, §5.2).
+ */
 export const classifyQuizItemSchema = z.object({
   id: z.uuid(),
   text: z.string().min(1),
   article: z.string().min(1),
   hint: z.string().min(1),
   answer: z.string().min(1),
+  twinIds: z.array(z.uuid()),
 })
 
 /** Item de quiz de escolha: um caso, opções e o porquê das erradas. */

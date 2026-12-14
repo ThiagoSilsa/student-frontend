@@ -6,6 +6,7 @@
 export { AlternativeList } from './components/alternative-list'
 export { QuestionCorrection } from './components/question-correction'
 export { useQuestionShortcuts } from './hooks/use-question-shortcuts'
+export type { ShortcutReader } from './hooks/use-question-shortcuts'
 export { readQuestionShortcut, shouldIgnoreShortcut } from './lib/question-shortcuts.lib'
 export type { QuestionShortcut, ShortcutKey, ShortcutTarget } from './lib/question-shortcuts.lib'
 export {

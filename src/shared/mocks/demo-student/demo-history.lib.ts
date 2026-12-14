@@ -4,7 +4,9 @@ import {
   brasiliaInstant,
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
+import { FLASHCARD_BOX_INTERVAL_DAYS, FLASHCARD_MAX_BOX } from '#/shared/lib/flashcard-review.lib'
 import type {
+  FlashcardReview,
   MockExamAttempt,
   QuestionAnswer,
   QuizAnswer,
@@ -22,7 +24,8 @@ import type { SeededRandom } from '../demo-random.lib'
 
   Quatro semanas de estudo: as três anteriores inteiras e a atual até agora,
   com taxa de acerto diferente por disciplina, dias sem estudo, dois simulados
-  entregues, quizzes e resumos revisados. As datas saem do instante recebido
+  entregues, quizzes, resumos revisados e parte do baralho de flashcards do
+  curso ativo, revisada no ritmo da revisão espaçada. As datas saem do instante recebido
   (o relógio da demonstração), e não do dia do gerador: "a semana passada" é
   sempre a semana passada, e o caderno de erros semanal tem o que mostrar.
 
@@ -56,6 +59,15 @@ const QUIZ_ANSWERED_SHARE = 0.6
 
 /** A cada quantos resumos um foi revisado. */
 const SUMMARY_REVIEW_EVERY = 3
+
+/** Quantos cards do baralho do curso ativo o aluno já estudou (regras de Flashcards, §7). */
+const FLASHCARDS_STUDIED = 45
+
+/** Chance de "sabia" numa revisão fabricada. */
+const FLASHCARD_KNEW_CHANCE = 0.75
+
+/** Em quantos dias, do começo do histórico, o aluno viu os cards pela primeira vez. */
+const FLASHCARD_FIRST_DAYS = 10
 
 /** O que o histórico precisa saber do aluno e do mundo. */
 export interface DemoHistoryInput {
@@ -142,6 +154,7 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
     mockExamAttempts,
     quizAnswers: buildQuizAnswers(catalog, courseIds, days, now, random),
     summaryReviews: buildSummaryReviews(catalog, courseIds, days, now, random),
+    flashcardReviews: buildFlashcardReviews(catalog, courseIds, days, random),
   }
 }
 
@@ -273,6 +286,41 @@ function buildSummaryReviews(
       reviewedAt: brasiliaInstant(days[Math.floor(random() * days.length)], 18 * 60),
     }))
     .filter((review) => review.reviewedAt <= now)
-    .map((review) => ({ ...review, reviewedAt: review.reviewedAt.toISOString() }))
+    .map((review) => ({ ...review, reviewedAt: review.reviewedAt.toISOString(), reviewed: true }))
     .sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))
+}
+
+/**
+ * Revisões de flashcards (regras de Flashcards, §7): os primeiros cards do
+ * baralho do curso ativo, vistos pela primeira vez nos primeiros dias do
+ * histórico e revistos no dia em que voltam (§3.3), até ontem. Hoje fica sem
+ * revisão: o lote do dia começa inteiro.
+ */
+function buildFlashcardReviews(
+  catalog: StudyCatalog,
+  courseIds: string[],
+  days: string[],
+  random: SeededRandom,
+): FlashcardReview[] {
+  const today = days[days.length - 1]
+  const deck = catalog.flashcards
+    .filter((card) => card.courseIds.includes(courseIds[0] ?? ''))
+    .slice(0, FLASHCARDS_STUDIED)
+  const reviews: FlashcardReview[] = []
+  deck.forEach((card, index) => {
+    let day = days[Math.floor((index / deck.length) * FLASHCARD_FIRST_DAYS)] ?? today
+    let box = 0
+    while (day < today) {
+      const knew = random() < FLASHCARD_KNEW_CHANCE
+      reviews.push({
+        id: demoUuid(`flashcard:${card.id}:${day}`),
+        flashcardId: card.id,
+        knew,
+        reviewedAt: brasiliaInstant(day, 20 * 60 + (index % 60)).toISOString(),
+      })
+      box = knew ? Math.min(FLASHCARD_MAX_BOX, box + 1) : 1
+      day = addCivilDays(day, FLASHCARD_BOX_INTERVAL_DAYS[box - 1])
+    }
+  })
+  return reviews.sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))
 }

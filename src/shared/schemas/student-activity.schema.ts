@@ -72,16 +72,36 @@ export const quizAnswerSchema = z.object({
   answeredAt: z.iso.datetime(),
 })
 
-/** Um resumo marcado como revisado. */
+/**
+ * Marcar ou desmarcar um resumo como revisado: vale o último registro de cada
+ * resumo (regras de Aprendizado, §5; ADR 0005, decisão 3). O padrão mantém
+ * válido o que foi guardado antes da F6, quando só se marcava.
+ */
 export const summaryReviewSchema = z.object({
   summaryId: z.uuid(),
   reviewedAt: z.iso.datetime(),
+  reviewed: z.boolean().default(true),
 })
 
-/** Toda a atividade de um aluno. */
+/**
+ * Uma resposta a um flashcard: "sabia" ou "não sabia". É do card, e não do
+ * baralho (regras de Flashcards, §3.1; ADR 0005, decisão 1).
+ */
+export const flashcardReviewSchema = z.object({
+  id: z.uuid(),
+  flashcardId: z.uuid(),
+  knew: z.boolean(),
+  reviewedAt: z.iso.datetime(),
+})
+
+/**
+ * Toda a atividade de um aluno. As revisões de flashcard entraram na F6, com
+ * padrão vazio, sem trocar a versão do store da demonstração.
+ */
 export const studentActivitySchema = z.object({
   questionAnswers: z.array(questionAnswerSchema),
   mockExamAttempts: z.array(mockExamAttemptSchema),
   quizAnswers: z.array(quizAnswerSchema),
   summaryReviews: z.array(summaryReviewSchema),
+  flashcardReviews: z.array(flashcardReviewSchema).default(() => []),
 })

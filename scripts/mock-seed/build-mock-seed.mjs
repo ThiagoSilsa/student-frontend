@@ -663,6 +663,8 @@ function build(simulatorDir, apkgPath) {
       return {
         id,
         topicId: topicId(summary.lei),
+        // O título do resumo é o "assunto" das questões antigas, que virou subassunto.
+        subtopicId: idMap.subtopics[`${summary.lei}::${summary.assunto}`] ?? null,
         order: summary.ordem,
         title: summary.assunto,
         articles: summary.artigos,
@@ -744,6 +746,8 @@ function build(simulatorDir, apkgPath) {
               article: item.art,
               hint: item.dica,
               answer: item.lista,
+              // Os itens parecidos de outras listas ("Compare com", quiz.js).
+              twinIds: (item.gemeos ?? []).map((twin) => uuidV5(`quiz-item:${quiz.key}:${twin}`)),
             }
           : clean({
               id: uuidV5(`quiz-item:${quiz.key}:${item.id}`),
