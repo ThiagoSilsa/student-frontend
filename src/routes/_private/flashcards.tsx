@@ -1,9 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-// Components
-import { UnderConstructionPage } from '#/shared/components'
+// Pages
+import { FlashcardsPage } from '#/features/flashcards/routes'
 
-/** Página em construção: a fase que a constrói troca o componente. */
+// Schemas
+import { flashcardsSearchSchema } from '#/features/flashcards/schemas/flashcards-search.schema'
+
+/** Flashcards do curso ativo (regras de Flashcards): a sessão fica no endereço (§5.1). */
 export const Route = createFileRoute('/_private/flashcards')({
-  component: () => <UnderConstructionPage page="flashcards" />,
+  validateSearch: flashcardsSearchSchema,
+  component: FlashcardsPage,
 })

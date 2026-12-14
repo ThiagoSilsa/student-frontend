@@ -1,0 +1,74 @@
+{
+  "title": "Flashcards",
+  "batch": {
+    "title": "Today's batch",
+    "remaining_one": "card for today",
+    "remaining_other": "cards for today",
+    "reviewed-today_zero": "No cards reviewed today",
+    "reviewed-today_one": "{{count}} card reviewed today",
+    "reviewed-today_other": "{{count}} cards reviewed today",
+    "limit_one": "Up to {{count}} card a day",
+    "limit_other": "Up to {{count}} cards a day",
+    "start": "Study today's batch",
+    "done": "Today's batch is done",
+    "done-hint": "Come back tomorrow for the next batch, or study a topic from the deck."
+  },
+  "counts": {
+    "title": "Your deck",
+    "total": "In the deck",
+    "new": "New",
+    "learning": "Learning",
+    "mastered": "Mastered",
+    "due": "Due"
+  },
+  "how": {
+    "title": "How review works",
+    "text": "Knew it: the card moves up a box and comes back later (after 1, 3, 7, 14 or 30 days). Didn't know: the card goes back to the first box and shows up again tomorrow. Today's batch brings together due cards and new ones."
+  },
+  "deck": {
+    "title": "Course deck",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due",
+    "study-topic": "Study this topic",
+    "study-topic-label": "Study the topic {{topic}}"
+  },
+  "status": {
+    "new": "New",
+    "learning": "Learning",
+    "mastered": "Mastered"
+  },
+  "session": {
+    "label-today": "Today's batch",
+    "label-topic": "Topic",
+    "position": "Card {{current}} of {{total}}",
+    "progress": "Session progress",
+    "end": "End",
+    "front": "Front",
+    "back": "Back",
+    "flip": "Flip",
+    "missed": "Didn't know",
+    "knew": "Knew it",
+    "shortcuts": "Space or Enter flips · 1 or ← didn't know · 2 or → knew it",
+    "nothing": "Nothing to study right now.",
+    "nothing-today": "Today's batch is already done.",
+    "nothing-topic": "This topic has no cards in the course deck.",
+    "back-to-deck": "Back to the deck"
+  },
+  "result": {
+    "title": "Session complete",
+    "summary": "Knew {{knew}} · Didn't know {{missed}}",
+    "all-known": "You knew them all. Well done!",
+    "review-missed": "Review the ones you didn't know ({{count}})",
+    "back": "Back to the deck"
+  },
+  "empty": {
+    "title": "This course has no flashcards yet.",
+    "home": "Go to Home"
+  },
+  "error": {
+    "title": "Could not load the flashcards.",
+    "retry": "Try again"
+  }
+}

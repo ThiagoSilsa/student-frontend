@@ -1,0 +1,74 @@
+{
+  "title": "Flashcards",
+  "batch": {
+    "title": "Lote do dia",
+    "remaining_one": "card para hoje",
+    "remaining_other": "cards para hoje",
+    "reviewed-today_zero": "Nenhum card revisado hoje",
+    "reviewed-today_one": "{{count}} card revisado hoje",
+    "reviewed-today_other": "{{count}} cards revisados hoje",
+    "limit_one": "Até {{count}} card por dia",
+    "limit_other": "Até {{count}} cards por dia",
+    "start": "Estudar o lote do dia",
+    "done": "Lote do dia concluído",
+    "done-hint": "Volte amanhã para o próximo lote, ou estude um assunto do baralho."
+  },
+  "counts": {
+    "title": "Seu baralho",
+    "total": "No baralho",
+    "new": "Novos",
+    "learning": "Aprendendo",
+    "mastered": "Dominados",
+    "due": "Vencidos"
+  },
+  "how": {
+    "title": "Como a revisão funciona",
+    "text": "Sabia: o card sobe uma caixa e volta mais tarde (depois de 1, 3, 7, 14 ou 30 dias). Não sabia: o card volta para a primeira caixa e aparece de novo amanhã. O lote do dia junta os cards vencidos e os novos."
+  },
+  "deck": {
+    "title": "Baralho do curso",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "due_one": "{{count}} vencido",
+    "due_other": "{{count}} vencidos",
+    "study-topic": "Estudar este assunto",
+    "study-topic-label": "Estudar o assunto {{topic}}"
+  },
+  "status": {
+    "new": "Novo",
+    "learning": "Aprendendo",
+    "mastered": "Dominado"
+  },
+  "session": {
+    "label-today": "Lote do dia",
+    "label-topic": "Assunto",
+    "position": "Card {{current}} de {{total}}",
+    "progress": "Progresso da sessão",
+    "end": "Encerrar",
+    "front": "Frente",
+    "back": "Verso",
+    "flip": "Virar",
+    "missed": "Não sabia",
+    "knew": "Sabia",
+    "shortcuts": "Espaço ou Enter vira · 1 ou ← não sabia · 2 ou → sabia",
+    "nothing": "Nada para estudar agora.",
+    "nothing-today": "O lote do dia já está concluído.",
+    "nothing-topic": "Este assunto não tem cards no baralho do curso.",
+    "back-to-deck": "Voltar ao baralho"
+  },
+  "result": {
+    "title": "Sessão concluída",
+    "summary": "Sabia {{knew}} · Não sabia {{missed}}",
+    "all-known": "Você sabia todos. Muito bem!",
+    "review-missed": "Rever os que não sabia ({{count}})",
+    "back": "Voltar ao baralho"
+  },
+  "empty": {
+    "title": "Este curso ainda não tem flashcards.",
+    "home": "Ir para o Início"
+  },
+  "error": {
+    "title": "Não foi possível carregar os flashcards.",
+    "retry": "Tentar de novo"
+  }
+}
