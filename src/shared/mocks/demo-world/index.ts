@@ -31,9 +31,13 @@ export type { CrowdStudent } from '../demo-student/demo-crowd.lib'
 
 export { buildDemoStudentHistory } from '../demo-student/demo-history.lib'
 
+export { buildDemoQuestionReports, withEditedQuestions } from '../demo-student/demo-reports.lib'
+export type { DemoReports } from '../demo-student/demo-reports.lib'
+
 export {
   DEMO_STUDENT_STORAGE_KEY,
   EMPTY_DEMO_ACTIVITY,
+  emptyDemoCommunity,
   restoreDemoStudentState,
 } from '../demo-student/demo-student.store'
 export type { DemoStudentState } from '../demo-student/demo-student.store'

@@ -44,6 +44,7 @@ describe('initialDemoStudentState', () => {
     expect(state.courseIds).toEqual(contests)
     expect(state.activeCourseId).toBe(contests[0])
     expect(state.activity.questionAnswers).toEqual([])
+    expect(state.community.questionReports).toEqual([])
   })
 })
 
@@ -55,6 +56,15 @@ describe('buildDemoWorld', () => {
     expect(world.history.questionAnswers.length).toBeGreaterThan(100)
     expect(world.comments.length).toBeGreaterThan(0)
     expect(world.builtAt).toBe(NOW)
+  })
+
+  it('traz as denúncias antigas e sobe a versão da questão editada (regras de Questões, §9.3)', () => {
+    const world = buildDemoWorld(catalog, NOW)
+    const resolved = world.questionReports.find((report) => report.status === 'resolved')
+    const edited = world.catalog.questions.find((question) => question.id === resolved?.questionId)
+
+    expect(world.questionReports.map((report) => report.status)).toEqual(['resolved', 'open'])
+    expect(edited?.version).toBe((resolved?.questionVersion ?? 0) + 1)
   })
 })
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { studentCommunitySchema } from '#/shared/schemas/community.schema'
 import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
 
 /*
@@ -11,6 +12,10 @@ import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
   O histórico fabricado não mora aqui: ele é refeito a cada carregamento a
   partir do relógio da demonstração. O store guarda só o que a sessão escreveu
   por cima dele.
+
+  A parte coletiva (comentários, curtidas e denúncias, regras de Questões,
+  §6 e §9) entrou depois, com padrão vazio: um estado guardado antes dela
+  continua válido, sem subir a versão (ADR 0002, adendo de Questões).
 
   A versão do formato vai junto. Uma versão diferente, ou um conteúdo que não
   passa no schema, é descartada, e a demonstração volta ao estado inicial.
@@ -30,9 +35,19 @@ export const demoStudentStateSchema = z.object({
   courseIds: z.array(z.uuid()),
   activeCourseId: z.uuid().nullable(),
   activity: studentActivitySchema,
+  community: studentCommunitySchema.default(() => emptyDemoCommunity()),
 })
 
 export type DemoStudentState = z.infer<typeof demoStudentStateSchema>
+
+/**
+ * A parte coletiva vazia: nenhum comentário, curtida ou denúncia na sessão.
+ *
+ * @returns Uma cópia nova, que pode ser mudada sem afetar outra.
+ */
+export function emptyDemoCommunity(): z.infer<typeof studentCommunitySchema> {
+  return { comments: [], commentLikes: [], commentReports: [], questionReports: [] }
+}
 
 /** A atividade vazia: nada escrito na sessão ainda. */
 export const EMPTY_DEMO_ACTIVITY: DemoStudentState['activity'] = {

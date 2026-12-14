@@ -1,13 +1,15 @@
-import type { QuestionComment } from '#/shared/types/community.types'
+import type { QuestionComment, QuestionReport } from '#/shared/types/community.types'
 import type { StudentActivity } from '#/shared/types/student-activity.types'
 import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 
 import { buildDemoMockExams, loadDemoCatalog } from '../demo-catalog/demo-catalog.lib'
 import { buildQuestionComments } from '../demo-student/demo-crowd.lib'
 import { buildDemoStudentHistory } from '../demo-student/demo-history.lib'
+import { buildDemoQuestionReports, withEditedQuestions } from '../demo-student/demo-reports.lib'
 import {
   DEMO_STUDENT_STATE_VERSION,
   EMPTY_DEMO_ACTIVITY,
+  emptyDemoCommunity,
   readDemoStudentState,
   updateDemoStudentState,
 } from '../demo-student/demo-student.store'
@@ -29,6 +31,11 @@ export interface DemoWorld {
   /** O histórico fabricado, até o instante da demonstração. */
   history: StudentActivity
   comments: QuestionComment[]
+  /**
+   * As denúncias que o aluno demo já tinha feito (regras de Questões, §9). A
+   * questão da denúncia resolvida está uma versão acima no `catalog`.
+   */
+  questionReports: QuestionReport[]
   /** O instante em que o mundo foi montado. */
   builtAt: Date
 }
@@ -60,6 +67,7 @@ export function initialDemoStudentState(catalog: StudyCatalog): DemoStudentState
     courseIds,
     activeCourseId: courseIds[0] ?? null,
     activity: EMPTY_DEMO_ACTIVITY,
+    community: emptyDemoCommunity(),
   }
 }
 
@@ -72,16 +80,19 @@ export function initialDemoStudentState(catalog: StudyCatalog): DemoStudentState
  */
 export function buildDemoWorld(catalog: StudyCatalog, now: Date): DemoWorld {
   const mockExams = buildDemoMockExams(catalog)
-  return {
+  const history = buildDemoStudentHistory({
     catalog,
     mockExams,
-    history: buildDemoStudentHistory({
-      catalog,
-      mockExams,
-      courseIds: initialDemoCourseIds(catalog),
-      now,
-    }),
+    courseIds: initialDemoCourseIds(catalog),
+    now,
+  })
+  const reports = buildDemoQuestionReports({ catalog, answers: history.questionAnswers, now })
+  return {
+    catalog: withEditedQuestions(catalog, reports.editedQuestionIds),
+    mockExams,
+    history,
     comments: buildQuestionComments(catalog, now),
+    questionReports: reports.reports,
     builtAt: now,
   }
 }

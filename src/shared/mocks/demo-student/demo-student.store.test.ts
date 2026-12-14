@@ -4,6 +4,7 @@ import { stubMemoryStorage, stubUnavailableStorage } from '../storage.test-suppo
 import {
   DEMO_STUDENT_STORAGE_KEY,
   EMPTY_DEMO_ACTIVITY,
+  emptyDemoCommunity,
   readDemoStudentState,
   restoreDemoStudentState,
   updateDemoStudentState,
@@ -20,6 +21,7 @@ function initial(): DemoStudentState {
     courseIds: [COURSE_A],
     activeCourseId: COURSE_A,
     activity: EMPTY_DEMO_ACTIVITY,
+    community: emptyDemoCommunity(),
   }
 }
 
@@ -32,6 +34,21 @@ afterEach(() => {
 })
 
 describe('demo-student.store', () => {
+  it('lê o estado guardado antes da parte coletiva, com ela vazia (ADR 0002, adendo de Questões)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const { community: _community, ...before } = initial()
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, JSON.stringify(before))
+
+    expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
+  })
+
+  it('devolve uma parte coletiva nova a cada chamada', () => {
+    const first = emptyDemoCommunity()
+    first.comments.push({} as never)
+
+    expect(emptyDemoCommunity().comments).toEqual([])
+  })
+
   it('começa do estado inicial quando nada foi guardado', () => {
     stubMemoryStorage('localStorage')
 
