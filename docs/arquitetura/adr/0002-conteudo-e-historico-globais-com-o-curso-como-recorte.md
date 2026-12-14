@@ -76,9 +76,33 @@ A casca do aluno (F3) precisa saber o curso ativo em toda tela: a barra lateral 
 - **Descartar todo o cache na troca, como o CRM:** perde o que é global e não é necessário, porque o histórico não muda de dono.
 - **Curso ativo só no navegador:** dispensa a rota, mas o curso não acompanharia o aluno em outro aparelho (§5.2 das regras).
 
+## Adendo (2026-12-14) — a questão chega sem gabarito, e a situação vale no instante do filtro
+
+A página de Questões (F4) lista as questões do curso para o aluno resolver, e a correção, a estatística e a situação de cada questão dependem do que ele já respondeu. As regras estão em [Questões](../../produto/regras-negocio-questoes.md).
+
+### Decisão
+
+- `GET /questions` devolve a questão **sem** a alternativa certa, o comentário, o artigo e os trechos. A correção chega na resposta de `POST /questions/:id/answers`, que grava a resposta no histórico global (com a origem `questions` ou `notebook`). A estatística (`GET /questions/:id/stats`) só é pedida depois da resposta.
+- A consulta leva `statusAt`, o instante em que os filtros foram aplicados. A situação (não respondida, acertei, errei) é calculada com as respostas até esse instante, e a lista fica estável enquanto o aluno resolve: a página busca blocos de 20 sem que as respostas novas desloquem as posições.
+- Os filtros e as opções (`GET /questions/filters`) são recortados pelo curso, e a chave da consulta começa por `['course', courseId]`. Estatística, comentários e histórico são da questão, globais, e ficam fora do recorte.
+- Comentários, curtidas, denúncias de comentário e denúncias de questão da sessão vão para o store do aluno demo, em campos com padrão vazio: o estado já guardado continua válido sem subir a versão. A denúncia guarda a versão da questão (`version`), e o selo "alterada desde a sua denúncia" compara as duas.
+- Responder marca como velhas, sem buscar de novo, as consultas que dependem das respostas (Início, e depois Desempenho e Cadernos): elas se refazem quando a tela delas abrir. Só o histórico e a estatística da questão aberta se refazem na hora.
+
+### Consequências
+
+- O `student-backend` não pode devolver o gabarito na listagem; a correção é a resposta do envio.
+- Um caderno (F5) resolve pela mesma tela, com `notebookId` na consulta e `origin: 'notebook'` na resposta, sem que uma feature importe a outra.
+- Quem filtra por "não respondidas" e responde vê a mesma lista até mudar um filtro ou sair da página.
+
+### Alternativas consideradas
+
+- **Gabarito na listagem:** dispensa a ida ao servidor na correção, mas entrega a resposta a quem só abriu a questão.
+- **Buscar todos os ids do recorte de uma vez:** também estabiliza a lista, mas pesa num recorte de milhares de questões.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.
 - [Regras de negócio: cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md).
+- [Regras de negócio: Questões](../../produto/regras-negocio-questoes.md).
 - `old-project/ferramentas/recorte.py` e `old-project/entregas/simulador/concursos.js`: regra do recorte por artigo e editais.
 - `crm-frontend/src/shared/mocks/README.md`: relógio da demonstração.

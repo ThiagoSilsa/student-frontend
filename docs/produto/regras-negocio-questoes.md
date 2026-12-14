@@ -1,0 +1,189 @@
+# Produto — Regras de Negócio: Questões
+
+Decisões de arquitetura: [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md) e adendos.
+
+## 1. Objetivo
+
+Definir a página de Questões (`/questions`): o que ela mostra, como o aluno filtra, resolve e confere a correção, e o que ele vê nas abas da questão (Gabarito, Comentários, Estatística e Histórico). Também define a denúncia de problema na questão e o que muda quando o aluno responde. A mesma tela resolve os cadernos (F5).
+
+## 2. O que aparece
+
+### 2.1. Questões do curso ativo
+
+A página mostra as questões do curso ativo ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §3.2). Trocar de curso troca as questões, mas nunca o histórico: uma questão que está nos dois cursos tem as mesmas respostas nos dois.
+
+### 2.2. Ordem
+
+As questões aparecem na ordem do código público (`#100001`, `#100002`...). A mesma consulta sempre traz a mesma ordem.
+
+## 3. Filtros
+
+### 3.1. Os filtros
+
+Cada filtro tem um valor só, ou "Todos":
+
+| Filtro      | Valores                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Disciplina  | As disciplinas que têm questões no curso                                                                                                         |
+| Assunto     | Os assuntos com questões no curso, da disciplina escolhida (ou de todas)                                                                         |
+| Subassunto  | Os subassuntos do assunto escolhido                                                                                                              |
+| Origem      | Prova anterior ou inédita ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §6.2)                                                         |
+| Banca       | As bancas das provas anteriores do curso                                                                                                         |
+| Ano         | Os anos das provas anteriores do curso, do mais recente ao mais antigo                                                                           |
+| Dificuldade | Fácil, média ou difícil                                                                                                                          |
+| Formato     | O estilo do enunciado: classificação, palavra da lei, caso prático, correspondência ("respectivamente"), reescrita, troca de termo ou enumeração |
+| Situação    | Não respondidas, respondidas, que acertei ou que errei (§3.3)                                                                                    |
+
+Cada opção mostra quantas questões o curso tem com ela. O painel diz quantas questões o recorte inteiro traz.
+
+### 3.2. Dependências
+
+O assunto pertence a uma disciplina, e o subassunto a um assunto. Escolher outra disciplina tira o assunto e o subassunto que não são dela; escolher outro assunto tira o subassunto. O subassunto só se escolhe com um assunto escolhido.
+
+### 3.3. Situação
+
+A situação de uma questão sai da **última resposta** do aluno a ela, de qualquer origem (Questões, caderno, simulado) e em qualquer curso:
+
+- **não respondida:** o aluno nunca respondeu;
+- **respondida:** respondeu ao menos uma vez;
+- **que acertei:** a última resposta está certa;
+- **que errei:** a última resposta está errada.
+
+A situação vale no instante em que o aluno aplicou os filtros. Responder durante a resolução não tira a questão da lista nem muda a posição das seguintes; a lista só se refaz quando um filtro muda ou o aluno volta à página.
+
+### 3.4. Filtros no endereço
+
+Os filtros e a posição ficam no endereço da página: recarregar ou compartilhar o link abre o mesmo recorte na mesma questão. Mudar qualquer filtro volta à primeira questão. Um assunto vindo do Início ("Continuar de onde parou", [regras do Início](regras-negocio-inicio.md), §4) chega pelo endereço como qualquer filtro.
+
+### 3.5. Trocar de curso
+
+Ao trocar de curso, a página volta à primeira questão. O filtro cujo valor o novo curso não tem (uma disciplina que ele não cobra, um assunto fora dele) sai; os que o novo curso também tem ficam.
+
+### 3.6. Sem resultado
+
+Curso sem questões diz que o curso ainda não tem questões. Filtros sem resultado dizem que nenhuma questão corresponde aos filtros e oferecem limpar os filtros.
+
+## 4. Resolver
+
+### 4.1. Uma questão por vez
+
+A página mostra uma questão por vez, com a posição no recorte ("Questão 3 de 120"), os botões de anterior e próxima e a lista de páginas. A posição começa em 1.
+
+### 4.2. Cabeçalho da questão
+
+O cabeçalho mostra:
+
+- o código público (`#100234`);
+- a trilha: disciplina › assunto › subassunto;
+- a prova: banca, ano, órgão e cargo, ou só "Inédita" ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §6.2);
+- a dificuldade;
+- o resultado das vezes anteriores, sem contar as respostas desta visita: "Você acertou da última vez (12/12)" ou "Você errou da última vez (12/12)", com "2 de 3 certas" quando houve mais de uma resposta;
+- a denúncia do aluno, quando houver (§9.3).
+
+### 4.3. Marcar
+
+Clicar numa alternativa a marca; clicar de novo desmarca. Marcar não corrige. Uma alternativa cortada não pode ser marcada.
+
+### 4.4. Cortar
+
+O aluno corta uma alternativa que já descartou: ela fica riscada e esmaecida. Cortar a alternativa marcada a desmarca. Cortar de novo desfaz o corte. Depois de responder, não se corta mais. O corte vale só nesta visita e não é guardado.
+
+### 4.5. Responder
+
+"Responder" só fica ativo com uma alternativa marcada. Ao responder, a questão é corrigida na hora: a alternativa certa fica verde, a marcada errada fica vermelha, a página diz se o aluno acertou e qual é o gabarito, e abre a aba Gabarito. Uma questão respondida nesta visita não se responde de novo até o aluno sair da página; voltar a ela mostra a correção.
+
+### 4.6. Atalhos de teclado
+
+| Tecla                     | O que faz                                              |
+| ------------------------- | ------------------------------------------------------ |
+| `A` a `E`, ou `1` a `5`   | Marca a alternativa                                    |
+| `Shift` + letra ou número | Corta a alternativa                                    |
+| `Enter`                   | Responde; na questão já respondida, vai para a próxima |
+| `→` e `←`                 | Próxima e anterior                                     |
+
+Os atalhos não valem enquanto o aluno escreve (comentário, denúncia) nem com uma janela aberta. Num botão em foco, o `Enter` é do botão; a alternativa recém-clicada é a exceção, e nela o `Enter` responde. A página mostra a lista dos atalhos abaixo da questão.
+
+### 4.7. Navegar
+
+A próxima e a anterior trocam a questão sem perder o que foi feito nas outras nesta visita. Na última questão, "Próxima" fica desativada.
+
+## 5. Gabarito
+
+### 5.1. O que mostra
+
+O gabarito comentado mostra o resultado ("Você acertou" ou "Você errou"), a letra certa, o artigo que resolve a questão, os trechos da lei e o comentário.
+
+### 5.2. Texto rico
+
+O enunciado, as alternativas, o comentário e os trechos respeitam os parágrafos e as quebras de linha, o **negrito** e as figuras marcadas no conteúdo (como a tecla Windows nas questões de Informática). Uma figura que o sistema não conhece aparece como "[figura]".
+
+### 5.3. Quando abre
+
+O gabarito e a estatística entregam a resposta, por isso só abrem depois que o aluno responde. Antes, as abas dizem que é preciso responder para ver. Comentários e Histórico abrem sempre.
+
+## 6. Comentários
+
+### 6.1. Lista
+
+A aba mostra os comentários visíveis da questão, dos mais recentes aos mais antigos, com o nome do autor, a data e as curtidas. O comentário oculto pela moderação (F8) não aparece. O comentário que o próprio aluno escreveu aparece marcado como dele.
+
+### 6.2. Comentar
+
+O aluno escreve um comentário de 1 a 1.000 caracteres (os espaços nas pontas não contam). O comentário aparece na hora, no topo da lista. A moderação acontece depois (F8).
+
+### 6.3. Curtir
+
+O aluno curte e descurte um comentário de outro aluno. Cada aluno curte um comentário uma vez. Não se curte o próprio comentário.
+
+### 6.4. Denunciar comentário
+
+O aluno denuncia o comentário de outro aluno, depois de confirmar. A denúncia vai para a Moderação (F8). O comentário continua na lista, marcado como denunciado pelo aluno, e não se denuncia duas vezes.
+
+## 7. Estatística
+
+A estatística é de todos os alunos: o total de respostas, a taxa de acerto e a porcentagem de cada alternativa, com a certa destacada. A alternativa que o aluno escolheu nesta visita aparece marcada. As respostas do próprio aluno entram na conta. Questão sem resposta diz que ainda não tem estatística.
+
+## 8. Histórico
+
+O histórico mostra as respostas do próprio aluno à questão, da mais recente à mais antiga: "Em 09/12/2026 respondeu A · Certo", com a origem quando não é Questões (caderno ou simulado). No topo, o total e quantas certas. Sem resposta, diz que o aluno ainda não respondeu. Uma resposta dada agora aparece na hora.
+
+## 9. Reportar problema
+
+### 9.1. Tipos
+
+O aluno reporta um problema na questão escolhendo o tipo:
+
+- o gabarito está errado;
+- mais de uma alternativa está correta, ou nenhuma;
+- erro no enunciado ou nas alternativas;
+- a questão está desatualizada (a lei mudou);
+- outro problema.
+
+E pode explicar o problema em até 1.000 caracteres. Em "outro problema", a explicação é obrigatória. A denúncia guarda a versão da questão naquele momento e vai para a fila de denúncias do backoffice (F8).
+
+### 9.2. Uma denúncia aberta por questão
+
+Enquanto a denúncia do aluno está em análise, ele não abre outra na mesma questão: a página mostra a denúncia aberta. Depois que a equipe resolve, ele pode reportar de novo.
+
+### 9.3. Selo da denúncia
+
+A questão denunciada pelo aluno mostra, no cabeçalho, quando ele reportou e o tipo. Se a equipe mudou a questão depois da denúncia (a versão da questão é maior que a da denúncia), aparece o selo **"Alterada desde a sua denúncia"**.
+
+### 9.4. Resposta da equipe
+
+Quando a equipe responde, a resposta aparece junto da denúncia, com a situação: em análise ou resolvida.
+
+## 10. O que a resposta muda
+
+Cada resposta entra no histórico global do aluno com a origem (Questões ou caderno). Ela conta na meta do dia e na sequência ([regras do Início](regras-negocio-inicio.md), §3), no "Continuar de onde parou" (§4 das mesmas regras), no ranking da semana dos cursos que têm a questão, no caderno de erros quando está errada e, a partir da F7, no Desempenho. Voltar ao Início mostra os números novos.
+
+## 11. Carregamento e erro
+
+Enquanto a questão carrega, a página mostra o contorno dela. Se a carga falhar, a página mostra o erro e o botão "Tentar de novo". Se o envio de uma resposta, comentário ou denúncia falhar, o aluno vê o aviso de erro e o que escreveu continua lá para tentar de novo.
+
+## 12. Referências
+
+- [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3, §5.7 e §6.
+- [Regras do Início](regras-negocio-inicio.md), §3 e §4.
+- `plano/PRODUTO.md`, seções 4 e 7.
+- `old-project/entregas/simulador/js/inicio.js`, `sessao.js`, `app.js` e `reporte.js`: comportamento de referência.
