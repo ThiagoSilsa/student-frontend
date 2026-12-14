@@ -1,0 +1,63 @@
+# ADR 0002 — Conteúdo e histórico globais, com o curso como recorte
+
+|                   |                                                                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Número do ADR** | 0002                                                                                                                                                             |
+| **Título**        | O conteúdo e o histórico do aluno são globais, o curso só recorta o que aparece; a demonstração carrega uma amostra real gerada do simulador antigo, sob demanda |
+| **Data**          | 2026-12-14                                                                                                                                                       |
+| **Responsável**   | Thiago Santos                                                                                                                                                    |
+
+## Contexto
+
+O aluno estuda para um ou mais concursos. Cada concurso é um **curso**: um edital com disciplinas, número de questões e peso. Muitos editais pedem as mesmas disciplinas (Português, Constitucional), e o mesmo conteúdo serve a vários cursos. O responsável decidiu que o desempenho e o histórico do aluno não mudam quando ele troca de curso: o que ele respondeu em Português vale em qualquer curso que tenha Português (decisão D15 do plano).
+
+O protótipo precisa de dados realistas desde a primeira tela. O simulador antigo (`old-project/entregas/simulador`) tem cerca de 4 mil questões, resumos, mapas e quizzes escritos para dois editais (GCM de Angra dos Reis e GM de São Gonçalo), com ids próprios e um recorte por artigo. Esse acervo pesa mais de 10 MB e não cabe inteiro no app.
+
+## Decisão
+
+### 1. Conteúdo e histórico são globais; o curso é um recorte
+
+Questões, resumos, mapas, quizzes e flashcards existem uma vez só. Cada item lista os cursos em que aparece (`courseIds`). As respostas do aluno, o desempenho, os cadernos e os resumos revisados também são globais e nunca guardam o curso como dono. O curso ativo só filtra o que a tela mostra. As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md).
+
+### 2. Taxonomia global: disciplina → assunto → subassunto
+
+`Discipline` tem assuntos (`Topic`), e um assunto pode ter subassuntos (`Topic` com `parentId`). A questão aponta para o assunto e, quando houver, para o subassunto. O desempenho agrega por essa taxonomia. O edital de cada curso tem **seções** próprias (`syllabus`): o nome que o edital usa, o agrupamento (como "Noções de Direito"), o número de questões na prova, o peso e os assuntos de cada seção. Essas seções servem ao simulado e à apresentação do curso, nunca ao desempenho.
+
+### 3. Pertencimento explícito ao curso
+
+O curso não é calculado na hora a partir do edital: cada item de conteúdo carrega `courseIds`, e o backoffice edita essa lista (F9). Na amostra, o gerador deriva a lista das seções do edital e do recorte por artigo do simulador antigo. Ele aplica a mesma regra de `ferramentas/recorte.py`: a questão entra quando ao menos um artigo dela está no recorte do curso e nenhum artigo da própria lei fica fora.
+
+### 4. Id interno e código público
+
+Toda entidade tem um UUID interno. A questão tem também um **código público** sequencial, exibido como `#100001`, que o aluno usa para citar a questão numa denúncia ou num comentário. Na amostra, o UUID deriva do id antigo (UUID v5 com um namespace fixo), para que o gerador seja repetível. A correspondência entre o id antigo e o novo fica no gerador, fora do bundle.
+
+### 5. Amostra gerada, versionada e carregada sob demanda
+
+Um gerador em `scripts/mock-seed/` lê o simulador antigo num contexto isolado do Node, escolhe a amostra de forma determinística e grava JSON em `src/shared/mocks/seed/`. Os JSON entram no repositório e passam por um teste de schema. As rotas de mock e a amostra ficam num chunk carregado só quando uma sessão demo faz a primeira requisição: o mecanismo de `shared/mocks` ganha uma prontidão (`whenMockReady`) que o `BaseController` espera antes de responder. Quem só abre o login não baixa a amostra.
+
+### 6. Histórico fabricado no relógio da demonstração; escritas no navegador
+
+O histórico do aluno demo (quatro semanas de respostas, simulados, quizzes, revisões) e o dos outros alunos fictícios (ranking, estatística, comentários) são fabricados por libs determinísticas a partir do relógio da demonstração (`demoNow`), e não gravados no JSON: assim, "a semana passada" é sempre a semana passada. O que o aluno faz na sessão (respostas, cadernos, comentários, cursos escolhidos) fica no `localStorage`, com versão de formato e um botão para restaurar a demonstração. É um desvio consciente do CRM, cujo mock zera ao recarregar: o protótipo é testado ao longo de dias.
+
+## Consequências
+
+- Trocar de curso nunca perde nem duplica histórico. O desempenho de Português é o mesmo em qualquer curso.
+- Um curso novo que reaproveita conteúdo é só um edital novo mais a marcação dos `courseIds`, sem copiar questões.
+- O `student-backend` herda o modelo: tabelas de conteúdo sem chave de curso, e uma tabela de ligação item ↔ curso.
+- A disciplina canônica de um assunto pode diferir do nome que um edital usa (o art. 5º da CF está em Penal no edital de São Gonçalo). A tela do curso mostra o nome do edital; o desempenho mostra a disciplina canônica.
+- O app espera a amostra uma vez por carregamento na sessão demo. O tempo é o de baixar cerca de 1,5 MB de JSON.
+- Os dados da sessão sobrevivem ao recarregar, o que muda o fluxo do CRM. Uma mudança de formato do armazenamento descarta o que estava salvo, porque a versão não bate.
+
+## Alternativas consideradas
+
+- **Conteúdo por curso, copiado:** simples de filtrar, mas duplica questões e separa o histórico, contra a D15.
+- **Pertencimento calculado só pelo edital:** dispensa `courseIds`, mas não deixa a equipe tirar uma questão de um curso sem mexer no edital.
+- **Amostra no bundle principal:** dispensa a prontidão, mas faz todo visitante baixar 1,5 MB e acende o aviso de chunk grande no build.
+- **Histórico gravado no JSON:** fica preso à data do gerador e envelhece a cada dia.
+
+## Referências
+
+- [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.
+- [Regras de negócio: cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md).
+- `old-project/ferramentas/recorte.py` e `old-project/entregas/simulador/concursos.js`: regra do recorte por artigo e editais.
+- `crm-frontend/src/shared/mocks/README.md`: relógio da demonstração.

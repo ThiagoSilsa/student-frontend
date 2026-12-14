@@ -1,0 +1,146 @@
+# Produto — Regras de Negócio: Cursos e Recorte
+
+Decisões de arquitetura: [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md) e adendos.
+
+## 1. Objetivo
+
+Definir o que é um curso, como o aluno escolhe e troca de curso, o que o curso recorta e o que fica igual em qualquer curso, como o conteúdo é classificado e o que a demonstração traz pronto.
+
+## 2. Curso
+
+### 2.1. O que é um curso
+
+Um curso é a preparação para um concurso, como "GCM de Angra dos Reis". Ele tem:
+
+- nome, cargo e órgão do concurso;
+- banca;
+- número do edital;
+- data da prova, que pode faltar quando a prova está adiada ou ainda sem data;
+- número de alternativas da prova (4 ou 5);
+- duração em minutos;
+- total de questões e de pontos;
+- critério de corte.
+
+### 2.2. Seções do edital
+
+O edital se divide em **seções**, na ordem em que o edital as lista. Cada seção tem:
+
+- o nome que o edital usa ("Direito Penal e Processual Penal");
+- um nome curto;
+- o número de questões na prova e o peso de cada questão;
+- os assuntos que cobra, com o recorte de artigos quando o edital recorta.
+
+Algumas seções são somadas pelo edital num grupo (em São Gonçalo, Constitucional, Penal, Processual e Administrativo formam "Noções de Direito"). As seções servem à apresentação do curso e ao simulado, e nunca ao desempenho (§3.1).
+
+### 2.3. Critério de corte
+
+O curso guarda o corte como o edital o escreve: o mínimo de pontos ou de percentual, os mínimos por área quando houver e o item do edital. O simulado (F5) usa esse critério.
+
+## 3. O que é global e o que o curso recorta
+
+### 3.1. Regra central
+
+O conteúdo é um só e o histórico do aluno é um só. O curso ativo decide o que aparece e nunca separa o histórico.
+
+| Igual em qualquer curso                        | Recortado pelo curso ativo                            |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| Respostas e histórico de cada questão          | Quais questões aparecem em Questões e nos filtros     |
+| Desempenho, por disciplina e assunto           | Simulados                                             |
+| Desempenho e histórico dos quizzes             | Quais quizzes aparecem (um quiz pode estar em vários) |
+| Resumos marcados como revisados                | Quais resumos e mapas aparecem em Aprendizado         |
+| Cadernos do aluno e caderno de erros semanal   | Flashcards                                            |
+| Meta do dia e sequência de dias **(premissa)** | Ranking semanal **(premissa)**                        |
+| Conta, assinatura e privacidade                | Início (atalhos e números do curso)                   |
+
+Exemplo: o aluno responde Português no curso A. No curso B, que também tem Português, o desempenho de Português é o mesmo.
+
+### 3.2. Pertencimento do conteúdo
+
+Cada questão, resumo, mapa, quiz e flashcard lista os cursos em que aparece. Um item sem curso não aparece para o aluno, mas continua no histórico de quem já o respondeu. A equipe edita a lista no backoffice (F9).
+
+### 3.3. Recorte por artigo
+
+Quando o edital cobra só alguns artigos de uma lei, a questão daquela lei entra no curso só se:
+
+- ao menos um dos artigos que ela cobra está no recorte; e
+- nenhum artigo da própria lei fica fora do recorte.
+
+Artigo de outra lei, citado de apoio, não tira a questão do curso. Uma questão sem artigo marcado não entra num assunto recortado.
+
+## 4. Classificação do conteúdo
+
+### 4.1. Disciplina, assunto e subassunto
+
+O conteúdo segue uma classificação única: **disciplina** (Língua Portuguesa, Direito Constitucional), **assunto** (como "Lei 13.675/2018 – SUSP e PNSPDS") e, quando houver, **subassunto** (como "Princípios, diretrizes e objetivos da PNSPDS"). O Desempenho mostra disciplina e assunto.
+
+### 4.2. Disciplina do conteúdo × seção do edital
+
+A disciplina de um assunto é uma só, mesmo que um edital o cobre em outra seção. O art. 5º da Constituição é de Direito Constitucional; no edital de São Gonçalo ele aparece na seção de Direito Penal. A tela do curso mostra a seção do edital, e o Desempenho mostra a disciplina.
+
+## 5. Cursos do aluno
+
+### 5.1. Escolher cursos
+
+O aluno escolhe um ou mais cursos do catálogo. Escolher um curso não copia nada: só passa a mostrar o recorte dele.
+
+### 5.2. Curso ativo
+
+O aluno tem um curso ativo por vez, trocado no seletor da barra lateral (F3). O curso ativo fica salvo e volta no próximo acesso. Quando o aluno escolhe o primeiro curso, ele vira o ativo.
+
+### 5.3. Sair de um curso
+
+O aluno pode deixar um curso. O histórico não muda. Se ele deixa o curso ativo, o primeiro dos que restam vira o ativo. Ele não pode deixar o último curso: precisa ter ao menos um.
+
+### 5.4. Aluno sem curso
+
+Quem entra pela primeira vez, sem curso, vê a escolha de cursos antes do Início (F3).
+
+## 6. Questão
+
+### 6.1. Código público
+
+Cada questão tem um código público sequencial, mostrado como `#100001`. O código não muda quando a questão é editada e não volta a ser usado.
+
+### 6.2. Origem
+
+A questão vem de uma **prova anterior** (com banca, ano, órgão e cargo) ou é **inédita**, escrita pela equipe no estilo da banca do curso. A inédita mostra a marca "Inédita" no lugar da prova.
+
+### 6.3. Dificuldade e formato
+
+A dificuldade é fácil, média ou difícil. A questão tem 4 ou 5 alternativas, uma correta, um comentário, o artigo que a resolve e os trechos da lei.
+
+## 7. Dados da demonstração
+
+### 7.1. Cursos
+
+A demonstração traz três cursos:
+
+- **GCM de Angra dos Reis** (IDIB);
+- **GM de São Gonçalo** (Selecon), com a prova sem data;
+- **Raciocínio Lógico e Informática**, um curso livre sem quiz, que mostra o menu sem Quiz.
+
+Os dois primeiros compartilham várias disciplinas. O aluno demo está matriculado nos dois concursos, com Angra ativo.
+
+### 7.2. Amostra do conteúdo
+
+A amostra vem do simulador antigo:
+
+- cerca de 300 questões, equilibradas por disciplina e dificuldade, com questões de provas anteriores e questões que estão nos dois concursos;
+- 30 resumos e os mapas dos assuntos deles;
+- 4 quizzes, ao menos um em dois cursos;
+- cerca de 150 flashcards.
+
+Os ids são novos. O conteúdo é o do simulador, sem mudança de texto.
+
+### 7.3. Histórico fictício
+
+O aluno demo já chega com quatro semanas de respostas, com taxa de acerto diferente por disciplina e erros na semana anterior, que alimentam o caderno de erros semanal. Ele também tem dois simulados feitos, quizzes respondidos e resumos revisados. Trinta alunos fictícios dão volume ao ranking, à estatística das questões e aos comentários. As datas acompanham o dia da demonstração.
+
+### 7.4. O que a demonstração guarda
+
+O que o aluno faz na demonstração (respostas, cadernos, comentários, cursos escolhidos e curso ativo) fica guardado no navegador e sobrevive ao recarregar a página. Em Minha conta, o botão "Restaurar dados da demonstração" apaga o que foi feito e volta ao estado inicial. Os dados de uma versão antiga do protótipo são descartados.
+
+## 8. Referências
+
+- [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md).
+- [Regras de acesso e contas](regras-negocio-acesso-e-contas.md), §4 (contas demo).
