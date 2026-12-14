@@ -77,6 +77,13 @@ O conteúdo segue uma classificação única: **disciplina** (Língua Portuguesa
 
 A disciplina de um assunto é uma só, mesmo que um edital o cobre em outra seção. O art. 5º da Constituição é de Direito Constitucional; no edital de São Gonçalo ele aparece na seção de Direito Penal. A tela do curso mostra a seção do edital, e o Desempenho mostra a disciplina.
 
+### 4.3. Disciplina de cada assunto
+
+A disciplina de um assunto segue o edital que o cobra primeiro (GCM de Angra dos Reis, depois GM de São Gonçalo), com duas exceções:
+
+- **Direito Penal** e **Direito Processual Penal** são disciplinas separadas, mesmo quando um edital as junta numa seção só;
+- **Legislação da Guarda** reúne a Lei 13.675/2018 (SUSP) e a Lei 13.022/2014 (Estatuto Geral das Guardas Municipais), que os editais cobram em seções diferentes.
+
 ## 5. Cursos do aluno
 
 ### 5.1. Escolher cursos

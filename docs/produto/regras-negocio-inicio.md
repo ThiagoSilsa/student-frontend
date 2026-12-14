@@ -20,7 +20,7 @@ Abaixo da saudação, o nome do curso ativo. Num concurso com data de prova, mos
 
 ### 3.1. Meta do dia
 
-Questões respondidas hoje, de 0h a 23h59 no horário de Brasília, sobre a meta. Contam todas as respostas do aluno, em qualquer curso e de qualquer origem (Questões, caderno, simulado): a meta é global. A meta padrão é de **20 questões por dia (premissa)**; o ajuste da meta fica em Minha conta, numa fase posterior. Ao chegar na meta, o card diz que a meta do dia foi cumprida, e o número continua subindo.
+Questões respondidas hoje, de 0h a 23h59 no horário de Brasília, sobre a meta. Contam todas as respostas do aluno, em qualquer curso e de qualquer origem (Questões, caderno, simulado): a meta é global. A meta começa em **20 questões por dia**, e o aluno a ajusta em Minha conta (F7). Ao chegar na meta, o card diz que a meta do dia foi cumprida, e o número continua subindo.
 
 ### 3.2. Sequência
 
@@ -32,7 +32,7 @@ Mostra a última questão que o aluno respondeu em Questões ou num caderno, ent
 
 ## 5. Flashcards do dia
 
-O baralho do curso ativo dá um lote de até **20 cards por dia (premissa)**. O card mostra quantos cards há para hoje e o tamanho do baralho, e abre Flashcards. Curso sem flashcard diz que o curso ainda não tem flashcards. Enquanto a revisão de flashcards não existe, o lote do dia é o começo do baralho; a regra de quais cards voltam vem com a página de Flashcards.
+O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o aluno ajusta em Minha conta (F7), como a meta. O card mostra quantos cards há para hoje e o tamanho do baralho, e abre Flashcards. Curso sem flashcard diz que o curso ainda não tem flashcards. Enquanto a revisão de flashcards não existe, o lote do dia é o começo do baralho; a regra de quais cards voltam vem com a página de Flashcards.
 
 ## 6. Caderno de erros da semana
 
