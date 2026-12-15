@@ -10,7 +10,7 @@ import { mockExamQueryKeys } from '../constants/mock-exams-query-keys.constant'
 /**
  * Os simulados do curso ativo (regras de Simulados, §2).
  *
- * @param courseId - O curso ativo, ou `null` enquanto carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso: a consulta não roda (§2.3).
  * @returns A consulta.
  */
 export function useMockExamList(courseId: string | null) {
