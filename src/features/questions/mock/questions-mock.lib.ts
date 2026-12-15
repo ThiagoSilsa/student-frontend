@@ -1,6 +1,15 @@
 // Mocks
 import { buildQuestionStatistics, isInCourse } from '#/shared/mocks/demo-world'
 
+// Lib
+import {
+  indexTopics,
+  mainSubtopicId,
+  mainTopicId,
+  otherTopicPairs,
+  questionDisciplineIds,
+} from '#/shared/lib/question-topics.lib'
+
 // Constants
 import { QUESTION_FILTER_KEYS } from '../constants/questions.constants'
 
@@ -104,14 +113,16 @@ export interface FilterQuestionsInput {
  */
 export function filterQuestions(input: FilterQuestionsInput): Question[] {
   const { filters } = input
-  const disciplineOf = new Map(input.catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
+  const topics = indexTopics(input.catalog.topics)
+  // A questão em vários assuntos entra pelo que tiver (cursos e recorte, §4.4).
   return input.catalog.questions
     .filter((question) => isInCourse(question, input.courseId))
     .filter(
       (question) =>
-        (!filters.disciplineId || disciplineOf.get(question.topicId) === filters.disciplineId) &&
-        (!filters.topicId || question.topicId === filters.topicId) &&
-        (!filters.subtopicId || question.subtopicId === filters.subtopicId) &&
+        (!filters.disciplineId ||
+          questionDisciplineIds(question, topics).includes(filters.disciplineId)) &&
+        (!filters.topicId || question.topicIds.includes(filters.topicId)) &&
+        (!filters.subtopicId || question.subtopicIds.includes(filters.subtopicId)) &&
         (!filters.origin || question.origin === filters.origin) &&
         (!filters.board || question.board === filters.board) &&
         (!filters.year || String(question.year) === filters.year) &&
@@ -185,8 +196,9 @@ export function myReportFor(
 }
 
 /**
- * A questão como a tela a recebe: sem o gabarito, com a trilha e o que o aluno
- * já fez nela (ADR 0002, adendo de Questões; regras de Questões, §4.2).
+ * A questão como a tela a recebe: sem o gabarito, com a trilha do assunto
+ * principal, os outros assuntos (§4.14) e o que o aluno já fez nela (ADR 0002,
+ * adendo de Questões; regras de Questões, §4.2).
  *
  * @param input - Catálogo, questão, respostas até o instante do filtro e denúncias.
  * @returns A questão para resolver.
@@ -198,18 +210,28 @@ export function toQuestionToSolve(input: {
   reports: readonly QuestionReport[]
 }): QuestionToSolve {
   const { catalog, question } = input
-  const topic = catalog.topics.find((item) => item.id === question.topicId)
-  const subtopic = catalog.topics.find((item) => item.id === question.subtopicId)
-  const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
-  if (!topic || !discipline) {
-    throw new Error(`Questão ${question.code} fora da classificação do catálogo.`)
+  const topics = indexTopics(catalog.topics)
+  const disciplines = new Map(catalog.disciplines.map((item) => [item.id, item]))
+  const trail = (topicId: string, subtopicId: string | null) => {
+    const topic = topics.get(topicId)
+    const discipline = disciplines.get(topic?.disciplineId ?? '')
+    if (!topic || !discipline) {
+      throw new Error(`Questão ${question.code} fora da classificação do catálogo.`)
+    }
+    const subtopic = subtopicId ? topics.get(subtopicId) : undefined
+    return {
+      discipline: { id: discipline.id, name: discipline.name },
+      topic: { id: topic.id, name: topic.name },
+      subtopic: subtopic ? { id: subtopic.id, name: subtopic.name } : null,
+    }
   }
   return {
     id: question.id,
     code: question.code,
-    discipline: { id: discipline.id, name: discipline.name },
-    topic: { id: topic.id, name: topic.name },
-    subtopic: subtopic ? { id: subtopic.id, name: subtopic.name } : null,
+    ...trail(mainTopicId(question), mainSubtopicId(question, topics)),
+    otherTopics: otherTopicPairs(question, topics).map((pair) =>
+      trail(pair.topicId, pair.subtopicId),
+    ),
     origin: question.origin,
     board: question.board,
     year: question.year,
@@ -225,20 +247,30 @@ export function toQuestionToSolve(input: {
   }
 }
 
-/** Conta quantas vezes cada valor aparece, na ordem em que surgem. */
-function countBy<T>(items: readonly T[], keyOf: (item: T) => string | null): Map<string, number> {
+/**
+ * Conta quantas vezes cada valor aparece, na ordem em que surgem. O item com
+ * vários valores (a questão em dois assuntos) conta uma vez em cada um; o
+ * valor repetido no mesmo item conta uma vez.
+ */
+function countBy<T>(
+  items: readonly T[],
+  keyOf: (item: T) => string | null | readonly string[],
+): Map<string, number> {
   const counts = new Map<string, number>()
   for (const item of items) {
-    const key = keyOf(item)
-    if (key !== null) counts.set(key, (counts.get(key) ?? 0) + 1)
+    const keys = keyOf(item)
+    const list = keys === null ? [] : typeof keys === 'string' ? [keys] : new Set(keys)
+    for (const key of list) counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   return counts
 }
 
 /**
  * As opções dos filtros no curso, com quantas questões cada uma tem (§3.1).
- * Disciplinas e assuntos seguem a ordem da classificação; bancas e formatos,
- * a alfabética; anos, do mais recente ao mais antigo.
+ * A questão em vários assuntos conta em cada assunto e subassunto dela, e uma
+ * vez só na disciplina (cursos e recorte, §4.4). Disciplinas e assuntos seguem
+ * a ordem da classificação; bancas e formatos, a alfabética; anos, do mais
+ * recente ao mais antigo.
  *
  * @param catalog - Catálogo.
  * @param courseId - Curso.
@@ -246,13 +278,10 @@ function countBy<T>(items: readonly T[], keyOf: (item: T) => string | null): Map
  */
 export function buildFilterOptions(catalog: StudyCatalog, courseId: string): QuestionFilterOptions {
   const questions = catalog.questions.filter((question) => isInCourse(question, courseId))
-  const topicById = new Map(catalog.topics.map((topic) => [topic.id, topic]))
-  const byTopic = countBy(questions, (question) => question.topicId)
-  const bySubtopic = countBy(questions, (question) => question.subtopicId)
-  const byDiscipline = countBy(
-    questions,
-    (question) => topicById.get(question.topicId)?.disciplineId ?? null,
-  )
+  const topicById = indexTopics(catalog.topics)
+  const byTopic = countBy(questions, (question) => question.topicIds)
+  const bySubtopic = countBy(questions, (question) => question.subtopicIds)
+  const byDiscipline = countBy(questions, (question) => questionDisciplineIds(question, topicById))
   const alphabetical = (counts: Map<string, number>) =>
     [...counts]
       .sort(([a], [b]) => a.localeCompare(b, 'pt-BR'))

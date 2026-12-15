@@ -65,12 +65,7 @@ describe('amostra da demonstração', () => {
     const disciplineIds = new Set(catalog.disciplines.map((discipline) => discipline.id))
     const topicIds = new Set(catalog.topics.map((topic) => topic.id))
     const courseIds = new Set(catalog.courses.map((course) => course.id))
-    const content = [
-      ...catalog.questions,
-      ...catalog.summaries,
-      ...catalog.mindMaps,
-      ...catalog.flashcards,
-    ]
+    const content = [...catalog.summaries, ...catalog.mindMaps, ...catalog.flashcards]
 
     expect(catalog.topics.every((topic) => disciplineIds.has(topic.disciplineId))).toBe(true)
     expect(
@@ -78,12 +73,12 @@ describe('amostra da demonstração', () => {
     ).toBe(true)
     expect(content.every((item) => topicIds.has(item.topicId))).toBe(true)
     expect(
-      catalog.questions.every(
-        (question) => question.subtopicId === null || topicIds.has(question.subtopicId),
+      catalog.questions.every((question) =>
+        [...question.topicIds, ...question.subtopicIds].every((id) => topicIds.has(id)),
       ),
     ).toBe(true)
     expect(
-      [...content, ...catalog.quizzes].every((item) =>
+      [...content, ...catalog.questions, ...catalog.quizzes].every((item) =>
         item.courseIds.every((courseId) => courseIds.has(courseId)),
       ),
     ).toBe(true)
@@ -121,13 +116,56 @@ describe('amostra da demonstração', () => {
   it('equilibra a dificuldade em cada assunto', () => {
     const byTopic = new Map<string, Set<string>>()
     for (const question of catalog.questions) {
-      byTopic.set(
-        question.topicId,
-        (byTopic.get(question.topicId) ?? new Set()).add(question.difficulty),
-      )
+      const [main] = question.topicIds
+      byTopic.set(main, (byTopic.get(main) ?? new Set()).add(question.difficulty))
     }
 
     expect([...byTopic.values()].every((levels) => levels.size === 3)).toBe(true)
+  })
+})
+
+describe('questão em vários assuntos (regras de cursos e recorte, §4.4 e §7.5)', () => {
+  /** A classificação por id. */
+  const topicOf = (id: string) => catalog.topics.find((topic) => topic.id === id)
+
+  it('lista assuntos e subassuntos nos lugares certos', () => {
+    for (const question of catalog.questions) {
+      expect(question.topicIds.every((id) => topicOf(id)?.parentId === null)).toBe(true)
+      expect(
+        question.subtopicIds.every((id) => question.topicIds.includes(topicOf(id)?.parentId ?? '')),
+      ).toBe(true)
+    }
+  })
+
+  it('dá a toda questão um subassunto do assunto principal, o primeiro da lista', () => {
+    expect(
+      catalog.questions.every(
+        (question) => topicOf(question.subtopicIds[0])?.parentId === question.topicIds[0],
+      ),
+    ).toBe(true)
+  })
+
+  it('tem as quatro questões de Português com dois assuntos, numa disciplina só', () => {
+    const multi = catalog.questions.filter((question) => question.topicIds.length > 1)
+    const disciplinesOf = (topicIds: string[]) =>
+      new Set(topicIds.map((id) => topicOf(id)?.disciplineId))
+
+    expect(multi.map((question) => question.code)).toEqual([100013, 100017, 100032, 100039])
+    expect(multi.every((question) => question.topicIds.length === 2)).toBe(true)
+    expect(multi.every((question) => question.subtopicIds.length === 2)).toBe(true)
+    expect(multi.every((question) => disciplinesOf(question.topicIds).size === 1)).toBe(true)
+  })
+
+  it('põe o assunto a mais no edital de todos os cursos da questão', () => {
+    for (const question of catalog.questions) {
+      for (const courseId of question.courseIds) {
+        const course = catalog.courses.find((item) => item.id === courseId)
+        const covered = new Set(
+          course?.syllabus.flatMap((section) => section.topics.map((topic) => topic.topicId)),
+        )
+        expect(question.topicIds.every((id) => covered.has(id))).toBe(true)
+      }
+    }
   })
 })
 

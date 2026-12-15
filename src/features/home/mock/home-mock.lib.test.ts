@@ -121,8 +121,20 @@ describe('findContinueStudying', () => {
 
     const found = findContinueStudying(catalog, answers, angra)
 
-    expect(found?.topicId).toBe(second.topicId)
+    expect(found?.topicId).toBe(second.topicIds[0])
     expect(found?.answeredAt).toBe('2026-12-17T10:00:00Z')
+  })
+
+  it('com a questão em vários assuntos, abre o principal (§4)', () => {
+    const multi = catalog.questions.find((question) => question.code === 100032)
+
+    const found = findContinueStudying(
+      catalog,
+      [answer('2026-12-17T10:00:00Z', { questionId: multi?.id })],
+      angra,
+    )
+
+    expect(found?.topicId).toBe(multi?.topicIds[0])
   })
 
   it('dá nulo sem resposta no curso', () => {

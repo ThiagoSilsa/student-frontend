@@ -23,6 +23,16 @@ export const solveOriginSchema = z.enum(['questions', 'notebook'])
 /** Um nível da trilha da questão: o id e o nome. */
 const trailItemSchema = z.object({ id: z.uuid(), name: z.string().min(1) })
 
+/**
+ * Um assunto da questão além do principal, com o subassunto dele e a
+ * disciplina (regras de Questões, §4.14; cursos e recorte, §4.4).
+ */
+export const otherTopicSchema = z.object({
+  discipline: trailItemSchema,
+  topic: trailItemSchema,
+  subtopic: trailItemSchema.nullable(),
+})
+
 /** As respostas do aluno antes desta visita (§4.2). */
 export const previousAnswersSchema = z.object({
   count: z.int().positive(),
@@ -50,6 +60,8 @@ export const questionToSolveSchema = z.object({
   discipline: trailItemSchema,
   topic: trailItemSchema,
   subtopic: trailItemSchema.nullable(),
+  /** Os outros assuntos e subassuntos da questão; vazio na questão de um assunto só. */
+  otherTopics: z.array(otherTopicSchema),
   origin: questionOriginSchema,
   board: z.string().nullable(),
   year: z.int().nullable(),

@@ -5,6 +5,7 @@ import {
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
 import { applyGrade } from '#/shared/lib/flashcard-review.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 import type { FlashcardSchedule } from '#/shared/lib/flashcard-review.lib'
 import type {
   FlashcardGrade,
@@ -105,7 +106,7 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
   const disciplineOf = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
   const chanceOfCorrect = (question: Question): number =>
     clamp(
-      (accuracy.get(disciplineOf.get(question.topicId) ?? '') ?? 0.6) +
+      (accuracy.get(disciplineOf.get(mainTopicId(question)) ?? '') ?? 0.6) +
         DIFFICULTY_SHIFT[question.difficulty],
     )
 

@@ -27,8 +27,8 @@ function question(id: string, correctIndex: number): Question {
   return {
     id,
     code: 1,
-    topicId: '00000000-0000-4000-8000-0000000000a1',
-    subtopicId: null,
+    topicIds: ['00000000-0000-4000-8000-0000000000a1'],
+    subtopicIds: [],
     origin: 'original',
     board: null,
     year: null,

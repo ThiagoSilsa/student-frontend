@@ -86,13 +86,21 @@ export const courseSchema = z.object({
 /** Lista de cursos em que um item de conteúdo aparece (§3.2). */
 const courseIdsSchema = z.array(z.uuid())
 
-/** Questão (§6). */
+/** Uma lista de ids sem repetição. */
+const uniqueIds = (ids: readonly string[]) => new Set(ids).size === ids.length
+
+/**
+ * Questão (§6). Os assuntos e os subassuntos vêm em listas, com o principal
+ * primeiro (§4.4; decisão D35 do plano): o subassunto principal é o primeiro
+ * cujo pai é o assunto principal. Que todo subassunto tenha o pai na lista é
+ * conferido contra a classificação, no teste da amostra.
+ */
 export const questionSchema = z
   .object({
     id: z.uuid(),
     code: z.int().positive(),
-    topicId: z.uuid(),
-    subtopicId: z.uuid().nullable(),
+    topicIds: z.array(z.uuid()).min(1).refine(uniqueIds, 'Assunto repetido na questão.'),
+    subtopicIds: z.array(z.uuid()).refine(uniqueIds, 'Subassunto repetido na questão.'),
     origin: questionOriginSchema,
     board: z.string().min(1).nullable(),
     year: z.int().nullable(),

@@ -109,15 +109,17 @@ describe('filterQuestions', () => {
   it('recorta por cada filtro (§3.1)', () => {
     const all = filterQuestions({ catalog, courseId: angra, filters: {}, answers: new Map() })
     const sample = all.find((question) => question.board !== null) ?? all[0]
-    const disciplineId = catalog.topics.find((topic) => topic.id === sample.topicId)?.disciplineId
+    const disciplineId = catalog.topics.find(
+      (topic) => topic.id === sample.topicIds[0],
+    )?.disciplineId
 
     const found = filterQuestions({
       catalog,
       courseId: angra,
       filters: {
         disciplineId,
-        topicId: sample.topicId,
-        subtopicId: sample.subtopicId ?? undefined,
+        topicId: sample.topicIds[0],
+        subtopicId: sample.subtopicIds[0],
         origin: sample.origin,
         board: sample.board ?? undefined,
         year: sample.year ? String(sample.year) : undefined,
@@ -131,7 +133,7 @@ describe('filterQuestions', () => {
     expect(
       found.every(
         (question) =>
-          question.topicId === sample.topicId &&
+          question.topicIds.includes(sample.topicIds[0]) &&
           question.difficulty === sample.difficulty &&
           question.format === sample.format,
       ),
@@ -163,6 +165,24 @@ describe('filterQuestions', () => {
     expect(wrong).toEqual([first])
     expect(unanswered).toContain(second)
     expect(unanswered).not.toContain(first)
+  })
+
+  it('a questão em dois assuntos aparece filtrando por qualquer um deles (cursos e recorte, §4.4)', () => {
+    const multi = catalog.questions.find((question) => question.code === 100032) as Question
+    const [main, second] = multi.topicIds
+    const [mainSub, secondSub] = multi.subtopicIds
+    const byTopic = (topicId: string, subtopicId?: string) =>
+      filterQuestions({
+        catalog,
+        courseId: angra,
+        filters: { topicId, subtopicId },
+        answers: new Map(),
+      })
+
+    expect(byTopic(main)).toContain(multi)
+    expect(byTopic(second)).toContain(multi)
+    expect(byTopic(main, mainSub)).toContain(multi)
+    expect(byTopic(second, secondSub)).toContain(multi)
   })
 
   it('filtro sem questão devolve lista vazia', () => {
@@ -238,11 +258,29 @@ describe('toQuestionToSolve', () => {
     expect(solved).not.toHaveProperty('comment')
     expect(solved.previousAnswers).toBeNull()
     expect(solved.discipline.name.length).toBeGreaterThan(0)
+    expect(solved.otherTopics).toEqual([])
+  })
+
+  it('mostra a trilha do principal e os outros assuntos (regras de Questões, §4.14)', () => {
+    const question = catalog.questions.find((item) => item.code === 100032) as Question
+    const name = (id: string) => catalog.topics.find((topic) => topic.id === id)?.name
+
+    const solved = toQuestionToSolve({ catalog, question, answers: undefined, reports: [] })
+
+    expect(solved.topic).toEqual({ id: question.topicIds[0], name: name(question.topicIds[0]) })
+    expect(solved.subtopic?.id).toBe(question.subtopicIds[0])
+    expect(solved.otherTopics).toEqual([
+      {
+        discipline: solved.discipline,
+        topic: { id: question.topicIds[1], name: name(question.topicIds[1]) },
+        subtopic: { id: question.subtopicIds[1], name: name(question.subtopicIds[1]) },
+      },
+    ])
   })
 
   it('recusa questão fora da classificação', () => {
     const [question] = catalog.questions
-    const orphan = { ...question, topicId: '00000000-0000-4000-8000-000000000000' }
+    const orphan = { ...question, topicIds: ['00000000-0000-4000-8000-000000000000'] }
 
     expect(() =>
       toQuestionToSolve({ catalog, question: orphan, answers: [], reports: [] }),
@@ -256,6 +294,12 @@ describe('buildFilterOptions', () => {
     const sum = (list: { count: number }[]) => list.reduce((total, item) => total + item.count, 0)
 
     expect(questionFilterOptionsSchema.parse(options)).toEqual(options)
+    // A questão em dois assuntos conta nos dois, e uma vez só na disciplina (§4.4).
+    const extraTopics = catalog.questions
+      .filter((question) => question.courseIds.includes(angra))
+      .reduce((total, question) => total + question.topicIds.length - 1, 0)
+    expect(extraTopics).toBeGreaterThan(0)
+    expect(sum(options.topics)).toBe(options.total + extraTopics)
     expect(sum(options.disciplines)).toBe(options.total)
     expect(sum(options.difficulties)).toBe(options.total)
     expect(sum(options.origins)).toBe(options.total)

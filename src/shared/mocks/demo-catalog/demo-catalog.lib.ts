@@ -13,6 +13,8 @@ import {
 import type { Course, MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type { CourseContentCounts } from '#/shared/types/student-profile.types'
 
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
+
 import { demoUuid } from '../demo-random.lib'
 
 /*
@@ -183,7 +185,8 @@ function buildCourseMockExams(data: StudyCatalog, course: Course): MockExam[] {
   const questionIdsBySection = course.syllabus.map((section) => {
     const topicIds = new Set(section.topics.map((topic) => topic.topicId))
     const pool = data.questions
-      .filter((question) => topicIds.has(question.topicId) && isInCourse(question, course.id))
+      // A questão em vários assuntos entra na seção do principal (cursos e recorte, §4.4).
+      .filter((question) => topicIds.has(mainTopicId(question)) && isInCourse(question, course.id))
       .sort((a, b) => a.code - b.code)
     const perExam = Math.min(section.examQuestions, Math.floor(pool.length / MOCK_EXAMS_PER_COURSE))
     return { pool, perExam }

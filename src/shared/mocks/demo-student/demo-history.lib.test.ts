@@ -77,7 +77,7 @@ describe('buildDemoStudentHistory', () => {
   it('varia a taxa de acerto entre as disciplinas', () => {
     const disciplineOf = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
     const questionTopic = new Map(
-      catalog.questions.map((question) => [question.id, question.topicId]),
+      catalog.questions.map((question) => [question.id, question.topicIds[0]]),
     )
     const totals = new Map<string, { correct: number; total: number }>()
     for (const answer of build().questionAnswers) {

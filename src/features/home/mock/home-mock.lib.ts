@@ -3,6 +3,7 @@ import { addCivilDays, brasiliaCivilDate, brasiliaWeekKey } from '#/shared/lib/b
 import { buildWeeklyErrorNotebook, currentWeekErrors } from '#/shared/lib/weekly-error-notebook.lib'
 import { buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
 import { positionAmong, weeklyScoreOf } from '#/shared/lib/weekly-ranking.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 
 // Constants
 import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
@@ -106,7 +107,8 @@ export function findContinueStudying(
   if (!latest) return null
 
   const question = questions.get(latest.questionId)
-  const topic = catalog.topics.find((item) => item.id === question?.topicId)
+  // Com vários assuntos, vale o principal (§4; cursos e recorte, §4.4).
+  const topic = question && catalog.topics.find((item) => item.id === mainTopicId(question))
   const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
   if (!topic || !discipline) return null
 

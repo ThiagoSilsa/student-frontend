@@ -85,6 +85,25 @@ const SAMPLE_TOPICS = [
   '1625',
 ]
 
+/**
+ * Questões que cobram mais de um assunto (regras de cursos e recorte, §4.4 e
+ * §7.5; decisão D35 do plano). O simulador antigo dá um assunto só a cada
+ * questão; estas quatro, de Português, cobram também o assunto listado aqui (o
+ * comentário de cada uma trata dos dois). Id antigo → os assuntos a mais, como
+ * [bloco, subassunto], depois do principal. A questão precisa estar na amostra
+ * e o assunto a mais nos editais de todos os cursos dela: senão o gerador para.
+ */
+const EXTRA_TOPICS = {
+  // "à medida que" no lugar de "conforme": crase e o sentido da locução.
+  'EPT8-007': [['PT1', 'Compreensão e interpretação']],
+  // "Dadas as condições do mar": concordância e a reescrita que muda o sentido.
+  'EPT6-075': [['PT1', 'Compreensão e interpretação']],
+  // "mandou-os entrar": o infinitivo e o pronome átono.
+  'EPT6-011': [['PT8', 'Colocação pronominal']],
+  // A concordância com o pronome de tratamento, pelo Manual de Redação.
+  'EMRPR-107': [['PT6', 'Concordância verbal']],
+}
+
 /** Questões por assunto e por dificuldade; sobra para completar com reais. */
 const QUESTIONS_PER_DIFFICULTY = 4
 const EXTRA_PAST_EXAM_PER_TOPIC = 1
@@ -578,15 +597,37 @@ function build(simulatorDir, apkgPath) {
     chosen.push(...picked)
   }
 
+  // Os assuntos a mais: a questão está na amostra, e o assunto, no edital de
+  // cada curso dela.
+  const chosenIds = new Set(chosen.map((c) => c.question.id))
+  for (const [oldId, extras] of Object.entries(EXTRA_TOPICS)) {
+    if (!chosenIds.has(oldId))
+      throw new Error(`Questão com assunto a mais fora da amostra: ${oldId}`)
+    const { courseIds } = chosen.find((c) => c.question.id === oldId)
+    for (const [block] of extras) {
+      const missing = courseKeys.filter(
+        (key) => courseIds.includes(idMap.courses[key]) && !courseCuts.get(key).has(block),
+      )
+      if (missing.length) throw new Error(`${oldId}: ${block} fora do edital de ${missing}`)
+    }
+  }
+  /** As chaves `bloco::subassunto` da questão: a principal e as a mais. */
+  const subtopicKeys = (question) => [
+    `${question.lei}::${question.assunto}`,
+    ...(EXTRA_TOPICS[question.id] ?? []).map(([block, name]) => `${block}::${name}`),
+  ]
+
   // Subassuntos: o "assunto" das questões escolhidas, na ordem do banco antigo.
   const subtopicOrder = new Map()
   sim.QUESTOES.forEach((question, index) => {
     const key = `${question.lei}::${question.assunto}`
     if (!subtopicOrder.has(key)) subtopicOrder.set(key, index)
   })
-  const usedSubtopics = [
-    ...new Set(chosen.map((c) => `${c.question.lei}::${c.question.assunto}`)),
-  ].sort((a, b) => subtopicOrder.get(a) - subtopicOrder.get(b))
+  const usedSubtopics = [...new Set(chosen.flatMap((c) => subtopicKeys(c.question)))].sort(
+    (a, b) => subtopicOrder.get(a) - subtopicOrder.get(b),
+  )
+  for (const key of usedSubtopics)
+    if (!subtopicOrder.has(key)) throw new Error(`Subassunto que o banco não tem: ${key}`)
   const subtopicCounter = new Map()
   for (const key of usedSubtopics) {
     const [block, name] = key.split('::')
@@ -615,8 +656,10 @@ function build(simulatorDir, apkgPath) {
     return {
       id,
       code,
-      topicId: topicId(question.lei),
-      subtopicId: idMap.subtopics[`${question.lei}::${question.assunto}`],
+      topicIds: [question.lei, ...(EXTRA_TOPICS[question.id] ?? []).map(([block]) => block)].map(
+        topicId,
+      ),
+      subtopicIds: subtopicKeys(question).map((key) => idMap.subtopics[key]),
       origin: past ? 'past_exam' : 'original',
       board: past ? boardAndYear.replace(/\s*\d{4}.*/, '').trim() : null,
       year: yearMatch ? Number(yearMatch[1]) : null,

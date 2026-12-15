@@ -1,6 +1,7 @@
 // Lib
 import { addCivilDays, brasiliaCivilDate, brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
 import { richTextToPlain } from '#/shared/components/rich-text/lib/rich-text.lib'
+import { indexTopics, mainTopicId, questionDisciplineIds } from '#/shared/lib/question-topics.lib'
 
 // Constants
 import {
@@ -78,7 +79,9 @@ function addQuestion(line: RateLine, answers: readonly QuestionAnswer[]): void {
 /**
  * Por disciplina e assunto (§4.1 e §4.2): só o que tem resposta, na ordem da
  * classificação global (§2.2). Resposta a questão que saiu do catálogo não
- * entra.
+ * entra. A questão em vários assuntos conta em cada um deles, e uma vez só em
+ * cada disciplina (§4.5): a linha da disciplina nunca soma a mesma resposta
+ * duas vezes.
  *
  * @param catalog - O catálogo.
  * @param answers - As respostas do aluno.
@@ -89,19 +92,26 @@ export function buildDisciplineLines(
   answers: readonly QuestionAnswer[],
 ): PerformanceDiscipline[] {
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
-  const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+  const topics = indexTopics(catalog.topics)
   const disciplineLines = new Map<string, RateLine>()
   const topicLines = new Map<string, RateLine>()
+  /** Soma a questão na linha da chave, criando a linha. */
+  const add = (lines: Map<string, RateLine>, key: string, list: readonly QuestionAnswer[]) => {
+    const line = lines.get(key) ?? emptyLine()
+    addQuestion(line, list)
+    lines.set(key, line)
+  }
 
   for (const [questionId, list] of answersByQuestion(answers)) {
-    const topic = topics.get(questions.get(questionId)?.topicId ?? '')
-    if (!topic) continue
-    const disciplineLine = disciplineLines.get(topic.disciplineId) ?? emptyLine()
-    const topicLine = topicLines.get(topic.id) ?? emptyLine()
-    addQuestion(disciplineLine, list)
-    addQuestion(topicLine, list)
-    disciplineLines.set(topic.disciplineId, disciplineLine)
-    topicLines.set(topic.id, topicLine)
+    const question = questions.get(questionId)
+    if (!question) continue
+    for (const topicId of question.topicIds) {
+      if (topics.has(topicId)) add(topicLines, topicId, list)
+    }
+    // As disciplinas já vêm sem repetição: dois assuntos de Português, uma linha só.
+    for (const disciplineId of questionDisciplineIds(question, topics)) {
+      add(disciplineLines, disciplineId, list)
+    }
   }
 
   return [...catalog.disciplines]
@@ -202,7 +212,8 @@ function toMostMissed(
   topics: ReadonlyMap<string, StudyCatalog['topics'][number]>,
   disciplines: ReadonlyMap<string, StudyCatalog['disciplines'][number]>,
 ): MostMissedQuestion {
-  const topic = topics.get(question.topicId)
+  // O assunto mostrado é o principal (§4.5).
+  const topic = topics.get(mainTopicId(question))
   return {
     questionId: question.id,
     code: question.code,

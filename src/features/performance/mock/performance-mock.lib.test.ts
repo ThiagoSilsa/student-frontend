@@ -47,7 +47,7 @@ function answer(question: Question, answeredAt: string, correct: boolean): Quest
 }
 
 function disciplineOf(question: Question): string {
-  return catalog.topics.find((topic) => topic.id === question.topicId)?.disciplineId ?? ''
+  return catalog.topics.find((topic) => topic.id === question.topicIds[0])?.disciplineId ?? ''
 }
 
 beforeAll(async () => {
@@ -56,7 +56,10 @@ beforeAll(async () => {
   angra = catalog.courses.find((course) => course.kind === 'contest')?.id ?? ''
   q1 = catalog.questions[0]
   q2 = catalog.questions.find(
-    (question) => question.topicId === q1.topicId && question.id !== q1.id,
+    (question) =>
+      question.topicIds.length === 1 &&
+      question.topicIds[0] === q1.topicIds[0] &&
+      question.id !== q1.id,
   ) as Question
   otherDiscipline = catalog.questions.find(
     (question) => disciplineOf(question) !== disciplineOf(q1),
@@ -86,8 +89,8 @@ describe('buildDisciplineLines (regras de Desempenho, §4)', () => {
     expect(first).toMatchObject({ answered: 3, correct: 1, questions: 2, pendingErrors: 1 })
     expect(first?.topics).toEqual([
       {
-        id: q1.topicId,
-        name: catalog.topics.find((topic) => topic.id === q1.topicId)?.name,
+        id: q1.topicIds[0],
+        name: catalog.topics.find((topic) => topic.id === q1.topicIds[0])?.name,
         answered: 3,
         correct: 1,
         questions: 2,
@@ -112,6 +115,36 @@ describe('buildDisciplineLines (regras de Desempenho, §4)', () => {
 
   it('sem resposta, não há linha', () => {
     expect(buildDisciplineLines(catalog, [])).toEqual([])
+  })
+
+  it('questão em dois assuntos conta nos dois, e uma vez só na disciplina (§4.5)', () => {
+    const multi = catalog.questions.find((question) => question.code === 100032) as Question
+    const [main, second] = multi.topicIds
+    const lines = buildDisciplineLines(catalog, [
+      answer(multi, '2026-12-14T10:00:00.000Z', false),
+      answer(multi, '2026-12-15T10:00:00.000Z', true),
+    ])
+    const counted = { answered: 2, correct: 1, questions: 1, pendingErrors: 0 }
+
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ id: disciplineOf(multi), ...counted })
+    expect(lines[0].topics.map((topic) => topic.id).sort()).toEqual([main, second].sort())
+    expect(lines[0].topics.every((topic) => topic.answered === 2 && topic.questions === 1)).toBe(
+      true,
+    )
+  })
+
+  it('questão em duas disciplinas conta uma vez em cada uma (§4.5)', () => {
+    const foreignTopic = catalog.topics.find(
+      (topic) => topic.parentId === null && topic.disciplineId !== disciplineOf(q1),
+    )
+    const crossed = { ...q1, topicIds: [q1.topicIds[0], foreignTopic?.id ?? ''] }
+    const lines = buildDisciplineLines({ ...catalog, questions: [crossed] }, [
+      answer(crossed, '2026-12-15T10:00:00.000Z', true),
+    ])
+
+    expect(lines).toHaveLength(2)
+    expect(lines.every((line) => line.answered === 1 && line.topics.length === 1)).toBe(true)
   })
 })
 

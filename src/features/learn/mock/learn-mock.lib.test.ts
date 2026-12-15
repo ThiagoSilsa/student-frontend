@@ -110,12 +110,33 @@ describe('summaryPractice (§4)', () => {
 
     const withoutSubtopic = summaryPractice(catalog, angra, { ...first, subtopicId: null })
     const inTopic = catalog.questions.filter(
-      (q) => q.topicId === first.topicId && q.courseIds.includes(angra),
+      (q) => q.topicIds.includes(first.topicId) && q.courseIds.includes(angra),
     )
     expect(withoutSubtopic).toEqual({
       topicId: first.topicId,
       subtopicId: null,
       questionCount: inTopic.length,
+    })
+  })
+
+  it('conta a questão que tem o subassunto como segundo assunto (§4)', () => {
+    const summary = catalog.summaries.find(
+      (item) => item.title === 'Compreensão e interpretação',
+    ) as Summary
+    const codes = catalog.questions
+      .filter(
+        (question) =>
+          summary.subtopicId !== null &&
+          question.subtopicIds.includes(summary.subtopicId) &&
+          question.courseIds.includes(angra),
+      )
+      .map((question) => question.code)
+
+    expect(codes).toEqual(expect.arrayContaining([100013, 100032]))
+    expect(summaryPractice(catalog, angra, summary)).toEqual({
+      topicId: summary.topicId,
+      subtopicId: summary.subtopicId,
+      questionCount: codes.length,
     })
   })
 })

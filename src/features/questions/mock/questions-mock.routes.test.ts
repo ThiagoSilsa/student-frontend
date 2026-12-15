@@ -121,7 +121,8 @@ describe('GET /questions', () => {
       catalog.courses.slice(0, 2).some((c) => c.id === id),
     )
     const list = questionListSchema.parse(
-      (await call(`/questions?courseId=${courseId}&topicId=${question?.topicId}&limit=100`)).body,
+      (await call(`/questions?courseId=${courseId}&topicId=${question?.topicIds[0]}&limit=100`))
+        .body,
     )
 
     expect(list.data.find((item) => item.id === question?.id)?.myReport).toMatchObject({

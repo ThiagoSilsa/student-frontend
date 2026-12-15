@@ -187,6 +187,17 @@ describe('composição e veredito', () => {
     expect(isComplete(angra, composition.slice(1))).toBe(false)
   })
 
+  it('põe a questão em vários assuntos na seção do assunto principal (Simulados, §3.1)', () => {
+    const angra = courseNamed('GCM de Angra dos Reis')
+    const [portuguese, , , constitutional] = angra.syllabus
+    const question = catalog.questions.find(
+      (item) => item.topicIds[0] === constitutional.topics[0].topicId,
+    ) as Question
+    const crossed = { ...question, topicIds: [question.topicIds[0], portuguese.topics[0].topicId] }
+
+    expect(sectionOf(angra, crossed)?.id).toBe(constitutional.id)
+  })
+
   it('aprova só com todas as condições e a prova inteira', () => {
     const ok = { kind: 'points' as const, required: 1, achieved: true }
     const bad = { ...ok, achieved: false }

@@ -30,6 +30,7 @@ function question(position: number): QuestionToSolve {
     discipline: { id: COURSE, name: 'Português' },
     topic: { id: COURSE, name: 'Crase' },
     subtopic: null,
+    otherTopics: [],
     origin: 'original',
     board: null,
     year: null,

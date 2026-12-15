@@ -1,3 +1,6 @@
+// Lib
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
+
 // Types
 import type { Course, Question, SyllabusSection } from '#/shared/types/study-catalog.types'
 import type {
@@ -27,7 +30,7 @@ export type GradedChoice = { question: Question; choiceIndex: number | null }
  */
 export function sectionOf(course: Course, question: Question): SyllabusSection | undefined {
   return course.syllabus.find((section) =>
-    section.topics.some((topic) => topic.topicId === question.topicId),
+    section.topics.some((topic) => topic.topicId === mainTopicId(question)),
   )
 }
 

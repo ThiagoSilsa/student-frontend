@@ -144,11 +144,14 @@ export function summaryPractice(
   courseId: string,
   summary: Summary,
 ): SummaryPractice {
+  // A questão conta com o assunto entre os seus, principal ou não (§4).
   const inTopic = catalog.questions.filter(
-    (question) => question.topicId === summary.topicId && question.courseIds.includes(courseId),
+    (question) =>
+      question.topicIds.includes(summary.topicId) && question.courseIds.includes(courseId),
   )
-  const inSubtopic = summary.subtopicId
-    ? inTopic.filter((question) => question.subtopicId === summary.subtopicId)
+  const { subtopicId } = summary
+  const inSubtopic = subtopicId
+    ? inTopic.filter((question) => question.subtopicIds.includes(subtopicId))
     : []
   return inSubtopic.length > 0
     ? { topicId: summary.topicId, subtopicId: summary.subtopicId, questionCount: inSubtopic.length }
