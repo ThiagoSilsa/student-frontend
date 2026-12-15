@@ -7,7 +7,11 @@ import { useTranslation } from 'react-i18next'
 // Icons
 import { CircleCheck, CircleX } from 'lucide-react'
 
+// Components
+import { RhythmDayTooltip } from './rhythm-day-tooltip'
+
 // Lib
+import { rhythmTooltipAlign } from '../lib/weekly-rhythm.lib'
 import { formatCivilDate } from '#/shared/lib/civil-date.lib'
 import { languageTag } from '#/shared/lib/resolve-language.lib'
 import { cn } from '#/shared/lib/utils'
@@ -27,7 +31,7 @@ interface RhythmWeekChartProps {
   days: readonly RhythmDayView[]
 }
 
-/** A data longa para o leitor de tela e o tooltip ("quarta-feira, 16 de dezembro"). */
+/** A data longa para o leitor de tela ("quarta-feira, 16 de dezembro"). */
 const LONG_DATE = { weekday: 'long', day: 'numeric', month: 'long' } as const
 
 /**
@@ -36,18 +40,17 @@ const LONG_DATE = { weekday: 'long', day: 'numeric', month: 'long' } as const
  * (vermelho, em cima), com o total escrito no topo, hoje em destaque e os dias
  * que ainda não chegaram vazios. Desenhada em HTML, com as cores validadas do
  * Desempenho (§4.13 das regras de Desempenho) e uma borda de 2 px da cor do
- * cartão entre as partes. Cada coluna é uma imagem com o texto inteiro do
- * dia e uma parada do teclado. Sem tooltip, que fecha no toque: a linha abaixo
- * do gráfico diz o dia sob o mouse, em foco ou tocado, e hoje por padrão,
- * como o centro da rosca do Desempenho (§4.14 das regras de Desempenho).
+ * cartão entre as partes. Cada coluna é uma imagem com o texto inteiro do dia
+ * e uma parada do teclado. A caixinha do dia (§3.7, D58) aparece acima do
+ * total com o mouse, o foco ou o toque; o mouse que sai não apaga a do foco.
  */
 export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
   const { t, i18n } = useTranslation('home')
   const locale = languageTag(i18n.language)
-  // O dia que a linha de leitura mostra; sem escolha, hoje.
-  const [activeDate, setActiveDate] = useState<string | null>(null)
-  const readout =
-    days.find((day) => day.date === activeDate) ?? days.find((day) => day.state === 'today')
+  // O dia sob o mouse, e o escolhido pelo foco, pelo clique ou pelo toque (§3.7).
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const shownDate = hoveredDate ?? selectedDate
 
   const describe = (day: RhythmDayView) => {
     const date = formatCivilDate(day.date, locale, LONG_DATE)
@@ -64,30 +67,35 @@ export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
   return (
     <div className="flex flex-col gap-2">
       <ol aria-label={t('rhythm.week.label')} className="grid grid-cols-7 gap-1 sm:gap-2">
-        {days.map((day) => {
+        {days.map((day, index) => {
           const isToday = day.state === 'today'
           const isFuture = day.state === 'future'
-          const label = describe(day)
+          const isShown = day.date === shownDate
           return (
             <li key={day.date} className="min-w-0">
               <div
                 role="img"
                 tabIndex={0}
-                aria-label={label}
+                aria-label={describe(day)}
                 // Só o mouse: o toque escolhe pelo clique e não deve sair ao soltar.
                 onPointerEnter={(event) => {
-                  if (event.pointerType === 'mouse') setActiveDate(day.date)
+                  if (event.pointerType === 'mouse') setHoveredDate(day.date)
                 }}
                 onPointerLeave={(event) => {
-                  if (event.pointerType === 'mouse') setActiveDate(null)
+                  if (event.pointerType === 'mouse') setHoveredDate(null)
                 }}
-                onFocus={() => setActiveDate(day.date)}
-                onBlur={() => setActiveDate(null)}
-                onClick={() => setActiveDate(day.date)}
+                onFocus={() => setSelectedDate(day.date)}
+                onBlur={() => setSelectedDate((current) => (current === day.date ? null : current))}
+                onClick={() => setSelectedDate(day.date)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Escape') return
+                  setHoveredDate(null)
+                  setSelectedDate(null)
+                }}
                 className={cn(
                   'focus-visible:ring-ring/50 hover:bg-muted flex h-40 cursor-default flex-col items-center rounded-md px-0.5 pt-1 pb-1.5 outline-none focus-visible:ring-[3px]',
                   isToday && 'bg-primary/10 hover:bg-primary/15',
-                  day.date === activeDate && !isToday && 'bg-muted',
+                  isShown && !isToday && 'bg-muted',
                 )}
               >
                 {/*
@@ -96,16 +104,21 @@ export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
                 */}
                 <div aria-hidden="true" className="relative w-full flex-1">
                   <div className="absolute inset-x-0 top-5 bottom-0 flex flex-col justify-end">
-                    {!isFuture ? (
-                      <span
-                        className={cn(
-                          'shrink-0 text-center text-xs leading-4 tabular-nums',
-                          isToday ? 'text-foreground font-semibold' : 'text-muted-foreground',
-                        )}
-                      >
-                        {day.answered}
-                      </span>
-                    ) : null}
+                    {/* O total do dia, e acima dele a caixinha (§3.7); o dia futuro não tem número. */}
+                    <span
+                      className={cn(
+                        'relative block h-4 shrink-0 text-center text-xs leading-4 tabular-nums',
+                        isToday ? 'text-foreground font-semibold' : 'text-muted-foreground',
+                      )}
+                    >
+                      {isFuture ? null : day.answered}
+                      {isShown ? (
+                        <RhythmDayTooltip
+                          day={day}
+                          align={rhythmTooltipAlign(index, days.length)}
+                        />
+                      ) : null}
+                    </span>
                     {day.answered > 0 ? (
                       <div
                         className="mx-auto mt-1 flex w-full max-w-8 shrink-0 flex-col gap-[2px]"
@@ -131,14 +144,7 @@ export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
                           />
                         ) : null}
                       </div>
-                    ) : (
-                      <span
-                        className={cn(
-                          'mx-auto mt-1 block h-0.5 w-full max-w-8 shrink-0 rounded-full',
-                          isFuture ? 'bg-border/60' : 'bg-border',
-                        )}
-                      />
-                    )}
+                    ) : null}
                   </div>
                 </div>
                 <span
@@ -168,10 +174,6 @@ export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
           )
         })}
       </ol>
-      {/* A leitura do dia (§3.5); o leitor de tela já tem o texto em cada coluna. */}
-      <p aria-hidden="true" className="text-muted-foreground min-h-4 text-center text-xs">
-        {readout ? describe(readout) : null}
-      </p>
       {/* A legenda com ícone e texto, para a cor não ser a única pista (§4.13 de Desempenho). */}
       <div aria-hidden="true" className="flex flex-wrap items-center justify-center gap-4 text-xs">
         <span className="flex items-center gap-1.5">

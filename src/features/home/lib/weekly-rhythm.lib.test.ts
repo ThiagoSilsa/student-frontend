@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { rhythmDays, todayRates, weekTotal } from './weekly-rhythm.lib'
+import { rhythmDays, rhythmTooltipAlign, todayRates, weekTotal } from './weekly-rhythm.lib'
 
 /** A semana de 14 a 20/12/2026, de segunda a domingo. */
 const WEEK = [
@@ -76,5 +76,24 @@ describe('todayRates', () => {
 
   it('não tem taxa sem resposta hoje', () => {
     expect(todayRates(0, 0)).toBeNull()
+  })
+})
+
+describe('rhythmTooltipAlign (regras do Início, §3.7)', () => {
+  it('alinha pelo lado de dentro nas pontas da semana e centra no meio', () => {
+    expect(Array.from({ length: 7 }, (_, index) => rhythmTooltipAlign(index, 7))).toEqual([
+      'start',
+      'start',
+      'center',
+      'center',
+      'center',
+      'end',
+      'end',
+    ])
+  })
+
+  it('numa semana curta, a ponta da esquerda vence', () => {
+    expect(rhythmTooltipAlign(0, 1)).toBe('start')
+    expect(rhythmTooltipAlign(2, 3)).toBe('end')
   })
 })

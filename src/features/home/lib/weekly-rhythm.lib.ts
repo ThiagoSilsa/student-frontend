@@ -79,3 +79,24 @@ export function todayRates(answered: number, correct: number): TodayRates | null
   const correctPercent = Math.round((Math.min(correct, answered) / answered) * 100)
   return { correctPercent, wrongPercent: 100 - correctPercent }
 }
+
+/** Para que lado a caixinha do dia se alinha à coluna (§3.7). */
+export type RhythmTooltipAlign = 'start' | 'center' | 'end'
+
+/** Quantos dias, em cada ponta da semana, alinham a caixinha pelo lado de dentro (§3.7). */
+const EDGE_DAYS = 2
+
+/**
+ * O alinhamento da caixinha do dia (regras do Início, §3.7): nas pontas da
+ * semana, pelo lado de dentro, para a caixinha, mais larga que a coluna,
+ * ficar dentro do cartão também no celular; no meio, centrada na coluna.
+ *
+ * @param index - A posição do dia, de 0 (segunda) a `count - 1` (domingo).
+ * @param count - Quantos dias o gráfico tem.
+ * @returns `start` nos primeiros dias, `end` nos últimos e `center` no meio.
+ */
+export function rhythmTooltipAlign(index: number, count: number): RhythmTooltipAlign {
+  if (index < EDGE_DAYS) return 'start'
+  if (index >= count - EDGE_DAYS) return 'end'
+  return 'center'
+}

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 
 import i18n from '#/i18n'
 import { TooltipProvider } from '#/shared/components/ui/tooltip'
@@ -278,24 +278,6 @@ describe('seu ritmo (§3.4 a §3.6)', () => {
     expect(days[1].textContent).toMatch(/^12ter/)
     expect(days[2].textContent).toMatch(/^qua/)
     expect(screen.getByText('12 questões nesta semana')).toBeTruthy()
-  })
-
-  it('lê hoje abaixo do gráfico, e o dia tocado ou sob o mouse (§3.5)', () => {
-    renderGrid(SUMMARY)
-    const readout = () =>
-      screen.getByText(/^(segunda|terça|quarta)-feira, 1\d de dezembro: /, { selector: 'p' })
-
-    expect(readout().textContent).toBe(
-      'terça-feira, 15 de dezembro: 12 questões, 9 acertos e 3 erros',
-    )
-
-    fireEvent.click(screen.getByRole('img', { name: /^segunda-feira/ }))
-    expect(readout().textContent).toBe('segunda-feira, 14 de dezembro: nenhuma questão')
-
-    fireEvent.pointerEnter(screen.getByRole('img', { name: /^quarta-feira/ }), {
-      pointerType: 'mouse',
-    })
-    expect(readout().textContent).toBe('quarta-feira, 16 de dezembro: ainda não chegou')
   })
 
   it('mostra "—" nas taxas sem resposta hoje', () => {

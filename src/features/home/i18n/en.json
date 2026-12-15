@@ -169,8 +169,11 @@
       "day": "{{date}}: {{total}}, {{correct}} and {{wrong}}",
       "day-empty": "{{date}}: no questions",
       "day-future": "{{date}}: not here yet",
+      "tooltip-total_zero": "no questions",
       "tooltip-total_one": "{{count}} question",
       "tooltip-total_other": "{{count}} questions",
+      "tooltip-empty": "No questions",
+      "tooltip-future": "Not here yet",
       "correct": "Correct",
       "wrong": "Wrong"
     }
