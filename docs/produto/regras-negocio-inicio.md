@@ -124,7 +124,7 @@ O gráfico do card é a **semana corrente, fixa, de segunda a domingo**, em dias
 - Dia que ainda não chegou fica vazio: sem barra e sem número, para não parecer um dia sem estudo.
 - Na segunda-feira às 0h de Brasília, a semana recomeça vazia; a semana anterior não aparece no card (ela está no Desempenho).
 
-A escala das barras é a do dia com mais respostas na semana. Acima do gráfico, o total da semana ("42 questões nesta semana"). A legenda tem ícone e texto (o visto para acertos, o X para erros), e cada barra, ao passar o mouse, ao focar ou ao tocar, diz o dia, o total, os acertos e os erros. Para quem usa leitor de tela, o gráfico tem uma tabela com os mesmos números, e os dias que ainda não chegaram dizem isso.
+A escala das barras é a do dia com mais respostas na semana. Acima do gráfico, o total da semana ("42 questões nesta semana"). A legenda tem ícone e texto (o visto para acertos, o X para erros). Abaixo do gráfico, uma linha diz o dia, o total, os acertos e os erros: de hoje, por padrão, e do dia sob o mouse, em foco ou tocado, sem tooltip, como o centro da rosca do Desempenho ([regras de Desempenho](regras-negocio-desempenho.md), §4.14). Para quem usa leitor de tela, cada dia do gráfico tem um texto com os mesmos números (o dia, o total, os acertos e os erros), e os dias que ainda não chegaram dizem isso.
 
 ### 3.6. A sequência em texto
 

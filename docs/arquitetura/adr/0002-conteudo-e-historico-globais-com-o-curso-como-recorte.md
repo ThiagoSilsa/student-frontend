@@ -218,7 +218,7 @@ O novo Início (decisões D53 a D57 do plano) mostra os dados do concurso, as da
 - A situação do edital, a contagem até a prova e a etapa atual da linha do tempo **não** são guardadas: saem das datas e de `today` numa lib da tela (`features/home/lib/contest-timeline.lib.ts`), que é a especificação para o backend.
 - `GET /me/home` aceita `courseId` opcional. Com curso, traz `course` (os dados do curso e as contagens de disciplinas e assuntos do recorte), a próxima ação, os flashcards, o ranking e o próximo simulado. Sem curso, esses campos vêm `null` e a próxima ação olha todos os cursos. `rhythm` traz as respostas e os acertos de hoje e os sete dias da semana corrente, de segunda a domingo. `streak.lastDays` saiu do contrato (o fogo saiu).
 - O Início inteiro conta no relógio real (D56): a rota usa o instante real para tudo, e não mais a âncora da demonstração. A tela pede o Início de novo na virada do dia de Brasília.
-- A consulta do Início sem curso fica fora do recorte (`['home', 'no-course']`); com curso, continua em `['course', courseId, 'home']`.
+- A consulta do Início sem curso fica em `['course', 'none', 'home']`, sob o mesmo prefixo das consultas recortadas, para trocar de curso e mudar as preferências também a marcarem como velha; com curso, continua em `['course', courseId, 'home']`.
 
 ### Consequências
 
