@@ -97,6 +97,25 @@ Depois da Parada 2, o responsável pediu o percentual de acerto de cada caderno 
 - **Recuperada só pelo acerto no próprio caderno:** coerente com o progresso, mas esconde o que o aluno refez em Questões, que é o caminho mais comum.
 - **Contar os erros só da semana do caderno:** a ordem mudaria pouco (quase toda questão tem um erro na semana) e esconderia as questões que o aluno erra há semanas.
 
+## Adendo (2026-12-16) — o resultado de um simulado de curso deixado é lido sem o curso
+
+O aluno pode deixar cursos e ficar sem nenhum (D57; adendo de 2026-12-16 ao ADR 0002). As tentativas entregues são histórico, que é global (ADR 0002, decisão 1), mas o resultado só abria com o curso entre os do aluno. O responsável pediu que ele abra só para leitura (D60). As regras estão em [Simulados](../../produto/regras-negocio-simulados.md), §2.4.
+
+### Decisão
+
+- `GET /mock-exam-attempts/:id` responde à tentativa **entregue** do próprio aluno mesmo quando o curso do simulado não está entre os dele, e a vista ganha `courseLeft` (`true` nesse caso, `false` com o curso). A nota e o corte continuam do edital do curso (decisão 6), que o catálogo ainda tem.
+- A tentativa em andamento, as regras do simulado, começar, marcar e entregar seguem exigindo o curso entre os do aluno (404 fora dele); a lista segue com 400 `CURSO_OBRIGATORIO` sem curso.
+- Os resumos da correção saem do recorte atual do aluno (os cursos dele, ou o catálogo inteiro sem curso), como em Questões, para a janela do resumo abrir.
+
+### Consequências
+
+- O backend autoriza a leitura da tentativa pelo dono, e não pela matrícula no curso; a escrita continua pela matrícula.
+- A tela esconde "Refazer" e "Voltar ao simulado" com `courseLeft`, e mostra o aviso com o link para escolher o curso de novo.
+
+### Alternativas consideradas
+
+- **Manter o 404 e mostrar só os números no Desempenho:** o aluno perderia a revisão das questões que fez.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

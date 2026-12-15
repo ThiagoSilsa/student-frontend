@@ -133,11 +133,21 @@ O gráfico do card é a **semana corrente, fixa, de segunda a domingo**, em dias
 - Dia que ainda não chegou fica vazio: sem barra e sem número, para não parecer um dia sem estudo.
 - Na segunda-feira às 0h de Brasília, a semana recomeça vazia; a semana anterior não aparece no card (ela está no Desempenho).
 
-A escala das barras é a do dia com mais respostas na semana. Acima do gráfico, o total da semana ("42 questões nesta semana"). A legenda tem ícone e texto (o visto para acertos, o X para erros). Abaixo do gráfico, uma linha diz o dia, o total, os acertos e os erros: de hoje, por padrão, e do dia sob o mouse, em foco ou tocado, sem tooltip, como o centro da rosca do Desempenho ([regras de Desempenho](regras-negocio-desempenho.md), §4.14). Para quem usa leitor de tela, cada dia do gráfico tem um texto com os mesmos números (o dia, o total, os acertos e os erros), e os dias que ainda não chegaram dizem isso.
+A escala das barras é a do dia com mais respostas na semana. Acima do gráfico, o total da semana ("42 questões nesta semana"). A legenda tem ícone e texto (o visto para acertos, o X para erros). **A linha de leitura abaixo do gráfico está substituída pelo §3.7** (D58): abaixo do gráfico, uma linha dizia o dia, o total, os acertos e os erros: de hoje, por padrão, e do dia sob o mouse, em foco ou tocado, sem tooltip, como o centro da rosca do Desempenho ([regras de Desempenho](regras-negocio-desempenho.md), §4.14); no lugar dela, a caixinha acima da barra. Para quem usa leitor de tela, cada dia do gráfico tem um texto com os mesmos números (o dia, o total, os acertos e os erros), e os dias que ainda não chegaram dizem isso.
 
 ### 3.6. A sequência em texto
 
 A sequência (§3.2) continua contada como antes e aparece no card como uma linha discreta, sem fogo: "5 dias seguidos com questões" e, sem resposta hoje com sequência em andamento, "Responda hoje para manter a sequência". Sem sequência, a linha não aparece.
+
+### 3.7. A caixinha do dia, acima da barra
+
+Desde a decisão D58 do plano (16/12/2026), que muda a premissa P7, o gráfico da semana (§3.5) tem uma **caixinha flutuante acima da barra** do dia, no lugar da linha de leitura abaixo do gráfico, que sai da tela:
+
+- **O que diz:** o dia ("terça-feira, 15 de dez."), o total ("12 questões"), os acertos e os erros, cada um com o ícone da legenda (o visto e o X) e o número escrito. Dia que já passou sem resposta diz "nenhuma questão"; dia que ainda não chegou diz "ainda não chegou".
+- **Onde fica:** acima do total escrito no topo da barra, sem cobri-lo; nos dias sem barra, acima do "0" ou da base do dia. Nas pontas da semana, a caixinha se alinha pelo lado de dentro (segunda e terça pela esquerda da coluna, sábado e domingo pela direita) para ficar dentro do cartão, também no celular.
+- **Quando aparece:** com o mouse sobre a coluna do dia; com o foco do teclado na coluna (cada dia é uma parada do Tab); com o toque ou o clique na coluna, e fica até tocar fora. O mouse que sai de uma coluna não apaga a caixinha do dia em foco: a caixinha volta ao dia em foco. `Esc` fecha a caixinha.
+- **Leitor de tela:** cada coluna continua com o texto inteiro do dia (§3.5), e a caixinha, que repete esse texto, fica escondida do leitor de tela. Não há linha de leitura só para o leitor de tela: o texto de cada coluna basta.
+- **Dia sem resposta, sem barra:** o dia que passou sem resposta mostra só o "0", e o que ainda não chegou fica vazio, sem traço na base (§3.5). A base do gráfico é a linha dos nomes dos dias.
 
 ## 4. Continuar de onde parou
 

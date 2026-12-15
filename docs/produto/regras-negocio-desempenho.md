@@ -114,6 +114,8 @@ Desde a decisão D51 do plano (16/12/2026), que muda a premissa M1, a aba por di
 
 ### 4.13. Verde para acertos, vermelho para erros, em todos os gráficos
 
+**Em parte substituída pelo §4.16** (D61): as barras por disciplina deixaram o vermelho e mostram só a taxa em verde sobre um trilho neutro.
+
 Desde a decisão D52 do plano (16/12/2026), que muda a premissa M7, **todos os gráficos do Desempenho** usam verde para os acertos e vermelho para os erros, e não só a rosca: a rosca (§4.7), a evolução (§5.2) e as barras por disciplina (§4.4), que passam a mostrar a taxa de acerto em verde e o resto até 100% em vermelho, com a taxa escrita no fim de cada barra.
 
 - **Tons:** verde esmeralda 600 e vermelho 800 no tema claro; verde esmeralda 600 e vermelho 700 no escuro. O par difere muito em luminosidade (o vermelho é bem mais escuro que o verde), para quem não distingue vermelho de verde (deuteranopia e protanopia). Conferidos no validador de paleta sobre a cor real do cartão nos dois temas: no claro, separação para daltonismo ΔE 15,4 (deutan; o mínimo pedido é 8), 32,8 na visão comum, contraste de 3:1 ou mais com o cartão; no escuro, ΔE 10,6 (deutan) e 32,9, contraste de 3:1 ou mais. Como os dois ficam acima do mínimo, não é preciso textura; ainda assim, as partes empilhadas se separam por uma borda de 2 px da cor do cartão.
@@ -137,6 +139,26 @@ O Desempenho já era global (§2.1) e funciona igual sem curso (D57; [cursos e r
 
 - **A coluna "Turma"** (§4.9) mostra o traço em todas as linhas, com o motivo "Escolha um curso para se comparar com a turma" ao passar o mouse e para o leitor de tela; no lugar da linha "Turma: …" acima da tabela, uma linha curta diz que a turma são os colegas de um curso, com o link "Escolher curso" ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14) **(premissa)**.
 - **Os atalhos** (§4.10) contam no catálogo inteiro: "Resolver questões" fica desabilitado só quando nenhuma questão do catálogo tem a disciplina ou o assunto, e abre Questões sem curso; "Estudar assunto" aparece quando algum curso tem resumo ou mapa do assunto.
+
+### 4.16. As barras por disciplina: só a taxa, sobre um trilho
+
+Desde a decisão D61 do plano (16/12/2026), que muda a premissa N6 nas barras por disciplina, o gráfico "Taxa de acerto por disciplina" (§4.4) deixa o vermelho, que pesava demais na leitura:
+
+- **Cada barra é só a taxa de acerto, em verde** (o mesmo verde do §4.13), **sobre um trilho neutro** de 0% a 100%, no cinza claro do tema, sem vermelho. A taxa fica escrita no fim de cada linha, na cor do texto. Disciplina com 0% mostra o trilho vazio e "0%"; disciplina sem resposta no período mostra o trilho vazio e "—".
+- **Cor validada:** o verde contra o trilho e contra o cartão, nos dois temas, no validador de paleta: no claro, contraste de 3,0:1 com o trilho e 3,3:1 com o cartão; no escuro, 4,8:1 com o trilho e 5,3:1 com o cartão.
+- **A ordem** é a da taxa de acerto, da maior para a menor; no empate, a disciplina com mais respostas primeiro, e depois a ordem da classificação (§4.1). As disciplinas com "Poucas respostas" (§4.3) vêm no fim, pelo mesmo critério entre si, e as sem resposta no período por último. A ordem do gráfico não muda a da tabela, que segue a §4.11.
+- **A legenda** fica só com "Acertos" e o ícone do visto: o trilho não é uma série, e o título e a taxa escrita já dizem o que a barra é.
+- **Os nomes no eixo** quebram em até duas linhas inteiras, por palavra, em vez de cortar no meio; o nome que nem assim cabe termina com reticências na segunda linha. O nome inteiro aparece ao passar o mouse sobre o nome, no tooltip da barra e na tabela, e o gráfico, para o leitor de tela, é uma imagem com rótulo, porque a tabela tem todos os números.
+- A rosca (§4.7) e a evolução (§5.2) continuam em verde e vermelho.
+
+### 4.17. O cursor de mão só onde o clique faz algo
+
+Pedido de 16/12/2026: a rosca mostrava o cursor de mão sobre as partes, mas o clique não fazia nada no computador (o mouse já mostra a parte no centro, §4.14). Nos gráficos do produto, **o cursor de mão aparece só onde o clique faz algo**:
+
+- **Rosca:** as partes ficam com o cursor comum; o toque continua escolhendo a parte, como no §4.14. Os itens da legenda, que são botões e fixam a parte, mantêm o cursor de mão.
+- **Barras por disciplina e evolução:** cursor comum em todo o gráfico; o mouse mostra o tooltip, e o clique não faz nada.
+- **Semana do Início:** cursor comum nas colunas ([regras do Início](regras-negocio-inicio.md), §3.7).
+- O cartão da rosca fica com a altura do conteúdo dele, com a rosca e a legenda no alto, em vez de esticar até a altura do cartão das barras ao lado com um vazio embaixo.
 
 ## 5. Evolução
 

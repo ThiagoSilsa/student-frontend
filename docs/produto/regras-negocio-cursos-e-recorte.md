@@ -149,7 +149,7 @@ Quem entra pela primeira vez, sem curso, vê a escolha de cursos antes do Iníci
 
 A tela de escolha (`/onboarding`) mostra todos os cursos do catálogo, cada um com o tipo (concurso ou curso livre), a banca, a data da prova (ou "Sem data marcada"), o número de questões da prova e o tamanho do conteúdo disponível (questões, resumos, flashcards). Os cursos do aluno chegam marcados. O aluno marca e desmarca à vontade; o botão de confirmar só fica ativo com ao menos um curso marcado (§5.3). Ao confirmar, os cursos marcados passam a ser os do aluno, o curso ativo segue a §5.2 e §5.3, e o aluno vai para o Início.
 
-Quem já tem curso chega a essa tela por "Adicionar curso" no seletor (§5.6) e pode voltar ao Início sem mudar nada. Quem não tem curso não sai dela, a não ser pelo botão de sair da conta. **Este parágrafo e a data da prova estão em parte substituídos pelo §5.11** (D57).
+Quem já tem curso chega a essa tela por "Adicionar curso" no seletor (§5.6) e pode voltar ao Início sem mudar nada. Quem não tem curso não sai dela, a não ser pelo botão de sair da conta. **Este parágrafo e a data da prova estão em parte substituídos pelo §5.11** (D57) **e pelo §5.15** (D59: confirmar também sem curso).
 
 ### 5.6. Seletor de curso
 
@@ -189,7 +189,7 @@ A escolha de cursos (§5.5) continua a mesma tela, agora um convite, que o aluno
 - por Minha conta, em "Adicionar curso" ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §5.4);
 - pelo estado de escolher curso das páginas que dependem de um (§5.14).
 
-Nela, o aluno com ou sem curso tem "Voltar ao Início", que sai sem mudar nada; o botão de sair da conta deixa a tela. O botão de confirmar continua pedindo ao menos um curso marcado: a tela é para escolher, e remover todos os cursos se faz em Minha conta, com confirmação **(premissa)**. O título é "Escolha seus cursos" para quem não tem curso e "Seus cursos" para quem tem.
+Nela, o aluno com ou sem curso tem "Voltar ao Início", que sai sem mudar nada; o botão de sair da conta deixa a tela. O botão de confirmar pedia ao menos um curso marcado **(substituído pelo §5.15, D59)**. O título é "Escolha seus cursos" para quem não tem curso e "Seus cursos" para quem tem.
 
 Na data da prova de cada curso de concurso, a prova adiada (§2.4) diz **"Prova adiada"**; só o concurso sem data e sem adiamento diz "Sem data marcada". Minha conta segue a mesma regra na lista dos cursos do aluno.
 
@@ -204,6 +204,15 @@ Escolher o primeiro curso, ou remover o último, é uma troca de recorte como a 
 ### 5.14. O estado de escolher curso
 
 As partes que só existem com um curso (§3.4) mostram, sem curso, o mesmo estado: um ícone, um título que diz que a parte depende de um curso, uma frase que diz por quê (os simulados são a prova de um edital; o ranking compara os alunos de um curso; a turma são os colegas de um curso) e o botão **"Escolher curso"**, que abre a escolha de cursos (§5.5). Na coluna "Turma" do Desempenho, o estado é uma linha curta, acima da tabela, com o mesmo link.
+
+### 5.15. Confirmar sem curso
+
+Desde a decisão D59 do plano (16/12/2026), que muda a premissa Q2, o botão de confirmar da escolha de cursos (§5.5 e §5.11) **vale também com zero cursos marcados**: o aluno entra sem curso pela própria tela.
+
+- Sem curso marcado, a linha ao lado do botão diz o que acontece: para quem não tem curso, "Nenhum curso marcado: você entra sem curso e escolhe um quando quiser"; para quem tem e desmarcou todos, "Nenhum curso marcado: ao confirmar, você sai dos seus cursos e segue sem curso". Não há janela de confirmação, porque a tela já diz o que vai acontecer e o aluno volta a escolher quando quiser; as respostas, que são globais (§3.1), ficam **(premissa)**.
+- Ao confirmar com zero cursos, os cursos do aluno ficam vazios, o curso ativo fica vazio e o aluno vai ao Início, que mostra o convite do aluno sem curso ([regras do Início](regras-negocio-inicio.md), §2.6). Quem não tinha curso e confirma sem marcar nenhum vai ao Início sem mudança.
+- A API é a de sempre: `PUT /me/courses` com a lista vazia devolve `activeCourseId: null` (ADR 0002, adendo de 2026-12-16).
+- Minha conta continua removendo o último curso com a confirmação própria ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §5.5).
 
 ## 6. Questão
 

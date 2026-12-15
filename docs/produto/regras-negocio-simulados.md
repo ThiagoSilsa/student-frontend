@@ -18,9 +18,19 @@ Cada simulado mostra o nome, o número de questões, a duração, quantas altern
 
 ### 2.3. Sem curso
 
-O simulado é a prova de um edital (§2.1), e não existe sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, a página Simulados mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14): "Os simulados são de um curso", com o motivo e o botão "Escolher curso". O item do menu continua lá. As tentativas feitas continuam no histórico das questões e no Desempenho (§5.2); o resultado de um simulado de curso que o aluno deixou não abre, como já acontecia ao deixar um curso **(premissa)**.
+O simulado é a prova de um edital (§2.1), e não existe sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, a página Simulados mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14): "Os simulados são de um curso", com o motivo e o botão "Escolher curso". O item do menu continua lá. As tentativas feitas continuam no histórico das questões e no Desempenho (§5.2); o resultado de um simulado de curso que o aluno deixou não abria **(substituído pelo §2.4, D60)**.
 
 `GET /mock-exams` sem `courseId` responde 400 com o código `CURSO_OBRIGATORIO`.
+
+### 2.4. O resultado de um curso que o aluno deixou
+
+Desde a decisão D60 do plano (16/12/2026), que muda a premissa Q4, o resultado e a revisão de uma tentativa entregue de um simulado de um curso que o aluno deixou **abrem só para leitura**, a partir do histórico de simulados do Desempenho ("Ver resultado"; [regras de Desempenho](regras-negocio-desempenho.md), §7) ou de um link guardado:
+
+- A página mostra tudo o que o resultado mostra (§7.1), a grade e a revisão de cada questão (§7.2), com "Revisar o assunto no resumo" (§7.4) quando há resumo do assunto no recorte atual do aluno (os cursos dele, ou o catálogo inteiro sem curso).
+- **Sem "Refazer"** (§7.3) e sem "Voltar ao simulado": o simulado é de um curso que não é mais do aluno, e começar outra tentativa continua pedindo o curso. O link do alto leva ao histórico de simulados do Desempenho.
+- Um aviso discreto, acima do resultado, diz "Você não está mais neste curso", com o link "Escolher o curso de novo", que abre a escolha de cursos ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.5). Voltando ao curso, o resultado volta a ter "Refazer".
+- Vale só para a tentativa entregue. A tentativa em andamento de um curso deixado não abre; quando o prazo acaba, ela é entregue pelo servidor (§4.5) e passa a abrir só para leitura.
+- **API:** `GET /mock-exam-attempts/:id` responde à tentativa entregue do próprio aluno mesmo sem o curso entre os dele, com `courseLeft: true`; com o curso, `courseLeft: false`. As outras rotas de simulado continuam pedindo o curso: `GET /mock-exams` sem `courseId` responde 400 `CURSO_OBRIGATORIO` (§2.3), e o simulado ou a tentativa de um curso que não é do aluno, para ver as regras, começar, marcar ou entregar, responde 404.
 
 ## 3. As regras, antes de começar
 
