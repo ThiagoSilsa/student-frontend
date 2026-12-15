@@ -17,7 +17,7 @@ As regras do que o aluno vê estão em [Conta e privacidade](../../produto/regra
 
 ### 1. As preferências de estudo são do aluno, no servidor
 
-`GET /me/preferences` e `PUT /me/preferences` guardam `dailyGoal` (5 a 200) e `flashcardsPerDay` (5 a 100), os dois com padrão 20. As rotas que dependem delas leem do servidor: `GET /me/home` devolve a meta e o lote com o limite do aluno, e `GET /flashcards` devolve o `perDay` da preferência. A tela nunca calcula o lote com um limite próprio. As preferências são globais, como a meta (ADR 0002, decisão 1).
+`GET /me/preferences` e `PUT /me/preferences` guardam `dailyGoal` (5 a 200) e `flashcardsPerDay` (5 a 100), os dois com padrão 20; desde a D32, `flashcardsPerDay` é o limite de cards novos (ADR 0005, adendo do limite). As rotas que dependem delas leem do servidor: `GET /me/home` devolve a meta e o lote com o limite do aluno, e `GET /flashcards` devolve o `perDay` da preferência. A tela nunca calcula o lote com um limite próprio. As preferências são globais, como a meta (ADR 0002, decisão 1).
 
 ### 2. Perfil: só o nome muda pela tela
 

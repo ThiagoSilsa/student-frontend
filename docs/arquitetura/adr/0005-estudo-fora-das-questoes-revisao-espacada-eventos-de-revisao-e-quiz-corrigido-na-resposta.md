@@ -77,6 +77,25 @@ Na Parada 2, o responsável trocou o "sabia ou não sabia" por quatro botões, c
 - **Recomeçar todos os cards:** simples, mas o aluno perderia o progresso.
 - **Calcular os intervalos dos botões na tela:** dispensa um campo, mas tira a regra do servidor, que é o contrato.
 
+## Adendo (2026-12-15) — o limite do dia vale só para os cards novos
+
+Também na Parada 2, o responsável decidiu que o limite diário do aluno vale só para os cards novos (D32): quem acumulou revisões vencidas precisa revê-las, e um teto único escondia parte delas. As regras estão em [Flashcards](../../produto/regras-negocio-flashcards.md), §4.5 e §4.6.
+
+### Decisão
+
+- O lote do dia (`buildDailyBatch`) junta todos os vencidos, sem teto, e os novos até o limite menos os cards do baralho vistos pela primeira vez hoje (a primeira revisão do card no histórico global caiu hoje). Revisar de novo um card antigo não desconta do limite.
+- O lote devolve a divisão: `GET /flashcards` ganha `reviewToday` e `newToday` (somam `remainingToday`), e `GET /me/home` ganha os mesmos dois campos no card de flashcards.
+- A preferência continua `flashcardsPerDay` (ADR 0006), agora lida como "cards novos por dia". Não muda o nome do campo, para não trocar o contrato nem o store.
+
+### Consequências
+
+- O lote pode passar do limite em dias com muitos vencidos; a tela mostra a divisão para o aluno entender o número.
+- Diminuir o limite tira só os novos: os vencidos do dia continuam.
+
+### Alternativas consideradas
+
+- **Limite separado para revisões:** mais controle, mas deixa cards vencidos para trás sem o aluno ver, que é o problema a resolver.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

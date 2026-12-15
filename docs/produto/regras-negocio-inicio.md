@@ -46,6 +46,10 @@ O baralho do curso ativo dá um lote de até **20 cards por dia**, número que o
 
 Os cards para hoje são os que faltam do lote do dia, pela revisão espaçada de Flashcards ([regras de Flashcards](regras-negocio-flashcards.md), §3 e §4): os vencidos e os novos, até o limite menos os cards do baralho já revisados hoje. O número desce a cada card revisado. Com o lote do dia concluído, o card diz isso e quantos cards foram revisados hoje.
 
+### 5.2. Só os novos têm limite
+
+Desde a decisão D32, o limite do aluno vale só para os cards novos, e todos os cards vencidos entram ([regras de Flashcards](regras-negocio-flashcards.md), §4.5). O card mostra o total de cards para hoje e a divisão "x para revisar · y novos" (§4.6 das mesmas regras). O resto do §5 e do §5.1 vale com essa conta.
+
 ## 6. Caderno de erros da semana
 
 O caderno de erros é global (§3.1 de cursos e recorte). O card mostra o caderno da semana passada (de segunda a domingo, no horário de Brasília): quantas questões ele tem, sem repetir, e as datas da semana. Semana passada sem erro não tem caderno, e o card diz isso. O card também mostra quantas questões o aluno já errou na semana em andamento, que formam o caderno do próximo domingo à noite. O botão abre Cadernos, na aba dos cadernos de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5 e §6.1).

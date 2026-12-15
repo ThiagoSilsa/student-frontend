@@ -91,22 +91,35 @@ O fator não muda nessas revisões (fica em 2,5 no card que só tem revisões an
 
 ### 4.1. O limite
 
-O lote do dia tem até **20 cards** por dia, número que o aluno ajusta em Minha conta ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.2), como a meta de questões ([regras do Início](regras-negocio-inicio.md), §5). O baralho devolve o limite em vigor. O dia é o de Brasília, de 0h a 23h59.
+**Substituída por §4.5** (D32): o limite vale só para os cards novos. Até ali: o lote do dia tem até **20 cards** por dia, número que o aluno ajusta em Minha conta ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.2), como a meta de questões ([regras do Início](regras-negocio-inicio.md), §5). O baralho devolve o limite em vigor. O dia é o de Brasília, de 0h a 23h59.
 
 ### 4.2. Quais cards
 
-O lote é montado com os cards do baralho do curso ativo, nesta ordem:
+**Substituída por §4.5** (D32), que mantém a ordem abaixo e tira o teto dos vencidos. Até ali: o lote era montado com os cards do baralho do curso ativo, nesta ordem:
 
 1. os vencidos (§3.6), do mais atrasado ao mais recente, e no mesmo dia na ordem do baralho;
 2. os novos, na ordem do baralho.
 
 ### 4.3. O que falta hoje
 
-Os cards do baralho que o aluno já revisou hoje, por qualquer caminho (lote ou assunto), contam no limite. O que falta do lote é o limite menos os cards já revisados hoje, até o número de cards vencidos e novos. Ex.: com 20 de limite e 6 cards revisados hoje, faltam até 14. Revisar um card faz o número descer na hora, também no Início.
+**Substituída por §4.5** (D32) quanto ao limite; os cards revisados hoje continuam aparecendo na página (§4.4). Até ali: os cards do baralho que o aluno já revisou hoje, por qualquer caminho (lote ou assunto), contam no limite. O que falta do lote é o limite menos os cards já revisados hoje, até o número de cards vencidos e novos. Ex.: com 20 de limite e 6 cards revisados hoje, faltam até 14. Revisar um card faz o número descer na hora, também no Início.
 
 ### 4.4. Lote concluído
 
 Sem nada faltando, a página diz que o lote do dia está concluído e mostra quantos cards foram revisados hoje. O aluno ainda pode estudar um assunto (§5.1).
+
+### 4.5. O limite vale só para os cards novos
+
+O limite do dia (de 5 a 100, padrão **20**, ajustável em Minha conta, [conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.4) é de **cards novos**: os vencidos não contam nele e entram todos, sem teto (D32). O lote do dia é, nesta ordem:
+
+1. todos os cards vencidos (§3.6), do mais atrasado ao mais recente, e no mesmo dia na ordem do baralho;
+2. os novos, na ordem do baralho, até o limite menos os cards do baralho vistos pela primeira vez hoje (por qualquer caminho, lote ou assunto).
+
+Revisar hoje um card que já tinha sido visto antes não desconta do limite. Ex.: com 20 de limite, 35 cards vencidos e 6 cards novos já vistos hoje, o lote tem os 35 vencidos e mais até 14 novos. Revisar um card faz o número descer na hora, também no Início; um card errado (Errei) volta amanhã e não volta ao lote de hoje (§3.5). Diminuir o limite abaixo dos novos já vistos hoje só tira os novos: os vencidos continuam.
+
+### 4.6. Quantos cards hoje
+
+A página e o card do Início mostram o total de cards disponíveis hoje (vencidos mais novos, o que falta do lote) e a divisão: "6 para revisar · 14 novos". Sem vencido, "Nenhum para revisar"; sem novo, "nenhum novo". A página diz também o limite de novos ("Até 20 cards novos por dia, mais todas as revisões vencidas").
 
 ## 5. Sessão de estudo
 
@@ -114,7 +127,7 @@ Sem nada faltando, a página diz que o lote do dia está concluído e mostra qua
 
 O aluno começa uma sessão de dois jeitos:
 
-- **"Estudar o lote do dia"**, com os cards que faltam hoje (§4.3);
+- **"Estudar o lote do dia"**, com os cards que faltam hoje (§4.5);
 - **"Estudar este assunto"**, com todos os cards do assunto no baralho, na ordem do baralho, vencidos ou não.
 
 A fila da sessão é a do momento em que ela começa: revisar não muda a fila.

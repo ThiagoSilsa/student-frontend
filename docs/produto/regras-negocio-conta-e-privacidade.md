@@ -34,11 +34,15 @@ Quantas questões o aluno quer responder por dia, de 5 a 200; começa em **20**.
 
 ### 4.2. Lote de flashcards
 
-Quantos cards o lote do dia tem, de 5 a 100; começa em **20**. O Início e Flashcards usam o limite escolhido ([regras de Flashcards](regras-negocio-flashcards.md), §4.1). Diminuir o limite abaixo do que o aluno já revisou hoje dá o lote do dia por concluído.
+**Substituída por §4.4** (D32). Até ali: quantos cards o lote do dia tem, de 5 a 100; começa em **20**. O Início e Flashcards usam o limite escolhido ([regras de Flashcards](regras-negocio-flashcards.md), §4.1). Diminuir o limite abaixo do que o aluno já revisou hoje dá o lote do dia por concluído.
 
 ### 4.3. Salvar
 
 As duas preferências se salvam juntas. "Voltar ao padrão" põe as duas em 20, sem salvar. As preferências são do aluno, e não do curso: valem em todos os cursos.
+
+### 4.4. Cards novos por dia
+
+A preferência de flashcards é o número de **cards novos por dia**, de 5 a 100; começa em **20**. Os cards vencidos não têm limite: entram todos no lote do dia ([regras de Flashcards](regras-negocio-flashcards.md), §4.5). O Início e Flashcards usam o limite escolhido. No contrato, o campo continua `flashcardsPerDay`.
 
 ## 5. Cursos
 
