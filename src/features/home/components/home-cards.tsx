@@ -26,6 +26,7 @@ import { Progress } from '#/shared/components/ui/progress'
 import { describeAnsweredAt } from '../lib/answered-at.lib'
 import { goalProgress } from '../lib/home-header.lib'
 import { formatCivilDayMonth } from '#/shared/lib/format-date.lib'
+import { formatReturnTime } from '#/shared/lib/flashcard-return.lib'
 
 // Types
 import type { HomeSummary } from '../types/home.types'
@@ -135,8 +136,9 @@ export function ContinueCard({ summary }: CardProps) {
 
 /** Flashcards do dia (§5). */
 export function FlashcardsCard({ summary }: CardProps) {
-  const { t } = useTranslation('home')
-  const { dueToday, reviewToday, newToday, reviewedToday, deckSize } = summary.flashcards
+  const { t, i18n } = useTranslation('home')
+  const { dueToday, reviewToday, newToday, reviewedToday, deckSize, returningCount, nextReturnAt } =
+    summary.flashcards
   // §5.1: com o lote concluído, o card diz isso e quantos foram revisados hoje.
   const batchDone = dueToday === 0 && reviewedToday > 0
 
@@ -168,6 +170,15 @@ export function FlashcardsCard({ summary }: CardProps) {
               </HomeCardNote>
             </>
           )}
+          {/* §5.3: os cards que voltam em minutos e a hora do próximo. */}
+          {returningCount > 0 && nextReturnAt !== null ? (
+            <HomeCardNote>
+              {t('flashcards.returning', {
+                count: returningCount,
+                time: formatReturnTime(nextReturnAt, i18n.language),
+              })}
+            </HomeCardNote>
+          ) : null}
           <HomeCardNote>
             {reviewedToday > 0
               ? t('flashcards.reviewed-today', { count: reviewedToday })

@@ -156,6 +156,28 @@ describe('cards do Início', () => {
     expect(screen.getByText('20 cards revisados hoje')).toBeTruthy()
   })
 
+  it('diz quantos cards voltam em minutos e a hora do próximo, também com o lote concluído (§5.3)', () => {
+    const at = new Date(2026, 11, 17, 14, 15)
+    render(
+      <FlashcardsCard
+        summary={{
+          ...SUMMARY,
+          flashcards: {
+            dueToday: 0,
+            reviewToday: 0,
+            newToday: 0,
+            reviewedToday: 20,
+            returningCount: 2,
+            nextReturnAt: at.toISOString(),
+            deckSize: 55,
+          },
+        }}
+      />,
+    )
+    expect(screen.getByText('Lote do dia concluído')).toBeTruthy()
+    expect(screen.getByText('2 cards voltam hoje; o próximo às 14:15')).toBeTruthy()
+  })
+
   it('mostra o caderno da semana passada e os erros desta (§6)', () => {
     render(<ErrorNotebookCard summary={SUMMARY} />)
 
