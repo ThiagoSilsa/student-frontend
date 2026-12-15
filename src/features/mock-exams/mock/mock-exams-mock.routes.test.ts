@@ -261,3 +261,21 @@ describe('o resultado de um curso que o aluno deixou (§2.4, D60)', () => {
     expect((await call('/mock-exams')).body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
   })
 })
+
+describe('a entrega do tempo de um curso deixado (§2.4 e §4.5)', () => {
+  it('a entrega atrasada de um curso deixado recebe o resultado da entrega do tempo, só para leitura', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-14T13:00:00.000Z'))
+    const { attempt } = await start(angraExams()[1].id)
+    updateDemoStudent((state) => ({
+      ...state,
+      courseIds: state.courseIds.filter((id) => id !== angra),
+      activeCourseId: state.activeCourseId === angra ? null : state.activeCourseId,
+    }))
+
+    vi.setSystemTime(new Date('2026-12-14T18:00:00.000Z'))
+    const submit = await call(`/mock-exam-attempts/${attempt.id}/submit`, 'POST', { choices: [] })
+    expect(submit.status).toBe(200)
+    expect(attemptViewSchema.parse(submit.body)).toMatchObject({ timedOut: true, courseLeft: true })
+  })
+})

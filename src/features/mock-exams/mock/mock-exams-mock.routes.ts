@@ -176,7 +176,8 @@ export function registerMockExamsMockRoutes() {
       if (!tentative) return refuse('TENTATIVA_NAO_ENCONTRADA', 404)
       if (tentative.kind === 'finished') {
         if (!tentative.attempt.timedOut) return refuse('TENTATIVA_ENTREGUE', 409)
-        const context = contextOf(tentative.attempt.mockExamId)
+        // Como na leitura (§2.4): a entrega do tempo é do aluno, mesmo de um curso deixado.
+        const context = anyContextOf(tentative.attempt.mockExamId)
         if (!context) return refuse('TENTATIVA_NAO_ENCONTRADA', 404)
         return jsonResponse(toAttemptView(context, tentative))
       }
