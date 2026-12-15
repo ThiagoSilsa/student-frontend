@@ -15,6 +15,7 @@ import { flashcardQueryKeys } from '../constants/flashcards-query-keys.constant'
 import { getAPIErrorTranslationKey } from '#/shared/lib/api-error'
 
 // Types
+import type { FlashcardGrade } from '#/shared/types/student-activity.types'
 import type { FlashcardSessionMode } from '../types/flashcards.types'
 
 /**
@@ -56,7 +57,7 @@ export function useFlashcardSession(
 }
 
 /**
- * Grava "sabia" ou "não sabia" (§3.1 e §5.3). O que depende das revisões (o
+ * Grava um dos quatro botões (§3.1 e §5.6). O que depende das revisões (o
  * baralho, o Início) fica velho e se refaz quando a tela dele abrir; a fila
  * da sessão não muda (§5.1). A sessão passa ao próximo card no `onSuccess`
  * de cada chamada.
@@ -68,8 +69,8 @@ export function useReviewFlashcard() {
   const { t } = useTranslation('common')
 
   return useMutation({
-    mutationFn: ({ flashcardId, knew }: { flashcardId: string; knew: boolean }) =>
-      flashcardsService.review(flashcardId, knew),
+    mutationFn: ({ flashcardId, grade }: { flashcardId: string; grade: FlashcardGrade }) =>
+      flashcardsService.review(flashcardId, grade),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ refetchType: 'none' })
     },

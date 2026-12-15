@@ -1,33 +1,44 @@
+// Lib
+import { FLASHCARD_GRADES } from '#/shared/lib/flashcard-review.lib'
+
 // Types
 import type { QuestionShortcut } from '#/shared/components/question-view'
 
 /*
-  Os atalhos da sessão de flashcards (regras de Flashcards, §5.4): espaço ou
-  Enter vira; com o verso à vista, `1` ou `←` é "não sabia" e `2` ou `→` é
-  "sabia". Saem no formato dos atalhos de Questões, para valerem as mesmas
-  exceções (campo de texto, janela aberta, Enter e espaço num botão).
+  Os atalhos da sessão de flashcards (regras de Flashcards, §5.7): espaço ou
+  Enter vira; com o verso à vista, `1` a `4` são Errei, Difícil, Bom e Fácil.
+  Saem no formato dos atalhos de Questões, para valerem as mesmas exceções
+  (campo de texto, janela aberta, Enter e espaço num botão). O índice do
+  `select` é a posição do botão em `FLASHCARD_GRADES`.
 */
-
-/** O índice de "não sabia" e de "sabia" no atalho `select`. */
-export const FLASHCARD_ANSWER_INDEX = { missed: 0, knew: 1 } as const
 
 /** O que o leitor precisa saber da tecla. */
 type FlashcardKey = Pick<KeyboardEvent, 'code' | 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>
 
-const MISSED_CODES = new Set(['Digit1', 'Numpad1', 'ArrowLeft'])
-const KNEW_CODES = new Set(['Digit2', 'Numpad2', 'ArrowRight'])
+/** `1` a `4`, na fileira ou no teclado numérico. */
+const GRADE_KEY = /^(?:Digit|Numpad)([1-4])$/
 
 /**
  * O atalho de uma tecla na sessão.
  *
  * @param event - A tecla.
- * @returns Virar (`enter`), responder (`select` com o índice) ou `null`.
+ * @returns Virar (`enter`), responder (`select` com o índice do botão) ou `null`.
  */
 export function readFlashcardShortcut(event: FlashcardKey): QuestionShortcut | null {
   if (event.ctrlKey || event.metaKey || event.altKey) return null
   // O espaço sai como `enter`: num botão em foco, o próprio botão responde.
   if (event.key === 'Enter' || event.code === 'Space') return { kind: 'enter' }
-  if (MISSED_CODES.has(event.code)) return { kind: 'select', index: FLASHCARD_ANSWER_INDEX.missed }
-  if (KNEW_CODES.has(event.code)) return { kind: 'select', index: FLASHCARD_ANSWER_INDEX.knew }
+  const grade = GRADE_KEY.exec(event.code)
+  if (grade) return { kind: 'select', index: Number(grade[1]) - 1 }
   return null
+}
+
+/**
+ * O botão de um atalho `select` (§5.7).
+ *
+ * @param index - O índice lido da tecla.
+ * @returns O botão, ou `null` fora da lista.
+ */
+export function gradeOfShortcut(index: number) {
+  return FLASHCARD_GRADES[index] ?? null
 }

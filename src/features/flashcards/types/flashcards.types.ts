@@ -7,6 +7,7 @@ import type {
   flashcardDeckSchema,
   flashcardSessionModeSchema,
   flashcardSessionSchema,
+  nextIntervalsSchema,
   reviewFlashcardResultSchema,
   sessionCardSchema,
 } from '../schemas/flashcards.schema'
@@ -20,4 +21,5 @@ export type FlashcardDeck = z.infer<typeof flashcardDeckSchema>
 export type FlashcardSessionMode = z.infer<typeof flashcardSessionModeSchema>
 export type FlashcardSession = z.infer<typeof flashcardSessionSchema>
 export type SessionCard = z.infer<typeof sessionCardSchema>
+export type NextIntervals = z.infer<typeof nextIntervalsSchema>
 export type ReviewFlashcardResult = z.infer<typeof reviewFlashcardResultSchema>

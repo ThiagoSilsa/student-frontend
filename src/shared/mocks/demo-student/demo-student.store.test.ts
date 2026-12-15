@@ -61,6 +61,26 @@ describe('demo-student.store', () => {
     expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
   })
 
+  it('lê as revisões de flashcard de antes dos quatro botões, com o botão nulo (regras de Flashcards, §3.8)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const review = {
+      id: '00000000-0000-4000-8000-000000000001',
+      flashcardId: '00000000-0000-4000-8000-000000000002',
+      knew: true,
+      reviewedAt: '2026-12-14T12:00:00.000Z',
+    }
+    const before = initial()
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...before, activity: { ...before.activity, flashcardReviews: [review] } }),
+    )
+
+    const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
+    expect(state.version).toBe(1)
+    expect(state.courseIds).toEqual([COURSE_A])
+    expect(state.activity.flashcardReviews).toEqual([{ ...review, grade: null }])
+  })
+
   it('descarta preferência fora dos limites', () => {
     const storage = stubMemoryStorage('localStorage')
     storage.setItem(

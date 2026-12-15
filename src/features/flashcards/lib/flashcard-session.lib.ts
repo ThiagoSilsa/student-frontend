@@ -1,11 +1,14 @@
+// Types
+import type { FlashcardGrade } from '#/shared/types/student-activity.types'
+
 /*
   A sessão de estudo de flashcards (regras de Flashcards, §5): a fila é a do
-  começo, o card vira, e cada "sabia" ou "não sabia" passa ao próximo. Funções
+  começo, o card vira, e cada um dos quatro botões passa ao próximo. Funções
   puras, sobre o estado que a página guarda.
 */
 
-/** Uma resposta dada na sessão. */
-export type SessionAnswer = { cardId: string; knew: boolean }
+/** Uma resposta dada na sessão: o card e o botão (§5.6). */
+export type SessionAnswer = { cardId: string; grade: FlashcardGrade }
 
 /** Onde a sessão está. */
 export type SessionProgress = {
@@ -14,6 +17,14 @@ export type SessionProgress = {
   /** Se o verso está à vista (§5.2). */
   flipped: boolean
   answers: SessionAnswer[]
+}
+
+/** O resumo da sessão (§5.8). */
+export type SessionSummary = {
+  /** Quantos cards tiveram cada botão. */
+  counts: Record<FlashcardGrade, number>
+  /** Os cards com Errei, na ordem da fila e sem repetir. */
+  missedIds: string[]
 }
 
 /** O começo de uma sessão. */
@@ -30,10 +41,10 @@ export function flipCard(progress: SessionProgress): SessionProgress {
 }
 
 /**
- * Grava a resposta ao card e passa ao próximo, com a frente à vista (§5.3).
+ * Grava a resposta ao card e passa ao próximo, com a frente à vista (§5.6).
  *
  * @param progress - Onde a sessão está.
- * @param answer - O card e se o aluno sabia.
+ * @param answer - O card e o botão.
  * @returns O próximo card.
  */
 export function answerCard(progress: SessionProgress, answer: SessionAnswer): SessionProgress {
@@ -52,18 +63,19 @@ export function isSessionFinished(progress: SessionProgress, total: number): boo
 }
 
 /**
- * O resumo da sessão (§5.5): quantos o aluno sabia e os que não sabia, na
- * ordem da fila e sem repetir.
+ * O resumo da sessão (§5.8): quantos cards tiveram cada botão e os errados,
+ * na ordem da fila e sem repetir.
  *
  * @param answers - As respostas da sessão.
- * @returns A contagem e os cards para rever.
+ * @returns A contagem por botão e os cards para rever.
  */
-export function summarizeSession(answers: readonly SessionAnswer[]): {
-  knew: number
-  missedIds: string[]
-} {
+export function summarizeSession(answers: readonly SessionAnswer[]): SessionSummary {
+  const counts: Record<FlashcardGrade, number> = { again: 0, hard: 0, good: 0, easy: 0 }
+  for (const answer of answers) counts[answer.grade] += 1
   return {
-    knew: answers.filter((answer) => answer.knew).length,
-    missedIds: [...new Set(answers.filter((answer) => !answer.knew).map((a) => a.cardId))],
+    counts,
+    missedIds: [
+      ...new Set(answers.filter((answer) => answer.grade === 'again').map((a) => a.cardId)),
+    ],
   }
 }

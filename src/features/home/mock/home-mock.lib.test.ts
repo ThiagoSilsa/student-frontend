@@ -233,7 +233,11 @@ describe('buildHomeSummary', () => {
     expect(summary.today).toBe('2026-12-17')
     expect(summary.dailyGoal.target).toBe(DAILY_GOAL_TARGET)
     expect(summary.errorNotebook.lastWeekQuestions).toBeGreaterThan(0)
-    expect(summary.flashcards).toEqual({ dueToday: 20, reviewedToday: 0, deckSize: 143 })
+    // Regras de Flashcards, §4.5: os vencidos sem teto, mais 20 novos.
+    const { flashcards } = summary
+    expect(flashcards).toMatchObject({ newToday: 20, reviewedToday: 0, deckSize: 143 })
+    expect(flashcards.reviewToday).toBeGreaterThan(0)
+    expect(flashcards.dueToday).toBe(flashcards.reviewToday + flashcards.newToday)
   })
 
   it('o lote do dia desce a cada card revisado hoje (§5.1)', () => {
@@ -244,13 +248,17 @@ describe('buildHomeSummary', () => {
         id: card.id,
         flashcardId: card.id,
         knew: index % 2 === 0,
+        grade: null,
         reviewedAt: NOW.toISOString(),
       })),
     }
     const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW }
 
+    // Regras de Flashcards, §4.5: 19 novos vistos hoje, de 20; nenhum vencido.
     expect(buildHomeSummary({ ...input, activity }).flashcards).toEqual({
       dueToday: 1,
+      reviewToday: 0,
+      newToday: 1,
       reviewedToday: 19,
       deckSize: 143,
     })
@@ -258,7 +266,13 @@ describe('buildHomeSummary', () => {
       ...activity,
       flashcardReviews: [
         ...activity.flashcardReviews,
-        { id: deck[19].id, flashcardId: deck[19].id, knew: true, reviewedAt: NOW.toISOString() },
+        {
+          id: deck[19].id,
+          flashcardId: deck[19].id,
+          knew: true,
+          grade: 'good' as const,
+          reviewedAt: NOW.toISOString(),
+        },
       ],
     }
     expect(buildHomeSummary({ ...input, activity: done }).flashcards.dueToday).toBe(0)
@@ -271,7 +285,13 @@ describe('buildHomeSummary', () => {
     const activity = {
       ...buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW }),
       flashcardReviews: [
-        { id: deck[0].id, flashcardId: deck[0].id, knew: true, reviewedAt: nextDay.toISOString() },
+        {
+          id: deck[0].id,
+          flashcardId: deck[0].id,
+          knew: true,
+          grade: null,
+          reviewedAt: nextDay.toISOString(),
+        },
       ],
     }
     const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW, activity }
@@ -293,7 +313,9 @@ describe('buildHomeSummary', () => {
     })
 
     expect(summary.dailyGoal.target).toBe(35)
-    expect(summary.flashcards.dueToday).toBe(8)
+    // O limite é só dos novos (regras de Flashcards, §4.5).
+    expect(summary.flashcards.newToday).toBe(8)
+    expect(summary.flashcards.dueToday).toBe(summary.flashcards.reviewToday + 8)
   })
 
   it('a parcial do ranking conta a resposta dada depois do carregamento (§7.1)', () => {

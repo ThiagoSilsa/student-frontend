@@ -67,7 +67,10 @@ describe('GET /flashcards (regras de Flashcards, §2 e §4)', () => {
     const deck = flashcardDeckSchema.parse(body)
     expect(deck.counts.total).toBe(143)
     expect(deck.counts.new).toBeLessThan(143)
-    expect(deck.remainingToday).toBe(20)
+    // §4.5: os vencidos do histórico fabricado, sem teto, mais 20 novos.
+    expect(deck.newToday).toBe(20)
+    expect(deck.reviewToday).toBeGreaterThan(0)
+    expect(deck.remainingToday).toBe(deck.reviewToday + deck.newToday)
   })
 
   it('recusa curso inválido, desconhecido ou de fora; curso sem card dá baralho vazio', async () => {
@@ -87,7 +90,8 @@ describe('GET /flashcards/session (§5.1)', () => {
     const today = flashcardSessionSchema.parse(
       (await call(`/flashcards/session?courseId=${angra}&mode=today`)).body,
     )
-    expect(today.cards).toHaveLength(20)
+    const deck = flashcardDeckSchema.parse((await call(`/flashcards?courseId=${angra}`)).body)
+    expect(today.cards).toHaveLength(deck.remainingToday)
     const topicId = today.cards[0].topicId
     const topic = flashcardSessionSchema.parse(
       (await call(`/flashcards/session?courseId=${angra}&mode=topic&topicId=${topicId}`)).body,
@@ -101,34 +105,46 @@ describe('GET /flashcards/session (§5.1)', () => {
   })
 })
 
-describe('POST /flashcards/:id/reviews (§3.1 e §5.3)', () => {
-  it('grava a revisão na hora, e o lote do dia desce', async () => {
+describe('POST /flashcards/:id/reviews (§3.1 e §5.6)', () => {
+  it('grava o botão na hora, com knew coerente, e o lote do dia desce', async () => {
+    const before = flashcardDeckSchema.parse((await call(`/flashcards?courseId=${angra}`)).body)
     const session = flashcardSessionSchema.parse(
       (await call(`/flashcards/session?courseId=${angra}&mode=today`)).body,
     )
     const card = session.cards[0]
-    const { status, body } = await call(`/flashcards/${card.id}/reviews`, 'POST', { knew: false })
+    const { status, body } = await call(`/flashcards/${card.id}/reviews`, 'POST', {
+      grade: 'again',
+    })
     expect(status).toBe(201)
     expect(reviewFlashcardResultSchema.parse(body)).toMatchObject({
       flashcardId: card.id,
+      grade: 'again',
       knew: false,
-      box: 1,
+      intervalDays: 1,
       status: 'learning',
+      nextIntervals: { again: 1, hard: 2, good: 3, easy: 5 },
     })
-    expect(readDemoActivity().flashcardReviews.at(-1)?.flashcardId).toBe(card.id)
+    expect(readDemoActivity().flashcardReviews.at(-1)).toMatchObject({
+      flashcardId: card.id,
+      grade: 'again',
+      knew: false,
+    })
     const deck = flashcardDeckSchema.parse((await call(`/flashcards?courseId=${angra}`)).body)
-    expect(deck).toMatchObject({ remainingToday: 19, reviewedToday: 1 })
+    expect(deck.remainingToday).toBe(before.remainingToday - 1)
+    expect(deck.reviewToday + deck.newToday).toBe(deck.remainingToday)
+    expect(deck.reviewedToday).toBe(1)
   })
 
   it('recusa corpo inválido e card fora dos cursos do aluno', async () => {
     const card = catalog.flashcards.find((item) => item.courseIds.includes(angra))
-    expect((await call(`/flashcards/${card?.id}/reviews`, 'POST', { knew: 'sim' })).status).toBe(
+    expect((await call(`/flashcards/${card?.id}/reviews`, 'POST', { knew: true })).status).toBe(400)
+    expect((await call(`/flashcards/${card?.id}/reviews`, 'POST', { grade: 'ok' })).status).toBe(
       400,
     )
     expect(
       (
         await call('/flashcards/00000000-0000-4000-8000-000000000000/reviews', 'POST', {
-          knew: true,
+          grade: 'good',
         })
       ).status,
     ).toBe(404)

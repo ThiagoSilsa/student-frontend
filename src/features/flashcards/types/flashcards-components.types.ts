@@ -1,9 +1,11 @@
 // Types
+import type { FlashcardGrade } from '#/shared/types/student-activity.types'
 import type {
   DeckDiscipline,
   FlashcardCounts,
   FlashcardDeck,
   FlashcardSessionMode,
+  NextIntervals,
   SessionCard,
 } from './flashcards.types'
 
@@ -32,15 +34,26 @@ export type FlashcardSessionProps = {
 /** Props do card na tela. */
 export type FlashcardStudyCardProps = {
   card: SessionCard
+  /** Os dias de cada botão: os do card, ou os da última revisão na sessão (§5.8). */
+  intervals: NextIntervals
   flipped: boolean
   busy: boolean
   onFlip: () => void
-  onAnswer: (knew: boolean) => void
+  onAnswer: (grade: FlashcardGrade) => void
+}
+
+/** Props dos quatro botões (§5.6). */
+export type FlashcardGradeButtonsProps = {
+  intervals: NextIntervals
+  busy: boolean
+  onAnswer: (grade: FlashcardGrade) => void
 }
 
 /** Props do fim da sessão. */
 export type SessionResultProps = {
-  knew: number
+  /** Quantos cards tiveram cada botão (§5.8). */
+  counts: Record<FlashcardGrade, number>
+  /** Quantos cards errados, sem repetir. */
   missed: number
   onReviewMissed: () => void
 }

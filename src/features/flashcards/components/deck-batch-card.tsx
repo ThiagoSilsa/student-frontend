@@ -15,8 +15,9 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '#/shared/c
 import type { DeckBatchCardProps } from '../types/flashcards-components.types'
 
 /**
- * O lote do dia (regras de Flashcards, §4): o que falta hoje, o que já foi
- * revisado e o limite, com o botão de estudar o lote.
+ * O lote do dia (regras de Flashcards, §4.5 e §4.6): o que falta hoje, com a
+ * divisão entre vencidos e novos, o que já foi revisado e o limite de novos,
+ * com o botão de estudar o lote.
  */
 export function DeckBatchCard({ deck }: DeckBatchCardProps) {
   const { t } = useTranslation('flashcards')
@@ -37,12 +38,18 @@ export function DeckBatchCard({ deck }: DeckBatchCardProps) {
             <p className="text-muted-foreground text-sm">{t('batch.done-hint')}</p>
           </>
         ) : (
-          <p className="flex items-baseline gap-2">
-            <span className="text-4xl font-semibold tabular-nums">{deck.remainingToday}</span>
-            <span className="text-muted-foreground">
-              {t('batch.remaining', { count: deck.remainingToday })}
-            </span>
-          </p>
+          <>
+            <p className="flex items-baseline gap-2">
+              <span className="text-4xl font-semibold tabular-nums">{deck.remainingToday}</span>
+              <span className="text-muted-foreground">
+                {t('batch.remaining', { count: deck.remainingToday })}
+              </span>
+            </p>
+            <p className="text-sm font-medium">
+              {t('batch.split-review', { count: deck.reviewToday })} ·{' '}
+              {t('batch.split-new', { count: deck.newToday })}
+            </p>
+          </>
         )}
         <p className="text-muted-foreground text-sm">
           {t('batch.reviewed-today', { count: deck.reviewedToday })} ·{' '}

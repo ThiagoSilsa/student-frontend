@@ -293,6 +293,8 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
     continueStudying: findContinueStudying(catalog, answers, courseId),
     flashcards: {
       dueToday: batch.cardIds.length,
+      reviewToday: batch.dueCount,
+      newToday: batch.newCount,
       reviewedToday: batch.reviewedToday,
       deckSize: deck.length,
     },

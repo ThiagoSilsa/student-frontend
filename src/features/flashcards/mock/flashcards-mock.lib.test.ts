@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { parseStudyCatalog, readRawSeed } from '#/shared/mocks/demo-world'
-import type { FlashcardReview } from '#/shared/types/student-activity.types'
+import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-activity.types'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 
 import { flashcardDeckSchema, flashcardSessionSchema } from '../schemas/flashcards.schema'
@@ -27,8 +27,14 @@ function review(flashcardId: string, knew: boolean, reviewedAt: string): Flashca
     id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
     flashcardId,
     knew,
+    grade: null,
     reviewedAt,
   }
+}
+
+/** Uma revisão com um dos quatro botões (§5.6). */
+function graded(flashcardId: string, grade: FlashcardGrade, reviewedAt: string) {
+  return { ...review(flashcardId, grade !== 'again', reviewedAt), grade }
 }
 
 describe('buildDeck (regras de Flashcards, §2 e §4)', () => {
@@ -37,7 +43,7 @@ describe('buildDeck (regras de Flashcards, §2 e §4)', () => {
     const reviews = [
       // Vencido hoje (caixa 1 ontem).
       review(deck[0].id, true, '2026-12-13T12:00:00.000Z'),
-      // Dominado: caixa 4, volta em 14 dias.
+      // Dominado: revisões antigas até a caixa 4, intervalo de 14 dias (§3.7 e §3.8).
       ...[1, 2, 5, 12].map((day) =>
         review(deck[1].id, true, `2026-12-${String(day).padStart(2, '0')}T12:00:00.000Z`),
       ),
@@ -55,16 +61,25 @@ describe('buildDeck (regras de Flashcards, §2 e §4)', () => {
     })
     const topicTotals = result.disciplines.flatMap((d) => d.topics.map((t) => t.counts.total))
     expect(topicTotals.reduce((sum, value) => sum + value, 0)).toBe(deck.length)
-    expect(result.remainingToday).toBe(20)
-    expect(result.reviewedToday).toBe(0)
+    // §4.5: o vencido entra fora do limite, que é só dos novos.
+    expect(result).toMatchObject({
+      remainingToday: 21,
+      reviewToday: 1,
+      newToday: 20,
+      reviewedToday: 0,
+    })
   })
 
-  it('o lote desce com as revisões de hoje (§4.3)', () => {
+  it('o lote desce com os novos vistos hoje (§4.5)', () => {
     const deck = deckOf(catalog, angra)
     const reviews = deck.slice(0, 5).map((card) => review(card.id, false, NOW.toISOString()))
     const result = buildDeck({ catalog, courseId: angra, reviews, now: NOW, perDay: 20 })
-    expect(result.remainingToday).toBe(15)
-    expect(result.reviewedToday).toBe(5)
+    expect(result).toMatchObject({
+      remainingToday: 15,
+      reviewToday: 0,
+      newToday: 15,
+      reviewedToday: 5,
+    })
   })
 
   it('curso sem flashcard dá o baralho vazio (§2.3)', () => {
@@ -91,6 +106,7 @@ describe('buildSession (§5.1)', () => {
     expect(flashcardSessionSchema.parse(session)).toEqual(session)
     expect(session.cards.map((card) => card.id)).toEqual([deck[1].id, deck[2].id])
     expect(session.cards[0].status).toBe('new')
+    expect(session.cards[0].nextIntervals).toEqual({ again: 1, hard: 2, good: 3, easy: 5 })
     expect(session.cards[0].disciplineName).toBeTruthy()
   })
 
@@ -126,19 +142,29 @@ describe('buildSession (§5.1)', () => {
   })
 })
 
-describe('reviewResult (§3.2 e §3.3)', () => {
-  it('dá a caixa e o dia de volta depois da revisão', () => {
+describe('reviewResult (§3.5, §3.6 e §5.8)', () => {
+  it('dá o intervalo, o fator, o dia de volta e os próximos intervalos', () => {
+    // Uma revisão antiga (§3.8): caixa 1, intervalo 1.
     const first = review('a0000000-0000-4000-8000-000000000001', true, '2026-12-10T12:00:00.000Z')
-    const second = review('a0000000-0000-4000-8000-000000000001', true, NOW.toISOString())
+    const second = graded(first.flashcardId, 'good', NOW.toISOString())
     expect(reviewResult([first, second], second)).toEqual({
       flashcardId: first.flashcardId,
+      grade: 'good',
       knew: true,
       reviewedAt: NOW.toISOString(),
-      box: 2,
+      intervalDays: 3,
+      ease: 2.5,
       dueOn: '2026-12-17',
       status: 'learning',
+      nextIntervals: { again: 1, hard: 4, good: 8, easy: 10 },
     })
-    const miss = review(first.flashcardId, false, NOW.toISOString())
-    expect(reviewResult([first, second, miss], miss)).toMatchObject({ box: 1, dueOn: '2026-12-15' })
+    const miss = graded(first.flashcardId, 'again', NOW.toISOString())
+    expect(reviewResult([first, second, miss], miss)).toMatchObject({
+      knew: false,
+      intervalDays: 1,
+      ease: 2.3,
+      dueOn: '2026-12-15',
+      nextIntervals: { again: 1, hard: 2, good: 3, easy: 5 },
+    })
   })
 })

@@ -1,12 +1,15 @@
 import { z } from 'zod'
 
+// Shared schemas
+import { flashcardGradeSchema } from '#/shared/schemas/student-activity.schema'
+
 /*
-  O contrato de Flashcards (regras de Flashcards; ADR 0005, decisões 1 e 2):
-  o baralho do curso com o lote do dia, a fila de uma sessão e a gravação de
-  "sabia" ou "não sabia". As rotas de mock devolvem estes formatos.
+  O contrato de Flashcards (regras de Flashcards; ADR 0005, decisão 1 e adendo
+  de 2026-12-15): o baralho do curso com o lote do dia, a fila de uma sessão e
+  a gravação de um dos quatro botões. As rotas de mock devolvem estes formatos.
 */
 
-/** A situação de um card para o aluno (§3.4). */
+/** A situação de um card para o aluno (§3.7). */
 export const flashcardStatusSchema = z.enum(['new', 'learning', 'mastered'])
 
 /** Quantos cards há em cada situação, e quantos estão vencidos hoje (§2.2 e §3). */
@@ -37,10 +40,14 @@ export const flashcardDeckSchema = z.object({
   courseId: z.uuid(),
   /** Hoje em Brasília. */
   today: z.iso.date(),
-  /** O limite do lote do dia (§4.1). */
+  /** O limite de cards novos do dia (§4.5). */
   perDay: z.int().nonnegative(),
-  /** O que falta do lote hoje (§4.3). */
+  /** O que falta do lote hoje: os vencidos mais os novos (§4.6). */
   remainingToday: z.int().nonnegative(),
+  /** Dos que faltam, os vencidos, para revisar (§4.6). */
+  reviewToday: z.int().nonnegative(),
+  /** Dos que faltam, os novos (§4.6). */
+  newToday: z.int().nonnegative(),
   /** Os cards do baralho revisados hoje (§4.3 e §4.4). */
   reviewedToday: z.int().nonnegative(),
   counts: flashcardCountsSchema,
@@ -50,7 +57,15 @@ export const flashcardDeckSchema = z.object({
 /** De onde vem a fila da sessão (§5.1). */
 export const flashcardSessionModeSchema = z.enum(['today', 'topic'])
 
-/** Um card da sessão: a frente, o verso e de onde ele é (§5.2). */
+/** Os dias até o card voltar, para cada botão (§3.5 e §5.6). */
+export const nextIntervalsSchema = z.object({
+  again: z.int().positive(),
+  hard: z.int().positive(),
+  good: z.int().positive(),
+  easy: z.int().positive(),
+})
+
+/** Um card da sessão: a frente, o verso, de onde ele é e os intervalos dos botões (§5.2 e §5.6). */
 export const sessionCardSchema = z.object({
   id: z.uuid(),
   topicId: z.uuid(),
@@ -59,6 +74,7 @@ export const sessionCardSchema = z.object({
   front: z.string().min(1),
   back: z.string().min(1),
   status: flashcardStatusSchema,
+  nextIntervals: nextIntervalsSchema,
 })
 
 /** `GET /flashcards/session?courseId=&mode=&topicId=`: a fila da sessão (§5.1). */
@@ -68,15 +84,21 @@ export const flashcardSessionSchema = z.object({
   cards: z.array(sessionCardSchema),
 })
 
-/** Corpo de `POST /flashcards/:id/reviews` (§5.3). */
-export const reviewFlashcardPayloadSchema = z.object({ knew: z.boolean() })
+/** Corpo de `POST /flashcards/:id/reviews`: o botão (§5.6). */
+export const reviewFlashcardPayloadSchema = z.object({ grade: flashcardGradeSchema })
 
-/** O estado do card depois da revisão (§3.2 e §3.3). */
+/**
+ * O estado do card depois da revisão (§3.5 e §3.6), com os intervalos dos
+ * botões na próxima revisão (para "Rever os que errei", §5.8).
+ */
 export const reviewFlashcardResultSchema = z.object({
   flashcardId: z.uuid(),
+  grade: flashcardGradeSchema,
   knew: z.boolean(),
   reviewedAt: z.iso.datetime(),
-  box: z.int().min(1).max(5),
+  intervalDays: z.int().positive(),
+  ease: z.number().min(1.3),
   dueOn: z.iso.date(),
   status: flashcardStatusSchema,
+  nextIntervals: nextIntervalsSchema,
 })

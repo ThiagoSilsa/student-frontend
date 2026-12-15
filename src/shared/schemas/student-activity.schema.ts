@@ -84,13 +84,22 @@ export const summaryReviewSchema = z.object({
 })
 
 /**
- * Uma resposta a um flashcard: "sabia" ou "não sabia". É do card, e não do
- * baralho (regras de Flashcards, §3.1; ADR 0005, decisão 1).
+ * Os quatro botões da revisão de flashcard (regras de Flashcards, §5.6; ADR
+ * 0005, adendo de 2026-12-15): Errei, Difícil, Bom e Fácil.
+ */
+export const flashcardGradeSchema = z.enum(['again', 'hard', 'good', 'easy'])
+
+/**
+ * Uma resposta a um flashcard. É do card, e não do baralho (regras de
+ * Flashcards, §3.1; ADR 0005, decisão 1). `grade` é o botão; as revisões
+ * gravadas antes dos quatro botões não o têm (padrão `null`) e valem pelo
+ * `knew` (§3.8). `knew` continua em todas: é `grade !== 'again'`.
  */
 export const flashcardReviewSchema = z.object({
   id: z.uuid(),
   flashcardId: z.uuid(),
   knew: z.boolean(),
+  grade: flashcardGradeSchema.nullable().default(null),
   reviewedAt: z.iso.datetime(),
 })
 

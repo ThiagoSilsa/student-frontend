@@ -2,16 +2,24 @@
   "title": "Flashcards",
   "batch": {
     "title": "Today's batch",
+    "remaining_zero": "cards for today",
     "remaining_one": "card for today",
     "remaining_other": "cards for today",
+    "split-review_zero": "None to review",
+    "split-review_one": "{{count}} to review",
+    "split-review_other": "{{count}} to review",
+    "split-new_zero": "no new cards",
+    "split-new_one": "{{count}} new",
+    "split-new_other": "{{count}} new",
     "reviewed-today_zero": "No cards reviewed today",
     "reviewed-today_one": "{{count}} card reviewed today",
     "reviewed-today_other": "{{count}} cards reviewed today",
-    "limit_one": "Up to {{count}} card a day",
-    "limit_other": "Up to {{count}} cards a day",
     "start": "Study today's batch",
     "done": "Today's batch is done",
-    "done-hint": "Come back tomorrow for the next batch, or study a topic from the deck."
+    "done-hint": "Come back tomorrow for the next reviews and new cards, or study a topic from the deck.",
+    "limit_zero": "No new cards a day, plus every due review",
+    "limit_one": "Up to {{count}} new card a day, plus every due review",
+    "limit_other": "Up to {{count}} new cards a day, plus every due review"
   },
   "counts": {
     "title": "Your deck",
@@ -23,7 +31,7 @@
   },
   "how": {
     "title": "How review works",
-    "text": "Knew it: the card moves up a box and comes back later (after 1, 3, 7, 14 or 30 days). Didn't know: the card goes back to the first box and shows up again tomorrow. Today's batch brings together due cards and new ones."
+    "text": "After flipping the card, choose Again, Hard, Good or Easy. Again brings the card back tomorrow; the others space it out more and more (a well-remembered card comes back in days, then weeks and months). Each button shows when the card comes back. Today's batch has all due cards plus new ones, up to your new-card limit."
   },
   "deck": {
     "title": "Course deck",
@@ -48,19 +56,32 @@
     "front": "Front",
     "back": "Back",
     "flip": "Flip",
-    "missed": "Didn't know",
-    "knew": "Knew it",
-    "shortcuts": "Space or Enter flips · 1 or ← didn't know · 2 or → knew it",
+    "shortcuts": "Space or Enter flips · 1 Again · 2 Hard · 3 Good · 4 Easy",
     "nothing": "Nothing to study right now.",
     "nothing-today": "Today's batch is already done.",
     "nothing-topic": "This topic has no cards in the course deck.",
-    "back-to-deck": "Back to the deck"
+    "back-to-deck": "Back to the deck",
+    "grades": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "grade-label": "{{grade}}: back in {{interval}}",
+    "interval": {
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "month_one": "{{count}} month",
+      "month_other": "{{count}} months",
+      "year_one": "{{count}} year",
+      "year_other": "{{count}} years"
+    }
   },
   "result": {
     "title": "Session complete",
-    "summary": "Knew {{knew}} · Didn't know {{missed}}",
-    "all-known": "You knew them all. Well done!",
-    "review-missed": "Review the ones you didn't know ({{count}})",
+    "summary": "Again {{again}} · Hard {{hard}} · Good {{good}} · Easy {{easy}}",
+    "all-known": "You didn't miss any. Well done!",
+    "review-missed": "Review the ones you missed ({{count}})",
     "back": "Back to the deck"
   },
   "empty": {

@@ -9,6 +9,7 @@ import {
 } from '../schemas/flashcards.schema'
 
 // Types
+import type { FlashcardGrade } from '#/shared/types/student-activity.types'
 import type {
   FlashcardDeck,
   FlashcardSession,
@@ -57,18 +58,18 @@ class FlashcardsService {
   }
 
   /**
-   * Grava "sabia" ou "não sabia" (§3.1 e §5.3).
+   * Grava um dos quatro botões (§3.1 e §5.6).
    *
    * @param flashcardId - O card.
-   * @param knew - Se o aluno sabia.
-   * @returns O estado do card depois da revisão.
+   * @param grade - Errei, Difícil, Bom ou Fácil.
+   * @returns O estado do card depois da revisão, com os próximos intervalos.
    */
-  async review(flashcardId: string, knew: boolean): Promise<ReviewFlashcardResult> {
+  async review(flashcardId: string, grade: FlashcardGrade): Promise<ReviewFlashcardResult> {
     return reviewFlashcardResultSchema.parse(
       await baseController.makeRequest({
         endpoint: `/flashcards/${encodeURIComponent(flashcardId)}/reviews`,
         method: 'POST',
-        body: { knew },
+        body: { grade },
       }),
     )
   }

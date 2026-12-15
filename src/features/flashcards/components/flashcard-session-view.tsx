@@ -29,27 +29,33 @@ import {
   isSessionFinished,
   summarizeSession,
 } from '../lib/flashcard-session.lib'
-import { FLASHCARD_ANSWER_INDEX, readFlashcardShortcut } from '../lib/flashcard-shortcuts.lib'
+import { gradeOfShortcut, readFlashcardShortcut } from '../lib/flashcard-shortcuts.lib'
 
 // Types
 import type { QuestionShortcut } from '#/shared/components/question-view'
+import type { FlashcardGrade } from '#/shared/types/student-activity.types'
 import type { SessionProgress } from '../lib/flashcard-session.lib'
 import type { FlashcardSessionProps } from '../types/flashcards-components.types'
-import type { SessionCard } from '../types/flashcards.types'
+import type { NextIntervals, SessionCard } from '../types/flashcards.types'
 
 /**
  * A sessão de estudo (regras de Flashcards, §5): a fila do começo, um card
- * por vez, virar e dizer se sabia, com atalhos, e o fim com "Rever os que não
- * sabia". A posição vive em ref também: um atalho pode chegar antes de a tela
- * se refazer.
+ * por vez, virar e escolher um dos quatro botões, com atalhos, e o fim com
+ * "Rever os que errei". A posição vive em ref também: um atalho pode chegar
+ * antes de a tela se refazer.
  */
 export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessionProps) {
   const { t } = useTranslation('flashcards')
   const session = useFlashcardSession(courseId, mode, topicId)
   const review = useReviewFlashcard()
 
-  // "Rever os que não sabia" troca a fila sem buscar de novo (§5.5).
+  // "Rever os que errei" troca a fila sem buscar de novo (§5.8).
   const [replay, setReplay] = useState<SessionCard[] | null>(null)
+  // Os intervalos de cada card depois da revisão na sessão: na volta, o card
+  // errado mostra os do estado novo, e não os da fila do começo (§5.8).
+  const [latestIntervals, setLatestIntervals] = useState<ReadonlyMap<string, NextIntervals>>(
+    () => new Map(),
+  )
   const [progress, setProgressState] = useState<SessionProgress>(SESSION_START)
   const progressRef = useRef<SessionProgress>(SESSION_START)
   const pending = useRef(false)
@@ -66,15 +72,17 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
   const flip = useCallback(() => setProgress(flipCard(progressRef.current)), [setProgress])
 
   const answer = useCallback(
-    (knew: boolean) => {
+    (grade: FlashcardGrade) => {
       const current = cardsRef.current[progressRef.current.index]
       if (!current || !progressRef.current.flipped || pending.current) return
       pending.current = true
       review.mutate(
-        { flashcardId: current.id, knew },
+        { flashcardId: current.id, grade },
         {
-          onSuccess: () =>
-            setProgress(answerCard(progressRef.current, { cardId: current.id, knew })),
+          onSuccess: (result) => {
+            setLatestIntervals((map) => new Map(map).set(current.id, result.nextIntervals))
+            setProgress(answerCard(progressRef.current, { cardId: current.id, grade }))
+          },
           onSettled: () => {
             pending.current = false
           },
@@ -94,13 +102,17 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
         if (!progressRef.current.flipped) flip()
         return
       }
-      if (shortcut.kind === 'select') answer(shortcut.index === FLASHCARD_ANSWER_INDEX.knew)
+      if (shortcut.kind !== 'select') return
+      const grade = gradeOfShortcut(shortcut.index)
+      if (grade) answer(grade)
     },
     readFlashcardShortcut,
   )
 
+  const summary = summarizeSession(progress.answers)
+
   const reviewMissed = () => {
-    const missed = new Set(summarizeSession(progress.answers).missedIds)
+    const missed = new Set(summary.missedIds)
     setReplay(cards.filter((card) => missed.has(card.id)))
     setProgress(SESSION_START)
   }
@@ -144,8 +156,8 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
         </div>
       ) : finished ? (
         <SessionResult
-          knew={summarizeSession(progress.answers).knew}
-          missed={summarizeSession(progress.answers).missedIds.length}
+          counts={summary.counts}
+          missed={summary.missedIds.length}
           onReviewMissed={reviewMissed}
         />
       ) : current ? (
@@ -160,6 +172,7 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
           <FlashcardStudyCard
             key={`${replay ? 'replay' : 'first'}-${progress.index}`}
             card={current}
+            intervals={latestIntervals.get(current.id) ?? current.nextIntervals}
             flipped={progress.flipped}
             busy={review.isPending}
             onFlip={flip}

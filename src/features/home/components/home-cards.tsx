@@ -135,7 +135,7 @@ export function ContinueCard({ summary }: CardProps) {
 /** Flashcards do dia (§5). */
 export function FlashcardsCard({ summary }: CardProps) {
   const { t } = useTranslation('home')
-  const { dueToday, reviewedToday, deckSize } = summary.flashcards
+  const { dueToday, reviewToday, newToday, reviewedToday, deckSize } = summary.flashcards
   // §5.1: com o lote concluído, o card diz isso e quantos foram revisados hoje.
   const batchDone = dueToday === 0 && reviewedToday > 0
 
@@ -158,7 +158,14 @@ export function FlashcardsCard({ summary }: CardProps) {
           {batchDone ? (
             <p className="text-base leading-snug font-semibold">{t('flashcards.done')}</p>
           ) : (
-            <HomeCardNumber value={dueToday} suffix={t('flashcards.due', { count: dueToday })} />
+            <>
+              <HomeCardNumber value={dueToday} suffix={t('flashcards.due', { count: dueToday })} />
+              {/* Regras de Flashcards, §4.6: os vencidos e os novos do dia. */}
+              <HomeCardNote>
+                {t('flashcards.split-review', { count: reviewToday })} ·{' '}
+                {t('flashcards.split-new', { count: newToday })}
+              </HomeCardNote>
+            </>
           )}
           <HomeCardNote>
             {reviewedToday > 0

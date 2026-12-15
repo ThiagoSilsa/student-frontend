@@ -2,16 +2,24 @@
   "title": "Flashcards",
   "batch": {
     "title": "Lote do dia",
+    "remaining_zero": "cards para hoje",
     "remaining_one": "card para hoje",
     "remaining_other": "cards para hoje",
+    "split-review_zero": "Nenhum para revisar",
+    "split-review_one": "{{count}} para revisar",
+    "split-review_other": "{{count}} para revisar",
+    "split-new_zero": "nenhum novo",
+    "split-new_one": "{{count}} novo",
+    "split-new_other": "{{count}} novos",
     "reviewed-today_zero": "Nenhum card revisado hoje",
     "reviewed-today_one": "{{count}} card revisado hoje",
     "reviewed-today_other": "{{count}} cards revisados hoje",
-    "limit_one": "Até {{count}} card por dia",
-    "limit_other": "Até {{count}} cards por dia",
     "start": "Estudar o lote do dia",
     "done": "Lote do dia concluído",
-    "done-hint": "Volte amanhã para o próximo lote, ou estude um assunto do baralho."
+    "done-hint": "Volte amanhã para as próximas revisões e cards novos, ou estude um assunto do baralho.",
+    "limit_zero": "Nenhum card novo por dia, mais todas as revisões vencidas",
+    "limit_one": "Até {{count}} card novo por dia, mais todas as revisões vencidas",
+    "limit_other": "Até {{count}} cards novos por dia, mais todas as revisões vencidas"
   },
   "counts": {
     "title": "Seu baralho",
@@ -23,7 +31,7 @@
   },
   "how": {
     "title": "Como a revisão funciona",
-    "text": "Sabia: o card sobe uma caixa e volta mais tarde (depois de 1, 3, 7, 14 ou 30 dias). Não sabia: o card volta para a primeira caixa e aparece de novo amanhã. O lote do dia junta os cards vencidos e os novos."
+    "text": "Depois de virar o card, escolha Errei, Difícil, Bom ou Fácil. Errei traz o card de volta amanhã; os outros espaçam a volta cada vez mais (o card bem lembrado volta em dias, depois semanas e meses). Cada botão mostra quando o card volta. O lote do dia tem todos os cards vencidos e os novos, até o seu limite de cards novos."
   },
   "deck": {
     "title": "Baralho do curso",
@@ -48,19 +56,32 @@
     "front": "Frente",
     "back": "Verso",
     "flip": "Virar",
-    "missed": "Não sabia",
-    "knew": "Sabia",
-    "shortcuts": "Espaço ou Enter vira · 1 ou ← não sabia · 2 ou → sabia",
+    "shortcuts": "Espaço ou Enter vira · 1 Errei · 2 Difícil · 3 Bom · 4 Fácil",
     "nothing": "Nada para estudar agora.",
     "nothing-today": "O lote do dia já está concluído.",
     "nothing-topic": "Este assunto não tem cards no baralho do curso.",
-    "back-to-deck": "Voltar ao baralho"
+    "back-to-deck": "Voltar ao baralho",
+    "grades": {
+      "again": "Errei",
+      "hard": "Difícil",
+      "good": "Bom",
+      "easy": "Fácil"
+    },
+    "grade-label": "{{grade}}: volta em {{interval}}",
+    "interval": {
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "month_one": "{{count}} mês",
+      "month_other": "{{count}} meses",
+      "year_one": "{{count}} ano",
+      "year_other": "{{count}} anos"
+    }
   },
   "result": {
     "title": "Sessão concluída",
-    "summary": "Sabia {{knew}} · Não sabia {{missed}}",
-    "all-known": "Você sabia todos. Muito bem!",
-    "review-missed": "Rever os que não sabia ({{count}})",
+    "summary": "Errei {{again}} · Difícil {{hard}} · Bom {{good}} · Fácil {{easy}}",
+    "all-known": "Você não errou nenhum. Muito bem!",
+    "review-missed": "Rever os que errei ({{count}})",
     "back": "Voltar ao baralho"
   },
   "empty": {

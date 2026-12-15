@@ -43,7 +43,7 @@ const SUMMARY: HomeSummary = {
     disciplineName: 'Língua Portuguesa',
     answeredAt: '2026-12-17T23:15:00Z',
   },
-  flashcards: { dueToday: 20, reviewedToday: 0, deckSize: 55 },
+  flashcards: { dueToday: 20, reviewToday: 6, newToday: 14, reviewedToday: 0, deckSize: 55 },
   errorNotebook: {
     lastWeekStart: '2026-12-07',
     lastWeekEnd: '2026-12-13',
@@ -108,17 +108,24 @@ describe('cards do Início', () => {
   it('mostra o lote do dia e o baralho, e o aviso sem flashcard (§5)', () => {
     const { rerender } = render(<FlashcardsCard summary={SUMMARY} />)
     expect(screen.getByText('Baralho do curso com 55 cards')).toBeTruthy()
+    expect(screen.getByText('6 para revisar · 14 novos')).toBeTruthy()
 
     rerender(
       <FlashcardsCard
-        summary={{ ...SUMMARY, flashcards: { dueToday: 0, reviewedToday: 0, deckSize: 0 } }}
+        summary={{
+          ...SUMMARY,
+          flashcards: { dueToday: 0, reviewToday: 0, newToday: 0, reviewedToday: 0, deckSize: 0 },
+        }}
       />,
     )
     expect(screen.getByText('Este curso ainda não tem flashcards.')).toBeTruthy()
 
     rerender(
       <FlashcardsCard
-        summary={{ ...SUMMARY, flashcards: { dueToday: 0, reviewedToday: 20, deckSize: 55 } }}
+        summary={{
+          ...SUMMARY,
+          flashcards: { dueToday: 0, reviewToday: 0, newToday: 0, reviewedToday: 20, deckSize: 55 },
+        }}
       />,
     )
     expect(screen.getByText('Lote do dia concluído')).toBeTruthy()

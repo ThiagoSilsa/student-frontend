@@ -58,9 +58,14 @@ export const homeSummarySchema = z.object({
       answeredAt: z.iso.datetime(),
     })
     .nullable(),
-  /** §5: do curso; `dueToday` é o que falta do lote do dia (§5.1). */
+  /**
+   * §5: do curso; `dueToday` é o que falta do lote do dia (§5.1), dividido em
+   * vencidos para revisar e novos (regras de Flashcards, §4.6).
+   */
   flashcards: z.object({
     dueToday: z.int().nonnegative(),
+    reviewToday: z.int().nonnegative(),
+    newToday: z.int().nonnegative(),
     reviewedToday: z.int().nonnegative(),
     deckSize: z.int().nonnegative(),
   }),

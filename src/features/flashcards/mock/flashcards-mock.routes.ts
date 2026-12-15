@@ -26,7 +26,7 @@ import {
 import { buildDeck, buildSession, reviewResult } from './flashcards-mock.lib'
 
 // Types
-import type { FlashcardReview } from '#/shared/types/student-activity.types'
+import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-activity.types'
 
 /*
   As rotas de Flashcards (regras de Flashcards; ADR 0005, decisões 1 e 2). São
@@ -92,7 +92,7 @@ export function registerFlashcardsMockRoutes(): void {
       )
     }),
 
-    // §3.1 e §5.3: "sabia" ou "não sabia", gravado na hora.
+    // §3.1 e §5.6: um dos quatro botões, gravado na hora.
     mockRoute('POST', '/flashcards/:id/reviews', ({ params, body }) => {
       const parsed = reviewFlashcardPayloadSchema.safeParse(readMockBody(body))
       if (!parsed.success) return refuse('VALIDATION_ERROR', 400)
@@ -103,10 +103,13 @@ export function registerFlashcardsMockRoutes(): void {
       if (!card || !card.courseIds.some((courseId) => courseIds.includes(courseId))) {
         return refuse('FLASHCARD_NAO_ENCONTRADO', 404)
       }
-      const review: FlashcardReview = {
+      const { grade } = parsed.data
+      // `knew` continua no registro: Errei é "não sabia" (ADR 0005, adendo de 2026-12-15).
+      const review: FlashcardReview & { grade: FlashcardGrade } = {
         id: randomUuid(),
         flashcardId: card.id,
-        knew: parsed.data.knew,
+        knew: grade !== 'again',
+        grade,
         reviewedAt: realNowIso(),
       }
       const state = updateDemoStudent((current) => ({

@@ -26,6 +26,8 @@ describe('flashcardsService', () => {
       today: '2026-12-14',
       perDay: 20,
       remainingToday: 1,
+      reviewToday: 1,
+      newToday: 0,
       reviewedToday: 0,
       counts: COUNTS,
       disciplines: [
@@ -58,19 +60,24 @@ describe('flashcardsService', () => {
   it('grava a revisão e recusa resposta fora do contrato', async () => {
     makeRequest.mockResolvedValue({
       flashcardId: CARD,
+      grade: 'good',
       knew: true,
       reviewedAt: '2026-12-14T18:00:00.000Z',
-      box: 1,
-      dueOn: '2026-12-15',
+      intervalDays: 3,
+      ease: 2.5,
+      dueOn: '2026-12-17',
       status: 'learning',
+      nextIntervals: { again: 1, hard: 4, good: 8, easy: 10 },
     })
-    await expect(flashcardsService.review(CARD, true)).resolves.toMatchObject({ box: 1 })
+    await expect(flashcardsService.review(CARD, 'good')).resolves.toMatchObject({
+      intervalDays: 3,
+    })
     expect(makeRequest).toHaveBeenCalledWith({
       endpoint: `/flashcards/${CARD}/reviews`,
       method: 'POST',
-      body: { knew: true },
+      body: { grade: 'good' },
     })
     makeRequest.mockResolvedValue({ flashcardId: CARD })
-    await expect(flashcardsService.review(CARD, true)).rejects.toThrow()
+    await expect(flashcardsService.review(CARD, 'good')).rejects.toThrow()
   })
 })

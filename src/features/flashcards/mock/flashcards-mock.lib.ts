@@ -1,15 +1,17 @@
 // Lib
-import { brasiliaCivilDate } from '#/shared/lib/brasilia-week.lib'
+import { addCivilDays, brasiliaCivilDate } from '#/shared/lib/brasilia-week.lib'
 import {
+  FLASHCARD_START_EASE,
   buildDailyBatch,
   buildFlashcardStates,
   flashcardStatus,
   isFlashcardDue,
+  nextIntervals,
 } from '#/shared/lib/flashcard-review.lib'
 import type { FlashcardState } from '#/shared/lib/flashcard-review.lib'
 
 // Types
-import type { FlashcardReview } from '#/shared/types/student-activity.types'
+import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-activity.types'
 import type { Flashcard, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type {
   FlashcardCounts,
@@ -34,7 +36,7 @@ export type DeckInput = {
   /** As revisões do aluno (globais). */
   reviews: readonly FlashcardReview[]
   now: Date
-  /** O limite do lote do dia (§4.1). */
+  /** O limite de cards novos do dia (§4.5). */
   perDay: number
 }
 
@@ -106,6 +108,8 @@ export function buildDeck(input: DeckInput): FlashcardDeck {
     today,
     perDay,
     remainingToday: batch.cardIds.length,
+    reviewToday: batch.dueCount,
+    newToday: batch.newCount,
     reviewedToday: batch.reviewedToday,
     counts: countCards(cards, states, today),
     disciplines,
@@ -157,6 +161,8 @@ export function buildSession(input: SessionInput): FlashcardSession {
         front: card.front,
         back: card.back,
         status: flashcardStatus(states.get(card.id)),
+        // §5.6: a tela só mostra os dias; a conta é a do §3.5.
+        nextIntervals: nextIntervals(states.get(card.id)),
       },
     ]
   }
@@ -169,25 +175,30 @@ export function buildSession(input: SessionInput): FlashcardSession {
 }
 
 /**
- * O estado do card depois de uma revisão nova (§3.2 e §3.3).
+ * O estado do card depois de uma revisão nova (§3.5 e §3.6), com os
+ * intervalos dos botões na próxima revisão (§5.8).
  *
  * @param reviews - As revisões do aluno, já com a nova.
- * @param review - A revisão nova.
- * @returns A caixa, o dia de volta e a situação.
+ * @param review - A revisão nova, com o botão.
+ * @returns O intervalo, o fator, o dia de volta, a situação e os próximos intervalos.
  */
 export function reviewResult(
   reviews: readonly FlashcardReview[],
-  review: FlashcardReview,
+  review: FlashcardReview & { grade: FlashcardGrade },
 ): ReviewFlashcardResult {
   const state = buildFlashcardStates(
     reviews.filter((item) => item.flashcardId === review.flashcardId),
   ).get(review.flashcardId)
+  const reviewedOn = brasiliaCivilDate(new Date(review.reviewedAt))
   return {
     flashcardId: review.flashcardId,
+    grade: review.grade,
     knew: review.knew,
     reviewedAt: review.reviewedAt,
-    box: state?.box ?? 1,
-    dueOn: state?.dueOn ?? brasiliaCivilDate(new Date(review.reviewedAt)),
+    intervalDays: state?.intervalDays ?? 1,
+    ease: state?.ease ?? FLASHCARD_START_EASE,
+    dueOn: state?.dueOn ?? addCivilDays(reviewedOn, 1),
     status: flashcardStatus(state),
+    nextIntervals: nextIntervals(state),
   }
 }

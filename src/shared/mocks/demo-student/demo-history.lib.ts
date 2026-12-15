@@ -4,8 +4,10 @@ import {
   brasiliaInstant,
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
-import { FLASHCARD_BOX_INTERVAL_DAYS, FLASHCARD_MAX_BOX } from '#/shared/lib/flashcard-review.lib'
+import { applyGrade } from '#/shared/lib/flashcard-review.lib'
+import type { FlashcardSchedule } from '#/shared/lib/flashcard-review.lib'
 import type {
+  FlashcardGrade,
   FlashcardReview,
   MockExamAttempt,
   QuestionAnswer,
@@ -63,8 +65,16 @@ const SUMMARY_REVIEW_EVERY = 3
 /** Quantos cards do baralho do curso ativo o aluno já estudou (regras de Flashcards, §7). */
 const FLASHCARDS_STUDIED = 45
 
-/** Chance de "sabia" numa revisão fabricada. */
-const FLASHCARD_KNEW_CHANCE = 0.75
+/**
+ * A chance de cada botão numa revisão fabricada (regras de Flashcards, §5.6),
+ * acumulada na ordem Errei, Difícil, Bom e Fácil: 20%, 15%, 50% e 15%.
+ */
+const FLASHCARD_GRADE_CHANCES: ReadonlyArray<readonly [FlashcardGrade, number]> = [
+  ['again', 0.2],
+  ['hard', 0.35],
+  ['good', 0.85],
+  ['easy', 1],
+]
 
 /** Em quantos dias, do começo do histórico, o aluno viu os cards pela primeira vez. */
 const FLASHCARD_FIRST_DAYS = 10
@@ -293,8 +303,8 @@ function buildSummaryReviews(
 /**
  * Revisões de flashcards (regras de Flashcards, §7): os primeiros cards do
  * baralho do curso ativo, vistos pela primeira vez nos primeiros dias do
- * histórico e revistos no dia em que voltam (§3.3), até ontem. Hoje fica sem
- * revisão: o lote do dia começa inteiro.
+ * histórico e revistos no dia em que voltam (§3.6), com os quatro botões
+ * (§3.5), até ontem. Hoje fica sem revisão: o lote do dia começa inteiro.
  */
 function buildFlashcardReviews(
   catalog: StudyCatalog,
@@ -309,17 +319,19 @@ function buildFlashcardReviews(
   const reviews: FlashcardReview[] = []
   deck.forEach((card, index) => {
     let day = days[Math.floor((index / deck.length) * FLASHCARD_FIRST_DAYS)] ?? today
-    let box = 0
+    let schedule: FlashcardSchedule | undefined
     while (day < today) {
-      const knew = random() < FLASHCARD_KNEW_CHANCE
+      const roll = random()
+      const grade = FLASHCARD_GRADE_CHANCES.find(([, upTo]) => roll < upTo)?.[0] ?? 'good'
       reviews.push({
         id: demoUuid(`flashcard:${card.id}:${day}`),
         flashcardId: card.id,
-        knew,
+        knew: grade !== 'again',
+        grade,
         reviewedAt: brasiliaInstant(day, 20 * 60 + (index % 60)).toISOString(),
       })
-      box = knew ? Math.min(FLASHCARD_MAX_BOX, box + 1) : 1
-      day = addCivilDays(day, FLASHCARD_BOX_INTERVAL_DAYS[box - 1])
+      schedule = applyGrade(schedule, grade)
+      day = addCivilDays(day, schedule.intervalDays)
     }
   })
   return reviews.sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))

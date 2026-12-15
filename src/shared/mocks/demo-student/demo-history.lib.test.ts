@@ -134,6 +134,13 @@ describe('buildDemoStudentHistory', () => {
     expect(reviewed.size).toBe(45)
     expect([...reviewed].every((id) => deck.includes(id))).toBe(true)
     expect(flashcardReviews.some((review) => !review.knew)).toBe(true)
+    // Os quatro botões (regras de Flashcards, §3.5), com `knew` coerente.
+    expect(new Set(flashcardReviews.map((review) => review.grade))).toEqual(
+      new Set(['again', 'hard', 'good', 'easy']),
+    )
+    expect(flashcardReviews.every((review) => review.knew === (review.grade !== 'again'))).toBe(
+      true,
+    )
     expect(
       flashcardReviews.every((review) => brasiliaCivilDate(new Date(review.reviewedAt)) < today),
     ).toBe(true)
@@ -142,5 +149,7 @@ describe('buildDemoStudentHistory', () => {
     expect(batch.reviewedToday).toBe(0)
     expect(batch.cardIds.some((id) => reviewed.has(id))).toBe(true)
     expect(batch.cardIds.some((id) => !reviewed.has(id))).toBe(true)
+    expect(batch.dueCount + batch.newCount).toBe(batch.cardIds.length)
+    expect(batch.newCount).toBe(20)
   })
 })
