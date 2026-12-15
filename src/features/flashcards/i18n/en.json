@@ -31,7 +31,7 @@
   },
   "how": {
     "title": "How review works",
-    "text": "After flipping the card, choose Again, Hard, Good or Easy. Again brings the card back tomorrow; the others space it out more and more (a well-remembered card comes back in days, then weeks and months). Each button shows when the card comes back. Today's batch has all due cards plus new ones, up to your new-card limit."
+    "text": "After flipping the card, choose Again, Hard, Good or Easy. Again brings the card back in 15 minutes, and Hard, while the card is still being learned, in 25; the others space it out more and more (a well-remembered card comes back in days, then weeks and months). Each button shows when the card comes back. Today's batch has all due cards plus new ones, up to your new-card limit."
   },
   "deck": {
     "title": "Course deck",
@@ -97,10 +97,10 @@
   "returning_one": "{{count}} card comes back at {{time}}",
   "returning_other": "{{count}} cards come back today; the next one at {{time}}",
   "waiting": {
-    "title": "A card is still coming back",
+    "title": "Waiting for the cards coming back",
     "next_one": "{{count}} card comes back at {{time}}.",
     "next_other": "{{count}} cards are still coming back; the next one at {{time}}.",
-    "hint": "The session goes on by itself when it comes back. If you prefer, end now: it shows up in today's batch when it is due.",
+    "hint": "The session goes on by itself when the next one comes back. If you prefer, end now: the cards show up in today's batch when they are due.",
     "stop": "End now"
   }
 }
