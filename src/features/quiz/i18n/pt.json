@@ -94,5 +94,10 @@
     "none": "Nenhum erro. Muito bem!",
     "redo": "Refazer os erros ({{count}})",
     "back": "Voltar ao quiz"
+  },
+  "filter": {
+    "label": "Disciplina",
+    "all": "Todos",
+    "option": "{{name}} ({{count}})"
   }
 }

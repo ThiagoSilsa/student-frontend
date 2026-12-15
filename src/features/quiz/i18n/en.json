@@ -94,5 +94,10 @@
     "none": "No mistakes. Well done!",
     "redo": "Redo the mistakes ({{count}})",
     "back": "Back to the quiz"
+  },
+  "filter": {
+    "label": "Subject",
+    "all": "All",
+    "option": "{{name}} ({{count}})"
   }
 }

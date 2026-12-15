@@ -1,4 +1,5 @@
 // Types
+import type { QuizDisciplineOption } from '../lib/quiz-list.lib'
 import type { QuizRun, RunMode, RunRecord } from '../lib/quiz-run.lib'
 import type {
   ChoiceQuizDetail,
@@ -59,3 +60,11 @@ export type QuizConfusionTableProps = { detail: ClassifyQuizDetail; records: Run
 
 /** Props do acerto por grupo. */
 export type QuizGroupScoresProps = { detail: ChoiceQuizDetail; records: RunRecord[] }
+
+/** Props do seletor de disciplina da lista (regras de Quiz, §2.4). */
+export type QuizDisciplineFilterProps = {
+  options: QuizDisciplineOption[]
+  /** O id da disciplina escolhida, ou o de "Todos". */
+  selected: string
+  onChange: (id: string) => void
+}
