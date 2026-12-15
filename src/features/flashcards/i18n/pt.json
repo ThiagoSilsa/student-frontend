@@ -97,7 +97,7 @@
     "retry": "Tentar de novo"
   },
   "returning_one": "{{count}} card volta às {{time}}",
-  "returning_other": "{{count}} cards voltam hoje; o próximo às {{time}}",
+  "returning_other": "{{count}} cards voltam; o próximo às {{time}}",
   "waiting": {
     "title": "Esperando os cards que voltam",
     "next_one": "{{count}} card volta às {{time}}.",

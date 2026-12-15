@@ -60,8 +60,8 @@ export type SessionResultProps = {
   /** Quantos cards errados, sem repetir. */
   missed: number
   onReviewMissed: () => void
-  /** O endereço da volta ao baralho: com o assunto da sessão, reabre a disciplina dele (§2.4). */
-  deckSearch: { topicId?: string }
+  /** O endereço da volta ao baralho: o assunto da sessão e as disciplinas abertas (§2.4). */
+  deckSearch: { topicId?: string; open?: string[] }
 }
 
 /** Props da espera do card que volta (§5.9). */

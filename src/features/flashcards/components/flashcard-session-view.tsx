@@ -13,6 +13,7 @@ import { ArrowLeft } from 'lucide-react'
 // Hooks
 import { useQuestionShortcuts } from '#/shared/components/question-view'
 import { useFlashcardSession, useReviewFlashcard } from '../hooks/use-flashcards'
+import { useFlashcardsSearch } from '../hooks/use-flashcards-search'
 
 // Components
 import { Button } from '#/shared/components/ui/button'
@@ -34,6 +35,7 @@ import {
   startSession,
   stopWaiting,
   summarizeSession,
+  upcomingReturns,
 } from '../lib/flashcard-session.lib'
 import { gradeOfShortcut, readFlashcardShortcut } from '../lib/flashcard-shortcuts.lib'
 
@@ -59,6 +61,7 @@ const RELEASE_DELAY_MS = 250
 export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessionProps) {
   const { t } = useTranslation('flashcards')
   const session = useFlashcardSession(courseId, mode, topicId)
+  const { open } = useFlashcardsSearch()
   const review = useReviewFlashcard()
 
   // Os intervalos de cada card depois da revisão na sessão: na volta, o card
@@ -119,17 +122,30 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
   )
 
   const waiting = isSessionWaiting(progress)
-  const waitingUntil = waiting ? nextReturnAt(progress) : null
-  // §5.9: no fim da fila, a sessão continua sozinha quando o card vence.
+  const returningAt = nextReturnAt(progress)
+  const waitingUntil = waiting ? returningAt : null
+  // O relógio do aviso (§5.9): anda quando um card vence, para o aviso tirá-lo.
+  const [clock, setClock] = useState(() => Date.now())
+  const returns = upcomingReturns(progress, clock)
+  // §5.9: no fim da fila, a sessão continua sozinha quando o card vence; com
+  // card na tela, o aviso se atualiza. Se a hora chegou e nada venceu (o
+  // relógio do sistema voltou), o relógio anda e o efeito arma de novo.
   useEffect(() => {
-    if (waitingUntil === null) return
-    const delay = Math.max(0, Date.parse(waitingUntil) - Date.now()) + RELEASE_DELAY_MS
+    if (returningAt === null) return
+    const wait = Date.parse(returningAt) - Date.now()
+    if (!waiting && wait <= 0) return
     const timer = window.setTimeout(
-      () => setProgress(releaseDueCards(progressRef.current, new Date())),
-      delay,
+      () => {
+        const released = waiting
+          ? releaseDueCards(progressRef.current, new Date())
+          : progressRef.current
+        if (released !== progressRef.current) setProgress(released)
+        setClock(Date.now())
+      },
+      Math.max(0, wait) + RELEASE_DELAY_MS,
     )
     return () => window.clearTimeout(timer)
-  }, [waitingUntil, setProgress])
+  }, [returningAt, waiting, clock, setProgress])
 
   const finished = session.data !== undefined && isSessionFinished(progress)
   const current = currentOf(progress)
@@ -163,8 +179,8 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
       ? t('session.label-today')
       : `${t('session.label-topic')}: ${session.data?.cards[0]?.topicName ?? ''}`
 
-  // §2.4: a volta ao baralho leva o assunto, que reabre a disciplina dele.
-  const deckSearch = topicId ? { topicId } : {}
+  // §2.4: a volta ao baralho leva o assunto e as disciplinas que estavam abertas.
+  const deckSearch = { ...(topicId ? { topicId } : {}), ...(open ? { open } : {}) }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
@@ -219,7 +235,7 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
               value={(progress.index / progress.queue.length) * 100}
               aria-label={t('session.progress')}
             />
-            <ReturningNotice count={progress.returning.length} nextAt={nextReturnAt(progress)} />
+            <ReturningNotice count={returns.count} nextAt={returns.nextAt} />
           </div>
           <FlashcardStudyCard
             key={`${progress.answers.length}-${progress.index}`}

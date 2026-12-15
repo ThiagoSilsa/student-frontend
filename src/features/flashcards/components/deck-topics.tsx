@@ -91,7 +91,7 @@ export function DeckTopics({ disciplines, openIds, onToggle }: DeckTopicsProps) 
                   <Button asChild size="sm" variant="outline" className="shrink-0">
                     <Link
                       to="/flashcards"
-                      search={{ study: 'topic', topicId: topic.id }}
+                      search={{ study: 'topic', topicId: topic.id, open: openIds }}
                       aria-label={t('deck.study-topic-label', { topic: topic.name })}
                     >
                       {t('deck.study-topic')}

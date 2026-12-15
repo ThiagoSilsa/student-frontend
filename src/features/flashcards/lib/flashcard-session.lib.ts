@@ -145,6 +145,22 @@ export function nextReturnAt(progress: SessionProgress): string | null {
 }
 
 /**
+ * Os cards que ainda vão voltar, para o aviso abaixo da barra (§5.9): os que
+ * já venceram entram depois do card atual e saem do aviso.
+ *
+ * @param progress - Onde a sessão está.
+ * @param nowMs - O instante, em milissegundos.
+ * @returns Quantos ainda voltam e quando volta o próximo.
+ */
+export function upcomingReturns(
+  progress: SessionProgress,
+  nowMs: number,
+): { count: number; nextAt: string | null } {
+  const upcoming = progress.returning.filter((card) => Date.parse(card.dueAt) > nowMs)
+  return { count: upcoming.length, nextAt: nextReturnAt({ ...progress, returning: upcoming }) }
+}
+
+/**
  * "Encerrar agora" (§5.9): a sessão deixa de esperar e vai ao resultado; os
  * cards que voltam aparecem no lote do dia quando vencerem (§4.7).
  *

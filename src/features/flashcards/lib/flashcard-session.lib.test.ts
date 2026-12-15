@@ -10,6 +10,7 @@ import {
   startSession,
   stopWaiting,
   summarizeSession,
+  upcomingReturns,
 } from './flashcard-session.lib'
 
 const NOW = new Date('2026-12-14T15:00:00.000Z')
@@ -116,6 +117,22 @@ describe('o card que volta durante a sessão (§5.9)', () => {
     progress = answerCard(progress, { cardId: 'c', grade: 'good' }, null, at(30))
     expect(progress.queue).toEqual(['a', 'b', 'c', 'b', 'a'])
     expect(progress.index).toBe(3)
+  })
+
+  it('o aviso conta só os cards que ainda vão voltar', () => {
+    let progress = startSession(['a', 'b', 'c'])
+    progress = answerCard(progress, { cardId: 'a', grade: 'again' }, at(15).toISOString(), NOW)
+    progress = answerCard(progress, { cardId: 'b', grade: 'hard' }, at(26).toISOString(), at(1))
+    expect(upcomingReturns(progress, at(2).getTime())).toEqual({
+      count: 2,
+      nextAt: at(15).toISOString(),
+    })
+    // O de 15 minutos venceu e entra depois do card da tela: sai do aviso.
+    expect(upcomingReturns(progress, at(20).getTime())).toEqual({
+      count: 1,
+      nextAt: at(26).toISOString(),
+    })
+    expect(upcomingReturns(progress, at(30).getTime())).toEqual({ count: 0, nextAt: null })
   })
 
   it('"Encerrar agora" vai ao resultado sem esperar', () => {

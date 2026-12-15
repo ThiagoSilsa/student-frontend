@@ -97,7 +97,7 @@
     "retry": "Try again"
   },
   "returning_one": "{{count}} card comes back at {{time}}",
-  "returning_other": "{{count}} cards come back today; the next one at {{time}}",
+  "returning_other": "{{count}} cards are coming back; the next one at {{time}}",
   "waiting": {
     "title": "Waiting for the cards coming back",
     "next_one": "{{count}} card comes back at {{time}}.",
