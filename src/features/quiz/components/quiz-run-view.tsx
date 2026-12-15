@@ -54,12 +54,12 @@ export function QuizRunView({
   }, [record])
 
   const values = itemOptions(detail, run.optionOrders, itemId)
-  // Uma lista nova a cada item, e só a cada item: a lista compartilhada
-  // começa sem efeito ao trocar de item e toca na troca de estado (regras de
-  // Questões, §4.16). O quiz buscado de novo depois da resposta traz os
-  // mesmos textos, e a lista não pode recomeçar no meio do efeito.
+  // Cada item tem a própria lista (`key`): o seguinte não desbota das cores
+  // do anterior. Dentro do item, os textos só mudam se o conteúdo mudar: o
+  // quiz buscado de novo depois da resposta traz os mesmos, e a lista não pode
+  // recomeçar no meio do efeito (regras de Questões, §4.16).
   const labelsKey = JSON.stringify(values.map((value) => answerLabel(detail, value)))
-  const labels = useMemo<string[]>(() => JSON.parse(labelsKey), [labelsKey, itemId])
+  const labels = useMemo<string[]>(() => JSON.parse(labelsKey), [labelsKey])
   // §5.6: no classificar, a tecla de cada lista; no escolher, A a E.
   const letters = detail.kind === 'classify' ? detail.lists.map((list) => list.key) : undefined
   const cutIndexes = values.flatMap((value, index) =>
@@ -106,6 +106,7 @@ export function QuizRunView({
           )}
 
           <AlternativeList
+            key={itemId}
             alternatives={labels}
             letters={letters}
             appearanceOf={(index) => optionAppearance(run, values[index] ?? '')}
