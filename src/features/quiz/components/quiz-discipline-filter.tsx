@@ -18,7 +18,7 @@ export function QuizDisciplineFilter({ options, selected, onChange }: QuizDiscip
   return (
     <Toggle
       ariaLabel={t('filter.label')}
-      className="flex-wrap justify-start"
+      className="h-auto max-w-full flex-wrap justify-start"
       items={options.map((option) => ({
         id: option.id,
         label: t('filter.option', { name: option.name ?? t('filter.all'), count: option.count }),
