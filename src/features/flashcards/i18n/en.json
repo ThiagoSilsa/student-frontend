@@ -35,6 +35,8 @@
   },
   "deck": {
     "title": "Course deck",
+    "topics_one": "{{count}} topic",
+    "topics_other": "{{count}} topics",
     "cards_one": "{{count}} card",
     "cards_other": "{{count}} cards",
     "due_one": "{{count}} due",

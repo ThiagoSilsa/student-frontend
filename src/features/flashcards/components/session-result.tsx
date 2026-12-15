@@ -14,7 +14,7 @@ import { Button } from '#/shared/components/ui/button'
 import type { SessionResultProps } from '../types/flashcards-components.types'
 
 /** O fim da sessão (regras de Flashcards, §5.5 e §5.8). */
-export function SessionResult({ counts, missed, onReviewMissed }: SessionResultProps) {
+export function SessionResult({ counts, missed, onReviewMissed, deckSearch }: SessionResultProps) {
   const { t } = useTranslation('flashcards')
 
   return (
@@ -31,7 +31,7 @@ export function SessionResult({ counts, missed, onReviewMissed }: SessionResultP
           </Button>
         )}
         <Button asChild variant={missed > 0 ? 'outline' : 'default'}>
-          <Link to="/flashcards" search={{}}>
+          <Link to="/flashcards" search={deckSearch}>
             {t('result.back')}
           </Link>
         </Button>

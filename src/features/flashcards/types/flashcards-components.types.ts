@@ -22,6 +22,10 @@ export type DeckCountsProps = {
 /** Props do baralho por disciplina e assunto. */
 export type DeckTopicsProps = {
   disciplines: DeckDiscipline[]
+  /** As disciplinas abertas (§2.4). */
+  openIds: string[]
+  /** Abre a disciplina fechada, ou fecha a aberta. */
+  onToggle: (disciplineId: string) => void
 }
 
 /** Props da sessão de estudo. */
@@ -56,6 +60,8 @@ export type SessionResultProps = {
   /** Quantos cards errados, sem repetir. */
   missed: number
   onReviewMissed: () => void
+  /** O endereço da volta ao baralho: com o assunto da sessão, reabre a disciplina dele (§2.4). */
+  deckSearch: { topicId?: string }
 }
 
 /** Props da espera do card que volta (§5.9). */

@@ -35,6 +35,8 @@
   },
   "deck": {
     "title": "Baralho do curso",
+    "topics_one": "{{count}} assunto",
+    "topics_other": "{{count}} assuntos",
     "cards_one": "{{count}} card",
     "cards_other": "{{count}} cards",
     "due_one": "{{count}} vencido",

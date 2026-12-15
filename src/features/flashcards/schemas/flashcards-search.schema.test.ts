@@ -24,7 +24,7 @@ describe('flashcardsSearchSchema (regras de Flashcards, §5.1)', () => {
     })
   })
 
-  it('a sessão de assunto sem assunto sai; o assunto sem sessão de assunto também', () => {
+  it('a sessão de assunto sem assunto sai; a sessão do dia não leva assunto', () => {
     expect(flashcardsSearchSchema.parse({ study: 'topic' })).toEqual({
       study: undefined,
       topicId: undefined,
@@ -32,6 +32,19 @@ describe('flashcardsSearchSchema (regras de Flashcards, §5.1)', () => {
     expect(flashcardsSearchSchema.parse({ study: 'today', topicId: TOPIC })).toEqual({
       study: 'today',
       topicId: undefined,
+    })
+  })
+
+  it('sem sessão, guarda o assunto e as disciplinas abertas do baralho (§2.4)', () => {
+    expect(flashcardsSearchSchema.parse({ topicId: TOPIC })).toEqual({
+      study: undefined,
+      topicId: TOPIC,
+      open: undefined,
+    })
+    expect(flashcardsSearchSchema.parse({ open: [TOPIC, 'x'] })).toEqual({
+      study: undefined,
+      topicId: undefined,
+      open: [TOPIC],
     })
   })
 })

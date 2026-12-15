@@ -163,11 +163,14 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
       ? t('session.label-today')
       : `${t('session.label-topic')}: ${session.data?.cards[0]?.topicName ?? ''}`
 
+  // §2.4: a volta ao baralho leva o assunto, que reabre a disciplina dele.
+  const deckSearch = topicId ? { topicId } : {}
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm">
-          <Link to="/flashcards" search={{}}>
+          <Link to="/flashcards" search={deckSearch}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             {finished || total === 0 ? t('session.back-to-deck') : t('session.end')}
           </Link>
@@ -190,7 +193,7 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
             {mode === 'today' ? t('session.nothing-today') : t('session.nothing-topic')}
           </p>
           <Button asChild variant="outline">
-            <Link to="/flashcards" search={{}}>
+            <Link to="/flashcards" search={deckSearch}>
               {t('session.back-to-deck')}
             </Link>
           </Button>
@@ -206,6 +209,7 @@ export function FlashcardSessionView({ courseId, mode, topicId }: FlashcardSessi
           counts={summary.counts}
           missed={summary.missedIds.length}
           onReviewMissed={reviewMissed}
+          deckSearch={deckSearch}
         />
       ) : current ? (
         <>

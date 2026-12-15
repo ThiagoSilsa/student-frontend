@@ -21,9 +21,21 @@ import {
   FlashcardsSkeleton,
 } from '../components/flashcards-state'
 
-/** O baralho do curso ativo (regras de Flashcards, §2 e §4). */
+// Lib
+import { openGroupIds, toggleOpenGroup } from '#/shared/lib/open-groups.lib'
+
+/**
+ * O baralho do curso ativo (regras de Flashcards, §2 e §4), com as
+ * disciplinas abertas do endereço; sem elas, a do assunto do endereço (§2.4).
+ */
 function DeckOverview({ courseId }: { courseId: string | null }) {
   const deck = useFlashcardDeck(courseId)
+  const { topicId, open, setOpen } = useFlashcardsSearch()
+  const openIds = openGroupIds({
+    groups: deck.data?.disciplines ?? [],
+    open,
+    topicId: topicId ?? undefined,
+  })
 
   if (deck.isError) return <FlashcardsError onRetry={() => void deck.refetch()} />
   if (!deck.data) return <FlashcardsSkeleton />
@@ -34,7 +46,11 @@ function DeckOverview({ courseId }: { courseId: string | null }) {
         <DeckBatchCard deck={deck.data} />
         <DeckCounts counts={deck.data.counts} />
       </div>
-      <DeckTopics disciplines={deck.data.disciplines} />
+      <DeckTopics
+        disciplines={deck.data.disciplines}
+        openIds={openIds}
+        onToggle={(disciplineId) => setOpen(toggleOpenGroup(openIds, disciplineId))}
+      />
     </div>
   )
 }
