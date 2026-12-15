@@ -25,4 +25,10 @@ export const studentQueryKeys = {
   notebookList: (kind: string = 'all') => ['notebooks', 'list', kind] as const,
   /** Um caderno e o que depende dele (as questões para resolver). */
   notebook: (notebookId: string) => ['notebooks', notebookId] as const,
+  /**
+   * `GET /learn/summaries/:id`: o resumo que a correção da questão abre numa
+   * janela. O conteúdo é global, fora do recorte do curso (ADR 0005, adendo
+   * do resumo em shared).
+   */
+  summary: (summaryId: string) => ['summaries', summaryId] as const,
 }

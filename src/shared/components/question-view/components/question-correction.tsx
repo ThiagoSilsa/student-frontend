@@ -3,15 +3,22 @@ import { useTranslation } from 'react-i18next'
 
 // Components
 import { RichText } from '#/shared/components/rich-text'
+import { SummaryReviewButtons } from '#/shared/components/summary-content'
 
 // Types
 import type { QuestionCorrectionProps } from '../types/question-view.types'
 
 /**
- * O corpo da correção (regras de Questões, §5.1; regras de Simulados, §7.2):
- * o artigo que resolve a questão, os trechos da lei e o comentário.
+ * O corpo da correção (regras de Questões, §5.1 e §5.4; regras de Simulados,
+ * §7.2 e §7.4): o artigo que resolve a questão, os trechos da lei, o
+ * comentário e os botões que abrem o resumo do assunto numa janela.
  */
-export function QuestionCorrection({ article, excerpts, comment }: QuestionCorrectionProps) {
+export function QuestionCorrection({
+  article,
+  excerpts,
+  comment,
+  summaries = [],
+}: QuestionCorrectionProps) {
   const { t } = useTranslation('questionView')
 
   return (
@@ -44,6 +51,8 @@ export function QuestionCorrection({ article, excerpts, comment }: QuestionCorre
         </h3>
         <RichText text={comment} className="leading-relaxed" />
       </section>
+
+      <SummaryReviewButtons summaries={summaries} />
     </>
   )
 }

@@ -8,12 +8,17 @@ export { DoctrineBadge } from './components/doctrine-badge'
 export { PracticeExample } from './components/practice-example'
 export { StudyPointItem } from './components/study-point-item'
 export { SummaryContent } from './components/summary-content'
+export { SummaryDialog } from './components/summary-dialog'
+export { SummaryReviewButtons } from './components/summary-review-buttons'
 export { SummaryTable } from './components/summary-table'
+export { useSummaryView } from './hooks/use-summary-view'
 export type {
   ArticleExcerptProps,
   PracticeExampleProps,
   StudyPointItemProps,
   SummaryBody,
   SummaryContentProps,
+  SummaryDialogProps,
+  SummaryReviewButtonsProps,
   SummaryTableProps,
 } from './types/summary-content.types'

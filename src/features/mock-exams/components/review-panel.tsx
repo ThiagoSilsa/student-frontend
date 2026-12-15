@@ -103,6 +103,7 @@ export function ReviewPanel({ attempt, position, onGo }: ReviewPanelProps) {
           article={question.correction.article}
           excerpts={question.correction.excerpts}
           comment={question.correction.comment}
+          summaries={question.correction.summaries}
         />
       </CardContent>
     </Card>

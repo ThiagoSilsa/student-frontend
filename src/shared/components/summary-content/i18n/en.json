@@ -9,5 +9,17 @@
     "doctrine-title": "Scholarly position, no text of law",
     "doctrine-note": "This point comes from legal scholarship, with no text of law.",
     "example": "In practice"
+  },
+  "review": {
+    "label": "Topic summary",
+    "one": "Review the topic in the summary",
+    "many": "Review in the summary: {{title}}"
+  },
+  "dialog": {
+    "loading": "Loading the summary",
+    "path": "{{discipline}} › {{topic}}",
+    "close": "Close",
+    "error": "The summary could not be opened.",
+    "retry": "Try again"
   }
 }

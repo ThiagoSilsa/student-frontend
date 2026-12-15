@@ -23,3 +23,23 @@ importar o Aprendizado (ADR 0005, adendo do resumo em shared).
 - As peças (`StudyPointItem`, `ArticleExcerpt`, `DoctrineBadge`,
   `PracticeExample`, `SummaryTable`) saem também pelo barril: o mapa mental e a
   busca do Aprendizado usam o artigo e o selo soltos.
+
+## A janela do gabarito
+
+```tsx
+<SummaryReviewButtons summaries={correction.summaries} />
+```
+
+`QuestionCorrection` (`shared/components/question-view`) já a mostra quando
+recebe `summaries`. São os botões "Revisar o assunto no resumo" (regras de
+Questões, §5.4):
+
+- um `SummaryDialog` por resumo, na ordem da correção; com mais de um, cada
+  botão leva o título do resumo; sem resumo, nada aparece;
+- a janela é o `Dialog` do shadcn: prende o foco, fecha com `Esc`, no
+  "Fechar" ou clicando fora, e devolve o foco ao botão;
+- o corpo vem de `GET /learn/summaries/:id` (`summaryContentService`, em
+  `shared/services`) pelo `useSummaryView`, que só busca com a janela aberta;
+  enquanto carrega, a janela mostra o título que a correção já trouxe;
+- só leitura: as histórias "Na prática" começam fechadas, e abrir não marca o
+  resumo como revisado.

@@ -39,6 +39,7 @@ export function QuestionSolutionPanel({ state }: QuestionSolutionPanelProps) {
         article={correction.article}
         excerpts={correction.excerpts}
         comment={correction.comment}
+        summaries={correction.summaries}
       />
     </div>
   )
