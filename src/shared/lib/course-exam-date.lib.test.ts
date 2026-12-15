@@ -23,9 +23,9 @@ describe('courseExamDateStatus (regras de cursos e recorte, §5.11)', () => {
     expect(courseExamDateStatus({ examDate: null })).toEqual({ kind: 'unscheduled' })
   })
 
-  it('a data cadastrada vale mais que a marca de adiada', () => {
+  it('a marca de adiada vale mais que a data cadastrada, como no Início', () => {
     expect(courseExamDateStatus({ examDate: '2027-03-01', examPostponed: true }).kind).toBe(
-      'scheduled',
+      'postponed',
     )
   })
 })

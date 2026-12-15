@@ -16,7 +16,11 @@ export const meSchema = z.object({
   email: z.email(),
   /** Cursos do aluno, na ordem em que entrou neles. */
   courseIds: z.array(z.uuid()),
-  /** Nulo só para quem ainda não escolheu curso (§5.4). */
+  /**
+   * Nulo para o aluno sem curso: o que ainda não escolheu e o que removeu o
+   * último (regras de cursos e recorte, §5.10). É um estado normal, não um
+   * motivo para mandar à escolha de cursos.
+   */
   activeCourseId: z.uuid().nullable(),
 })
 
