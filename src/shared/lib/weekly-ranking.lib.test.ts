@@ -155,18 +155,20 @@ describe('weeklyScoreOf (§2.2 e §3.1)', () => {
 describe('semanas (§4.1 e §4.3)', () => {
   const now = new Date('2026-12-16T15:00:00.000Z') // quarta 16/12
 
-  it('lista a semana em andamento e as anteriores', () => {
+  it('lista a semana em andamento e as doze anteriores', () => {
     const weeks = rankingWeeks(now)
-    expect(weeks).toHaveLength(RANKING_PAST_WEEKS + 1)
+    expect(RANKING_PAST_WEEKS).toBe(12)
+    expect(weeks).toHaveLength(13)
     expect(weeks[0]).toBe('2026-12-14')
     expect(weeks[1]).toBe('2026-12-07')
-    expect(weeks.at(-1)).toBe('2026-11-16')
+    expect(weeks.at(-1)).toBe('2026-09-21')
   })
 
   it('aceita uma semana da lista e troca o resto pela em andamento', () => {
     expect(resolveRankingWeek('2026-12-07', now)).toBe('2026-12-07')
+    expect(resolveRankingWeek('2026-09-21', now)).toBe('2026-09-21')
     expect(resolveRankingWeek('2026-12-08', now)).toBe('2026-12-14')
-    expect(resolveRankingWeek('2026-11-09', now)).toBe('2026-12-14')
+    expect(resolveRankingWeek('2026-09-14', now)).toBe('2026-12-14')
     expect(resolveRankingWeek(null, now)).toBe('2026-12-14')
   })
 

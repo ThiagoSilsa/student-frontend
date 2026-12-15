@@ -87,6 +87,18 @@ describe('GET /ranking (regras de Ranking)', () => {
     expect(odd.week.start).toBe(brasiliaWeekKey(new Date()))
   })
 
+  it('abre a 12ª semana anterior, com a turma e o aluno demo com zero (§4.1 e §4.4)', async () => {
+    const oldest = addCivilDays(brasiliaWeekKey(new Date()), -7 * 12)
+    const ranking = rankingSchema.parse(
+      (await call(`/ranking?courseId=${angra}&week=${oldest}`)).body,
+    )
+    expect(ranking.weeks).toHaveLength(13)
+    expect(ranking.week).toMatchObject({ start: oldest, status: 'closed' })
+    expect(ranking.me).toMatchObject({ correct: 0, answered: 0, total: ranking.entries.length })
+    expect(ranking.entries.filter((row) => !row.isMe).length).toBeGreaterThan(0)
+    expect(ranking.me.position).toBe(ranking.entries.find((row) => row.isMe)?.position)
+  })
+
   it('recusa curso inválido, desconhecido ou de fora', async () => {
     expect((await call('/ranking?courseId=abc')).status).toBe(400)
     expect((await call('/ranking?courseId=00000000-0000-4000-8000-000000000000')).status).toBe(404)

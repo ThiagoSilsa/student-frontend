@@ -49,7 +49,7 @@ export function RankingPage() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <SelectFilter
-              className="w-72"
+              className="w-full sm:w-72"
               value={data.week.start}
               onValueChange={(start) =>
                 setWeek(start ? weekForSearch(data.weeks, start) : undefined)

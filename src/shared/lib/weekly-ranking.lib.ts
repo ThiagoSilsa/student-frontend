@@ -17,8 +17,8 @@ import type { QuestionAnswer } from '../types/student-activity.types'
   chamam esta lib na leitura.
 */
 
-/** Quantas semanas fechadas o aluno pode ver, além da em andamento (§4.1). */
-export const RANKING_PAST_WEEKS = 4
+/** Quantas semanas fechadas o aluno pode ver, além da em andamento (§4.1; D30). */
+export const RANKING_PAST_WEEKS = 12
 
 /** O placar de uma semana: acertos e respostas nas questões do curso (§3.1). */
 export type RankingScore = { correct: number; answered: number }

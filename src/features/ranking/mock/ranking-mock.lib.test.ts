@@ -96,7 +96,7 @@ describe('buildRanking (§3 e §5)', () => {
       [5, 'Davi R.', false],
     ])
     expect(ranking.me).toEqual({ position: 4, total: 5, correct: 2, answered: 3, gapToNext: 1 })
-    expect(ranking.weeks).toHaveLength(5)
+    expect(ranking.weeks).toHaveLength(13)
     expect(ranking.week.status).toBe('partial')
   })
 
