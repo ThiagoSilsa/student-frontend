@@ -38,6 +38,19 @@ function graded(flashcardId: string, grade: FlashcardGrade, reviewedAt: string) 
   return { ...review(flashcardId, grade !== 'again', reviewedAt), grade }
 }
 
+describe('deckOf e buildDeck sem curso (§2.5, D57)', () => {
+  it('o baralho é o de todos os cards que estão em algum curso', () => {
+    const all = deckOf(catalog, null)
+    expect(all).toHaveLength(catalog.flashcards.filter((card) => card.courseIds.length > 0).length)
+    expect(all.length).toBeGreaterThan(deckOf(catalog, angra).length)
+
+    const result = buildDeck({ catalog, courseId: null, reviews: [], now: NOW, perDay: 20 })
+    expect(flashcardDeckSchema.parse(result)).toEqual(result)
+    expect(result).toMatchObject({ courseId: null, newToday: 20 })
+    expect(result.counts.total).toBe(all.length)
+  })
+})
+
 describe('buildDeck (regras de Flashcards, §2 e §4)', () => {
   it('agrupa o baralho por disciplina e assunto, com as contagens', () => {
     const deck = deckOf(catalog, angra)

@@ -88,9 +88,9 @@ export const questionListSchema = z.object({
 /** Uma opção de filtro com quantas questões do curso a têm (§3.1). */
 const countedSchema = { count: z.int().nonnegative() }
 
-/** As opções dos filtros no curso (`GET /questions/filters`, §3.1). */
+/** As opções dos filtros no curso, ou no catálogo inteiro sem curso (`GET /questions/filters`, §3.1 e §2.3). */
 export const questionFilterOptionsSchema = z.object({
-  courseId: z.uuid(),
+  courseId: z.uuid().nullable(),
   total: z.int().nonnegative(),
   disciplines: z.array(z.object({ id: z.uuid(), name: z.string().min(1), ...countedSchema })),
   topics: z.array(

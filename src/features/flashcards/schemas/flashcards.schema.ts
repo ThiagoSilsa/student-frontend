@@ -37,7 +37,7 @@ export const deckDisciplineSchema = z.object({
 
 /** `GET /flashcards?courseId=`: o baralho do curso e o lote do dia (§2 e §4). */
 export const flashcardDeckSchema = z.object({
-  courseId: z.uuid(),
+  courseId: z.uuid().nullable(),
   /** Hoje em Brasília. */
   today: z.iso.date(),
   /** O limite de cards novos do dia (§4.5). */

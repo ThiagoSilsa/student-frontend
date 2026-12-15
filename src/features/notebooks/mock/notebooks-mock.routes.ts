@@ -112,14 +112,16 @@ function saveCustom(record: NotebookRecord): Response {
  * recusa o resto.
  */
 function questionsOfFilters(
-  courseId: string,
+  courseId: string | null,
   filters: Record<string, string[]>,
   statusAt: string | undefined,
 ): string[] | null {
   // O instante da lista do aluno, nunca no futuro.
   const current = realNowIso()
   const at = statusAt && Date.parse(statusAt) < Date.parse(current) ? statusAt : current
-  const query = new URLSearchParams({ courseId, statusAt: at, all: 'true' })
+  // §5.11: sem curso, a lista de Questões sem curso, o catálogo inteiro (D57).
+  const query = new URLSearchParams({ statusAt: at, all: 'true' })
+  if (courseId !== null) query.set('courseId', courseId)
   appendQuestionFilterQuery(query, filters)
   try {
     const page = resolveMockBody<{ data: { id: string }[] }>({ endpoint: `/questions?${query}` })
@@ -130,8 +132,12 @@ function questionsOfFilters(
   }
 }
 
-/** O curso, se for um dos cursos do aluno (regras de cursos e recorte, §5.2). */
-function refuseCourse(courseId: string): Response | null {
+/**
+ * O curso, se for um dos cursos do aluno (regras de cursos e recorte, §5.2);
+ * sem curso, nada a recusar (§5.11).
+ */
+function refuseCourse(courseId: string | null): Response | null {
+  if (courseId === null) return null
   if (!getDemoWorld().catalog.courses.some((course) => course.id === courseId)) {
     return refuse('CURSO_NAO_ENCONTRADO', 404)
   }
@@ -171,16 +177,15 @@ export function registerNotebooksMockRoutes(): void {
     }),
 
     // §5.7: as questões do caderno de erros, da mais errada à menos errada,
-    // com quantas questões do curso pedido têm o assunto de cada uma (§5.9).
+    // com quantas questões do curso pedido têm o assunto de cada uma (§5.9);
+    // sem curso, do catálogo inteiro (§5.11).
     mockRoute('GET', '/notebooks/:id/errors', ({ params, query }) => {
       const source = findNotebookSource(sources(), params.id)
       if (!source) return refuse('CADERNO_NAO_ENCONTRADO', 404)
       if (source.kind !== 'weekly_errors') return refuse('CADERNO_NAO_E_DE_ERROS', 422)
       const courseId = query.get('courseId')
-      if (courseId !== null) {
-        const courseRefusal = refuseCourse(courseId)
-        if (courseRefusal) return courseRefusal
-      }
+      const courseRefusal = refuseCourse(courseId)
+      if (courseRefusal) return courseRefusal
       const data = rankNotebookErrors({
         content: source.content,
         answers: answers(),

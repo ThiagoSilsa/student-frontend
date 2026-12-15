@@ -5,6 +5,9 @@ import { buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
 import { positionAmong, weeklyScoreOf } from '#/shared/lib/weekly-ranking.lib'
 import { mainTopicId } from '#/shared/lib/question-topics.lib'
 
+// Mocks
+import { isInScope } from '#/shared/mocks/demo-world'
+
 // Constants
 import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
 import { WEEK_DAYS } from '../constants/home.constants'
@@ -154,8 +157,7 @@ export function findContinueStudying(
   answers: readonly QuestionAnswer[],
   courseId: string | null,
 ): HomeSummary['continueStudying'] {
-  const inScope = (courseIds: readonly string[]) =>
-    courseId === null || courseIds.includes(courseId)
+  const inScope = (courseIds: readonly string[]) => isInScope({ courseIds }, courseId)
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
   const latest = answers
     .filter((answer) => answer.origin !== 'mock_exam')
@@ -318,7 +320,8 @@ export interface HomeSummaryInput {
 
 /**
  * Monta o Início inteiro (regras do Início, §2 a §8). Sem curso, as partes
- * do curso vêm nulas (§2.6).
+ * do curso vêm nulas (§2.6), e os flashcards do dia são os do catálogo
+ * inteiro (§2.10).
  *
  * @param input - Catálogo, simulados, atividade, placar, curso e instante.
  * @returns O Início.
@@ -338,7 +341,10 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
     streak: computeStreak(answers, today),
     course: course ? buildHomeCourse(catalog, course) : null,
     continueStudying: findContinueStudying(catalog, answers, course?.id ?? null),
-    flashcards: course ? buildFlashcards(catalog, activity, course.id, now, preferences) : null,
+    flashcards:
+      course || courseId === null
+        ? buildFlashcards(catalog, activity, course?.id ?? null, now, preferences)
+        : null,
     errorNotebook: buildErrorNotebook(answers, now),
     ranking: course
       ? rankStudent(input.crowdScores, studentWeeklyScore(catalog, answers, course.id, now))
@@ -348,12 +354,12 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
 }
 
 /**
- * Os flashcards do dia do baralho do curso (§5), pela revisão espaçada de
- * Flashcards.
+ * Os flashcards do dia do baralho do curso (§5), ou do catálogo inteiro sem
+ * curso (§2.10), pela revisão espaçada de Flashcards.
  *
  * @param catalog - Catálogo.
  * @param activity - A atividade do aluno.
- * @param courseId - Curso ativo.
+ * @param courseId - Curso ativo, ou `null` sem curso.
  * @param now - O instante real.
  * @param preferences - O lote de cards novos por dia.
  * @returns O lote do dia e o tamanho do baralho.
@@ -361,13 +367,11 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
 function buildFlashcards(
   catalog: StudyCatalog,
   activity: StudentActivity,
-  courseId: string,
+  courseId: string | null,
   now: Date,
   preferences: StudentPreferences,
 ): NonNullable<HomeSummary['flashcards']> {
-  const deck = catalog.flashcards
-    .filter((card) => card.courseIds.includes(courseId))
-    .map((card) => card.id)
+  const deck = catalog.flashcards.filter((card) => isInScope(card, courseId)).map((card) => card.id)
   // §5.1: o que falta do lote, pela revisão espaçada de Flashcards.
   const batch = buildDailyBatch({
     deck,

@@ -160,8 +160,26 @@ describe('GET /me/performance/subjects (§4.6 a §4.10)', () => {
     }
   })
 
+  it('sem curso, sem turma e com os atalhos no catálogo inteiro (§4.15, D57)', async () => {
+    const { status, body } = await call('/me/performance/subjects')
+    const subjects = performanceSubjectsSchema.parse(body)
+    const withCourse = performanceSubjectsSchema.parse(
+      (await call(`/me/performance/subjects?courseId=${restoredCourseIds()[0]}`)).body,
+    )
+
+    expect(status).toBe(200)
+    expect(subjects).toMatchObject({ courseId: null, classSize: 0 })
+    const lines = subjects.disciplines.flatMap((line) => [line, ...line.topics])
+    expect(lines.every((line) => line.percentile === null)).toBe(true)
+    // Os números não mudam; os atalhos contam o catálogo inteiro.
+    expect(subjects.totals).toEqual(withCourse.totals)
+    const count = (data: typeof subjects) =>
+      data.disciplines.reduce((total, line) => total + line.questionCount, 0)
+    expect(count(subjects)).toBeGreaterThan(count(withCourse))
+  })
+
   it('recusa curso inválido, desconhecido ou fora dos cursos do aluno', async () => {
-    expect((await call('/me/performance/subjects')).status).toBe(400)
+    expect((await call('/me/performance/subjects?courseId=abc')).status).toBe(400)
     expect(
       (await call('/me/performance/subjects?courseId=00000000-0000-4000-8000-000000000999')).status,
     ).toBe(404)

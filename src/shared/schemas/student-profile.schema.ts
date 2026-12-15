@@ -50,9 +50,9 @@ export const courseListSchema = z.object({
   count: z.int().nonnegative(),
 })
 
-/** Corpo de `PUT /me/courses`: os cursos escolhidos, ao menos um (§5.3). */
+/** Corpo de `PUT /me/courses`: os cursos escolhidos, talvez nenhum (§5.10, D57). */
 export const updateMyCoursesSchema = z.object({
-  courseIds: z.array(z.uuid()).min(1),
+  courseIds: z.array(z.uuid()),
 })
 
 /** Corpo de `PUT /me/active-course` (§5.2). */

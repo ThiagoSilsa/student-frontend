@@ -159,6 +159,26 @@ describe('POST /notebooks', () => {
     expect(detail).toMatchObject({ source: 'filters', course: { id: angra }, nextPosition: 1 })
   })
 
+  it('por filtro sem curso, grava as questões do catálogo inteiro e o curso vazio (§5.11, D57)', async () => {
+    const hard = catalog.questions
+      .filter((question) => question.courseIds.length > 0 && question.difficulty === 'hard')
+      .sort((a, b) => a.code - b.code)
+      .map((question) => question.id)
+    for (const courseId of [null, undefined]) {
+      const { status, body } = await call('/notebooks', 'POST', {
+        source: 'filters',
+        name: 'Difíceis de tudo',
+        ...(courseId === null ? { courseId } : {}),
+        filters: { difficulties: ['hard'] },
+      })
+      expect(status).toBe(201)
+      const notebook = notebookViewSchema.parse(body)
+      expect(notebook.course).toBeNull()
+      const detail = notebookDetailSchema.parse((await call(`/notebooks/${notebook.id}`)).body)
+      expect(detail.questionIds).toEqual(hard)
+    }
+  })
+
   it('por filtro com vários valores, grava as listas e junta os valores (§3.1; Questões, §3.9)', async () => {
     const { status, body } = await call('/notebooks', 'POST', {
       source: 'filters',
@@ -465,9 +485,9 @@ describe('o caderno de erros (regras de Cadernos, §5.7 a §5.9 e §6.5)', () =>
     if (foreign) {
       expect((await call(`/notebooks/${weekly.id}/errors?courseId=${foreign.id}`)).status).toBe(422)
     }
-    // Sem curso, o assunto não conta questão.
+    // Sem curso, o assunto conta no catálogo inteiro (§5.11, D57).
     const noCourse = notebookErrorsSchema.parse((await call(`/notebooks/${weekly.id}/errors`)).body)
-    expect(noCourse.data.every((item) => item.topic.questionCount === 0)).toBe(true)
+    expect(noCourse.data.every((item) => item.topic.questionCount > 0)).toBe(true)
   })
 
   it('GET /questions?notebookId=&questionId= traz só aquela questão do caderno (Questões, §4.15)', async () => {

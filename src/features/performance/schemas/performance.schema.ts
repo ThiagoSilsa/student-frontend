@@ -55,8 +55,8 @@ export const performanceDisciplineSchema = z.object({
 
 /** `GET /me/performance/subjects`: a aba por disciplina e assunto no período (§4.6 a §4.10). */
 export const performanceSubjectsSchema = z.object({
-  /** O curso da turma (§4.9). */
-  courseId: z.uuid(),
+  /** O curso da turma (§4.9), ou `null` sem curso (§4.15). */
+  courseId: z.uuid().nullable(),
   /** Quantos colegas o curso tem, além do aluno. */
   classSize: z.int().nonnegative(),
   period: z.enum(SUBJECT_PERIODS),

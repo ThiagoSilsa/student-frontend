@@ -1,5 +1,5 @@
 // Mocks
-import { demoUuid } from '#/shared/mocks/demo-world'
+import { demoUuid, isInScope } from '#/shared/mocks/demo-world'
 
 // Lib
 import { brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
@@ -149,17 +149,18 @@ export type NotebookErrorsInput = {
   catalog: Pick<StudyCatalog, 'questions' | 'topics' | 'disciplines' | 'summaries' | 'mindMaps'>
   /**
    * O curso em que "Resolver o assunto" conta as questões (§5.9) e em que
-   * "Estudar assunto" procura o conteúdo do Aprendizado (§5.10); `null` dá zero
-   * e nenhum conteúdo.
+   * "Estudar assunto" procura o conteúdo do Aprendizado (§5.10); `null`, sem
+   * curso, conta e procura no catálogo inteiro (§5.11).
    */
   courseId: string | null
 }
 
 /**
- * O assunto no Aprendizado do curso, para "Estudar assunto" (§5.10): `null`
- * sem resumo nem mapa do assunto no curso; senão, o resumo do assunto que
- * corresponde a um subassunto da questão (o primeiro na ordem do assunto), ou
- * `null` quando nenhum corresponde.
+ * O assunto no Aprendizado do curso, ou de todo o catálogo sem curso, para
+ * "Estudar assunto" (§5.10 e §5.11): `null` sem resumo nem mapa do assunto no
+ * recorte; senão, o resumo do assunto que corresponde a um subassunto da
+ * questão (o primeiro na ordem do assunto), ou `null` quando nenhum
+ * corresponde.
  */
 function learnTarget(
   catalog: Pick<StudyCatalog, 'summaries' | 'mindMaps'>,
@@ -167,13 +168,10 @@ function learnTarget(
   topicId: string,
   subtopicIds: readonly string[],
 ): { summaryId: string | null } | null {
-  if (!courseId) return null
   const summaries = catalog.summaries
-    .filter((summary) => summary.topicId === topicId && summary.courseIds.includes(courseId))
+    .filter((summary) => summary.topicId === topicId && isInScope(summary, courseId))
     .sort((a, b) => a.order - b.order)
-  const hasMap = catalog.mindMaps.some(
-    (map) => map.topicId === topicId && map.courseIds.includes(courseId),
-  )
+  const hasMap = catalog.mindMaps.some((map) => map.topicId === topicId && isInScope(map, courseId))
   if (summaries.length === 0 && !hasMap) return null
   const match = summaries.find(
     (summary) => summary.subtopicId !== null && subtopicIds.includes(summary.subtopicId),
@@ -226,11 +224,9 @@ export function rankNotebookErrors(input: NotebookErrorsInput): NotebookErrorIte
           name: topic.name,
           disciplineName: discipline.name,
           // §5.9: com o assunto entre os seus, principal ou não.
-          questionCount: courseId
-            ? catalog.questions.filter(
-                (item) => item.topicIds.includes(topic.id) && item.courseIds.includes(courseId),
-              ).length
-            : 0,
+          questionCount: catalog.questions.filter(
+            (item) => item.topicIds.includes(topic.id) && isInScope(item, courseId),
+          ).length,
           // §5.10: o assunto principal no Aprendizado do curso, se tiver conteúdo.
           learn: learnTarget(catalog, courseId, topic.id, question.subtopicIds),
         },

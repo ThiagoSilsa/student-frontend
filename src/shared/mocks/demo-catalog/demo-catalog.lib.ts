@@ -138,6 +138,40 @@ export function isInCourse(item: { courseIds: readonly string[] }, courseId: str
 }
 
 /**
+ * O item aparece no recorte? Com curso, é o `isInCourse`; sem curso, o
+ * recorte é o catálogo inteiro: todo item que lista ao menos um curso
+ * (regras de cursos e recorte, §3.4; ADR 0002, adendo do aluno sem curso).
+ *
+ * @param item - Item de conteúdo, com a lista de cursos.
+ * @param courseId - Curso ativo, ou `null` sem curso.
+ * @returns `true` quando o item está no recorte.
+ */
+export function isInScope(
+  item: { courseIds: readonly string[] },
+  courseId: string | null,
+): boolean {
+  return courseId === null ? item.courseIds.length > 0 : item.courseIds.includes(courseId)
+}
+
+/**
+ * O item está num dos cursos do aluno? O aluno sem curso vale para o
+ * catálogo inteiro (regras de cursos e recorte, §3.4): o resumo do gabarito,
+ * marcar um resumo, revisar um card e responder um quiz.
+ *
+ * @param item - Item de conteúdo, com a lista de cursos.
+ * @param studentCourseIds - Os cursos do aluno, talvez nenhum.
+ * @returns `true` quando o item está num dos cursos, ou em algum, sem curso.
+ */
+export function isInStudentCourses(
+  item: { courseIds: readonly string[] },
+  studentCourseIds: readonly string[],
+): boolean {
+  return studentCourseIds.length === 0
+    ? item.courseIds.length > 0
+    : item.courseIds.some((courseId) => studentCourseIds.includes(courseId))
+}
+
+/**
  * O tamanho do conteúdo de um curso: quantos itens de cada tipo estão no
  * recorte dele (regras de cursos e recorte, §5.5 e §5.8).
  *

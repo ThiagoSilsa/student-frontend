@@ -13,6 +13,8 @@ export {
   countCourseContent,
   getDemoCatalog,
   isInCourse,
+  isInScope,
+  isInStudentCourses,
   loadDemoCatalog,
   parseStudyCatalog,
   readRawSeed,
@@ -64,6 +66,13 @@ export {
   settleExpiredMockExamDrafts,
   splitExpiredDrafts,
 } from './demo-mock-exam-drafts.lib'
+
+export {
+  COURSE_REQUIRED_CODE,
+  readOptionalCourseId,
+  readRequiredCourseId,
+} from './course-query.lib'
+export type { CourseQueryResult } from './course-query.lib'
 
 export { demoUuid, hashText, randomInt, seededRandom } from '../demo-random.lib'
 export type { SeededRandom } from '../demo-random.lib'

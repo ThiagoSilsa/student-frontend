@@ -14,6 +14,7 @@ import {
   readRawSeed,
   restoreDemoStudentState,
   setDemoWorld,
+  updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
@@ -130,10 +131,27 @@ describe('GET /questions', () => {
     expect(status).toBe(400)
   })
 
-  it('recusa curso ausente, desconhecido e fora dos cursos do aluno', async () => {
+  it('sem curso, traz todas as questões do catálogo (§2.3, D57)', async () => {
+    const { status, body } = await call('/questions?limit=1')
+    const inSomeCourse = catalog.questions.filter((question) => question.courseIds.length > 0)
+
+    expect(status).toBe(200)
+    expect(questionListSchema.parse(body).count).toBe(inSomeCourse.length)
+    expect(
+      questionListSchema.parse((await call(`/questions?courseId=${angra}&limit=1`)).body).count,
+    ).toBeLessThan(inSomeCourse.length)
+  })
+
+  it('sem curso, também para o aluno que deixou todos os cursos', async () => {
+    updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
+    expect((await call('/questions?limit=1')).status).toBe(200)
+    expect((await call(`/questions?courseId=${angra}`)).status).toBe(422)
+  })
+
+  it('recusa curso inválido, desconhecido e fora dos cursos do aluno', async () => {
     const free = catalog.courses.find((course) => course.kind === 'free')
 
-    expect((await call('/questions')).status).toBe(400)
+    expect((await call('/questions?courseId=abc')).status).toBe(400)
     expect((await call('/questions?courseId=00000000-0000-4000-8000-000000000000')).status).toBe(
       404,
     )
@@ -214,8 +232,26 @@ describe('GET /questions/filters', () => {
     expect((await call(`/questions/filters?courseId=${angra}&statuses=talvez`)).status).toBe(400)
   })
 
-  it('recusa sem curso', async () => {
-    expect((await call('/questions/filters')).status).toBe(400)
+  it('sem curso, as opções e as contagens são as do catálogo inteiro (§2.3, D57)', async () => {
+    const { status, body } = await call('/questions/filters')
+    const options = questionFilterOptionsSchema.parse(body)
+    const course = questionFilterOptionsSchema.parse(
+      (await call(`/questions/filters?courseId=${angra}`)).body,
+    )
+
+    expect(status).toBe(200)
+    expect(options.courseId).toBeNull()
+    expect(options.total).toBe(
+      catalog.questions.filter((question) => question.courseIds.length > 0).length,
+    )
+    expect(options.disciplines.length).toBeGreaterThanOrEqual(course.disciplines.length)
+    // A disciplina conta a questão uma vez só (cursos e recorte, §4.4).
+    const sum = options.disciplines.reduce((total, item) => total + item.count, 0)
+    expect(sum).toBeGreaterThanOrEqual(options.total)
+  })
+
+  it('recusa curso inválido', async () => {
+    expect((await call('/questions/filters?courseId=abc')).status).toBe(400)
   })
 })
 

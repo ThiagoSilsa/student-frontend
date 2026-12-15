@@ -391,6 +391,30 @@ describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
     })
   })
 
+  it('sem curso: sem turma, e os atalhos contam o catálogo inteiro (§4.15, D57)', () => {
+    const input = {
+      catalog,
+      activity: { questionAnswers: ten(q1, '2026-12-12', 7) },
+      period: PERIOD,
+      crowd: [],
+      now: NOW,
+    }
+    const result = buildPerformanceSubjects({ ...input, courseId: null })
+    const inAngra = buildPerformanceSubjects({ ...input, courseId: angra })
+
+    expect(performanceSubjectsSchema.parse(result)).toEqual(result)
+    expect(result).toMatchObject({ courseId: null, classSize: 0 })
+    expect(result.disciplines[0].percentile).toBeNull()
+    const topicId = q1.topicIds[0]
+    const inScope = catalog.questions.filter(
+      (question) => question.courseIds.length > 0 && question.topicIds.includes(topicId),
+    )
+    expect(result.disciplines[0].topics[0].questionCount).toBe(inScope.length)
+    expect(result.disciplines[0].questionCount).toBeGreaterThanOrEqual(
+      inAngra.disciplines[0].questionCount,
+    )
+  })
+
   it('a disciplina do colega soma os assuntos dela', () => {
     const sibling = catalog.topics.find(
       (topic) =>

@@ -11,6 +11,7 @@ import {
   getDemoWorld,
   readDemoActivity,
   readDemoStudent,
+  readRequiredCourseId,
   settleExpiredMockExamDrafts,
 } from '#/shared/mocks/demo-world'
 
@@ -31,25 +32,18 @@ function refuse(code: string, status: number): Response {
   return jsonResponse({ code, message: code, statusCode: status }, status)
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
 /** Registra a rota de mock do Ranking. */
 export function registerRankingMockRoutes(): void {
   registerMockRoutes([
     mockRoute('GET', '/ranking', ({ query }) => {
       const account = getActiveDemoAccount()
       if (!account) return refuse('NAO_AUTENTICADO', 401)
-      const courseId = query.get('courseId') ?? ''
-      if (!UUID.test(courseId)) return refuse('VALIDATION_ERROR', 400)
+      // §2.1: o ranking é de um dos cursos do aluno; sem curso, 400
+      // CURSO_OBRIGATORIO (§2.3, D57).
+      const course = readRequiredCourseId(query)
+      if (course instanceof Response) return course
+      const { courseId } = course
       const world = getDemoWorld()
-      if (!world.catalog.courses.some((course) => course.id === courseId)) {
-        return refuse('CURSO_NAO_ENCONTRADO', 404)
-      }
-      // §2.1: o ranking é de um dos cursos do aluno.
-      const state = readDemoStudent()
-      if (!state.courseIds.includes(courseId)) {
-        return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
-      }
 
       // §2.2 e §4.2: o relógio real, com os simulados vencidos entregues no prazo.
       const now = new Date(realNowIso())

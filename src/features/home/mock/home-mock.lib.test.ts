@@ -357,10 +357,15 @@ describe('buildHomeSummary', () => {
     expect(summary).toMatchObject({
       courseId: null,
       course: null,
-      flashcards: null,
       ranking: null,
       nextMockExam: null,
     })
+    // §2.10: os flashcards do dia saem do baralho do catálogo inteiro (D57).
+    const inSomeCourse = catalog.flashcards.filter((card) => card.courseIds.length > 0)
+    expect(summary.flashcards?.deckSize).toBe(inSomeCourse.length)
+    expect(summary.flashcards?.deckSize).toBeGreaterThan(
+      catalog.flashcards.filter((card) => card.courseIds.includes(angra)).length,
+    )
     expect(summary.errorNotebook.lastWeekQuestions).toBeGreaterThan(0)
     expect(summary.continueStudying).not.toBeNull()
     expect(summary.rhythm.week).toHaveLength(7)

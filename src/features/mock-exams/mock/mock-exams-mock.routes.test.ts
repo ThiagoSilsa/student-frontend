@@ -81,6 +81,13 @@ describe('GET /mock-exams', () => {
     expect(list.data[0].inProgress).toBeNull()
   })
 
+  it('sem curso, recusa com CURSO_OBRIGATORIO: o simulado é de um curso (§2.3, D57)', async () => {
+    expect(await call('/mock-exams')).toMatchObject({
+      status: 400,
+      body: { code: 'CURSO_OBRIGATORIO' },
+    })
+  })
+
   it('recusa curso inválido ou de fora', async () => {
     expect((await call('/mock-exams?courseId=x')).status).toBe(400)
     expect((await call('/mock-exams?courseId=00000000-0000-4000-8000-000000000000')).status).toBe(

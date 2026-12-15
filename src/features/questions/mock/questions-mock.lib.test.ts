@@ -110,6 +110,14 @@ describe('filterQuestions', () => {
     )
   })
 
+  it('sem curso, traz todas as questões que estão em algum curso (§2.3, D57)', () => {
+    const found = filterQuestions({ catalog, courseId: null, filters: {}, answers: new Map() })
+    const inSomeCourse = catalog.questions.filter((question) => question.courseIds.length > 0)
+
+    expect(found).toHaveLength(inSomeCourse.length)
+    expect(found.some((question) => !question.courseIds.includes(angra))).toBe(true)
+  })
+
   it('recorta por cada filtro (§3.1)', () => {
     const all = filterQuestions({ catalog, courseId: angra, filters: {}, answers: new Map() })
     const sample = all.find((question) => question.board !== null) ?? all[0]
@@ -379,6 +387,20 @@ describe('toQuestionToSolve', () => {
     expect(() =>
       toQuestionToSolve({ catalog, question: orphan, answers: [], reports: [] }),
     ).toThrow()
+  })
+})
+
+describe('buildFilterOptions sem curso (§2.3, D57)', () => {
+  it('as opções e as contagens são as do catálogo inteiro', () => {
+    const options = buildFilterOptions({ catalog, courseId: null })
+    const inAngra = buildFilterOptions({ catalog, courseId: angra })
+    const sum = (list: { count: number }[]) => list.reduce((total, item) => total + item.count, 0)
+
+    expect(questionFilterOptionsSchema.parse(options)).toEqual(options)
+    expect(options.courseId).toBeNull()
+    expect(options.total).toBe(catalog.questions.filter((q) => q.courseIds.length > 0).length)
+    expect(sum(options.disciplines)).toBe(options.total)
+    expect(options.disciplines.length).toBeGreaterThan(inAngra.disciplines.length)
   })
 })
 

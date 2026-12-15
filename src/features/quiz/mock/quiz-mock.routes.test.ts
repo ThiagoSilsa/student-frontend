@@ -90,6 +90,29 @@ describe('GET /quizzes (regras de Quiz, §2)', () => {
   })
 })
 
+describe('sem curso (§2.6, D57)', () => {
+  it('lista todos os quizzes do catálogo e abre qualquer um', async () => {
+    const list = quizListSchema.parse((await call('/quizzes')).body)
+    const quizzes = list.data.flatMap((group) => group.quizzes)
+    const inSomeCourse = catalog.quizzes.filter((quiz) => quiz.courseIds.length > 0)
+
+    expect(quizzes.map((quiz) => quiz.id).sort()).toEqual(
+      inSomeCourse.map((quiz) => quiz.id).sort(),
+    )
+    expect((await call(`/quizzes/${susp.id}`)).status).toBe(200)
+  })
+
+  it('o aluno sem curso responde a qualquer quiz do catálogo', async () => {
+    updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
+    const item = susp.items[0]
+    const { status } = await call(`/quizzes/${susp.id}/answers`, 'POST', {
+      itemId: item.id,
+      answer: item.answer,
+    })
+    expect(status).toBe(201)
+  })
+})
+
 describe('GET /quizzes/:id (§4; ADR 0005, decisão 4)', () => {
   it('devolve o quiz sem as respostas', async () => {
     const { status, body } = await call(`/quizzes/${susp.id}?courseId=${angra}`)

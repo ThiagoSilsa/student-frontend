@@ -3,6 +3,7 @@ import { addCivilDays, brasiliaCivilDate, brasiliaWeekKey } from '#/shared/lib/b
 import { richTextToPlain } from '#/shared/components/rich-text/lib/rich-text.lib'
 import { indexTopics, mainTopicId, questionDisciplineIds } from '#/shared/lib/question-topics.lib'
 import { classPercentile } from '../lib/class-percentile.lib'
+import { isInScope } from '#/shared/mocks/demo-world'
 
 // Constants
 import {
@@ -433,8 +434,8 @@ function crowdByDiscipline(
 export interface PerformanceSubjectsInput {
   catalog: StudyCatalog
   activity: Pick<StudentActivity, 'questionAnswers'>
-  /** O curso da turma e dos atalhos (§4.9 e §4.10). */
-  courseId: string
+  /** O curso da turma e dos atalhos (§4.9 e §4.10), ou `null` sem curso (§4.15). */
+  courseId: string | null
   period: ResolvedSubjectPeriod
   /** Os colegas do curso, por assunto, no mesmo período (§4.9). */
   crowd: readonly CrowdTopicLines[]
@@ -456,12 +457,11 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
   const topics = indexTopics(catalog.topics)
   const topicDiscipline = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
   const classmatesByDiscipline = crowdByDiscipline(crowd, topicDiscipline)
-  const courseQuestions = catalog.questions.filter((question) =>
-    question.courseIds.includes(courseId),
-  )
+  // §4.15: sem curso, os atalhos contam no catálogo inteiro.
+  const courseQuestions = catalog.questions.filter((question) => isInScope(question, courseId))
   const learnTopicIds = new Set(
     [...catalog.summaries, ...catalog.mindMaps]
-      .filter((item) => item.courseIds.includes(courseId))
+      .filter((item) => isInScope(item, courseId))
       .map((item) => item.topicId),
   )
   const learnDisciplineIds = new Set(

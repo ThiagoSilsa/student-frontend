@@ -1,3 +1,6 @@
+// Mocks
+import { isInScope } from '#/shared/mocks/demo-world'
+
 // Types
 import type { QuizAnswer } from '#/shared/types/student-activity.types'
 import type {
@@ -75,19 +78,19 @@ export function quizStatsOf(quiz: Quiz, states: Map<string, QuizItemState>): Qui
 
 /**
  * Os quizzes do curso por disciplina, na ordem da classificação (§2.2); no
- * grupo, na ordem do catálogo.
+ * grupo, na ordem do catálogo. Sem curso, os de todo o catálogo (§2.6).
  *
  * @param catalog - Catálogo.
- * @param courseId - Curso ativo.
+ * @param courseId - Curso ativo, ou `null` sem curso.
  * @param answers - As respostas do aluno.
  * @returns A lista agrupada.
  */
 export function buildQuizList(
   catalog: StudyCatalog,
-  courseId: string,
+  courseId: string | null,
   answers: readonly QuizAnswer[],
 ): QuizList {
-  const quizzes = catalog.quizzes.filter((quiz) => quiz.courseIds.includes(courseId))
+  const quizzes = catalog.quizzes.filter((quiz) => isInScope(quiz, courseId))
   const disciplines = [...catalog.disciplines].sort((a, b) => a.order - b.order)
   return {
     data: disciplines

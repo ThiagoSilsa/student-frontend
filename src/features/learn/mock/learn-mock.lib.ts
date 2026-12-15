@@ -1,6 +1,9 @@
 // Utils
 import { foldForComparison } from '#/shared/utils/normalize'
 
+// Mocks
+import { isInScope, isInStudentCourses } from '#/shared/mocks/demo-world'
+
 // Types
 import type { SummaryReview } from '#/shared/types/student-activity.types'
 import type { SummaryView } from '#/shared/types/summary-content.types'
@@ -51,21 +54,21 @@ function isReviewed(latest: ReadonlyMap<string, ReviewState>, summaryId: string)
 }
 
 /**
- * Os resumos e os mapas do curso (§2.1).
+ * Os resumos e os mapas do curso (§2.1), ou de todo o catálogo sem curso (§2.6).
  *
  * @param catalog - Catálogo.
- * @param courseId - Curso.
+ * @param courseId - Curso, ou `null` sem curso.
  * @returns Os resumos, na ordem do assunto, e os mapas.
  */
 export function courseMaterial(
   catalog: StudyCatalog,
-  courseId: string,
+  courseId: string | null,
 ): { summaries: Summary[]; mindMaps: MindMap[] } {
   return {
     summaries: catalog.summaries
-      .filter((summary) => summary.courseIds.includes(courseId))
+      .filter((summary) => isInScope(summary, courseId))
       .sort((a, b) => a.order - b.order),
-    mindMaps: catalog.mindMaps.filter((map) => map.courseIds.includes(courseId)),
+    mindMaps: catalog.mindMaps.filter((map) => isInScope(map, courseId)),
   }
 }
 
@@ -80,7 +83,7 @@ export function courseMaterial(
  */
 export function buildLearnIndex(
   catalog: StudyCatalog,
-  courseId: string,
+  courseId: string | null,
   reviews: readonly SummaryReview[],
 ): LearnIndex {
   const { summaries, mindMaps } = courseMaterial(catalog, courseId)
@@ -136,19 +139,19 @@ export function countSummaryPoints(summary: Summary): number {
  * tem questões no curso; senão, o assunto inteiro.
  *
  * @param catalog - Catálogo.
- * @param courseId - Curso.
+ * @param courseId - Curso, ou `null` sem curso.
  * @param summary - O resumo.
  * @returns O filtro e quantas questões entram.
  */
 export function summaryPractice(
   catalog: StudyCatalog,
-  courseId: string,
+  courseId: string | null,
   summary: Summary,
 ): SummaryPractice {
-  // A questão conta com o assunto entre os seus, principal ou não (§4).
+  // A questão conta com o assunto entre os seus, principal ou não (§4); sem
+  // curso, as do catálogo inteiro (§2.6).
   const inTopic = catalog.questions.filter(
-    (question) =>
-      question.topicIds.includes(summary.topicId) && question.courseIds.includes(courseId),
+    (question) => question.topicIds.includes(summary.topicId) && isInScope(question, courseId),
   )
   const { subtopicId } = summary
   const inSubtopic = subtopicId
@@ -171,7 +174,7 @@ export function summaryPractice(
  */
 export function buildTopicView(
   catalog: StudyCatalog,
-  courseId: string,
+  courseId: string | null,
   topicId: string,
   reviews: readonly SummaryReview[],
 ): LearnTopicView | null {
@@ -263,7 +266,7 @@ function searchablePoints(summary: Summary): { point: SearchPoint; haystack: str
  */
 export function searchSummaries(
   catalog: StudyCatalog,
-  courseId: string,
+  courseId: string | null,
   query: string,
 ): LearnSearchResult {
   const needle = foldForComparison(query)
@@ -298,11 +301,12 @@ export function searchSummaries(
 /**
  * Um resumo para ler fora do Aprendizado, na janela do gabarito (§3.6;
  * regras de Questões, §5.4): o corpo, o título, o assunto e a disciplina, sem
- * revisado e sem "Treinar". Só um resumo de um dos cursos do aluno.
+ * revisado e sem "Treinar". Só um resumo de um dos cursos do aluno; sem
+ * curso, de qualquer curso (§2.6).
  *
  * @param catalog - O catálogo.
  * @param summaryId - O resumo.
- * @param courseIds - Os cursos do aluno.
+ * @param courseIds - Os cursos do aluno, talvez nenhum.
  * @returns O resumo, ou nulo fora dos cursos do aluno.
  */
 export function buildSummaryView(
@@ -311,7 +315,7 @@ export function buildSummaryView(
   courseIds: readonly string[],
 ): SummaryView | null {
   const summary = catalog.summaries.find((item) => item.id === summaryId)
-  if (!summary || !summary.courseIds.some((id) => courseIds.includes(id))) return null
+  if (!summary || !isInStudentCourses(summary, courseIds)) return null
   const topic = catalog.topics.find((item) => item.id === summary.topicId)
   const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
   return {

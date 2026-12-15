@@ -60,6 +60,15 @@ describe('buildLearnIndex (§2.2)', () => {
     expect(topics.some((topic) => topic.hasMindMap)).toBe(true)
   })
 
+  it('sem curso, mostra o material de todo o catálogo (§2.6, D57)', () => {
+    const index = buildLearnIndex(catalog, null, [])
+    const topics = index.disciplines.flatMap((discipline) => discipline.topics)
+    expect(index.courseId).toBeNull()
+    expect(topics.reduce((sum, topic) => sum + topic.summaryCount, 0)).toBe(
+      catalog.summaries.filter((summary) => summary.courseIds.length > 0).length,
+    )
+  })
+
   it('o curso livre só mostra o material dele', () => {
     const index = buildLearnIndex(catalog, freeCourse, [])
     const topics = index.disciplines.flatMap((discipline) => discipline.topics)
@@ -98,6 +107,20 @@ describe('buildTopicView (§3, §4 e §6)', () => {
     )
     expect(buildTopicView(catalog, freeCourse, outside?.id ?? '', [])).toBeNull()
     expect(buildTopicView(catalog, angra, 'nada', [])).toBeNull()
+  })
+})
+
+describe('summaryPractice sem curso (§2.6, D57)', () => {
+  it('conta as questões do assunto em todo o catálogo', () => {
+    const practice = summaryPractice(catalog, null, { ...first, subtopicId: null })
+    const inTopic = catalog.questions.filter(
+      (q) => q.topicIds.includes(first.topicId) && q.courseIds.length > 0,
+    )
+    expect(practice).toEqual({
+      topicId: first.topicId,
+      subtopicId: null,
+      questionCount: inTopic.length,
+    })
   })
 })
 
@@ -180,7 +203,14 @@ describe('buildSummaryView (§3.6)', () => {
   })
 
   it('recusa resumo fora dos cursos do aluno, ou que não existe', () => {
-    expect(buildSummaryView(catalog, first.id, [])).toBeNull()
+    const elsewhere = catalog.courses.find((course) => !first.courseIds.includes(course.id))
+    expect(buildSummaryView(catalog, first.id, elsewhere ? [elsewhere.id] : [])).toBeNull()
     expect(buildSummaryView(catalog, '00000000-0000-4000-8000-000000000000', [angra])).toBeNull()
+  })
+
+  it('o aluno sem curso lê o resumo de qualquer curso (§2.6, D57)', () => {
+    expect(buildSummaryView(catalog, first.id, [])?.id).toBe(first.id)
+    const hidden = { ...catalog, summaries: [{ ...first, courseIds: [] }] }
+    expect(buildSummaryView(hidden, first.id, [])).toBeNull()
   })
 })

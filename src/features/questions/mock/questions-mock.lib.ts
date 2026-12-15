@@ -1,5 +1,5 @@
 // Mocks
-import { buildQuestionStatistics, isInCourse } from '#/shared/mocks/demo-world'
+import { buildQuestionStatistics, isInScope } from '#/shared/mocks/demo-world'
 
 // Lib
 import { readQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
@@ -109,7 +109,8 @@ export function matchesStatus(
 /** O que a filtragem precisa. */
 export interface FilterQuestionsInput {
   catalog: StudyCatalog
-  courseId: string
+  /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
+  courseId: string | null
   filters: QuestionFilters
   /** As respostas do aluno até o instante do filtro (§3.3). */
   answers: AnswersByQuestion
@@ -189,7 +190,7 @@ export function filterQuestions(input: FilterQuestionsInput): Question[] {
     }),
   )
   return input.catalog.questions
-    .filter((question) => isInCourse(question, input.courseId))
+    .filter((question) => isInScope(question, input.courseId))
     .filter((question) => readers.every((reader) => reader.matches(question)))
     .sort((a, b) => a.code - b.code)
 }
@@ -310,7 +311,8 @@ export function toQuestionToSolve(input: {
 /** O que as opções dos filtros precisam (§3.14). */
 export interface FilterOptionsInput {
   catalog: StudyCatalog
-  courseId: string
+  /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
+  courseId: string | null
   /** Os filtros em uso; sem eles, as contagens são as do curso. */
   filters?: QuestionFilters
   /** As respostas do aluno até o instante do filtro (§3.3), para a situação. */
@@ -334,7 +336,7 @@ export interface FilterOptionsInput {
  */
 export function buildFilterOptions(input: FilterOptionsInput): QuestionFilterOptions {
   const { catalog, courseId, filters = {}, answers = new Map() } = input
-  const questions = catalog.questions.filter((question) => isInCourse(question, courseId))
+  const questions = catalog.questions.filter((question) => isInScope(question, courseId))
   const topicById = indexTopics(catalog.topics)
   // As opções que existem no curso: as que têm questão nele, sem filtro.
   const inCourse = countFacets(questions, filterReaders({}, { topics: topicById, answers }))

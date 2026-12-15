@@ -11,6 +11,7 @@ import {
   getDemoWorld,
   readDemoActivity,
   readDemoStudent,
+  readRequiredCourseId,
   settleExpiredMockExamDrafts,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
@@ -46,8 +47,6 @@ function refuse(code: string, status: number): Response {
   return jsonResponse({ code, message: code, statusCode: status }, status)
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
 /** O instante real: o prazo e as escritas. */
 function now(): Date {
   return new Date(realNowIso())
@@ -79,16 +78,15 @@ function findTentative(id: string, drafts: readonly MockExamDraft[]) {
 /** Registra as rotas de mock de Simulados. */
 export function registerMockExamsMockRoutes() {
   registerMockRoutes([
-    // §2: os simulados do curso, com as tentativas.
+    // §2: os simulados do curso, com as tentativas; sem curso, 400
+    // CURSO_OBRIGATORIO (§2.3, D57).
     mockRoute('GET', '/mock-exams', ({ query }) => {
-      const courseId = query.get('courseId') ?? ''
-      if (!UUID.test(courseId)) return refuse('VALIDATION_ERROR', 400)
+      const requested = readRequiredCourseId(query)
+      if (requested instanceof Response) return requested
+      const { courseId } = requested
       const { catalog, mockExams } = getDemoWorld()
       const course = catalog.courses.find((item) => item.id === courseId)
       if (!course) return refuse('CURSO_NAO_ENCONTRADO', 404)
-      if (!readDemoStudent().courseIds.includes(courseId)) {
-        return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
-      }
       const drafts = settleDrafts()
       const attempts = readDemoActivity().mockExamAttempts
       return jsonResponse({

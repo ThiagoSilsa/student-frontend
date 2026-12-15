@@ -88,6 +88,16 @@ describe('questionSummaryRefs (regras de Questões, §5.4)', () => {
     expect(questionSummaryRefs({ topicIds: [uuid(3)], subtopicIds: [] }, CATALOG, [ANGRA])).toEqual(
       [],
     )
-    expect(questionSummaryRefs({ topicIds: [T_CRASE], subtopicIds: [] }, CATALOG, [])).toEqual([])
+  })
+
+  it('o aluno sem curso vê os resumos de qualquer curso (§2.3, D57)', () => {
+    expect(
+      ids(questionSummaryRefs({ topicIds: [T_LEITURA], subtopicIds: [] }, CATALOG, [])),
+    ).toEqual([uuid(201), uuid(202), uuid(203)])
+  })
+
+  it('o resumo que não está em curso nenhum nunca aparece', () => {
+    const hidden = { ...CATALOG, summaries: [summary(301, T_CRASE, null, 1, [])] }
+    expect(questionSummaryRefs({ topicIds: [T_CRASE], subtopicIds: [] }, hidden, [])).toEqual([])
   })
 })

@@ -8,8 +8,10 @@ import {
 } from '#/shared/mocks'
 import {
   getDemoWorld,
+  isInStudentCourses,
   readDemoActivity,
   readDemoStudent,
+  readOptionalCourseId,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 
@@ -31,7 +33,8 @@ import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-act
 /*
   As rotas de Flashcards (regras de Flashcards; ADR 0005, decisões 1 e 2). São
   o contrato do `student-backend` (ADR 0001, decisão 4): o baralho e a sessão
-  são do curso ativo; a revisão é do card, global, e grava na hora.
+  são do curso ativo, ou de todo o catálogo sem curso (§2.5, D57); a revisão
+  é do card, global, e grava na hora.
 */
 
 /** Recusa no formato da API: o código vira a chave de tradução. */
@@ -41,20 +44,8 @@ function refuse(code: string, status: number): Response {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-/** O curso pedido, se for um curso do aluno; senão, a recusa. */
-function checkCourse(courseId: string): Response | null {
-  if (!UUID.test(courseId)) return refuse('VALIDATION_ERROR', 400)
-  if (!getDemoWorld().catalog.courses.some((course) => course.id === courseId)) {
-    return refuse('CURSO_NAO_ENCONTRADO', 404)
-  }
-  if (!readDemoStudent().courseIds.includes(courseId)) {
-    return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
-  }
-  return null
-}
-
 /** As contas do baralho no instante real: as revisões da sessão são de agora. */
-function deckInput(courseId: string) {
+function deckInput(courseId: string | null) {
   return {
     catalog: getDemoWorld().catalog,
     courseId,
@@ -70,17 +61,16 @@ export function registerFlashcardsMockRoutes(): void {
   registerMockRoutes([
     // §2 e §4: o baralho do curso e o lote do dia.
     mockRoute('GET', '/flashcards', ({ query }) => {
-      const courseId = query.get('courseId') ?? ''
-      const refusal = checkCourse(courseId)
-      if (refusal) return refusal
-      return jsonResponse(buildDeck(deckInput(courseId)))
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
+      return jsonResponse(buildDeck(deckInput(course.courseId)))
     }),
 
     // §5.1: a fila da sessão, do lote do dia ou de um assunto.
     mockRoute('GET', '/flashcards/session', ({ query }) => {
-      const courseId = query.get('courseId') ?? ''
-      const refusal = checkCourse(courseId)
-      if (refusal) return refusal
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
+      const { courseId } = course
       const mode = flashcardSessionModeSchema.safeParse(query.get('mode'))
       const topicId = query.get('topicId')
       if (!mode.success) return refuse('VALIDATION_ERROR', 400)
@@ -97,10 +87,10 @@ export function registerFlashcardsMockRoutes(): void {
       const parsed = reviewFlashcardPayloadSchema.safeParse(readMockBody(body))
       if (!parsed.success) return refuse('VALIDATION_ERROR', 400)
       const { catalog } = getDemoWorld()
-      const { courseIds } = readDemoStudent()
-      // O card precisa estar no baralho de um curso do aluno (§2.1).
+      // O card precisa estar no baralho de um curso do aluno (§2.1); sem
+      // curso, em qualquer curso (§2.5).
       const card = catalog.flashcards.find((item) => item.id === params.id)
-      if (!card || !card.courseIds.some((courseId) => courseIds.includes(courseId))) {
+      if (!card || !isInStudentCourses(card, readDemoStudent().courseIds)) {
         return refuse('FLASHCARD_NAO_ENCONTRADO', 404)
       }
       const { grade } = parsed.data

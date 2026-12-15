@@ -58,6 +58,15 @@ async function call(endpoint: string) {
   return { status: response.status, body: (await response.json()) as unknown }
 }
 
+describe('GET /ranking sem curso (§2.3, D57)', () => {
+  it('recusa com CURSO_OBRIGATORIO: o ranking é de um curso', async () => {
+    expect(await call('/ranking')).toMatchObject({
+      status: 400,
+      body: { code: 'CURSO_OBRIGATORIO' },
+    })
+  })
+})
+
 describe('GET /ranking (regras de Ranking)', () => {
   it('devolve a semana em andamento do curso, com o aluno e a turma', async () => {
     const { status, body } = await call(`/ranking?courseId=${angra}`)

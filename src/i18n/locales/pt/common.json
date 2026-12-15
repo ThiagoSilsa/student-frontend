@@ -40,7 +40,7 @@
     "unexpected": "Ocorreu um erro inesperado. Tente novamente mais tarde.",
     "insufficientPermissions": "Você não tem permissões suficientes para realizar esta ação.",
     "course-not-found": "Curso não encontrado.",
-    "course-required": "Escolha ao menos um curso.",
+    "course-required": "Esta parte depende de um curso. Escolha um curso para continuar.",
     "course-not-enrolled": "Este curso não está entre os seus cursos.",
     "question-not-found": "Questão não encontrada.",
     "choice-not-found": "Essa alternativa não existe nesta questão.",

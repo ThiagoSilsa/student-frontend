@@ -11,6 +11,9 @@ import {
 } from '#/shared/lib/flashcard-review.lib'
 import type { FlashcardState } from '#/shared/lib/flashcard-review.lib'
 
+// Mocks
+import { isInScope } from '#/shared/mocks/demo-world'
+
 // Types
 import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-activity.types'
 import type { Flashcard, StudyCatalog } from '#/shared/types/study-catalog.types'
@@ -33,7 +36,8 @@ import type {
 /** O que as contas do baralho precisam. */
 export type DeckInput = {
   catalog: StudyCatalog
-  courseId: string
+  /** O curso ativo, ou `null` sem curso: todos os cards do catálogo (§2.5). */
+  courseId: string | null
   /** As revisões do aluno (globais). */
   reviews: readonly FlashcardReview[]
   now: Date
@@ -42,14 +46,15 @@ export type DeckInput = {
 }
 
 /**
- * Os cards do baralho do curso, na ordem do baralho (§2.1).
+ * Os cards do baralho do curso, na ordem do baralho (§2.1); sem curso, os de
+ * todo o catálogo (§2.5).
  *
  * @param catalog - Catálogo.
- * @param courseId - Curso.
+ * @param courseId - Curso, ou `null` sem curso.
  * @returns Os cards.
  */
-export function deckOf(catalog: StudyCatalog, courseId: string): Flashcard[] {
-  return catalog.flashcards.filter((card) => card.courseIds.includes(courseId))
+export function deckOf(catalog: StudyCatalog, courseId: string | null): Flashcard[] {
+  return catalog.flashcards.filter((card) => isInScope(card, courseId))
 }
 
 /** As contagens de um conjunto de cards (§2.2 e §3.4). */

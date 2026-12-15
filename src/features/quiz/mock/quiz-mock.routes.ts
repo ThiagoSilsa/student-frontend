@@ -8,8 +8,11 @@ import {
 } from '#/shared/mocks'
 import {
   getDemoWorld,
+  isInScope,
+  isInStudentCourses,
   readDemoActivity,
   readDemoStudent,
+  readOptionalCourseId,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 
@@ -34,7 +37,7 @@ import type { QuizAnswer } from '#/shared/types/student-activity.types'
 /*
   As rotas do Quiz (regras de Quiz; ADR 0005, decisão 4). São o contrato do
   `student-backend` (ADR 0001, decisão 4): a lista e o quiz são do curso
-  ativo, o item chega sem a resposta e a correção vem no envio, que grava a
+  ativo, ou de todo o catálogo sem curso (§2.6, D57), o item chega sem a resposta e a correção vem no envio, que grava a
   resposta no histórico global (§6.1).
 */
 
@@ -43,42 +46,27 @@ function refuse(code: string, status: number): Response {
   return jsonResponse({ code, message: code, statusCode: status }, status)
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-/** O curso pedido, se for um curso do aluno; senão, a recusa. */
-function checkCourse(courseId: string): Response | null {
-  if (!UUID.test(courseId)) return refuse('VALIDATION_ERROR', 400)
-  if (!getDemoWorld().catalog.courses.some((course) => course.id === courseId)) {
-    return refuse('CURSO_NAO_ENCONTRADO', 404)
-  }
-  if (!readDemoStudent().courseIds.includes(courseId)) {
-    return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
-  }
-  return null
-}
-
 /** Registra as rotas de mock do Quiz. */
 export function registerQuizMockRoutes(): void {
   registerMockRoutes([
     // §2: os quizzes do curso, por disciplina.
     mockRoute('GET', '/quizzes', ({ query }) => {
-      const courseId = query.get('courseId') ?? ''
-      const refusal = checkCourse(courseId)
-      if (refusal) return refusal
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
       return jsonResponse(
-        buildQuizList(getDemoWorld().catalog, courseId, readDemoActivity().quizAnswers),
+        buildQuizList(getDemoWorld().catalog, course.courseId, readDemoActivity().quizAnswers),
       )
     }),
 
-    // §4: o quiz, sem as respostas. Fora do curso ativo, não aparece (§2.3).
+    // §4: o quiz, sem as respostas. Fora do curso ativo, não aparece (§2.3);
+    // sem curso, vale qualquer quiz do catálogo (§2.6).
     mockRoute('GET', '/quizzes/:id', ({ params, query }) => {
-      const courseId = query.get('courseId') ?? ''
-      const refusal = checkCourse(courseId)
-      if (refusal) return refusal
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
       const { catalog } = getDemoWorld()
       const quiz = catalog.quizzes.find((item) => item.id === params.id)
       if (!quiz) return refuse('QUIZ_NAO_ENCONTRADO', 404)
-      if (!quiz.courseIds.includes(courseId)) return refuse('QUIZ_FORA_DO_CURSO', 404)
+      if (!isInScope(quiz, course.courseId)) return refuse('QUIZ_FORA_DO_CURSO', 404)
       return jsonResponse(buildQuizDetail(catalog, quiz, readDemoActivity().quizAnswers))
     }),
 
@@ -87,9 +75,9 @@ export function registerQuizMockRoutes(): void {
       const parsed = quizAnswerPayloadSchema.safeParse(readMockBody(body))
       if (!parsed.success) return refuse('VALIDATION_ERROR', 400)
       const quiz = getDemoWorld().catalog.quizzes.find((item) => item.id === params.id)
-      // O quiz precisa estar num curso do aluno; o histórico é global (§6.1).
-      const courseIds = readDemoStudent().courseIds
-      if (!quiz || !quiz.courseIds.some((courseId) => courseIds.includes(courseId))) {
+      // O quiz precisa estar num curso do aluno (sem curso, em qualquer
+      // curso, §2.6); o histórico é global (§6.1).
+      if (!quiz || !isInStudentCourses(quiz, readDemoStudent().courseIds)) {
         return refuse('QUIZ_NAO_ENCONTRADO', 404)
       }
       const item = findQuizItem(quiz, parsed.data.itemId)

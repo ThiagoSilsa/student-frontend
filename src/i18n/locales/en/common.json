@@ -40,7 +40,7 @@
     "unexpected": "An unexpected error occurred. Please try again later.",
     "insufficientPermissions": "You do not have sufficient permissions to perform this action.",
     "course-not-found": "Course not found.",
-    "course-required": "Choose at least one course.",
+    "course-required": "This part needs a course. Choose a course to continue.",
     "course-not-enrolled": "This course is not one of your courses.",
     "question-not-found": "Question not found.",
     "choice-not-found": "This option does not exist in this question.",

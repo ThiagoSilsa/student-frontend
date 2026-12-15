@@ -14,6 +14,7 @@ import {
   getDemoWorld,
   readDemoActivity,
   readDemoStudent,
+  readOptionalCourseId,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 
@@ -61,22 +62,6 @@ function refuse(code: string, status: number): Response {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-/**
- * O curso da consulta, se for um dos cursos do aluno (regras de cursos e
- * recorte, §5.2); senão, a recusa.
- */
-function readCourse(query: URLSearchParams): { courseId: string } | Response {
-  const courseId = query.get('courseId') ?? ''
-  if (!UUID.test(courseId)) return refuse('VALIDATION_ERROR', 400)
-  if (!getDemoWorld().catalog.courses.some((course) => course.id === courseId)) {
-    return refuse('CURSO_NAO_ENCONTRADO', 404)
-  }
-  if (!readDemoStudent().courseIds.includes(courseId)) {
-    return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
-  }
-  return { courseId }
-}
 
 /** A questão do caminho, ou `undefined`. */
 function findQuestion(questionId: string): Question | undefined {
@@ -160,7 +145,8 @@ export function registerQuestionsMockRoutes(): void {
           .map((id) => byId.get(id))
           .filter((question): question is Question => question !== undefined)
       } else {
-        const course = readCourse(query)
+        // §2.3: sem curso, o catálogo inteiro (D57).
+        const course = readOptionalCourseId(query)
         if (course instanceof Response) return course
         const filters = readQuestionFilters(query)
         if (!filters) return refuse('VALIDATION_ERROR', 400)
@@ -182,9 +168,10 @@ export function registerQuestionsMockRoutes(): void {
     // §3.1 e §3.14: as opções dos filtros no curso, com a contagem de
     // faceta de cada uma; os filtros em uso vêm como em `GET /questions`
     // (§3.11; um valor inválido recusa), e a situação vale no `statusAt`
-    // (§3.3). A lista de opções é sempre a do curso.
+    // (§3.3). A lista de opções é sempre a do curso, ou a do catálogo inteiro
+    // sem curso (§2.3).
     mockRoute('GET', '/questions/filters', ({ query }) => {
-      const course = readCourse(query)
+      const course = readOptionalCourseId(query)
       if (course instanceof Response) return course
       const filters = readQuestionFilters(query)
       if (!filters) return refuse('VALIDATION_ERROR', 400)
@@ -238,7 +225,7 @@ export function registerQuestionsMockRoutes(): void {
             comment: question.comment,
             article: question.article,
             excerpts: question.excerpts,
-            // §5.4: os resumos da questão nos cursos do aluno.
+            // §5.4: os resumos da questão nos cursos do aluno (sem curso, em qualquer um).
             summaries: questionSummaryRefs(
               question,
               getDemoWorld().catalog,

@@ -115,14 +115,15 @@ export const createManualNotebookPayloadSchema = z.object({
 })
 
 /**
- * Criar um caderno com os filtros de Questões, no curso (§3.1). Os filtros
- * vão como listas; o valor único e o nome no singular, de antes da D36,
- * também valem. Um nome que não é de filtro recusa o envio.
+ * Criar um caderno com os filtros de Questões, no curso (§3.1), ou no
+ * catálogo inteiro, sem curso: `courseId` nulo ou ausente (§5.11, D57). Os
+ * filtros vão como listas; o valor único e o nome no singular, de antes da
+ * D36, também valem. Um nome que não é de filtro recusa o envio.
  */
 export const createFilterNotebookPayloadSchema = z.object({
   source: z.literal('filters'),
   name: notebookNameSchema,
-  courseId: z.uuid(),
+  courseId: z.uuid().nullable().default(null),
   filters: z
     .record(z.string(), filterValueSchema)
     .refine((filters) => Object.keys(filters).every(isQuestionFilterName), {

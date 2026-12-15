@@ -32,7 +32,7 @@ export const learnDisciplineSchema = z.object({
 
 /** `GET /learn?courseId=`: o índice do curso (§2). */
 export const learnIndexSchema = z.object({
-  courseId: z.uuid(),
+  courseId: z.uuid().nullable(),
   disciplines: z.array(learnDisciplineSchema),
 })
 

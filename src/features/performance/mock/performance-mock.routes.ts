@@ -4,7 +4,7 @@ import {
   buildCrowdTopicLines,
   getDemoWorld,
   readDemoActivity,
-  readDemoStudent,
+  readOptionalCourseId,
   settleExpiredMockExamDrafts,
 } from '#/shared/mocks/demo-world'
 
@@ -28,20 +28,6 @@ function refuse(code: string, status: number): Response {
   return jsonResponse({ code, message: code, statusCode: status }, status)
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-/** O curso pedido, se for um curso do aluno; senão, a recusa. */
-function checkCourse(courseId: string): Response | null {
-  if (!UUID.test(courseId)) return refuse('VALIDATION_ERROR', 400)
-  if (!getDemoWorld().catalog.courses.some((course) => course.id === courseId)) {
-    return refuse('CURSO_NAO_ENCONTRADO', 404)
-  }
-  if (!readDemoStudent().courseIds.includes(courseId)) {
-    return refuse('CURSO_FORA_DOS_CURSOS_DO_ALUNO', 422)
-  }
-  return null
-}
-
 /** Registra as rotas de mock do Desempenho. */
 export function registerPerformanceMockRoutes(): void {
   registerMockRoutes([
@@ -60,11 +46,12 @@ export function registerPerformanceMockRoutes(): void {
       )
     }),
 
-    // §4.6 a §4.10: a aba por disciplina e assunto, no período, com a turma do curso.
+    // §4.6 a §4.10: a aba por disciplina e assunto, no período, com a turma
+    // do curso; sem curso, sem turma e com os atalhos no catálogo inteiro (§4.15).
     mockRoute('GET', '/me/performance/subjects', ({ query }) => {
-      const courseId = query.get('courseId') ?? ''
-      const refusal = checkCourse(courseId)
-      if (refusal) return refusal
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
+      const { courseId } = course
       const now = new Date(realNowIso())
       const period = resolveSubjectPeriod(
         {
@@ -83,13 +70,10 @@ export function registerPerformanceMockRoutes(): void {
           activity: readDemoActivity(),
           courseId,
           period,
-          crowd: buildCrowdTopicLines({
-            catalog,
-            courseId,
-            from: period.from,
-            to: period.to,
-            now,
-          }),
+          crowd:
+            courseId === null
+              ? []
+              : buildCrowdTopicLines({ catalog, courseId, from: period.from, to: period.to, now }),
           now,
         }),
       )

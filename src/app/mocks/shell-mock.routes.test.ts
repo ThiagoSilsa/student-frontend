@@ -127,11 +127,22 @@ describe('PUT /me/courses', () => {
     expect(body.activeCourseId).toBe(saoGoncalo)
   })
 
-  it('recusa ficar sem curso, curso desconhecido e corpo inválido', async () => {
-    expect(await call('PUT', '/me/courses', { courseIds: [] })).toMatchObject({
-      status: 422,
-      body: { code: 'ALUNO_PRECISA_DE_UM_CURSO' },
-    })
+  it('aceita ficar sem curso, com o ativo vazio (regras, §5.10, D57)', async () => {
+    const { status, body } = await call('PUT', '/me/courses', { courseIds: [] })
+
+    expect(status).toBe(200)
+    expect(body).toMatchObject({ courseIds: [], activeCourseId: null })
+    expect((await call('GET', '/me/courses')).body.data).toEqual([])
+  })
+
+  it('o primeiro curso escolhido sem curso vira o ativo (regras, §5.2)', async () => {
+    await call('PUT', '/me/courses', { courseIds: [] })
+    const { body } = await call('PUT', '/me/courses', { courseIds: [free, angra] })
+
+    expect(body.activeCourseId).toBe(free)
+  })
+
+  it('recusa curso desconhecido e corpo inválido', async () => {
     expect(
       await call('PUT', '/me/courses', { courseIds: ['00000000-0000-4000-8000-000000000000'] }),
     ).toMatchObject({ status: 404, body: { code: 'CURSO_NAO_ENCONTRADO' } })

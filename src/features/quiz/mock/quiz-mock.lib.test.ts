@@ -113,6 +113,13 @@ describe('buildQuizList (§2.2)', () => {
   it('curso sem quiz dá lista vazia (§2.3)', () => {
     expect(buildQuizList(catalog, freeCourse, []).data).toEqual([])
   })
+
+  it('sem curso, todos os quizzes que estão em algum curso (§2.6, D57)', () => {
+    const list = quizListSchema.parse(buildQuizList(catalog, null, []))
+    expect(list.data.flatMap((group) => group.quizzes)).toHaveLength(
+      catalog.quizzes.filter((quiz) => quiz.courseIds.length > 0).length,
+    )
+  })
 })
 
 describe('buildQuizDetail (§4; ADR 0005, decisão 4)', () => {
