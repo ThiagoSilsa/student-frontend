@@ -31,7 +31,7 @@ O topo da página mostra quatro números:
 - **Respostas:** quantas vezes o aluno respondeu, e a quantas questões diferentes;
 - **Taxa de acerto:** acertos sobre respostas, em porcentagem inteira; sem resposta, mostra um traço;
 - **Simulados entregues:** quantas tentativas foram entregues, em qualquer curso;
-- **Flashcards revisados:** quantas vezes o aluno marcou "sabia" ou "não sabia", e quantos resumos estão marcados como revisados.
+- **Flashcards revisados:** quantas vezes o aluno respondeu a um flashcard (Errei, Difícil, Bom ou Fácil; antes da Parada 2, "sabia" ou "não sabia"), e quantos resumos estão marcados como revisados.
 
 ## 4. Por disciplina e assunto
 

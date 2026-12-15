@@ -53,11 +53,11 @@ A situação vale no instante em que o aluno aplicou os filtros. Responder duran
 
 ### 3.4. Filtros no endereço
 
-Os filtros e a posição ficam no endereço da página: recarregar ou compartilhar o link abre o mesmo recorte na mesma questão. Mudar qualquer filtro volta à primeira questão. Um assunto vindo do Início ("Continuar de onde parou", [regras do Início](regras-negocio-inicio.md), §4) chega pelo endereço como qualquer filtro.
+Os filtros ficam no endereço da página: recarregar ou compartilhar o link abre o mesmo recorte. A posição da questão aberta deu lugar à página e ao tamanho da página (§3.8). Mudar qualquer filtro volta à primeira página. Um assunto vindo do Início ("Continuar de onde parou", [regras do Início](regras-negocio-inicio.md), §4) chega pelo endereço como qualquer filtro.
 
 ### 3.5. Trocar de curso
 
-Ao trocar de curso, a página volta à primeira questão. O filtro cujo valor o novo curso não tem (uma disciplina que ele não cobra, um assunto fora dele) sai; os que o novo curso também tem ficam.
+Ao trocar de curso, a tela volta à primeira página (§3.8). O filtro cujo valor o novo curso não tem (uma disciplina que ele não cobra, um assunto fora dele) sai; os que o novo curso também tem ficam.
 
 ### 3.6. Sem resultado
 
@@ -67,11 +67,19 @@ Curso sem questões diz que o curso ainda não tem questões. Filtros sem result
 
 O botão "Criar caderno" grava num caderno novo as questões que os filtros em uso trazem, no curso ativo ([regras de Cadernos](regras-negocio-cadernos.md), §3.1). A janela pede o nome e diz quantas questões entram; sem questão, ou com mais de 500, o botão não cria. Criado o caderno, o aviso oferece abri-lo.
 
+### 3.8. Página e tamanho no endereço
+
+A página (`?page=`) e o tamanho dela (`?pageSize=`: 5, 10 ou 20 questões, **20 por padrão**; decisão D28 do plano) ficam no endereço, com os filtros. Os valores padrão (página 1 e 20 por página) ficam fora dele. Um valor que não vale (página 0, tamanho 15, um texto) é ignorado e vale o padrão; uma página além da última abre a última.
+
+- Mudar um filtro volta à primeira página e mantém o tamanho.
+- Mudar o tamanho mantém na tela a primeira questão da página aberta. Ex.: na página 2 com 20 por página (questões 21 a 40), passar a 5 abre a página 5 (questões 21 a 25).
+- Um link com a posição de uma questão (`?position=37`, o formato de antes da Parada 2) abre a página que tem a questão 37, com ela ativa (§4.11) e à vista; a posição sai do endereço em seguida. É assim que o "Continuar" de um caderno abre a primeira questão não respondida ([regras de Cadernos](regras-negocio-cadernos.md), §4.2).
+
 ## 4. Resolver
 
 ### 4.1. Uma questão por vez
 
-A página mostra uma questão por vez, com a posição no recorte ("Questão 3 de 120"), os botões de anterior e próxima e a lista de páginas. A posição começa em 1.
+**Substituída por §4.10** (Parada 2, D28). Até ali, a página mostrava uma questão por vez, com a posição no endereço.
 
 ### 4.2. Cabeçalho da questão
 
@@ -98,6 +106,8 @@ O aluno corta uma alternativa que já descartou: ela fica riscada e esmaecida. C
 
 ### 4.6. Atalhos de teclado
 
+**Substituída por §4.11** (Parada 2, D28), que vale para a questão ativa. As exceções abaixo continuam valendo. Até ali:
+
 | Tecla                     | O que faz                                              |
 | ------------------------- | ------------------------------------------------------ |
 | `A` a `E`, ou `1` a `5`   | Marca a alternativa                                    |
@@ -109,15 +119,40 @@ Os atalhos não valem enquanto o aluno escreve (comentário, denúncia) nem com 
 
 ### 4.7. Navegar
 
-A próxima e a anterior trocam a questão sem perder o que foi feito nas outras nesta visita. Na última questão, "Próxima" fica desativada.
+**Substituída por §4.12** (Parada 2, D28). Até ali, a próxima e a anterior trocavam a questão sem perder o que foi feito nas outras nesta visita.
 
 ### 4.8. Resolver um caderno
 
-A mesma tela resolve um caderno ([regras de Cadernos](regras-negocio-cadernos.md), §4): as questões são as do caderno, na ordem dele, sem os filtros, com o nome do caderno no título e o caminho de volta a Cadernos. Tudo o mais (§4.1 a §4.7, §5 a §9) vale igual. A resposta leva a origem "caderno" e o caderno.
+A mesma tela resolve um caderno ([regras de Cadernos](regras-negocio-cadernos.md), §4): as questões são as do caderno, na ordem dele, sem os filtros, com o nome do caderno no título e o caminho de volta a Cadernos. Tudo o mais (§3.8, §4.2 a §4.5, §4.9 a §4.13, §5 a §9) vale igual. A resposta leva a origem "caderno" e o caderno.
 
 ### 4.9. Salvar no caderno
 
 No cabeçalho da questão, "Salvar no caderno" acrescenta a questão a um caderno do aluno, tira de um caderno que já a tem ou cria um caderno novo com ela ([regras de Cadernos](regras-negocio-cadernos.md), §3.4).
+
+### 4.10. Várias questões por página
+
+A página mostra as questões do recorte em páginas de 5, 10 ou 20 questões (20 por padrão, §3.8), uma embaixo da outra, na ordem do §2.2. Cada questão fica num cartão com o número dela no recorte ("Questão 21 de 120") e é uma questão inteira: o cabeçalho (§4.2) com "Salvar no caderno" (§4.9) e "Reportar problema" (§9), o enunciado, marcar, cortar e responder (§4.3 a §4.5) e as abas (§4.13). O aluno resolve as questões da página na ordem que quiser; responder uma não muda as outras. Acima da lista ficam a navegação entre as páginas e o seletor do tamanho (§4.12); a navegação se repete abaixo da lista.
+
+### 4.11. Questão ativa e atalhos de teclado
+
+Com várias questões na tela, os atalhos agem sobre uma só, a **questão ativa**, marcada com uma borda de destaque. A ativa é a última em que o aluno clicou, tocou ou pôs o foco (também com a tecla `Tab`); ao abrir uma página, é a primeira dela (ou a do link com a posição, §3.8).
+
+| Tecla                     | O que faz                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `A` a `E`, ou `1` a `5`   | Marca a alternativa da questão ativa                                                                                                                       |
+| `Shift` + letra ou número | Corta a alternativa da questão ativa                                                                                                                       |
+| `Enter`                   | Responde a questão ativa; se ela já está respondida, a próxima questão da página fica ativa e a tela rola até ela; na última da página, vai para a próxima |
+| `→` e `←`                 | Próxima e anterior página                                                                                                                                  |
+
+As exceções do §4.6 continuam: os atalhos não valem enquanto o aluno escreve nem com uma janela aberta, e num botão em foco o `Enter` é do botão (o "Responder" de uma questão responde aquela questão). A alternativa recém-clicada é a exceção, e nela o `Enter` responde a questão dela. A lista dos atalhos fica acima das questões, nas telas largas.
+
+### 4.12. Trocar de página
+
+"Anterior", "Próxima" e a lista de páginas (com reticências quando são muitas) trocam a página sem perder o que foi feito nas outras nesta visita: voltar a uma página mostra as marcações, os cortes, as correções e as abas como estavam. Trocar de página leva a tela ao começo da lista. Na primeira página, "Anterior" fica desativada; na última, "Próxima". A navegação diz a página e as questões dela ("Página 2 de 6 · questões 21 a 40 de 120").
+
+### 4.13. As abas dentro da questão
+
+Cada questão tem as próprias abas (Gabarito, Comentários, Estatística e Histórico, §5 a §8), dentro do cartão, abaixo do responder. Elas começam fechadas: clicar numa aba a abre, e clicar na aba aberta a fecha. Responder abre o Gabarito daquela questão. Abrir ou fechar uma aba numa questão não muda as abas das outras. O que cada aba mostra, e quando abre (§5.3), não muda.
 
 ## 5. Gabarito
 
@@ -191,7 +226,7 @@ Cada resposta entra no histórico global do aluno com a origem (Questões ou cad
 
 ## 11. Carregamento e erro
 
-Enquanto a questão carrega, a página mostra o contorno dela. Se a carga falhar, a página mostra o erro e o botão "Tentar de novo". Se o envio de uma resposta, comentário ou denúncia falhar, o aluno vê o aviso de erro e o que escreveu continua lá para tentar de novo.
+Enquanto a página de questões carrega, a tela mostra o contorno das questões. Se a carga falhar, a página mostra o erro e o botão "Tentar de novo". Se o envio de uma resposta, comentário ou denúncia falhar, o aluno vê o aviso de erro e o que escreveu continua lá para tentar de novo.
 
 ## 12. Referências
 

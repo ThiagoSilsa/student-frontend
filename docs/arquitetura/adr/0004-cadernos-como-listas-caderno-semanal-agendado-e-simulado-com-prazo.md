@@ -64,7 +64,7 @@ A F7 traz o Ranking (`/ranking`), semanal e por curso (D21). A semana em andamen
 
 - A tarefa da decisão 4, na virada de domingo para segunda (0h de Brasília), também fecha o ranking da semana: para cada curso, grava o placar de cada aluno matriculado (acertos e respostas nas questões do curso) e a posição. Ela entrega os simulados vencidos antes, como já faz para o caderno. A chave (curso, semana, aluno) a torna idempotente.
 - A regra mora numa lib pura, `shared/lib/weekly-ranking.lib.ts`, com teste: o placar de uma semana, a ordem (acertos, depois taxa, comparada sem arredondar), a posição dividida no empate e quanto falta para subir. O card do Início e a página de Ranking usam a mesma lib, no relógio real.
-- `GET /ranking?courseId=&week=` devolve a semana pedida (a em andamento ou uma das quatro anteriores), a lista e a posição do aluno. No protótipo não há tarefa: a rota deriva as semanas fechadas do histórico na leitura, e o placar da turma fictícia é estável por aluno, curso e semana.
+- `GET /ranking?courseId=&week=` devolve a semana pedida (a em andamento ou uma das doze anteriores; eram quatro até a Parada 2, D30), a lista e a posição do aluno. No protótipo não há tarefa: a rota deriva as semanas fechadas do histórico na leitura, e o placar da turma fictícia é estável por aluno, curso e semana.
 - A rota devolve o nome dos outros alunos já abreviado (primeiro nome e inicial): o nome inteiro nunca sai do servidor.
 
 ### Consequências

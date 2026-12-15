@@ -55,6 +55,28 @@ Como em Questões (adendo de Questões ao ADR 0002), `GET /quizzes/:id` devolve 
 - **Quiz com a resposta na listagem:** dispensa a ida ao servidor, mas entrega a resposta a quem só abriu o quiz, ao contrário de Questões.
 - **Busca de resumos no navegador:** dispensa a rota, mas obriga a baixar todos os resumos do curso para buscar.
 
+## Adendo (2026-12-15) — quatro botões com sm-2 simplificado, e as revisões antigas valem como caixas
+
+Na Parada 2, o responsável trocou o "sabia ou não sabia" por quatro botões, como o Anki (D29): Errei, Difícil, Bom e Fácil, cada um mostrando quando o card volta. A decisão 2 (cinco caixas) fica substituída; a decisão 1 (estado calculado do histórico global) continua. As regras estão em [Flashcards](../../produto/regras-negocio-flashcards.md), §3.5 a §3.8 e §5.6 a §5.8.
+
+### Decisão
+
+- `FlashcardReview` ganha `grade` (`again`, `hard`, `good` ou `easy`), com padrão `null` para as revisões gravadas antes. `knew` continua no registro e vale `grade !== 'again'`: o Desempenho e o resumo da sessão seguem lendo o mesmo campo.
+- O estado do card, ainda calculado do histórico na ordem do tempo, passa a ser intervalo, fator de facilidade (2,5 no começo, mínimo 1,3) e acertos seguidos desde o último Errei. A revisão com `grade` segue o SM-2 simplificado das regras (§3.5); a revisão sem `grade` segue a regra antiga convertida em intervalo (§3.8): "não sabia" vale Errei, "sabia" leva ao intervalo da caixa seguinte. O dia de volta dos cards já revisados não muda.
+- `POST /flashcards/:id/reviews` recebe `{ grade }` e devolve o estado novo com `nextIntervals` (os dias de cada botão na próxima revisão). Cada card da sessão chega com `nextIntervals`: a tela só mostra o número, e a conta fica na lib (`shared/lib/flashcard-review.lib.ts`), que segue sendo a especificação do `student-backend`.
+
+### Consequências
+
+- O store da demonstração guardado antes continua válido, sem trocar a versão e sem regravar nada: a conversão acontece na leitura.
+- "Rever os que errei" usa os `nextIntervals` devolvidos pela revisão, e não os da fila do começo, porque o card errado recomeçou.
+- Trocar os números do SM-2 muda a hora de volta de todos os cards de uma vez, como antes com as caixas.
+
+### Alternativas consideradas
+
+- **Regravar o histórico antigo com `grade`** ("sabia" como Bom): pede versão nova do store e mudaria o dia de volta de cards já agendados.
+- **Recomeçar todos os cards:** simples, mas o aluno perderia o progresso.
+- **Calcular os intervalos dos botões na tela:** dispensa um campo, mas tira a regra do servidor, que é o contrato.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

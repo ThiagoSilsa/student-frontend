@@ -38,7 +38,7 @@ Quando o aluno não é o primeiro, o ranking diz quantos acertos faltam para alc
 
 ### 4.1. Em andamento e fechadas
 
-O aluno escolhe entre a semana em andamento e as quatro anteriores. A semana em andamento é **parcial**: muda a cada resposta, e a tela diz quando ela fecha (domingo, 23h59). A semana anterior fecha na virada de domingo para segunda, 0h de Brasília, junto com o caderno de erros semanal ([regras de Cadernos](regras-negocio-cadernos.md), §5).
+O aluno escolhe entre a semana em andamento e as **doze anteriores** (D30; até a Parada 2, eram quatro). A semana em andamento é **parcial**: muda a cada resposta, e a tela diz quando ela fecha (domingo, 23h59). A semana anterior fecha na virada de domingo para segunda, 0h de Brasília, junto com o caderno de erros semanal ([regras de Cadernos](regras-negocio-cadernos.md), §5).
 
 ### 4.2. A semana fechada não muda
 
@@ -46,7 +46,11 @@ O ranking de uma semana fechada é uma foto: ele não muda depois do fechamento.
 
 ### 4.3. Semana pedida fora da lista
 
-Uma semana que não é a em andamento nem uma das quatro anteriores (ou um endereço com uma data que não é segunda-feira) abre a semana em andamento.
+Uma semana que não é a em andamento nem uma das doze anteriores (ou um endereço com uma data que não é segunda-feira) abre a semana em andamento.
+
+### 4.4. Semana sem resposta do aluno
+
+Numa semana em que o aluno não respondeu nada, ele aparece com zero acertos e sem taxa (§2.1), na posição que o zero dá, e o ranking diz quantos acertos faltavam para subir. É o que acontece nas semanas de antes de o aluno começar a estudar no curso.
 
 ## 5. O que o aluno vê
 
@@ -64,11 +68,11 @@ Os outros alunos aparecem com o primeiro nome e a inicial do sobrenome ("Ana S."
 
 ## 6. Navegação, carregamento e erro
 
-A semana escolhida fica no endereço (`?week=AAAA-MM-DD`, a segunda-feira). Trocar de curso mantém a semana escolhida. Enquanto carrega, a página mostra o contorno do conteúdo; se a carga falhar, mostra o erro e "Tentar de novo".
+A semana escolhida fica no endereço (`?week=AAAA-MM-DD`, a segunda-feira). O seletor de semana é uma lista suspensa que ocupa a largura da tela no celular e rola por dentro com as treze semanas. Trocar de curso mantém a semana escolhida. Enquanto carrega, a página mostra o contorno do conteúdo; se a carga falhar, mostra o erro e "Tentar de novo".
 
 ## 7. Dados da demonstração
 
-Os 30 alunos fictícios têm placares de cada semana, estáveis por aluno, curso e semana; na semana em andamento, o placar deles cresce com o que já passou da semana. Todos estão no primeiro curso do catálogo, e cada um está ou não nos outros. O aluno demo entra com as respostas dele (o histórico fabricado e o que fizer na sessão).
+Os 30 alunos fictícios têm placares de cada semana, estáveis por aluno, curso e semana; na semana em andamento, o placar deles cresce com o que já passou da semana. Todos estão no primeiro curso do catálogo, e cada um está ou não nos outros. O aluno demo entra com as respostas dele (o histórico fabricado e o que fizer na sessão). O histórico fabricado cobre só a semana em andamento e as três anteriores: nas outras nove semanas fechadas, a turma tem placar e o aluno demo aparece com zero (§4.4) **(premissa)**.
 
 ## 8. Referências
 

@@ -49,7 +49,7 @@ Na questão aberta, em Questões ou num caderno, **"Salvar no caderno"** mostra 
 
 ### 4.1. Mesma tela de Questões
 
-Resolver um caderno abre a tela de Questões com as questões do caderno, na ordem dele, uma por vez, com marcar, cortar, responder, os atalhos e as abas ([regras de Questões](regras-negocio-questoes.md), §4 a §9). Sem os filtros: o caderno já é o recorte. A posição fica no endereço.
+Resolver um caderno abre a tela de Questões com as questões do caderno, na ordem dele, com marcar, cortar, responder, os atalhos e as abas ([regras de Questões](regras-negocio-questoes.md), §4 a §9). Sem os filtros: o caderno já é o recorte. Uma questão por vez, com a posição no endereço, até a Parada 2: **substituída por §4.7** (D28).
 
 ### 4.2. Onde começa
 
@@ -70,6 +70,10 @@ O progresso de um caderno conta, desde a criação ou o último reinício, as qu
 ### 4.6. Questão tirada
 
 Tirar uma questão do caderno tira também a resposta dela do progresso, que conta só as questões que estão no caderno.
+
+### 4.7. Várias questões por página
+
+O caderno se resolve em páginas, como Questões ([regras de Questões](regras-negocio-questoes.md), §3.8 e §4.10 a §4.13): 5, 10 ou 20 questões por página, 20 por padrão, com a página e o tamanho no endereço, a questão ativa para os atalhos e as abas dentro de cada questão. Abrir o caderno (§4.2) abre a página que tem a primeira questão não respondida nele, com ela ativa e à vista.
 
 ## 5. Caderno de erros semanal
 
