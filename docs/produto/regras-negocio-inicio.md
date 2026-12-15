@@ -50,6 +50,10 @@ Os cards para hoje são os que faltam do lote do dia, pela revisão espaçada de
 
 Desde a decisão D32, o limite do aluno vale só para os cards novos, e todos os cards vencidos entram ([regras de Flashcards](regras-negocio-flashcards.md), §4.5). O card mostra o total de cards para hoje e a divisão "x para revisar · y novos" (§4.6 das mesmas regras). O resto do §5 e do §5.1 vale com essa conta.
 
+### 5.3. O card que volta em minutos
+
+Desde a D43, o card errado volta em 15 minutos, e o Difícil de um card em aprendizado, em 25 ([regras de Flashcards](regras-negocio-flashcards.md), §3.9). Quando ele vence, entra no "para revisar" do card do Início, e o número sobe sozinho, sem recarregar. Antes disso, o card diz quantos cards ainda voltam e a hora do próximo ("1 card volta às 14h15"), também quando o lote está concluído (§4.7 das mesmas regras).
+
 ## 6. Caderno de erros da semana
 
 O caderno de erros é global (§3.1 de cursos e recorte). O card mostra o caderno da semana passada (de segunda a domingo, no horário de Brasília): quantas questões ele tem, sem repetir, e as datas da semana. Semana passada sem erro não tem caderno, e o card diz isso. O card também mostra quantas questões o aluno já errou na semana em andamento, que formam o caderno do próximo domingo à noite. O botão abre Cadernos, na aba dos cadernos de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5 e §6.1).

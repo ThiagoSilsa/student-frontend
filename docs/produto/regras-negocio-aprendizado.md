@@ -14,6 +14,8 @@ Aparecem os resumos e os mapas que listam o curso ativo ([cursos e recorte](regr
 
 ### 2.2. Disciplinas e assuntos
 
+Complementada por §2.5 (D33): as disciplinas começam fechadas, e os assuntos aparecem ao abrir cada uma.
+
 A página lista as disciplinas do curso, na ordem da classificação, e em cada uma os assuntos que têm resumo ou mapa, na ordem da classificação. Cada assunto mostra quantos resumos tem e quantos o aluno já revisou ("2 de 3 revisados"), com uma barra de progresso.
 
 ### 2.3. Assunto aberto
@@ -23,6 +25,15 @@ Um assunto fica aberto por vez. Ao entrar na página sem assunto escolhido, abre
 ### 2.4. Curso sem resumo
 
 Curso sem resumo nem mapa diz que o curso ainda não tem material de Aprendizado.
+
+### 2.5. Disciplinas fechadas
+
+Desde a D33, a lista mostra as disciplinas **fechadas**. Cada disciplina mostra o nome, quantos assuntos tem e quantos resumos o aluno já revisou nela ("5 de 12 revisados"); clicar (ou `Enter` e espaço, no teclado) abre e mostra os assuntos, como no §2.2, e clicar de novo fecha. Várias disciplinas podem ficar abertas ao mesmo tempo.
+
+- Quando o endereço já traz um assunto (o link de Questões, do Início, de um resultado da busca ou do mapa), a disciplina dele abre sozinha, e as outras ficam fechadas.
+- Sem assunto no endereço, todas começam fechadas, e o assunto aberto ao lado é o primeiro do curso (§2.3) **(premissa)**.
+- As disciplinas abertas ficam no endereço: recarregar ou voltar mantém as mesmas abertas. Escolher um assunto não fecha a disciplina dele.
+- Na tela estreita, a lista continua dentro do botão "Assuntos", com as disciplinas fechadas do mesmo jeito.
 
 ## 3. O resumo
 

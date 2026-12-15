@@ -76,6 +76,27 @@ A F7 traz o Ranking (`/ranking`), semanal e por curso (D21). A semana em andamen
 
 - **Ranking calculado na hora para toda semana:** dispensa a tarefa, mas uma semana fechada mudaria se o aluno saísse do curso ou se a regra mudasse.
 
+## Adendo (2026-12-15) — percentuais do caderno e as questões mais erradas calculados na leitura
+
+Depois da Parada 2, o responsável pediu o percentual de acerto de cada caderno e o de erros recuperados no caderno de erros (D37), e que o caderno de erros mostre antes as questões que o aluno mais erra, com resolver o caderno, só uma questão ou o assunto dela (D38). As regras estão em [Cadernos](../../produto/regras-negocio-cadernos.md), §5.7 a §5.9, §6.4 e §6.5, e em [Questões](../../produto/regras-negocio-questoes.md), §4.15.
+
+### Decisão
+
+- O percentual de acerto sai do progresso que a vista já devolve (decisão 2): a tela divide os certos pelos respondidos e mostra "—" sem resposta. Nada novo no contrato.
+- A vista do caderno ganha `recoveredCount`: no caderno de erros, as questões que o aluno acertou, em qualquer origem, depois do último erro delas na semana do caderno; no caderno do aluno, `null`. Como o progresso, é calculado do histórico na leitura, e não gravado pela tarefa semanal: um acerto de hoje recupera a questão de um caderno antigo.
+- `GET /notebooks/:id/errors?courseId=` devolve as questões do caderno de erros da mais errada à menos errada (total de erros no histórico, empate pelo erro mais recente), cada uma com o código, a posição no caderno, o assunto principal (com a disciplina e quantas questões do curso pedido têm o assunto), o número de erros, o último erro e se está recuperada. O caderno do aluno recebe 422.
+- `GET /questions?notebookId=&questionId=` devolve só aquela questão do caderno, no formato da lista; a questão fora do caderno recebe 422. A resposta segue com `origin: 'notebook'` e o `notebookId` (decisão 3). A página nova (`/notebooks/$notebookId/errors`) é da feature de Cadernos e leva à resolução, que segue em Questões, só por link.
+
+### Consequências
+
+- O percentual de recuperadas de um caderno antigo pode subir a qualquer momento, e nunca desce: um erro novo depois do acerto não desfaz a recuperação.
+- O backend lê o histórico de respostas das questões do caderno para contar os erros; o índice em (aluno, questão) já serve às outras contas.
+
+### Alternativas consideradas
+
+- **Recuperada só pelo acerto no próprio caderno:** coerente com o progresso, mas esconde o que o aluno refez em Questões, que é o caminho mais comum.
+- **Contar os erros só da semana do caderno:** a ordem mudaria pouco (quase toda questão tem um erro na semana) e esconderia as questões que o aluno erra há semanas.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

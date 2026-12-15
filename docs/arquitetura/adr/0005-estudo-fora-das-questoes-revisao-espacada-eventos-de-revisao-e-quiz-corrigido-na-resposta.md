@@ -96,6 +96,28 @@ Também na Parada 2, o responsável decidiu que o limite diário do aluno vale s
 
 - **Limite separado para revisões:** mais controle, mas deixa cards vencidos para trás sem o aluno ver, que é o problema a resolver.
 
+## Adendo (2026-12-15) — errei e difícil em aprendizado voltam em minutos, e a revisão diz a regra
+
+Depois da Parada 2, o responsável decidiu que o "Errei" faz o card voltar em 15 minutos, para qualquer card, e que o "Difícil" de um card em aprendizado volta em 25 (D43, que substitui a premissa J4, "volta amanhã"). As regras estão em [Flashcards](../../produto/regras-negocio-flashcards.md), §3.9 a §3.11, §4.7, §5.9 e §5.10.
+
+### Decisão
+
+- O estado do card, ainda calculado do histórico (decisão 1), ganha os **passos em minutos**: o card em aprendizado (novo, ou com zero acertos seguidos) tem Errei 15 min, Difícil 25 min, Bom 3 dias e Fácil 5 dias; o card em revisão tem Errei 15 min (fator −0,20, volta ao aprendizado) e os outros três no SM-2 do adendo anterior. O card vence num instante (`dueAt`): a última revisão mais os minutos, ou 0h de Brasília do dia de volta. O lote do dia (`buildDailyBatch`) recebe o instante, e não só o dia.
+- `FlashcardReview` ganha `learningSteps` (padrão `false`): a revisão gravada com a regra nova leva `true`; a que não tem o campo segue a regra do adendo anterior (Errei 1 dia, Difícil 2 dias no card novo). Nada é regravado, e o dia de volta dos cards já agendados não muda.
+- O intervalo deixa de ser um número de dias no contrato: `nextIntervals` e o intervalo devolvido pela revisão são `{ unit: 'minutes' | 'days', value }`, e a revisão devolve também `dueAt`. `GET /flashcards` e o card de flashcards de `GET /me/home` ganham `returningCount` e `nextReturnAt` (os cards que voltam em minutos e ainda não venceram), para a tela dizer a hora e se atualizar quando ela chega.
+- A sessão segue na página: guarda os cards que voltam, com o `dueAt` que a revisão devolveu, e os põe de volta na fila quando vencem. Nada da sessão vai ao servidor além das revisões.
+
+### Consequências
+
+- Um card errado pode voltar várias vezes no mesmo dia; o lote cresce com eles, mas eles não contam no limite de novos.
+- A tela depende do relógio do aparelho para saber quando o card venceu; o servidor só devolve o instante. Um relógio adiantado faz o card voltar antes na sessão, e a revisão adiantada conta igual (§3.5), como já valia para "Estudar este assunto".
+- As revisões dos dois esquemas convivem no histórico de um mesmo card, cada uma pela própria regra.
+
+### Alternativas consideradas
+
+- **Ler as revisões antigas pela regra nova:** dispensa o campo, mas mudaria o dia de volta de cards já agendados (o Difícil de ontem num card novo, que voltaria amanhã, já estaria vencido).
+- **Guardar o estado do card no servidor:** dispensa o cálculo, mas é a alternativa já recusada na decisão 1.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

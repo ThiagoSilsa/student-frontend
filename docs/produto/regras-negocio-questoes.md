@@ -194,6 +194,10 @@ Cada questão tem as próprias abas (Gabarito, Comentários, Estatística e Hist
 
 A trilha do cabeçalho (§4.2) é a do assunto principal: disciplina › assunto principal › subassunto principal ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4). Quando a questão tem outros assuntos ou subassuntos, uma linha embaixo diz "Também em:" e os lista, cada um como assunto › subassunto, separados por ponto e vírgula; o assunto de outra disciplina leva a disciplina na frente. Ex. (nomes encurtados): a questão de "à medida que" mostra "Língua Portuguesa › Crase e pronomes átonos › Crase obrigatória" e, embaixo, "Também em: Leitura › Compreensão e interpretação".
 
+### 4.15. Uma questão só do caderno
+
+A resolução do caderno abre também com uma questão sozinha, vinda do caderno de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5.8): as questões são só aquela, numa página, com o aviso "Só a questão #100013 deste caderno" e o link para o caderno inteiro. A questão fica no endereço; uma questão fora do caderno não abre. Tudo o mais vale como no §4.8.
+
 ## 5. Gabarito
 
 ### 5.1. O que mostra

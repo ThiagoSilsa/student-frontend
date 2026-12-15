@@ -53,6 +53,8 @@ Resolver um caderno abre a tela de Questões com as questões do caderno, na ord
 
 ### 4.2. Onde começa
 
+Complementada por §5.7 (D38): abrir um caderno de erros mostra antes as questões que o aluno mais erra; o "Resolver o caderno" de lá segue esta seção.
+
 Abrir um caderno vai para a primeira questão ainda não respondida nele; resolvido, vai para a primeira.
 
 ### 4.3. A resposta
@@ -101,6 +103,25 @@ A tarefa cria um caderno por aluno e semana. Rodar de novo para a mesma semana n
 
 Os erros da semana em andamento ainda não formam caderno: a página de Cadernos e o Início ([regras do Início](regras-negocio-inicio.md), §6) dizem quantas questões o aluno já errou na semana, que formam o caderno do próximo fechamento.
 
+### 5.7. As questões que o aluno mais erra
+
+Desde a D38, abrir um caderno de erros (no cartão, §6.2) mostra, antes de resolver, as questões dele **da mais errada à menos errada**: pelo total de vezes que o aluno errou cada uma, no histórico inteiro e em qualquer origem (Questões, caderno, simulado), e não só na semana do caderno **(premissa)**. No empate, vem primeiro a errada mais recentemente. Cada questão mostra:
+
+- o código (`#100013`), o assunto principal e a disciplina ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4);
+- quantas vezes o aluno errou ("Errou 3 vezes");
+- o selo "Recuperada", quando o aluno já a acertou depois do erro (§6.5);
+- as ações "Resolver só esta questão" (§5.8) e "Resolver o assunto" (§5.9).
+
+No fim da lista, **"Resolver o caderno"** abre a resolução do caderno inteiro, na primeira questão ainda não respondida nele (§4.2). O título é o do caderno (§5.4), com o número de questões e o de recuperadas, e o caminho de volta a Cadernos.
+
+### 5.8. Resolver só uma questão
+
+"Resolver só esta questão" abre a resolução do caderno com aquela questão sozinha, com o aviso "Só a questão #100013 deste caderno" e o link "Resolver o caderno inteiro". A resposta é do caderno, como as outras (§4.3): conta no progresso dele **(premissa)**. A questão que não está no caderno (link antigo, questão tirada) não abre: a página diz que ela não está no caderno e leva ao caderno inteiro.
+
+### 5.9. Resolver o assunto
+
+"Resolver o assunto" abre Questões filtrada pelo **assunto principal** da questão, no curso ativo ([regras de Questões](regras-negocio-questoes.md), §3), e mostra quantas questões do curso entram ("Resolver o assunto (12)"), contando as que têm o assunto entre os seus, também quando não é o principal (como o "Treinar" do [Aprendizado](regras-negocio-aprendizado.md), §4) **(premissa)**. Quando o curso ativo não tem questão do assunto, o botão fica desabilitado e diz isso: o caderno é global (§2.3), e a questão pode ser de outro curso.
+
 ## 6. A página de Cadernos
 
 ### 6.1. Abas
@@ -113,11 +134,21 @@ A página tem três abas, com a aba no endereço:
 
 ### 6.2. O cartão do caderno
 
+Complementada por §6.4 e §6.5 (D37): o cartão mostra também o percentual de acerto e, no caderno de erros, o de recuperadas.
+
 Cada caderno mostra o nome, o tipo e de onde veio (por filtro, com o curso; questão a questão; ou a semana), o número de questões, o progresso (respondidas, certas e erradas, com a barra) e as ações: resolver ou continuar, e no menu renomear, reiniciar e apagar, conforme o tipo (§2.2). O caderno vazio diz como acrescentar questões.
 
 ### 6.3. Sem cadernos
 
 Cada aba vazia diz o que falta: o aluno ainda não criou caderno; ainda não houve semana com erro; ainda não resolveu caderno.
+
+### 6.4. Percentual de acerto
+
+Cada caderno com alguma resposta mostra o **percentual de acerto**: as questões certas sobre as respondidas, pelo progresso do §4.4 (a última resposta dada no caderno a cada questão, desde a criação ou o último reinício), arredondado ao inteiro ("75% de acerto"). Caderno sem resposta mostra "—", e não 0%. Como o progresso, só contam as respostas dadas no caderno (D37).
+
+### 6.5. Percentual de recuperadas
+
+O caderno de erros mostra também o **percentual de recuperadas**: as questões dele que o aluno acertou **depois** do erro que as pôs no caderno, sobre as questões do caderno ("3 de 8 recuperadas · 38%"). O erro que pôs a questão no caderno é o último erro dela na semana do caderno (§5.2). O acerto vale **em qualquer lugar**: em Questões, no próprio caderno, noutro caderno ou num simulado, em qualquer data depois desse erro **(premissa)**. Uma questão errada de novo depois do acerto continua recuperada. Reiniciar o caderno (§4.5) não muda o percentual, que sai do histórico, e não do progresso.
 
 ## 7. Carregamento e erro
 

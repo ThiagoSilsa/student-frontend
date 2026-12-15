@@ -48,6 +48,8 @@ Cada vez que o aluno responde a um card (§5.6; até a Parada 2, "sabia" ou "nã
 
 ### 3.5. Intervalo e fator de facilidade
 
+**Em parte substituída por §3.9** (D43, 15/12/2026): o Errei de qualquer card e o Difícil do card em aprendizado passam a valer em minutos; Bom e Fácil do card em aprendizado e os três botões do card em revisão continuam como abaixo. As revisões gravadas antes da D43 seguem esta seção (§3.11).
+
 A revisão segue um SM-2 simplificado, o algoritmo do Anki (D29). Cada card revisado tem um **intervalo**, em dias, e um **fator de facilidade**, que começa em **2,5** e nunca fica abaixo de **1,3**. O card que o aluno nunca revisou é **novo** e não tem intervalo.
 
 A cada revisão, o botão escolhido (§5.6) decide o intervalo novo a partir do intervalo atual (I) e do fator atual (F), e depois ajusta o fator:
@@ -68,6 +70,8 @@ Ex.: um card novo com "Bom" volta em 3 dias (fator 2,5). Com "Bom" de novo, volt
 
 ### 3.6. Quando o card volta
 
+Complementada por §3.10 (D43): o card que volta em minutos vence numa hora, e não num dia.
+
 O card volta no dia da última revisão mais o intervalo (§3.5), no dia civil de Brasília **(premissa)**. O card está **vencido** no dia em que volta e em todos os dias seguintes, até ser revisado. Ex.: revisado na segunda com "Bom" pela primeira vez, o card volta na quinta.
 
 ### 3.7. Situação do card
@@ -86,6 +90,31 @@ As revisões gravadas antes da Parada 2 só dizem "sabia" ou "não sabia". Elas 
 - "sabia" leva o intervalo ao da caixa seguinte da regra antiga (1, 3, 7, 14 e 30 dias: o primeiro maior que o intervalo atual, até 30).
 
 O fator não muda nessas revisões (fica em 2,5 no card que só tem revisões antigas). A revisão seguinte, com os quatro botões, parte do intervalo assim obtido. Nada é regravado: a conversão acontece ao calcular o estado do card.
+
+### 3.9. Aprendizado em minutos
+
+Desde a D43 (15/12/2026), o card está **em aprendizado** quando é novo ou quando a última resposta a ele foi Errei ou Difícil em aprendizado (os acertos seguidos do §3.5 estão em zero). Os outros cards estão **em revisão**. Os botões valem assim:
+
+| Botão   | Card em aprendizado              | Card em revisão                                         |
+| ------- | -------------------------------- | ------------------------------------------------------- |
+| Errei   | volta em **15 minutos**          | volta em **15 minutos**, fator −0,20, e o card recomeça |
+| Difícil | volta em **25 minutos**          | como no §3.5 (dias)                                     |
+| Bom     | volta em **3 dias**              | como no §3.5 (dias)                                     |
+| Fácil   | volta em **5 dias**, fator +0,15 | como no §3.5 (dias)                                     |
+
+- O card que volta em minutos continua em aprendizado: na volta, os botões são outra vez 15 minutos, 25 minutos, 3 dias e 5 dias. Bom ou Fácil o tiram do aprendizado, e a escada de intervalos do §3.5 recomeça dali (3 ou 5 dias, depois o intervalo vezes o fator).
+- Errei e Difícil em aprendizado não mudam o fator, e Bom em aprendizado também não **(premissa)**: errar várias vezes seguidas o mesmo card na mesma sessão não derruba o fator até o mínimo. O Errei de um card em revisão tira 0,20, como no §3.5.
+- Enquanto volta em minutos, o card não tem intervalo em dias (vale zero): a situação é "Aprendendo" (§3.7).
+
+Ex.: um card novo com Errei volta às 14h15 se foi respondido às 14h. Às 14h15, com Difícil, volta às 14h40; às 14h40, com Bom, volta em 3 dias. Um card em revisão com intervalo de 20 dias e Errei volta em 15 minutos, com o fator 0,20 menor; na volta, Bom o leva a 3 dias.
+
+### 3.10. Quando o card que volta em minutos vence
+
+O card que volta em minutos vence **na hora** da última revisão mais os minutos (§3.9), e não num dia: respondido com Errei às 14h, está vencido a partir das 14h15, e continua vencido até ser revisado. O dia do card, para a ordem do lote (§4.5), é o dia de Brasília dessa hora. O card que volta em dias segue o §3.6: vence às 0h de Brasília do dia em que volta.
+
+### 3.11. Revisões de antes da D43
+
+As revisões com os quatro botões gravadas antes da D43 seguem a regra do §3.5, sem minutos: o Errei delas volta no dia seguinte, e o Difícil do card novo, em 2 dias. O registro diz por qual regra foi feito, e o que não diz é da regra antiga. Nada é regravado: a conversão acontece ao calcular o estado do card, como no §3.8, e o dia de volta dos cards já agendados não muda. A revisão seguinte, já com a regra nova, parte do estado assim obtido. O histórico fabricado da demonstração (§7) fica na regra antiga, como um passado de antes da D43 **(premissa)**.
 
 ## 4. Lote do dia
 
@@ -110,6 +139,8 @@ Sem nada faltando, a página diz que o lote do dia está concluído e mostra qua
 
 ### 4.5. O limite vale só para os cards novos
 
+Complementada por §4.7 (D43): o card errado não volta mais amanhã, e sim em 15 minutos, e entra no "para revisar" quando vence.
+
 O limite do dia (de 5 a 100, padrão **20**, ajustável em Minha conta, [conta e privacidade](regras-negocio-conta-e-privacidade.md), §4.4) é de **cards novos**: os vencidos não contam nele e entram todos, sem teto (D32). O lote do dia é, nesta ordem:
 
 1. todos os cards vencidos (§3.6), do mais atrasado ao mais recente, e no mesmo dia na ordem do baralho;
@@ -120,6 +151,10 @@ Revisar hoje um card que já tinha sido visto antes não desconta do limite. Ex.
 ### 4.6. Quantos cards hoje
 
 A página e o card do Início mostram o total de cards disponíveis hoje (vencidos mais novos, o que falta do lote) e a divisão: "6 para revisar · 14 novos". Sem vencido, "Nenhum para revisar"; sem novo, "nenhum novo". A página diz também o limite de novos ("Até 20 cards novos por dia, mais todas as revisões vencidas").
+
+### 4.7. O card que volta em minutos
+
+O card que volta em minutos (§3.9) entra no "para revisar" do lote do dia assim que vence (§3.10), sem contar no limite de novos, porque já foi visto: um card novo errado conta uma vez como novo, no dia em que foi visto pela primeira vez, e depois volta como revisão. Antes de vencer, ele não está no lote, e a página e o card do Início dizem quantos cards ainda voltam e a hora do próximo ("1 card volta às 14h15"); quando a hora chega, o número do lote sobe sozinho, sem recarregar a página.
 
 ## 5. Sessão de estudo
 
@@ -150,6 +185,8 @@ No fim, a página mostra o resultado e oferece rever os cards errados, numa sess
 
 ### 5.6. Os quatro botões
 
+Complementada por §5.10 (D43): os botões também mostram minutos.
+
 Com o verso à vista, o aluno escolhe um de quatro botões: **Errei**, **Difícil**, **Bom** ou **Fácil**. Cada botão mostra, embaixo do nome, quando o card volta se o aluno escolher aquele botão ("1 dia", "8 dias", "2 meses"), pela conta do §3.5: até 29 dias, em dias; de 30 a 364, em meses arredondados; com 365, "1 ano". A escolha é gravada na hora (§3.1) e passa ao próximo card. Não há desfazer. Errei conta como "não sabia"; Difícil, Bom e Fácil, como "sabia" (no Desempenho e no resultado da sessão).
 
 ### 5.7. Atalhos de teclado
@@ -158,7 +195,23 @@ Espaço ou `Enter` viram o card. Com o verso à vista, `1` é Errei, `2` é Dif�
 
 ### 5.8. O resultado com os quatro botões
 
+Complementada por §5.9 (D43): a sessão só chega ao resultado depois de os cards que voltam em minutos voltarem, ou quando o aluno encerra a espera.
+
 O fim da sessão mostra quantos cards foram respondidos com cada botão ("Errei 2 · Difícil 1 · Bom 5 · Fácil 2"). Com algum card errado, oferece "Rever os que errei", uma sessão nova só com eles, na ordem da fila e sem repetir; cada um mostra os intervalos do estado novo (o card errado recomeça, §3.5). Sem card errado, diz que o aluno acertou todos.
+
+### 5.9. O card que volta durante a sessão
+
+O card respondido com Errei, ou com Difícil em aprendizado, volta à sessão aberta quando vence (§3.10):
+
+- enquanto há cards na fila, a sessão diz quantos estão voltando e a hora do próximo; o card que venceu entra logo depois do card que o aluno está respondendo, e a posição ("Card 15 de 16") passa a contar com ele;
+- quando a fila acaba e ainda há card para voltar, a sessão não termina: mostra a hora do próximo e continua sozinha quando ele vence. O botão "Encerrar agora" vai ao resultado, e o card volta no lote do dia quando vencer (§4.7) **(premissa)**;
+- sair da página, recarregar ou trocar de curso encerra a sessão como antes (§5.5): o que foi respondido fica gravado, e os cards que voltam aparecem no lote quando vencerem.
+
+O resultado (§5.8) conta cada resposta, também as dos cards que voltaram: um card errado e depois acertado conta em Errei e no botão do acerto. "Rever os que errei" continua, com os cards errados ao menos uma vez na sessão.
+
+### 5.10. Os botões em minutos
+
+O botão que faz o card voltar em minutos mostra os minutos ("15 min", "25 min"); os outros mostram os dias, os meses ou o ano, como no §5.6. Ex.: num card novo, Errei "15 min", Difícil "25 min", Bom "3 dias" e Fácil "5 dias"; num card em revisão de 8 dias, Errei "15 min", Difícil "10 dias", Bom "20 dias" e Fácil "26 dias".
 
 ## 6. Carregamento e erro
 
@@ -172,5 +225,5 @@ O aluno demo chega com parte do baralho de Angra já revisada nas semanas anteri
 
 - [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1.
 - [Regras do Início](regras-negocio-inicio.md), §5.
-- `plano/PRODUTO.md`, seções 3 e 4; decisões D12, D24 e D29 do plano.
+- `plano/PRODUTO.md`, seções 3 e 4; decisões D12, D24, D29, D32 e D43 do plano.
 - Código: `src/shared/lib/flashcard-review.lib.ts` (especificação do cálculo no `student-backend`).

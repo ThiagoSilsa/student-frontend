@@ -14,11 +14,22 @@ Aparecem os quizzes que listam o curso ativo. Um quiz pode estar em vários curs
 
 ### 2.2. Por disciplina
 
+Complementada por §2.4 (D34): o aluno escolhe a disciplina, ou "Todos".
+
 A lista agrupa os quizzes por disciplina, na ordem da classificação. Cada quiz mostra o nome, a pergunta que ele faz ("Princípio, diretriz ou objetivo?"), o tema, o número de itens e quantos o aluno domina (§6.2).
 
 ### 2.3. Curso sem quiz
 
 O menu esconde o Quiz num curso sem quiz ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.8). Quem abre `/quiz` pelo endereço vê que o curso não tem quiz, com o link para o Início. Quem abre um quiz que não está no curso ativo (link antigo, troca de curso) vê que o quiz não está no curso, com o link para a lista.
+
+### 2.4. Escolher a disciplina
+
+Desde a D34, acima da lista, o aluno escolhe a disciplina, como no seletor de matéria do simulador antigo (`quiz.js`): um botão "Todos" e um por disciplina, cada um com o número de quizzes dela ("Português 2"). Só aparecem as disciplinas do curso ativo que têm quiz, na ordem da classificação.
+
+- "Todos" mostra todos os quizzes do curso, agrupados por disciplina (§2.2); é o padrão ao abrir a página.
+- Uma disciplina mostra só os quizzes dela.
+- A escolha fica no endereço (`?disciplineId=`): um link ou recarregar abre a mesma disciplina. Uma disciplina que não tem quiz no curso ativo (link antigo, troca de curso) dá lugar a "Todos".
+- O seletor funciona pelo teclado, como um grupo de opções, e diz qual está escolhida.
 
 ## 3. Os dois tipos
 
