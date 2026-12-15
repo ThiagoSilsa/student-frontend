@@ -93,7 +93,7 @@ Substitui o §3.2.
 - **Subassuntos oferecidos:** os dos assuntos escolhidos, juntos. O subassunto só se escolhe com algum assunto escolhido; sem assunto, o campo diz que é preciso escolher um assunto antes.
 - **Tirar uma disciplina** tira os assuntos dela que estavam escolhidos e, com eles, os subassuntos desses assuntos. Tirar a última disciplina não tira nada: sem disciplina, todos os assuntos voltam a ser oferecidos.
 - **Tirar um assunto** tira os subassuntos dele. Tirar o último assunto tira todos os subassuntos.
-- **Acrescentar** uma disciplina ou um assunto não tira nada.
+- **Acrescentar** uma disciplina ou um assunto não tira nada. A exceção é a **primeira** disciplina: sem disciplina, todos os assuntos são oferecidos; escolhida a primeira, só os dela, e os assuntos escolhidos de outras disciplinas saem (com os subassuntos deles).
 - Um endereço com subassunto e sem assunto perde o subassunto (§3.11).
 
 ### 3.11. Filtros no endereço com vários valores
