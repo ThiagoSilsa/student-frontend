@@ -234,6 +234,17 @@ A trilha do cabeçalho (§4.2) é a do assunto principal: disciplina › assunto
 
 A resolução do caderno abre também com uma questão sozinha, vinda do caderno de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5.8): as questões são só aquela, numa página, com o aviso "Só a questão #100013 deste caderno" e o link para o caderno inteiro. A questão fica no endereço; uma questão fora do caderno não abre. Tudo o mais vale como no §4.8.
 
+### 4.16. Os estados visuais das alternativas
+
+Desde a decisão D63 do plano (16/12/2026), marcar, cortar e corrigir uma alternativa têm efeito visual próprio, no tema do produto, nos dois temas. Vale para as alternativas de Questões, dos cadernos e dos simulados (a prova e a revisão; [Simulados](regras-negocio-simulados.md), §4.2 e §7.2):
+
+- **Passar o mouse ou focar:** a borda e o fundo realçam de leve, e a bolinha da letra ganha a cor primária, com transição curta (cerca de 200 ms).
+- **Marcar** (§4.3): a borda e o fundo na cor primária suave, a bolinha da letra cheia na cor primária com a letra branca e um ícone de marcado à direita, que entra com uma pequena escala; o clique dá um leve aperto. Trocar de alternativa devolve a anterior ao normal com a mesma transição.
+- **Cortar** (§4.4): um risco atravessa o texto da esquerda para a direita, a alternativa esmaece e perde a cor, a bolinha da letra fica tracejada e riscada, e a tesoura fica ativa (cor primária e um leve giro). Desfazer o corte desfaz o risco no sentido inverso.
+- **Corrigir** (§4.5): a certa fica verde, com o ícone do visto e um brilho curto; a errada marcada fica vermelha, com o ícone do X e um tremor curto (cerca de 300 ms); as outras esmaecem um pouco. O verde e o vermelho são os validados para daltonismo ([regras de Desempenho](regras-negocio-desempenho.md), §4.13), e o estado nunca é só a cor: há o ícone e, para o leitor de tela, o texto ("certa", "marcada, errada").
+- **Menos movimento:** com a preferência do sistema por menos movimento, nada se move nem pisca (sem escala, tremor, brilho ou risco animado): o estado só troca.
+- Os rótulos e o `aria-pressed` continuam como antes.
+
 ## 5. Gabarito
 
 ### 5.1. O que mostra
