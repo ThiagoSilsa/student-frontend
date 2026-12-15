@@ -25,17 +25,18 @@ export function CourseRequiredNote({ part, className }: CourseRequiredNoteProps)
   const { t } = useTranslation('courseRequired')
 
   return (
-    <p
-      className={cn('text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm', className)}
-    >
-      <Compass aria-hidden="true" className="size-4 shrink-0" />
-      <span>{t(`${part}.note`)}</span>
-      <Link
-        to={COURSE_CHOICE_PATH}
-        className="text-primary font-medium underline-offset-4 hover:underline"
-      >
-        {t('action')}
-      </Link>
+    <p className={cn('text-muted-foreground flex items-start gap-1.5 text-sm', className)}>
+      <Compass aria-hidden="true" className="mt-px size-4 shrink-0" />
+      {/* O texto e o link quebram juntos, ao lado do ícone, na tela estreita. */}
+      <span>
+        {t(`${part}.note`)}{' '}
+        <Link
+          to={COURSE_CHOICE_PATH}
+          className="text-primary font-medium underline-offset-4 hover:underline"
+        >
+          {t('action')}
+        </Link>
+      </span>
     </p>
   )
 }
