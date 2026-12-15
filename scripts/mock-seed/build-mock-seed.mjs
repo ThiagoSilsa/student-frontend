@@ -597,13 +597,16 @@ function build(simulatorDir, apkgPath) {
     chosen.push(...picked)
   }
 
-  // Os assuntos a mais: a questão está na amostra, e o assunto, no edital de
-  // cada curso dela.
+  // Os assuntos a mais: a questão está na amostra, o assunto é outro que o
+  // principal e não se repete, e está no edital de cada curso dela.
   const chosenIds = new Set(chosen.map((c) => c.question.id))
   for (const [oldId, extras] of Object.entries(EXTRA_TOPICS)) {
     if (!chosenIds.has(oldId))
       throw new Error(`Questão com assunto a mais fora da amostra: ${oldId}`)
-    const { courseIds } = chosen.find((c) => c.question.id === oldId)
+    const { question, courseIds } = chosen.find((c) => c.question.id === oldId)
+    const blocks = [question.lei, ...extras.map(([block]) => block)]
+    if (new Set(blocks).size !== blocks.length)
+      throw new Error(`${oldId}: assunto a mais repete um assunto da questão`)
     for (const [block] of extras) {
       const missing = courseKeys.filter(
         (key) => courseIds.includes(idMap.courses[key]) && !courseCuts.get(key).has(block),
