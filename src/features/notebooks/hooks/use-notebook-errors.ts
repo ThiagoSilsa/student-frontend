@@ -5,13 +5,13 @@ import { useQuery } from '@tanstack/react-query'
 import notebooksService from '../services/notebooks.service'
 
 // Constants
-import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
+import { NO_COURSE_SCOPE, studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
 
 /**
  * O caderno de erros e as questões dele, da mais errada à menos errada
  * (regras de Cadernos, §5.7 a §5.9). O caderno usa a mesma chave da
  * resolução; as questões dependem do curso ativo, que conta "Resolver o
- * assunto".
+ * assunto" (sem curso, sobre o catálogo inteiro; §5.11).
  *
  * @param notebookId - O caderno.
  * @param courseId - O curso ativo, ou `null` sem curso.
@@ -28,7 +28,11 @@ export function useNotebookErrors(
     queryFn: () => notebooksService.get(notebookId),
   })
   const errors = useQuery({
-    queryKey: [...studentQueryKeys.notebook(notebookId), 'errors', courseId ?? ''] as const,
+    queryKey: [
+      ...studentQueryKeys.notebook(notebookId),
+      'errors',
+      courseId ?? NO_COURSE_SCOPE,
+    ] as const,
     queryFn: () => notebooksService.errors(notebookId, courseId),
     enabled: !courseLoading && notebook.data?.kind === 'weekly_errors',
   })
