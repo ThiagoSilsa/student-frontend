@@ -24,14 +24,13 @@ import type { FlashcardSessionMode } from '../types/flashcards.types'
  * Com card voltando em minutos, pede de novo quando ele vence, para o número
  * subir sem recarregar (§4.7).
  *
- * @param courseId - O curso ativo, ou `null` enquanto carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso: todo o catálogo (§2.5).
  * @returns A consulta.
  */
 export function useFlashcardDeck(courseId: string | null) {
   return useQuery({
-    queryKey: flashcardQueryKeys.deck(courseId ?? ''),
-    queryFn: () => flashcardsService.deck(courseId ?? ''),
-    enabled: courseId !== null,
+    queryKey: flashcardQueryKeys.deck(courseId),
+    queryFn: () => flashcardsService.deck(courseId),
     refetchInterval: (query) =>
       refetchDelayUntilReturn(query.state.data?.nextReturnAt ?? null, Date.now()),
   })
@@ -41,13 +40,13 @@ export function useFlashcardDeck(courseId: string | null) {
  * A fila de uma sessão (§5.1). Ela é a do começo: não se refaz sozinha, e sai
  * do cache quando a sessão fecha, para a próxima começar da fila nova.
  *
- * @param courseId - O curso ativo.
+ * @param courseId - O curso ativo, ou `null` sem curso.
  * @param mode - O lote do dia ou o assunto.
  * @param topicId - O assunto, no modo `topic`.
  * @returns A consulta.
  */
 export function useFlashcardSession(
-  courseId: string,
+  courseId: string | null,
   mode: FlashcardSessionMode,
   topicId: string | null,
 ) {

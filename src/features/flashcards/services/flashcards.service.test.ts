@@ -59,6 +59,30 @@ describe('flashcardsService', () => {
     })
   })
 
+  it('sem curso, pede o baralho e a sessão sem courseId (§2.5)', async () => {
+    makeRequest.mockResolvedValue({ mode: 'today', topicId: null, cards: [] })
+    await flashcardsService.session(null, 'today')
+    expect(makeRequest).toHaveBeenLastCalledWith({
+      endpoint: '/flashcards/session?mode=today',
+      method: 'GET',
+    })
+    makeRequest.mockResolvedValue({
+      courseId: null,
+      today: '2026-12-14',
+      perDay: 20,
+      remainingToday: 0,
+      reviewToday: 0,
+      newToday: 0,
+      reviewedToday: 0,
+      returningCount: 0,
+      nextReturnAt: null,
+      counts: COUNTS,
+      disciplines: [],
+    })
+    expect((await flashcardsService.deck(null)).courseId).toBeNull()
+    expect(makeRequest).toHaveBeenLastCalledWith({ endpoint: '/flashcards', method: 'GET' })
+  })
+
   it('grava a revisão e recusa resposta fora do contrato', async () => {
     makeRequest.mockResolvedValue({
       flashcardId: CARD,

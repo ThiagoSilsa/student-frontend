@@ -25,7 +25,8 @@ import {
 import { openGroupIds, toggleOpenGroup } from '#/shared/lib/open-groups.lib'
 
 /**
- * O baralho do curso ativo (regras de Flashcards, §2 e §4), com as
+ * O baralho do curso ativo, ou de todo o catálogo sem curso (regras de
+ * Flashcards, §2, §2.5 e §4), com as
  * disciplinas abertas do endereço; sem elas, a do assunto do endereço (§2.4).
  */
 function DeckOverview({ courseId }: { courseId: string | null }) {
@@ -62,16 +63,18 @@ function DeckOverview({ courseId }: { courseId: string | null }) {
  */
 export function FlashcardsPage() {
   const { t } = useTranslation('flashcards')
-  const { activeCourse } = useStudentCourse()
+  const { activeCourseId: courseId, activeCourse } = useStudentCourse()
   const { study, topicId } = useFlashcardsSearch()
-  const courseId = activeCourse?.id ?? null
 
   return (
     <PageLayout>
-      <Header title={t('title')} subtitle={activeCourse ? activeCourse.name : undefined} />
-      {study && courseId ? (
+      <Header
+        title={t('title')}
+        subtitle={courseId === null ? t('all-courses') : activeCourse?.name}
+      />
+      {study ? (
         <FlashcardSessionView
-          key={`${courseId}-${study}-${topicId ?? ''}`}
+          key={`${courseId ?? 'none'}-${study}-${topicId ?? ''}`}
           courseId={courseId}
           mode={study}
           topicId={topicId}

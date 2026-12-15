@@ -1,5 +1,6 @@
 {
   "title": "Flashcards",
+  "all-courses": "Todos os cursos",
   "batch": {
     "title": "Lote do dia",
     "remaining_zero": "cards para hoje",
@@ -34,7 +35,7 @@
     "text": "Depois de virar o card, escolha Errei, Difícil, Bom ou Fácil. Errei traz o card de volta em 15 minutos, e Difícil, enquanto o card ainda está em aprendizado, em 25; os outros espaçam a volta cada vez mais (o card bem lembrado volta em dias, depois semanas e meses). Cada botão mostra quando o card volta. O lote do dia tem todos os cards vencidos e os novos, até o seu limite de cards novos."
   },
   "deck": {
-    "title": "Baralho do curso",
+    "title": "Baralho",
     "topics_one": "{{count}} assunto",
     "topics_other": "{{count}} assuntos",
     "cards_one": "{{count}} card",
@@ -61,7 +62,7 @@
     "shortcuts": "Espaço ou Enter vira · 1 Errei · 2 Difícil · 3 Bom · 4 Fácil",
     "nothing": "Nada para estudar agora.",
     "nothing-today": "O lote do dia já está concluído.",
-    "nothing-topic": "Este assunto não tem cards no baralho do curso.",
+    "nothing-topic": "Este assunto não tem cards no baralho.",
     "back-to-deck": "Voltar ao baralho",
     "grades": {
       "again": "Errei",
@@ -89,7 +90,7 @@
     "back": "Voltar ao baralho"
   },
   "empty": {
-    "title": "Este curso ainda não tem flashcards.",
+    "title": "Ainda não há flashcards para estudar.",
     "home": "Ir para o Início"
   },
   "error": {

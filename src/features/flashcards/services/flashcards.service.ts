@@ -17,18 +17,22 @@ import type {
   ReviewFlashcardResult,
 } from '../types/flashcards.types'
 
+// Lib
+import { courseScopedPath } from '#/shared/lib/course-scoped-path.lib'
+
 /** Flashcards: o baralho, a sessão e a revisão (regras de Flashcards). Não conhece React. */
 class FlashcardsService {
   /**
-   * O baralho do curso, com o lote do dia (§2 e §4).
+   * O baralho do curso, ou de todo o catálogo sem curso, com o lote do dia
+   * (§2, §2.5 e §4).
    *
-   * @param courseId - O curso ativo.
+   * @param courseId - O curso ativo, ou `null` sem curso.
    * @returns O baralho.
    */
-  async deck(courseId: string): Promise<FlashcardDeck> {
+  async deck(courseId: string | null): Promise<FlashcardDeck> {
     return flashcardDeckSchema.parse(
       await baseController.makeRequest({
-        endpoint: `/flashcards?courseId=${encodeURIComponent(courseId)}`,
+        endpoint: courseScopedPath('/flashcards', courseId),
         method: 'GET',
       }),
     )
@@ -37,21 +41,22 @@ class FlashcardsService {
   /**
    * A fila de uma sessão: o lote do dia ou um assunto (§5.1).
    *
-   * @param courseId - O curso ativo.
+   * @param courseId - O curso ativo, ou `null` sem curso.
    * @param mode - O lote do dia ou o assunto.
    * @param topicId - O assunto, no modo `topic`.
    * @returns A sessão.
    */
   async session(
-    courseId: string,
+    courseId: string | null,
     mode: FlashcardSessionMode,
     topicId?: string,
   ): Promise<FlashcardSession> {
-    const params = new URLSearchParams({ courseId, mode })
-    if (mode === 'topic' && topicId) params.set('topicId', topicId)
     return flashcardSessionSchema.parse(
       await baseController.makeRequest({
-        endpoint: `/flashcards/session?${params.toString()}`,
+        endpoint: courseScopedPath('/flashcards/session', courseId, {
+          mode,
+          topicId: mode === 'topic' && topicId ? topicId : undefined,
+        }),
         method: 'GET',
       }),
     )
