@@ -14,11 +14,19 @@ O baralho é do curso: os cards que listam o curso ativo ([cursos e recorte](reg
 
 ### 2.2. Por disciplina e assunto
 
+Complementada por §2.4 (D45): as disciplinas começam fechadas, e os assuntos aparecem ao abrir cada uma.
+
 A página mostra o baralho por disciplina e, em cada uma, por assunto, na ordem da classificação. Cada assunto mostra quantos cards tem e quantos estão em cada situação (§3.7), e o botão "Estudar este assunto" (§5.1).
 
 ### 2.3. Curso sem flashcard
 
 Curso sem card diz que o curso ainda não tem flashcards, com o link para o Início.
+
+### 2.4. Disciplinas fechadas
+
+Desde a D45, o baralho mostra as disciplinas **fechadas**, como o Aprendizado ([regras de Aprendizado](regras-negocio-aprendizado.md), §2.5). Cada disciplina mostra, também fechada, o nome, quantos assuntos tem, quantos cards e quantos estão em cada situação (novos, aprendendo, dominados e vencidos, somando os assuntos). Clicar (ou `Enter` e espaço, no teclado) abre e mostra os assuntos, como no §2.2, e clicar de novo fecha. Várias disciplinas podem ficar abertas ao mesmo tempo.
+
+As disciplinas abertas ficam no endereço. Quando o endereço aponta um assunto e o aluno ainda não abriu nem fechou nenhuma disciplina, a do assunto já vem aberta: é o caso de quem volta ao baralho depois de estudar um assunto (§5.1), que reencontra a disciplina dele aberta **(premissa)**. Fora isso, todas começam fechadas.
 
 ## 3. Revisão espaçada
 

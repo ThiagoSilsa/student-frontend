@@ -110,7 +110,7 @@ Desde a D38, abrir um caderno de erros (no cartão, §6.2) mostra, antes de reso
 - o código (`#100013`), o assunto principal e a disciplina ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4);
 - quantas vezes o aluno errou ("Errou 3 vezes");
 - o selo "Recuperada", quando o aluno já a acertou depois do erro (§6.5);
-- as ações "Resolver só esta questão" (§5.8) e "Resolver o assunto" (§5.9).
+- as ações "Resolver só esta questão" (§5.8) e "Resolver o assunto" (§5.9), e "Estudar assunto" (§5.10), desde o acréscimo à D38.
 
 No fim da lista, **"Resolver o caderno"** abre a resolução do caderno inteiro, na primeira questão ainda não respondida nele (§4.2). O título é o do caderno (§5.4), com o número de questões e o de recuperadas, e o caminho de volta a Cadernos.
 
@@ -121,6 +121,10 @@ No fim da lista, **"Resolver o caderno"** abre a resolução do caderno inteiro,
 ### 5.9. Resolver o assunto
 
 "Resolver o assunto" abre Questões filtrada pelo **assunto principal** da questão, no curso ativo ([regras de Questões](regras-negocio-questoes.md), §3), e mostra quantas questões do curso entram ("Resolver o assunto (12)"), contando as que têm o assunto entre os seus, também quando não é o principal (como o "Treinar" do [Aprendizado](regras-negocio-aprendizado.md), §4) **(premissa)**. Quando o curso ativo não tem questão do assunto, o botão fica desabilitado e diz isso: o caderno é global (§2.3), e a questão pode ser de outro curso.
+
+### 5.10. Estudar o assunto
+
+Acréscimo à D38: cada questão tem também **"Estudar assunto"**, que abre o assunto da questão no [Aprendizado](regras-negocio-aprendizado.md), com a disciplina dele já aberta na lista (§2.5 de lá). O assunto é o **principal** da questão, o mesmo de "Resolver o assunto" (§5.9) **(premissa)**. Quando um dos subassuntos da questão tem resumo nesse assunto, o link abre esse resumo; com mais de um, o primeiro na ordem do assunto **(premissa)**. O Aprendizado é do curso ativo: quando o assunto não tem resumo nem mapa mental no curso ativo, "Estudar assunto" não aparece.
 
 ## 6. A página de Cadernos
 
