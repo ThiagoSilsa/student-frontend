@@ -13,14 +13,15 @@ import {
 
 /**
  * A disciplina lembrada na lista de quizzes, da conta logada no curso ativo
- * (regras de Quiz, §2.5). Trocar de curso relê a lembrança do outro curso.
+ * (regras de Quiz, §2.5), ou sem curso, na chave "sem curso" (§2.6). Trocar
+ * de curso relê a lembrança do outro curso.
  *
- * @param courseId - O curso ativo, ou `null` enquanto ele carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso.
  * @returns A escolha lembrada (id, `all` ou nulo) e como gravá-la ou esquecê-la.
  */
 export function useQuizDisciplineMemory(courseId: string | null) {
   const { user } = useAuth()
-  const key = user?.id && courseId ? quizDisciplineStorageKey(user.id, courseId) : null
+  const key = user?.id ? quizDisciplineStorageKey(user.id, courseId) : null
   const [state, setState] = useState(() => ({
     key,
     value: key ? readRememberedQuizDiscipline(key) : null,

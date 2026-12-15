@@ -78,6 +78,15 @@ describe('quizService', () => {
     })
   })
 
+  it('sem curso, pede a lista e o quiz sem courseId (§2.6)', async () => {
+    makeRequest.mockResolvedValueOnce({ data: [] })
+    await quizService.list(null)
+    expect(makeRequest).toHaveBeenLastCalledWith({ endpoint: '/quizzes', method: 'GET' })
+    makeRequest.mockResolvedValueOnce(DETAIL)
+    await quizService.get(QUIZ, null)
+    expect(makeRequest).toHaveBeenLastCalledWith({ endpoint: `/quizzes/${QUIZ}`, method: 'GET' })
+  })
+
   it('envia a resposta e lê a correção', async () => {
     makeRequest.mockResolvedValueOnce(CORRECTION)
     await expect(quizService.answer(QUIZ, { itemId: ITEM, answer: 'P' })).resolves.toEqual(

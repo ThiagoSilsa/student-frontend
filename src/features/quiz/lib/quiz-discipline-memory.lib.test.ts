@@ -31,6 +31,10 @@ describe('quizDisciplineStorageKey (regras de Quiz, §2.5)', () => {
       quizDisciplineStorageKey('conta-1', 'curso-a'),
     )
   })
+
+  it('sem curso, usa a chave "sem curso" (§2.6)', () => {
+    expect(quizDisciplineStorageKey('conta-1', null)).toBe('student.quiz.discipline.conta-1.none')
+  })
 })
 
 describe('readRememberedQuizDiscipline / writeRememberedQuizDiscipline', () => {

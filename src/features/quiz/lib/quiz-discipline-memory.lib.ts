@@ -1,3 +1,6 @@
+// Constants
+import { NO_COURSE_SCOPE } from '#/shared/constants/student-query-keys.constant'
+
 // Lib
 import { ALL_QUIZ_DISCIPLINES } from './quiz-list.lib'
 
@@ -7,7 +10,8 @@ import type { QuizDisciplineGroup } from '../types/quiz.types'
 /*
   A disciplina lembrada na lista de quizzes (regras de Quiz, §2.5; decisão
   D49 do plano): a última escolha do seletor, por conta e por curso, guardada
-  no navegador. Guarda só o id da disciplina, ou `all` para "Todos". Tudo é
+  no navegador. Sem curso, a lembrança fica numa chave "sem curso" (`none`;
+  §2.6). Guarda só o id da disciplina, ou `all` para "Todos". Tudo é
   tolerante: sem `window`, em aba anônima ou com a cota cheia, ler devolve
   nulo e gravar não faz nada.
 */
@@ -15,14 +19,14 @@ import type { QuizDisciplineGroup } from '../types/quiz.types'
 const KEY_PREFIX = 'student.quiz.discipline.'
 
 /**
- * A chave da lembrança de uma conta num curso.
+ * A chave da lembrança de uma conta num curso, ou sem curso.
  *
  * @param userId - O id da conta (o aluno demo, no protótipo).
- * @param courseId - O curso.
+ * @param courseId - O curso, ou `null` sem curso.
  * @returns A chave no `localStorage`.
  */
-export function quizDisciplineStorageKey(userId: string, courseId: string): string {
-  return `${KEY_PREFIX}${userId}.${courseId}`
+export function quizDisciplineStorageKey(userId: string, courseId: string | null): string {
+  return `${KEY_PREFIX}${userId}.${courseId ?? NO_COURSE_SCOPE}`
 }
 
 /**

@@ -1,6 +1,9 @@
 // Controller
 import baseController from '#/shared/controller/base.controller'
 
+// Lib
+import { courseScopedPath } from '#/shared/lib/course-scoped-path.lib'
+
 // Schemas
 import { quizCorrectionSchema, quizDetailSchema, quizListSchema } from '../schemas/quiz.schema'
 
@@ -13,31 +16,32 @@ const quizPath = (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}`
 /** Quiz: a lista do curso, o quiz e a resposta a um item (regras de Quiz). Não conhece React. */
 class QuizService {
   /**
-   * Os quizzes do curso, por disciplina (§2).
+   * Os quizzes do curso, ou todos sem curso, por disciplina (§2 e §2.6).
    *
-   * @param courseId - O curso ativo.
+   * @param courseId - O curso ativo, ou `null` sem curso.
    * @returns A lista.
    */
-  async list(courseId: string): Promise<QuizList> {
+  async list(courseId: string | null): Promise<QuizList> {
     return quizListSchema.parse(
       await baseController.makeRequest({
-        endpoint: `/quizzes?courseId=${encodeURIComponent(courseId)}`,
+        endpoint: courseScopedPath('/quizzes', courseId),
         method: 'GET',
       }),
     )
   }
 
   /**
-   * O quiz no curso ativo, sem as respostas (§4; ADR 0005, decisão 4).
+   * O quiz no curso ativo, ou em qualquer curso sem curso, sem as respostas
+   * (§4 e §2.6; ADR 0005, decisão 4).
    *
    * @param quizId - O quiz.
-   * @param courseId - O curso ativo.
+   * @param courseId - O curso ativo, ou `null` sem curso.
    * @returns O quiz.
    */
-  async get(quizId: string, courseId: string): Promise<QuizDetail> {
+  async get(quizId: string, courseId: string | null): Promise<QuizDetail> {
     return quizDetailSchema.parse(
       await baseController.makeRequest({
-        endpoint: `${quizPath(quizId)}?courseId=${encodeURIComponent(courseId)}`,
+        endpoint: courseScopedPath(quizPath(quizId), courseId),
         method: 'GET',
       }),
     )

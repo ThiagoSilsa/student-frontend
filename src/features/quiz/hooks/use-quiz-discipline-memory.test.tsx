@@ -31,7 +31,7 @@ describe('useQuizDisciplineMemory (regras de Quiz, §2.5)', () => {
     expect(result.current.remembered).toBe('d1')
   })
 
-  it('esquece com nulo, e sem curso não grava nada', () => {
+  it('esquece com nulo, e sem curso lembra na chave "sem curso" (§2.6)', () => {
     const { result, rerender } = renderHook(
       ({ course }: { course: string | null }) => useQuizDisciplineMemory(course),
       { initialProps: START },
@@ -39,9 +39,16 @@ describe('useQuizDisciplineMemory (regras de Quiz, §2.5)', () => {
     act(() => result.current.remember('d1'))
     act(() => result.current.remember(null))
     expect(result.current.remembered).toBeNull()
+    expect(window.localStorage.length).toBe(0)
 
     rerender({ course: null })
+    expect(result.current.remembered).toBeNull()
     act(() => result.current.remember('d2'))
-    expect(window.localStorage.length).toBe(0)
+    expect(window.localStorage.getItem('student.quiz.discipline.conta-demo.none')).toBe('d2')
+
+    rerender({ course: 'curso-a' })
+    expect(result.current.remembered).toBeNull()
+    rerender({ course: null })
+    expect(result.current.remembered).toBe('d2')
   })
 })

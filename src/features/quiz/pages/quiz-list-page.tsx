@@ -24,14 +24,13 @@ import { isStaleQuizDiscipline, pickQuizDiscipline } from '../lib/quiz-disciplin
 import { ALL_QUIZ_DISCIPLINES, selectQuizDiscipline } from '../lib/quiz-list.lib'
 
 /**
- * Os quizzes do curso ativo, por disciplina, com a escolha da disciplina ou
+ * Os quizzes do curso ativo, ou todos sem curso (§2.6), por disciplina, com a escolha da disciplina ou
  * "Todos" no endereço (regras de Quiz, §2 e §2.4). Sem disciplina no
  * endereço, vale a última escolhida no curso, lembrada no navegador (§2.5).
  */
 export function QuizListPage() {
   const { t } = useTranslation('quiz')
-  const { activeCourse } = useStudentCourse()
-  const courseId = activeCourse?.id ?? null
+  const { activeCourseId: courseId, activeCourse } = useStudentCourse()
   const list = useQuizList(courseId)
   const { disciplineId, setDisciplineId } = useQuizListSearch()
   const { remembered, remember } = useQuizDisciplineMemory(courseId)
@@ -54,7 +53,10 @@ export function QuizListPage() {
 
   return (
     <PageLayout>
-      <Header title={t('title')} subtitle={activeCourse ? activeCourse.name : undefined} />
+      <Header
+        title={t('title')}
+        subtitle={courseId === null ? t('all-courses') : activeCourse?.name}
+      />
       {list.isError ? (
         <QuizError onRetry={() => void list.refetch()} />
       ) : !list.data ? (
