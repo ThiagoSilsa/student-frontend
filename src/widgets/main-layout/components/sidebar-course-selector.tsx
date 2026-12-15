@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import { Check, ChevronRight, Plus } from 'lucide-react'
+import { Check, ChevronRight, Compass, Plus } from 'lucide-react'
 
 // Components
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#/shared/components'
@@ -144,6 +144,57 @@ export function SidebarCourseCollapsed({
       className="hover:bg-sidebar-accent focus-visible:ring-sidebar-ring flex cursor-pointer items-center justify-center rounded-md p-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
     >
       <CourseBadge name={shortName} size="sm" />
+    </button>
+  )
+}
+
+/**
+ * O topo da barra lateral do aluno sem curso (regras de cursos e recorte,
+ * §5.12; D57): "Escolher curso" no lugar do seletor, que abre a escolha de
+ * cursos. Com a barra recolhida, só o ícone, com o mesmo destino.
+ *
+ * @param props Se a barra está recolhida, e o que abre a escolha.
+ */
+export function SidebarChooseCourse({
+  collapsed,
+  onChoose,
+}: {
+  collapsed: boolean
+  onChoose: () => void
+}) {
+  const { t } = useTranslation('mainLayout')
+  const icon = (
+    <span
+      aria-hidden="true"
+      className="text-primary border-primary/40 flex size-7 shrink-0 items-center justify-center rounded-md border border-dashed"
+    >
+      <Compass className="size-4" />
+    </span>
+  )
+
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        title={t('sidebar.course.choose')}
+        aria-label={t('sidebar.course.choose-label')}
+        onClick={onChoose}
+        className="hover:bg-sidebar-accent focus-visible:ring-sidebar-ring flex cursor-pointer items-center justify-center rounded-md p-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      >
+        {icon}
+      </button>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={t('sidebar.course.choose-label')}
+      onClick={onChoose}
+      className="hover:bg-sidebar-accent focus-visible:ring-sidebar-ring flex w-full cursor-pointer items-center gap-2 rounded-md p-1 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+    >
+      {icon}
+      <span className="truncate text-sm font-medium">{t('sidebar.course.choose')}</span>
     </button>
   )
 }

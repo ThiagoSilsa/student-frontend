@@ -1,0 +1,18 @@
+{
+  "action": "Choose a course",
+  "mock-exams": {
+    "title": "Mock exams belong to a course",
+    "description": "Each mock exam is the exam of one notice, with its rules and cutoff. Choose the course you are aiming for to take its mock exams.",
+    "note": "Mock exams belong to a course."
+  },
+  "ranking": {
+    "title": "The ranking belongs to a course",
+    "description": "The ranking compares you with the students of the same course, by the week's correct answers. Choose a course to join its ranking.",
+    "note": "The ranking belongs to a course."
+  },
+  "class": {
+    "title": "The class belongs to a course",
+    "description": "The Class column compares you with the classmates of a course. Choose a course to compare yourself with the class.",
+    "note": "The Class column compares you with the classmates of a course."
+  }
+}

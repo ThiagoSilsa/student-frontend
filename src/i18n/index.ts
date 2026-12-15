@@ -55,6 +55,8 @@ import questionViewPt from '#/shared/components/question-view/i18n/pt.json'
 import questionViewEn from '#/shared/components/question-view/i18n/en.json'
 import summaryContentPt from '#/shared/components/summary-content/i18n/pt.json'
 import summaryContentEn from '#/shared/components/summary-content/i18n/en.json'
+import courseRequiredPt from '#/shared/components/course-required/i18n/pt.json'
+import courseRequiredEn from '#/shared/components/course-required/i18n/en.json'
 
 // Comum
 import commonPt from './locales/pt/common.json'
@@ -89,6 +91,7 @@ i18n
         richText: richTextPt,
         questionView: questionViewPt,
         summaryContent: summaryContentPt,
+        courseRequired: courseRequiredPt,
       },
 
       en: {
@@ -115,6 +118,7 @@ i18n
         richText: richTextEn,
         questionView: questionViewEn,
         summaryContent: summaryContentEn,
+        courseRequired: courseRequiredEn,
       },
     },
 
@@ -153,6 +157,7 @@ i18n
       'richText',
       'questionView',
       'summaryContent',
+      'courseRequired',
     ],
 
     defaultNS: 'common',

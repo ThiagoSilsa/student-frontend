@@ -29,7 +29,17 @@ export interface StudentCourseContextValue {
   me: Me | null
   /** Os cursos do aluno, na ordem em que ele entrou neles. */
   courses: StudentCourse[]
-  /** O curso ativo, ou `null` para quem não tem curso (regras de cursos e recorte, §5.4). */
+  /**
+   * O id do curso ativo, de `GET /me`, ou `null` sem curso (regras de cursos e
+   * recorte, §5.10). É o que as telas usam para recortar: logo depois de
+   * escolher cursos, a lista chega depois do aluno, e a tela não pode passar
+   * por "sem curso" nesse meio-tempo (ADR 0002, adendo do aluno sem curso).
+   */
+  activeCourseId: string | null
+  /**
+   * O curso ativo com o nome e o tamanho do conteúdo, ou `null` sem curso ou
+   * enquanto a lista dos cursos ainda não o trouxe.
+   */
   activeCourse: StudentCourse | null
   isLoading: boolean
   isError: boolean
@@ -97,6 +107,7 @@ export function StudentCourseProvider({ children }: { children: ReactNode }) {
     return {
       me: meQuery.data ?? null,
       courses,
+      activeCourseId: activeId,
       activeCourse: courses.find((course) => course.id === activeId) ?? null,
       isLoading: meQuery.isPending || coursesQuery.isPending,
       isError: meQuery.isError || coursesQuery.isError,

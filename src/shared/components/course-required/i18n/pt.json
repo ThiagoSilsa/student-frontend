@@ -1,0 +1,18 @@
+{
+  "action": "Escolher curso",
+  "mock-exams": {
+    "title": "Os simulados são de um curso",
+    "description": "Cada simulado é a prova de um edital, com as regras e o corte dele. Escolha o curso que você pretende para fazer os simulados dele.",
+    "note": "Os simulados são de um curso."
+  },
+  "ranking": {
+    "title": "O ranking é de um curso",
+    "description": "O ranking compara você com os alunos do mesmo curso, pelos acertos da semana. Escolha um curso para entrar no ranking dele.",
+    "note": "O ranking é de um curso."
+  },
+  "class": {
+    "title": "A turma é de um curso",
+    "description": "A coluna Turma compara você com os colegas de um curso. Escolha um curso para se comparar com a turma.",
+    "note": "A coluna Turma compara você com os colegas de um curso."
+  }
+}

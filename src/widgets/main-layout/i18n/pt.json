@@ -44,7 +44,9 @@
     "course": {
       "label": "Seus cursos",
       "switch": "Curso ativo: {{course}}. Trocar de curso",
-      "add": "Adicionar curso"
+      "add": "Adicionar curso",
+      "choose": "Escolher curso",
+      "choose-label": "Nenhum curso escolhido. Escolher curso"
     }
   }
 }
