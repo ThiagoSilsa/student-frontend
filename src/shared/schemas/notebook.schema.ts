@@ -82,6 +82,11 @@ export const notebookViewSchema = z.object({
   /** Onde a resolução começa: a primeira questão ainda não respondida, a partir de 1 (§4.2). */
   nextPosition: z.int().positive(),
   solved: z.boolean(),
+  /**
+   * No caderno de erros, as questões que o aluno acertou depois do erro que
+   * as pôs no caderno, em qualquer origem (§6.5); no caderno do aluno, nulo.
+   */
+  recoveredCount: z.int().nonnegative().nullable(),
   createdAt: z.iso.datetime(),
   resetAt: z.iso.datetime().nullable(),
 })

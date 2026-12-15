@@ -6,6 +6,8 @@ import {
   findNotebookSource,
   lastReset,
   notebookProgress,
+  rankNotebookErrors,
+  recoveredQuestionIds,
   toNotebookDetail,
   toNotebookView,
   weeklyNotebookId,
@@ -149,6 +151,7 @@ describe('toNotebookView / toNotebookDetail', () => {
       source: 'filters',
       course: { id: COURSE, name: 'GCM de Angra dos Reis' },
       questionCount: 3,
+      recoveredCount: null,
       resetAt: null,
     })
     expect(view).not.toHaveProperty('questionIds')
@@ -207,5 +210,139 @@ describe('weeklyNotebookId', () => {
   it('é estável por semana', () => {
     expect(weeklyNotebookId('2026-12-07')).toBe(weeklyNotebookId('2026-12-07'))
     expect(weeklyNotebookId('2026-12-07')).not.toBe(weeklyNotebookId('2026-11-30'))
+  })
+})
+
+// A semana de 07/12 a 13/12 vai de 07/12 03:00Z a 14/12 03:00Z (Brasília, UTC−3).
+const WEEK = { weekStart: '2026-12-07', questionIds: [Q1, Q2, Q3] }
+
+describe('recoveredQuestionIds (regras de Cadernos, §6.5)', () => {
+  it('a questão acertada depois do último erro na semana, em qualquer origem, está recuperada', () => {
+    const answers = [
+      answer(Q1, '2026-12-08T12:00:00.000Z', false, null),
+      // Acerto em Questões, depois da semana.
+      answer(Q1, '2026-12-15T12:00:00.000Z', true, null),
+      // Errada, acertada e errada de novo na semana: vale o último erro.
+      answer(Q2, '2026-12-08T12:00:00.000Z', false, null),
+      answer(Q2, '2026-12-09T12:00:00.000Z', true, OTHER),
+      answer(Q2, '2026-12-10T12:00:00.000Z', false, null),
+      // Acerto antes do erro não recupera.
+      answer(Q3, '2026-12-07T12:00:00.000Z', true, null),
+      answer(Q3, '2026-12-11T12:00:00.000Z', false, null),
+    ]
+    expect([...recoveredQuestionIds(WEEK, answers)]).toEqual([Q1])
+  })
+
+  it('errar de novo depois do acerto não desfaz, e o acerto no mesmo instante não conta', () => {
+    const answers = [
+      answer(Q1, '2026-12-08T12:00:00.000Z', false, null),
+      answer(Q1, '2026-12-09T12:00:00.000Z', true, null),
+      answer(Q1, '2026-12-16T12:00:00.000Z', false, null),
+      answer(Q2, '2026-12-08T12:00:00.000Z', false, null),
+      answer(Q2, '2026-12-08T12:00:00.000Z', true, null),
+    ]
+    expect([...recoveredQuestionIds(WEEK, answers)]).toEqual([Q1])
+  })
+
+  it('um erro de outra semana não é o erro do caderno', () => {
+    const answers = [
+      answer(Q1, '2026-12-15T12:00:00.000Z', false, null),
+      answer(Q1, '2026-12-16T12:00:00.000Z', true, null),
+    ]
+    expect(recoveredQuestionIds(WEEK, answers).size).toBe(0)
+    expect(recoveredQuestionIds(WEEK, []).size).toBe(0)
+  })
+
+  it('a vista do caderno de erros conta as recuperadas (§6.5)', () => {
+    const view = toNotebookView({
+      source: {
+        kind: 'weekly_errors',
+        content: {
+          weekStart: '2026-12-07',
+          weekEnd: '2026-12-13',
+          closedAt: '2026-12-14T03:00:00.000Z',
+          questionIds: [Q1, Q2],
+        },
+      },
+      answers: [
+        answer(Q1, '2026-12-08T12:00:00.000Z', false, null),
+        answer(Q1, '2026-12-15T12:00:00.000Z', true, null),
+        answer(Q2, '2026-12-08T12:00:00.000Z', false, null),
+      ],
+      resets: [],
+      courses: [],
+    })
+    expect(view.recoveredCount).toBe(1)
+  })
+})
+
+const DISCIPLINE = '44444444-4444-4444-8444-444444444444'
+const TOPIC_A = '55555555-5555-4555-8555-555555555555'
+const TOPIC_B = '66666666-6666-4666-8666-666666666666'
+const OTHER_COURSE = '77777777-7777-4777-8777-777777777777'
+
+/** Uma questão do catálogo, só com o que a ordem lê. */
+function question(id: string, code: number, topicIds: string[], courseIds: string[]) {
+  return { id, code, topicIds, courseIds } as unknown as Parameters<
+    typeof rankNotebookErrors
+  >[0]['catalog']['questions'][number]
+}
+
+const CATALOG = {
+  disciplines: [{ id: DISCIPLINE, name: 'Português', shortName: 'Port.', order: 1 }],
+  topics: [
+    { id: TOPIC_A, disciplineId: DISCIPLINE, parentId: null, name: 'Crase', order: 1 },
+    { id: TOPIC_B, disciplineId: DISCIPLINE, parentId: null, name: 'Concordância', order: 2 },
+  ],
+  questions: [
+    question(Q1, 100001, [TOPIC_A], [COURSE]),
+    question(Q2, 100002, [TOPIC_B, TOPIC_A], [COURSE]),
+    question(Q3, 100003, [TOPIC_B], [OTHER_COURSE]),
+  ],
+}
+
+describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
+  const answers = [
+    answer(Q1, '2026-12-08T12:00:00.000Z', false, null),
+    answer(Q2, '2026-11-30T12:00:00.000Z', false, null),
+    answer(Q2, '2026-12-08T12:00:00.000Z', false, null),
+    answer(Q3, '2026-12-09T12:00:00.000Z', false, null),
+    answer(Q3, '2026-12-10T12:00:00.000Z', true, null),
+  ]
+
+  it('ordena pelo total de erros do histórico e, no empate, pelo erro mais recente', () => {
+    const items = rankNotebookErrors({ content: WEEK, answers, catalog: CATALOG, courseId: COURSE })
+    expect(items.map((item) => [item.code, item.errorCount, item.position])).toEqual([
+      [100002, 2, 2],
+      [100003, 1, 3],
+      [100001, 1, 1],
+    ])
+    expect(items[0].lastErrorAt).toBe('2026-12-08T12:00:00.000Z')
+    expect(items.map((item) => item.recovered)).toEqual([false, true, false])
+  })
+
+  it('leva o assunto principal, com as questões do curso que o têm entre os seus', () => {
+    const items = rankNotebookErrors({ content: WEEK, answers, catalog: CATALOG, courseId: COURSE })
+    const byCode = new Map(items.map((item) => [item.code, item.topic]))
+    // Crase: Q1 (principal) e Q2 (não principal), as duas no curso.
+    expect(byCode.get(100001)).toEqual({
+      id: TOPIC_A,
+      name: 'Crase',
+      disciplineName: 'Português',
+      questionCount: 2,
+    })
+    // Concordância no curso: só Q2 (Q3 é de outro curso).
+    expect(byCode.get(100003)?.questionCount).toBe(1)
+  })
+
+  it('sem curso, o assunto não conta questão; questão fora do catálogo sai', () => {
+    const items = rankNotebookErrors({
+      content: { ...WEEK, questionIds: [Q1, OTHER] },
+      answers,
+      catalog: CATALOG,
+      courseId: null,
+    })
+    expect(items).toHaveLength(1)
+    expect(items[0].topic.questionCount).toBe(0)
   })
 })

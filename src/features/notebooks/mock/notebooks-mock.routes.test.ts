@@ -27,6 +27,7 @@ import {
   questionNotebooksSchema,
 } from '#/shared/schemas/notebook.schema'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
+import { notebookErrorsSchema } from '../schemas/notebook-errors.schema'
 
 import { registerQuestionsMockRoutes } from '#/features/questions/mock/questions-mock.routes'
 import { registerNotebooksMockRoutes } from './notebooks-mock.routes'
@@ -397,5 +398,92 @@ describe('organizar', () => {
     expect(containing.notebookIds).toEqual([notebook.id])
     expect(notebookViewSchema.parse(removed.body).questionCount).toBe(0)
     expect(gone.status).toBe(404)
+  })
+})
+
+describe('o caderno de erros (regras de Cadernos, §5.7 a §5.9 e §6.5)', () => {
+  /** O caderno de erros da semana passada, do histórico fabricado. */
+  async function lastWeekNotebook() {
+    const list = notebookListSchema.parse((await call('/notebooks?kind=weekly_errors')).body)
+    const weekly = list.data[0]
+    if (!weekly) throw new Error('caderno de erros ausente')
+    return weekly
+  }
+
+  it('GET /notebooks/:id/errors traz as questões da mais errada à menos errada', async () => {
+    const weekly = await lastWeekNotebook()
+    const { status, body } = await call(`/notebooks/${weekly.id}/errors?courseId=${angra}`)
+    const errors = notebookErrorsSchema.parse(body)
+
+    expect(status).toBe(200)
+    expect(errors.count).toBe(weekly.questionCount)
+    expect(errors.data.map((item) => item.position).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: weekly.questionCount }, (_, index) => index + 1),
+    )
+    for (const [index, item] of errors.data.entries()) {
+      expect(item.errorCount).toBeGreaterThan(0)
+      const next = errors.data[index + 1]
+      if (next) expect(item.errorCount).toBeGreaterThanOrEqual(next.errorCount)
+    }
+    expect(errors.data.filter((item) => item.recovered)).toHaveLength(weekly.recoveredCount ?? -1)
+  })
+
+  it('acertar a questão em Questões a recupera, no caderno e na lista', async () => {
+    const weekly = await lastWeekNotebook()
+    const errors = notebookErrorsSchema.parse(
+      (await call(`/notebooks/${weekly.id}/errors?courseId=${angra}`)).body,
+    )
+    const pending = errors.data.find((item) => !item.recovered)
+    const question = catalog.questions.find((item) => item.id === pending?.questionId)
+    if (!pending || !question) throw new Error('questão não recuperada ausente')
+
+    await call(`/questions/${question.id}/answers`, 'POST', {
+      choiceIndex: question.correctIndex,
+      origin: 'questions',
+    })
+    const after = notebookDetailSchema.parse((await call(`/notebooks/${weekly.id}`)).body)
+    const again = notebookErrorsSchema.parse(
+      (await call(`/notebooks/${weekly.id}/errors?courseId=${angra}`)).body,
+    )
+
+    expect(after.recoveredCount).toBe((weekly.recoveredCount ?? 0) + 1)
+    expect(after.progress.answered).toBe(weekly.progress.answered)
+    expect(again.data.find((item) => item.questionId === question.id)?.recovered).toBe(true)
+  })
+
+  it('recusa o caderno do aluno, o caderno que não existe e o curso de fora', async () => {
+    const notebook = await createHardNotebook()
+    const weekly = await lastWeekNotebook()
+
+    expect((await call(`/notebooks/${notebook.id}/errors`)).body.code).toBe(
+      'CADERNO_NAO_E_DE_ERROS',
+    )
+    expect((await call(`/notebooks/${weeklyNotebookId('1999-01-04')}/errors`)).status).toBe(404)
+    const foreign = catalog.courses.find(
+      (course) => !readDemoStudent().courseIds.includes(course.id),
+    )
+    if (foreign) {
+      expect((await call(`/notebooks/${weekly.id}/errors?courseId=${foreign.id}`)).status).toBe(422)
+    }
+    // Sem curso, o assunto não conta questão.
+    const noCourse = notebookErrorsSchema.parse((await call(`/notebooks/${weekly.id}/errors`)).body)
+    expect(noCourse.data.every((item) => item.topic.questionCount === 0)).toBe(true)
+  })
+
+  it('GET /questions?notebookId=&questionId= traz só aquela questão do caderno (Questões, §4.15)', async () => {
+    const notebook = await createHardNotebook()
+    const detail = notebookDetailSchema.parse((await call(`/notebooks/${notebook.id}`)).body)
+    const second = detail.questionIds[1]
+    const outside = catalog.questions.find((question) => !detail.questionIds.includes(question.id))
+    if (!second || !outside) throw new Error('questões ausentes')
+
+    const only = await call(`/questions?notebookId=${notebook.id}&questionId=${second}`)
+    const foreign = await call(`/questions?notebookId=${notebook.id}&questionId=${outside.id}`)
+
+    expect(only.status).toBe(200)
+    expect((only.body.data as { id: string }[]).map((question) => question.id)).toEqual([second])
+    expect(only.body.count).toBe(1)
+    expect(foreign.status).toBe(422)
+    expect(foreign.body.code).toBe('QUESTAO_FORA_DO_CADERNO')
   })
 })

@@ -22,6 +22,7 @@ function notebook(id: string, patch: Partial<NotebookView> = {}): NotebookView {
     nextPosition: 1,
     solved: false,
     createdAt: '2026-12-10T12:00:00.000Z',
+    recoveredCount: null,
     resetAt: null,
     ...patch,
   }

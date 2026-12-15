@@ -35,6 +35,7 @@ import {
   allNotebookSources,
   appendQuestions,
   findNotebookSource,
+  rankNotebookErrors,
   toNotebookDetail,
   toNotebookView,
 } from './notebooks-mock.lib'
@@ -167,6 +168,26 @@ export function registerNotebooksMockRoutes(): void {
       const source = findNotebookSource(sources(), params.id)
       if (!source) return refuse('CADERNO_NAO_ENCONTRADO', 404)
       return toNotebookDetail({ source, ...viewContext() })
+    }),
+
+    // §5.7: as questões do caderno de erros, da mais errada à menos errada,
+    // com quantas questões do curso pedido têm o assunto de cada uma (§5.9).
+    mockRoute('GET', '/notebooks/:id/errors', ({ params, query }) => {
+      const source = findNotebookSource(sources(), params.id)
+      if (!source) return refuse('CADERNO_NAO_ENCONTRADO', 404)
+      if (source.kind !== 'weekly_errors') return refuse('CADERNO_NAO_E_DE_ERROS', 422)
+      const courseId = query.get('courseId')
+      if (courseId !== null) {
+        const courseRefusal = refuseCourse(courseId)
+        if (courseRefusal) return courseRefusal
+      }
+      const data = rankNotebookErrors({
+        content: source.content,
+        answers: answers(),
+        catalog: getDemoWorld().catalog,
+        courseId,
+      })
+      return jsonResponse({ notebookId: params.id, data, count: data.length })
     }),
 
     // §3.1 e §3.2: criar por filtro ou vazio (ou já com questões, §3.4).

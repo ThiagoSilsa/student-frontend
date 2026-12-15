@@ -2,6 +2,8 @@
 import { demoUuid } from '#/shared/mocks/demo-world'
 
 // Lib
+import { brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 import { closedWeeklyErrorNotebooks } from '#/shared/lib/weekly-error-notebook.lib'
 
 // Types
@@ -12,8 +14,9 @@ import type {
   NotebookView,
 } from '#/shared/types/notebook.types'
 import type { QuestionAnswer } from '#/shared/types/student-activity.types'
-import type { Course } from '#/shared/types/study-catalog.types'
+import type { Course, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type { WeeklyErrorNotebookContent } from '#/shared/lib/weekly-error-notebook.lib'
+import type { NotebookErrorItem } from '../types/notebooks.types'
 
 /*
   As regras de Cadernos que as rotas de mock aplicam (regras de Cadernos; ADR
@@ -103,6 +106,113 @@ export function lastReset(notebookId: string, resets: readonly NotebookReset[]):
     )
 }
 
+/**
+ * As questões recuperadas de um caderno de erros (regras de Cadernos, §6.5;
+ * D37): as que o aluno acertou, em qualquer origem e data, depois do último
+ * erro delas na semana do caderno. Um erro novo depois do acerto não desfaz.
+ *
+ * @param content - O caderno de erros da semana.
+ * @param answers - As respostas do aluno, de qualquer origem.
+ * @returns Os ids das questões recuperadas.
+ */
+export function recoveredQuestionIds(
+  content: Pick<WeeklyErrorNotebookContent, 'weekStart' | 'questionIds'>,
+  answers: readonly QuestionAnswer[],
+): Set<string> {
+  const inNotebook = new Set(content.questionIds)
+  const lastWrong = new Map<string, string>()
+  for (const answer of answers) {
+    if (answer.correct || !inNotebook.has(answer.questionId)) continue
+    if (brasiliaWeekKey(new Date(answer.answeredAt)) !== content.weekStart) continue
+    const previous = lastWrong.get(answer.questionId)
+    if (previous === undefined || answer.answeredAt > previous) {
+      lastWrong.set(answer.questionId, answer.answeredAt)
+    }
+  }
+  const recovered = new Set<string>()
+  for (const answer of answers) {
+    if (!answer.correct) continue
+    const wrongAt = lastWrong.get(answer.questionId)
+    // O acerto no mesmo instante (o mesmo simulado) não vem depois do erro.
+    if (wrongAt !== undefined && Date.parse(answer.answeredAt) > Date.parse(wrongAt)) {
+      recovered.add(answer.questionId)
+    }
+  }
+  return recovered
+}
+
+/** O que a ordem das mais erradas precisa (regras de Cadernos, §5.7). */
+export type NotebookErrorsInput = {
+  /** O caderno de erros. */
+  content: Pick<WeeklyErrorNotebookContent, 'weekStart' | 'questionIds'>
+  answers: readonly QuestionAnswer[]
+  catalog: Pick<StudyCatalog, 'questions' | 'topics' | 'disciplines'>
+  /** O curso em que "Resolver o assunto" conta as questões (§5.9); `null` dá zero. */
+  courseId: string | null
+}
+
+/**
+ * As questões do caderno de erros da mais errada à menos errada (§5.7; D38):
+ * pelo total de erros no histórico inteiro, de qualquer origem; no empate, a
+ * errada mais recentemente primeiro, e depois a ordem do caderno. Cada uma
+ * leva o assunto principal, com quantas questões do curso o têm entre os seus
+ * (§5.9), e se está recuperada (§6.5). Questão que saiu do catálogo não entra.
+ *
+ * @param input - O caderno, as respostas, o catálogo e o curso.
+ * @returns As questões na ordem das mais erradas.
+ */
+export function rankNotebookErrors(input: NotebookErrorsInput): NotebookErrorItem[] {
+  const { content, answers, catalog, courseId } = input
+  const recovered = recoveredQuestionIds(content, answers)
+  const questions = new Map(catalog.questions.map((question) => [question.id, question]))
+  const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+  const disciplines = new Map(catalog.disciplines.map((item) => [item.id, item]))
+  const errors = new Map<string, { count: number; lastAt: string }>()
+  for (const answer of answers) {
+    if (answer.correct) continue
+    const current = errors.get(answer.questionId)
+    errors.set(answer.questionId, {
+      count: (current?.count ?? 0) + 1,
+      lastAt: current && current.lastAt > answer.answeredAt ? current.lastAt : answer.answeredAt,
+    })
+  }
+
+  const items = content.questionIds.flatMap((questionId, index): NotebookErrorItem[] => {
+    const question = questions.get(questionId)
+    const topic = question ? topics.get(mainTopicId(question)) : undefined
+    const discipline = topic ? disciplines.get(topic.disciplineId) : undefined
+    if (!question || !topic || !discipline) return []
+    const error = errors.get(questionId)
+    return [
+      {
+        questionId,
+        code: question.code,
+        position: index + 1,
+        errorCount: error?.count ?? 0,
+        lastErrorAt: error?.lastAt ?? null,
+        recovered: recovered.has(questionId),
+        topic: {
+          id: topic.id,
+          name: topic.name,
+          disciplineName: discipline.name,
+          // §5.9: com o assunto entre os seus, principal ou não.
+          questionCount: courseId
+            ? catalog.questions.filter(
+                (item) => item.topicIds.includes(topic.id) && item.courseIds.includes(courseId),
+              ).length
+            : 0,
+        },
+      },
+    ]
+  })
+  return items.sort(
+    (a, b) =>
+      b.errorCount - a.errorCount ||
+      (b.lastErrorAt ?? '').localeCompare(a.lastErrorAt ?? '') ||
+      a.position - b.position,
+  )
+}
+
 /** O que a vista de um caderno precisa. */
 export interface NotebookViewInput {
   source: NotebookSourceData
@@ -140,6 +250,11 @@ export function toNotebookView(input: NotebookViewInput): NotebookView {
     course: course ? { id: course.id, name: course.name } : null,
     questionCount: questionIds.length,
     ...summary,
+    // §6.5: no caderno de erros, do histórico; no do aluno, não há.
+    recoveredCount:
+      source.kind === 'weekly_errors'
+        ? recoveredQuestionIds(source.content, input.answers).size
+        : null,
     createdAt,
     resetAt,
   }

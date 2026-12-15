@@ -138,8 +138,9 @@ export function registerQuestionsMockRoutes(): void {
   registerMockRoutes([
     // §2, §3 e §4.1: as questões do curso, sem o gabarito, na ordem do código,
     // com os filtros em listas (§3.9 e §3.11; um valor inválido recusa);
-    // §4.8: ou as do caderno, na ordem dele. Devolve o corpo, que Cadernos
-    // também pede pelo mecanismo para criar o caderno por filtro.
+    // §4.8: ou as do caderno, na ordem dele; §4.15: com `questionId`, só
+    // aquela questão do caderno. Devolve o corpo, que Cadernos também pede
+    // pelo mecanismo para criar o caderno por filtro.
     mockRoute('GET', '/questions', ({ query }) => {
       const { catalog } = getDemoWorld()
       const answers = groupAnswersByQuestion(
@@ -152,8 +153,10 @@ export function registerQuestionsMockRoutes(): void {
       if (notebookId !== null) {
         const ids = notebookQuestionIds(notebookId)
         if (!ids) return refuse('CADERNO_NAO_ENCONTRADO', 404)
+        const only = query.get('questionId')
+        if (only !== null && !ids.includes(only)) return refuse('QUESTAO_FORA_DO_CADERNO', 422)
         const byId = new Map(catalog.questions.map((question) => [question.id, question]))
-        found = ids
+        found = (only !== null ? [only] : ids)
           .map((id) => byId.get(id))
           .filter((question): question is Question => question !== undefined)
       } else {

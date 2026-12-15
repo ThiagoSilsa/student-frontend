@@ -1,0 +1,37 @@
+import { z } from 'zod'
+
+/*
+  O contrato das questões mais erradas de um caderno de erros (regras de
+  Cadernos, §5.7 a §5.9; ADR 0004, adendo de 2026-12-15):
+  `GET /notebooks/:id/errors?courseId=`.
+*/
+
+/** O assunto principal da questão, com quantas questões do curso o têm (§5.9). */
+export const notebookErrorTopicSchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(1),
+  disciplineName: z.string().min(1),
+  /** As questões do curso pedido com o assunto entre os seus; zero desabilita "Resolver o assunto". */
+  questionCount: z.int().nonnegative(),
+})
+
+/** Uma questão do caderno de erros, com os erros do aluno (§5.7). */
+export const notebookErrorItemSchema = z.object({
+  questionId: z.uuid(),
+  code: z.int().positive(),
+  /** A posição da questão no caderno, a partir de 1. */
+  position: z.int().positive(),
+  /** As vezes que o aluno errou, no histórico inteiro. */
+  errorCount: z.int().nonnegative(),
+  lastErrorAt: z.iso.datetime().nullable(),
+  /** Acertada depois do erro que a pôs no caderno (§6.5). */
+  recovered: z.boolean(),
+  topic: notebookErrorTopicSchema,
+})
+
+/** As questões do caderno, da mais errada à menos errada (§5.7). */
+export const notebookErrorsSchema = z.object({
+  notebookId: z.uuid(),
+  data: z.array(notebookErrorItemSchema),
+  count: z.int().nonnegative(),
+})
