@@ -84,6 +84,15 @@ Com a prova adiada, a etapa da prova nunca conclui e diz "Adiada". Depois da pro
 
 Uma prova adiada não tem data no curso: o card diz "Prova adiada" (§2.7), a situação do edital é "Prova adiada" (§2.4) e a linha do tempo mostra as etapas que já aconteceram. Quando a equipe cadastrar a nova data e tirar a marca de adiada, a contagem volta.
 
+### 2.10. Sem curso, com o resto do app sem curso
+
+O §2.6 valia quando só o Início funcionava sem curso. Desde a rodada 5 da D57 (16/12/2026), o resto do app também funciona sem curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4), e isso muda o último item do §2.6 em parte:
+
+- os **flashcards do dia** (§5) aparecem também sem curso, com o lote do dia do baralho do catálogo inteiro ([regras de Flashcards](regras-negocio-flashcards.md), §2.5) **(premissa)**;
+- o ranking e o próximo simulado continuam escondidos sem curso, porque são de um curso;
+- "Estudar" da próxima ação (§4.2) abre o Aprendizado sem curso, sobre todo o catálogo ([regras de Aprendizado](regras-negocio-aprendizado.md), §2.6);
+- o texto do convite deixa de citar os flashcards entre o que o curso traz.
+
 ## 3. Meta do dia e sequência
 
 ### 3.1. Meta do dia

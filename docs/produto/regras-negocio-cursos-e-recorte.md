@@ -79,6 +79,21 @@ Quando o edital cobra só alguns artigos de uma lei, a questão daquela lei entr
 
 Artigo de outra lei, citado de apoio, não tira a questão do curso. Uma questão sem artigo marcado não entra num assunto recortado.
 
+### 3.4. Sem curso, sem recorte
+
+Desde 16/12/2026 (decisão D57 do plano), o aluno pode estar sem curso (§5.10). Sem curso ativo, o que o §3.1 diz ser recortado pelo curso passa a valer sobre o **catálogo inteiro**: todo item que lista ao menos um curso (§3.2). O item que não lista nenhum curso continua escondido, com ou sem curso **(premissa)**.
+
+| Funciona sem curso, sobre o catálogo inteiro                  | Existe só com um curso: pede para escolher um (§5.14)    |
+| ------------------------------------------------------------- | -------------------------------------------------------- |
+| Questões e as opções e contagens dos filtros                  | Simulados (a prova de um edital)                         |
+| Criar caderno por filtro, resolver cadernos, caderno de erros | Ranking semanal (os alunos de um curso)                  |
+| Aprendizado: resumos, mapas, busca, marcar como revisado      | No Início: o card do curso e as datas importantes        |
+| Flashcards: o baralho, o lote do dia e a sessão               | No Desempenho: a coluna "Turma" (os colegas de um curso) |
+| Quiz: todos os quizzes                                        |                                                          |
+| Desempenho (já era global) e o que o §3.1 já dizia global     |                                                          |
+
+Onde uma regra dizia "um dos cursos do aluno" (o resumo na janela do gabarito, marcar um resumo como revisado, revisar um card, responder um quiz), o aluno sem curso vale para o catálogo inteiro; com um curso ou mais, continua valendo a regra de antes.
+
 ## 4. Classificação do conteúdo
 
 ### 4.1. Disciplina, assunto e subassunto
@@ -120,9 +135,13 @@ O aluno tem um curso ativo por vez, trocado no seletor da barra lateral (F3). O 
 
 ### 5.3. Sair de um curso
 
+**Em parte substituída pelo §5.10** (D57): o aluno pode deixar também o último curso.
+
 O aluno pode deixar um curso. O histórico não muda. Se ele deixa o curso ativo, o primeiro dos que restam vira o ativo. Ele não pode deixar o último curso: precisa ter ao menos um.
 
 ### 5.4. Aluno sem curso
+
+**Substituída pelo §5.10** (D57): a escolha de cursos deixou de ser obrigatória.
 
 Quem entra pela primeira vez, sem curso, vê a escolha de cursos antes do Início (F3).
 
@@ -130,7 +149,7 @@ Quem entra pela primeira vez, sem curso, vê a escolha de cursos antes do Iníci
 
 A tela de escolha (`/onboarding`) mostra todos os cursos do catálogo, cada um com o tipo (concurso ou curso livre), a banca, a data da prova (ou "Sem data marcada"), o número de questões da prova e o tamanho do conteúdo disponível (questões, resumos, flashcards). Os cursos do aluno chegam marcados. O aluno marca e desmarca à vontade; o botão de confirmar só fica ativo com ao menos um curso marcado (§5.3). Ao confirmar, os cursos marcados passam a ser os do aluno, o curso ativo segue a §5.2 e §5.3, e o aluno vai para o Início.
 
-Quem já tem curso chega a essa tela por "Adicionar curso" no seletor (§5.6) e pode voltar ao Início sem mudar nada. Quem não tem curso não sai dela, a não ser pelo botão de sair da conta.
+Quem já tem curso chega a essa tela por "Adicionar curso" no seletor (§5.6) e pode voltar ao Início sem mudar nada. Quem não tem curso não sai dela, a não ser pelo botão de sair da conta. **Este parágrafo e a data da prova estão em parte substituídos pelo §5.11** (D57).
 
 ### 5.6. Seletor de curso
 
@@ -142,6 +161,8 @@ Trocar de curso não muda de página: a página aberta passa a mostrar o recorte
 
 ### 5.8. Menu por curso
 
+**Em parte substituída pelo §5.12** (D57), para o aluno sem curso.
+
 O menu da área do aluno mostra as mesmas páginas em qualquer curso, com uma exceção: **Quiz** some do menu e da busca do menu quando o curso ativo não tem nenhum quiz. Quem abre `/quiz` pelo endereço num curso sem quiz vê a página dizendo que o curso não tem quiz, com o link para o Início.
 
 ### 5.9. Busca na escolha de cursos
@@ -149,6 +170,40 @@ O menu da área do aluno mostra as mesmas páginas em qualquer curso, com uma ex
 O catálogo tem um curso por edital, e por isso a tela de escolha (§5.5) começa por uma busca. Ela procura no nome do curso, no nome curto, na banca e no cargo, sem diferenciar maiúsculas, minúsculas e acentos; com mais de uma palavra, o curso precisa ter todas. A lista mostra 10 cursos por página, em ordem alfabética, com o total encontrado e a paginação abaixo dela. Mudar a busca volta à primeira página. Sem resultado, a tela diz que nenhum curso corresponde à busca.
 
 Os cursos marcados ficam numa faixa "Escolhidos", acima da lista, mesmo quando a busca não os mostra: o aluno vê o que escolheu e pode desmarcar ali.
+
+### 5.10. O curso não é obrigatório
+
+Desde 16/12/2026 (decisão D57 do plano, pedido do aluno: "o aluno não deve ser obrigado a possuir um curso"), o aluno pode usar a plataforma sem curso, e isso substitui o §5.4 e a última frase do §5.3:
+
+- Quem entra sem curso vai direto ao Início, como qualquer aluno; nada o manda para a escolha de cursos.
+- O aluno pode deixar todos os cursos, em Minha conta ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §5.5). Sem curso, o curso ativo fica vazio, e o próximo curso escolhido vira o ativo (§5.2).
+- Sem curso, o que não depende de curso funciona sobre o catálogo inteiro (§3.4), e o que depende pede para escolher um (§5.14).
+- O histórico nunca muda por o aluno ter ou não ter curso (§3.1).
+
+### 5.11. A escolha de cursos é um convite
+
+A escolha de cursos (§5.5) continua a mesma tela, agora um convite, que o aluno abre:
+
+- pelo Início, no convite do aluno sem curso ([regras do Início](regras-negocio-inicio.md), §2.6);
+- pela barra lateral: "Escolher curso" sem curso (§5.12), "Adicionar curso" no seletor com curso (§5.6);
+- por Minha conta, em "Adicionar curso" ([conta e privacidade](regras-negocio-conta-e-privacidade.md), §5.4);
+- pelo estado de escolher curso das páginas que dependem de um (§5.14).
+
+Nela, o aluno com ou sem curso tem "Voltar ao Início", que sai sem mudar nada; o botão de sair da conta deixa a tela. O botão de confirmar continua pedindo ao menos um curso marcado: a tela é para escolher, e remover todos os cursos se faz em Minha conta, com confirmação **(premissa)**. O título é "Escolha seus cursos" para quem não tem curso e "Seus cursos" para quem tem.
+
+Na data da prova de cada curso de concurso, a prova adiada (§2.4) diz **"Prova adiada"**; só o concurso sem data e sem adiamento diz "Sem data marcada". Minha conta segue a mesma regra na lista dos cursos do aluno.
+
+### 5.12. A barra lateral sem curso
+
+Sem curso, o topo da barra lateral mostra o botão **"Escolher curso"** no lugar do seletor (§5.6), que abre a escolha de cursos; com a barra recolhida, um ícone faz o mesmo. Os itens do menu continuam todos lá: os que dependem de curso (Simulados e Ranking) abrem a página, que mostra o estado de escolher curso (§5.14), em vez de sumir. O Quiz aparece sem curso, porque o catálogo inteiro tem quiz; num curso sem quiz, ele continua sumindo do menu (§5.8).
+
+### 5.13. Passar de nenhum curso a um curso, e de volta
+
+Escolher o primeiro curso, ou remover o último, é uma troca de recorte como a troca de curso (§5.7): a página aberta fica, passa a mostrar o recorte novo (o do curso, ou o catálogo inteiro), e o que é global não muda. Os filtros de Questões que o recorte novo não tem saem, como na troca de curso ([regras de Questões](regras-negocio-questoes.md), §3.5), e a lista volta à primeira página. A página que dependia do curso passa a mostrar o estado de escolher curso, e o contrário.
+
+### 5.14. O estado de escolher curso
+
+As partes que só existem com um curso (§3.4) mostram, sem curso, o mesmo estado: um ícone, um título que diz que a parte depende de um curso, uma frase que diz por quê (os simulados são a prova de um edital; o ranking compara os alunos de um curso; a turma são os colegas de um curso) e o botão **"Escolher curso"**, que abre a escolha de cursos (§5.5). Na coluna "Turma" do Desempenho, o estado é uma linha curta, acima da tabela, com o mesmo link.
 
 ## 6. Questão
 

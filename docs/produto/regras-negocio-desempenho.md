@@ -131,6 +131,13 @@ Pedido do aluno de 16/12/2026: o tooltip flutuante da rosca cobria a taxa do cen
 - A legenda continua com os números das duas partes.
 - Nos outros gráficos do Desempenho, o tooltip não cobre rótulos: na evolução, fica no alto do gráfico, acima das barras do período em destaque; nas barras por disciplina, fica preso ao lado esquerdo da área das barras, longe da taxa escrita no fim de cada barra.
 
+### 4.15. Sem curso
+
+O Desempenho já era global (§2.1) e funciona igual sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Só o que dependia do curso ativo muda:
+
+- **A coluna "Turma"** (§4.9) mostra o traço em todas as linhas, com o motivo "Escolha um curso para se comparar com a turma" ao passar o mouse e para o leitor de tela; no lugar da linha "Turma: …" acima da tabela, uma linha curta diz que a turma são os colegas de um curso, com o link "Escolher curso" ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14) **(premissa)**.
+- **Os atalhos** (§4.10) contam no catálogo inteiro: "Resolver questões" fica desabilitado só quando nenhuma questão do catálogo tem a disciplina ou o assunto, e abre Questões sem curso; "Estudar assunto" aparece quando algum curso tem resumo ou mapa do assunto.
+
 ## 5. Evolução
 
 ### 5.1. Por dia ou por semana

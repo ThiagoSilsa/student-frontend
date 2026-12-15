@@ -231,6 +231,29 @@ O novo Início (decisões D53 a D57 do plano) mostra os dados do concurso, as da
 - **Guardar a situação do edital no curso:** ficaria errada no dia seguinte sem uma tarefa que a atualizasse.
 - **Uma rota de curso à parte para o card do curso:** mais uma chamada no Início para dados que a lista de cursos já traz; as contagens de disciplinas e assuntos precisariam dela de qualquer forma.
 
+## Adendo (2026-12-16) — sem curso, sem recorte: o curso ativo pode faltar, e o que não é do curso vale sobre o catálogo inteiro
+
+O responsável decidiu que o aluno não é obrigado a ter curso (decisão D57 do plano): ele pode entrar e resolver questões, estudar e revisar sem escolher nenhum, e as partes que existem por causa de um curso pedem para escolher um. O adendo de 2026-12-14 punha uma guarda que mandava para a escolha de cursos quem não tinha curso. As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §3.4 e §5.10 a §5.14, e nas regras de cada página.
+
+### Decisão
+
+- **O curso ativo pode ser nulo como estado normal.** A guarda de curso deixa de redirecionar: ela só espera o aluno e os cursos carregarem. O curso ativo das telas sai de `GET /me` (`activeCourseId`), e não da lista de cursos, para a tela não passar por "sem curso" enquanto a lista chega depois de uma escolha; o contexto expõe os dois. `PUT /me/courses` aceita a lista vazia, e o curso ativo fica `null`.
+- **Sem curso, sem recorte.** O recorte do §1 vira "o curso ativo, ou, sem ele, o catálogo inteiro": todo item que lista ao menos um curso (§3.2 das regras; o item sem curso continua escondido). A conta fica numa função única do mock (`isInScope`, em `shared/mocks/demo-catalog`), que é a especificação do backend. Onde a regra dizia "um dos cursos do aluno" (o resumo na janela do gabarito, marcar um resumo, revisar um card, responder um quiz), o aluno sem curso vale para o catálogo inteiro.
+- **O contrato.** As rotas do que não depende de curso aceitam `courseId` ausente e respondem sobre o catálogo inteiro, com `courseId: null` no corpo quando ele o leva: `GET /questions`, `GET /questions/filters`, `POST /notebooks` por filtro, `GET /notebooks/:id/errors`, `GET /learn`, `GET /learn/topics/:id`, `GET /learn/search`, `GET /flashcards`, `GET /flashcards/session`, `GET /quizzes`, `GET /quizzes/:id`, `GET /me/performance/subjects` (sem turma: `classSize` 0 e todo percentil `null`) e `GET /me/home` (rodada 4). Um `courseId` presente continua validado como antes (400, 404, 422). As rotas que são do curso por natureza, `GET /mock-exams` e `GET /ranking`, continuam exigindo o curso e respondem **400 `CURSO_OBRIGATORIO`** sem ele; a tela não chega a pedir, porque mostra antes o estado de escolher curso.
+- **A chave.** Toda consulta do aluno sem curso fica em `['course', 'none', ...]`: `studentQueryKeys.courseScope(null)`. O prefixo é o mesmo das consultas recortadas, para que escolher, trocar ou remover cursos marque as duas como velhas de uma vez. `'none'` nunca colide com um id, que é um UUID.
+- **O estado de escolher curso** é um componente só, em `shared/components/course-required`, usado por Simulados, Ranking e a coluna da turma do Desempenho, com o link para a escolha de cursos.
+
+### Consequências
+
+- Passar de nenhum curso a um curso (ou o contrário) é uma troca de recorte como as outras: a chave muda, a tela busca o recorte novo e os filtros que o recorte novo não tem saem, como na troca entre cursos.
+- O menu deixa de esconder o Quiz quando não há curso, porque o catálogo inteiro tem quiz; num curso sem quiz, continua escondendo.
+- No `student-backend`, "sem curso" é a ausência do filtro de curso na consulta, mais a condição de pertencer a algum curso.
+
+### Alternativas consideradas
+
+- **Escolher um curso "padrão" para quem não tem curso:** esconderia do aluno que ele não escolheu nada e daria um ranking e simulados de um concurso que ele não pretende.
+- **Uma chave própria fora de `['course']` para o aluno sem curso:** a escolha de cursos teria de lembrar de invalidar mais um prefixo.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

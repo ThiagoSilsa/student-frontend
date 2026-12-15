@@ -16,6 +16,12 @@ Os simulados são do curso ([cursos e recorte](regras-negocio-cursos-e-recorte.m
 
 Cada simulado mostra o nome, o número de questões, a duração, quantas alternativas as questões têm, quantas vezes o aluno já fez e a nota da última vez. Simulado em andamento mostra quando o tempo acaba e o botão "Continuar". Curso sem simulado diz que o curso ainda não tem simulado.
 
+### 2.3. Sem curso
+
+O simulado é a prova de um edital (§2.1), e não existe sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, a página Simulados mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14): "Os simulados são de um curso", com o motivo e o botão "Escolher curso". O item do menu continua lá. As tentativas feitas continuam no histórico das questões e no Desempenho (§5.2); o resultado de um simulado de curso que o aluno deixou não abre, como já acontecia ao deixar um curso **(premissa)**.
+
+`GET /mock-exams` sem `courseId` responde 400 com o código `CURSO_OBRIGATORIO`.
+
 ## 3. As regras, antes de começar
 
 ### 3.1. O que a página mostra

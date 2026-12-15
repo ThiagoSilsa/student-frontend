@@ -130,6 +130,10 @@ No fim da lista, **"Resolver o caderno"** abre a resolução do caderno inteiro,
 
 Acréscimo à D38: cada questão tem também **"Estudar assunto"**, que abre o assunto da questão no [Aprendizado](regras-negocio-aprendizado.md), com a disciplina dele já aberta na lista (§2.5 de lá). O assunto é o **principal** da questão, o mesmo de "Resolver o assunto" (§5.9) **(premissa)**. Quando um dos subassuntos da questão tem resumo nesse assunto, o link abre esse resumo; com mais de um, o primeiro na ordem do assunto **(premissa)**. O Aprendizado é do curso ativo: quando o assunto não tem resumo nem mapa mental no curso ativo, "Estudar assunto" não aparece.
 
+### 5.11. Sem curso
+
+Os cadernos e o caderno de erros semanal são do aluno (§2.3), e funcionam igual sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, o que o §5.9 e o §5.10 contavam "no curso ativo" conta no catálogo inteiro: "Resolver o assunto" mostra quantas questões do catálogo têm o assunto, e "Estudar assunto" aparece quando algum curso tem resumo ou mapa do assunto. O caderno criado por filtro sem curso (§3.1) recebe as questões que a lista de Questões traz sem curso, e o cartão diz só "Criado por filtro" (§6.2).
+
 ## 6. A página de Cadernos
 
 ### 6.1. Abas

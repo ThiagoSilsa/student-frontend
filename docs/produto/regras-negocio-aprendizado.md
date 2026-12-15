@@ -35,6 +35,10 @@ Desde a D33, a lista mostra as disciplinas **fechadas**. Cada disciplina mostra 
 - As disciplinas abertas ficam no endereço: recarregar ou voltar mantém as mesmas abertas. Escolher um assunto não fecha a disciplina dele.
 - Na tela estreita, a lista continua dentro do botão "Assuntos", com as disciplinas fechadas do mesmo jeito.
 
+### 2.6. Sem curso
+
+Desde a D57 (16/12/2026), sem curso ativo, o Aprendizado mostra os resumos e os mapas de **todo o catálogo**, com as mesmas disciplinas fechadas (§2.5), o mesmo assunto aberto (§2.3) e a mesma busca (§7) sobre todo o catálogo ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). O cabeçalho diz "Todos os cursos". "Treinar este assunto" (§4) conta as questões do catálogo inteiro e abre Questões sem curso. "Marcar como revisado" (§5) vale para qualquer resumo do catálogo. A janela do gabarito (§3.6) abre o resumo de qualquer curso.
+
 ## 3. O resumo
 
 ### 3.1. Na lista do assunto

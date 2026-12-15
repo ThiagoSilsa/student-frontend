@@ -28,6 +28,10 @@ Desde a D45, o baralho mostra as disciplinas **fechadas**, como o Aprendizado ([
 
 As disciplinas abertas ficam no endereço. Quando o endereço aponta um assunto e o aluno ainda não abriu nem fechou nenhuma disciplina, a do assunto já vem aberta: é o caso de quem volta ao baralho depois de estudar um assunto (§5.1), que reencontra a disciplina dele aberta **(premissa)**. Fora isso, todas começam fechadas.
 
+### 2.5. Sem curso
+
+Desde a D57 (16/12/2026), sem curso ativo, o baralho tem **todos os cards do catálogo** (os que estão em algum curso), e o lote do dia (§4) e a sessão (§5) saem dele, com o mesmo limite de cards novos ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). O cabeçalho diz "Todos os cursos". A revisão continua global (§3.1): o card revisado sem curso tem o mesmo histórico nos cursos que o têm. Revisar vale para qualquer card do catálogo.
+
 ## 3. Revisão espaçada
 
 ### 3.1. A revisão é global

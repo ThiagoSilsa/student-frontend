@@ -41,6 +41,12 @@ Desde a decisão D49 do plano (16/12/2026), que muda a premissa L2:
 - **O endereço manda:** um link ou recarregar com `?disciplineId=` abre aquela disciplina, como no §2.4, e não muda a lembrança; só a escolha no seletor muda o que fica lembrado.
 - Uma disciplina do endereço que não tem quiz no curso ativo (link antigo, troca de curso) sai do endereço e dá lugar à lembrança daquele curso e, sem ela, a "Todos". Assim, trocar de curso abre a disciplina lembrada no outro curso.
 
+### 2.6. Sem curso
+
+Desde a D57 (16/12/2026), sem curso ativo, o Quiz mostra **todos os quizzes do catálogo** (os que estão em algum curso), com o mesmo seletor de disciplina (§2.4) sobre eles ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). O cabeçalho diz "Todos os cursos". O menu mostra o Quiz ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.12); se o catálogo não tiver nenhum quiz, a página diz que ainda não há quiz, como o §2.3. Um quiz aberto sem curso é qualquer quiz do catálogo, e responder vale para ele.
+
+A lembrança da disciplina (§2.5) do aluno sem curso fica numa chave própria, "sem curso", separada da de cada curso **(premissa)**: escolher um curso abre a disciplina lembrada naquele curso, e voltar a ficar sem curso abre a lembrada sem curso.
+
 ## 3. Os dois tipos
 
 ### 3.1. Classificar

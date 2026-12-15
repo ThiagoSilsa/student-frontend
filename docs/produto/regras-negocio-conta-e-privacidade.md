@@ -56,11 +56,17 @@ Os cursos do aluno, na ordem em que ele entrou neles, com o tipo (concurso ou cu
 
 ### 5.3. Remover
 
+**Em parte substituída pelo §5.5** (D57): o último curso também tem "Remover".
+
 "Remover" pede confirmação e tira o curso da lista do aluno; o histórico não muda (§5.3 de cursos e recorte). O último curso não tem "Remover". Se o aluno remove o curso ativo, o primeiro dos que restam vira o ativo.
 
 ### 5.4. Adicionar
 
 "Adicionar curso" abre a escolha de cursos ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.5).
+
+### 5.5. Remover o último curso
+
+Desde a D57 (16/12/2026), o aluno não é obrigado a ter curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.10): todo curso tem "Remover", também o último. A confirmação do último curso diz o que muda: sem curso, Questões, Cadernos, Aprendizado, Flashcards, Quiz e Desempenho continuam sobre todo o catálogo, e Simulados e Ranking pedem para escolher um curso. Removido o último, o curso ativo fica vazio e a seção diz que não há curso, com "Adicionar curso". A data da prova de cada curso diz "Prova adiada" quando a prova foi adiada ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.11).
 
 ## 6. Assinatura
 

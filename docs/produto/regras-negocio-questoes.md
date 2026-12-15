@@ -16,6 +16,18 @@ A página mostra as questões do curso ativo ([cursos e recorte](regras-negocio-
 
 As questões aparecem na ordem do código público (`#100001`, `#100002`...). A mesma consulta sempre traz a mesma ordem.
 
+### 2.3. Sem curso
+
+Desde a D57 (16/12/2026), o aluno sem curso também resolve questões ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4 e §5.10). Sem curso ativo:
+
+- a lista traz **todas as questões do catálogo** (as que estão em algum curso), e o cabeçalho diz "Todas as questões" no lugar do nome do curso;
+- os filtros oferecem as opções do catálogo inteiro, com as contagens de faceta do §3.14 sobre ele;
+- "Criar caderno" funciona com os filtros em uso sobre o catálogo inteiro; o caderno guarda o curso vazio e diz só "Criado por filtro" ([regras de Cadernos](regras-negocio-cadernos.md), §3.1 e §6.2);
+- o gabarito mostra os resumos do assunto de qualquer curso (§5.4);
+- escolher o primeiro curso, ou remover o último, segue o §3.5: os valores que o recorte novo não tem saem, e a lista volta à primeira página ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.13).
+
+A consulta sem curso não leva `courseId` (§3.11); o resto do contrato é o mesmo.
+
 ## 3. Filtros
 
 ### 3.1. Os filtros
@@ -240,7 +252,7 @@ O gabarito e a estatística entregam a resposta, por isso só abrem depois que o
 
 Como no simulador antigo, o gabarito tem o botão **"Revisar o assunto no resumo"**, que abre numa janela o resumo do assunto da questão, o mesmo do Aprendizado ([regras de Aprendizado](regras-negocio-aprendizado.md), §3.2 a §3.6), sem sair da resolução (decisão D44 do plano).
 
-- **Qual resumo:** o do subassunto da questão; quando nenhum resumo do assunto corresponde a um subassunto dela, os resumos do assunto. Só entram resumos dos cursos do aluno.
+- **Qual resumo:** o do subassunto da questão; quando nenhum resumo do assunto corresponde a um subassunto dela, os resumos do assunto. Só entram resumos dos cursos do aluno; o aluno sem curso vê os de qualquer curso (§2.3).
 - **Questão em vários assuntos** (§4.14): um botão por resumo que exista, os do assunto principal primeiro. Com mais de um, cada botão leva o título do resumo.
 - **Sem resumo, sem botão.**
 - **A janela** tem o título do resumo, a disciplina e o assunto, os artigos e o corpo do resumo, com o trecho da lei que o artigo abre. Ela prende o foco, fecha com `Esc`, no botão "Fechar" ou clicando fora, e devolve o foco ao botão que a abriu. Com ela aberta, os atalhos de teclado da questão (§4.11) não valem. Ela é só leitura: "Treinar este assunto" e "Marcar como revisado" ficam no Aprendizado.

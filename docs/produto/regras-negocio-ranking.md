@@ -16,6 +16,12 @@ O ranking é do curso ativo: trocar de curso troca o ranking. Entram todos os al
 
 A semana vai de segunda 0h a domingo 23h59min59s, no horário de Brasília, esteja o aluno onde estiver. A semana em andamento é contada no relógio real.
 
+### 2.3. Sem curso
+
+O ranking compara os alunos de um curso (§2.1), e não existe sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, a página Ranking mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14): "O ranking é de um curso", com o motivo e o botão "Escolher curso". O item do menu continua lá. Escolhido um curso, a página mostra o ranking dele, na semana do endereço.
+
+`GET /ranking` sem `courseId` responde 400 com o código `CURSO_OBRIGATORIO`.
+
 ## 3. Critério
 
 ### 3.1. Acertos na semana
