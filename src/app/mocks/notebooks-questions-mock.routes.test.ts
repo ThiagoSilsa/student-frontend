@@ -27,16 +27,18 @@ import {
   questionNotebooksSchema,
 } from '#/shared/schemas/notebook.schema'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
-import { notebookErrorsSchema } from '../schemas/notebook-errors.schema'
+import { notebookErrorsSchema } from '#/features/notebooks/schemas/notebook-errors.schema'
 
 import { registerQuestionsMockRoutes } from '#/features/questions/mock/questions-mock.routes'
-import { registerNotebooksMockRoutes } from './notebooks-mock.routes'
-import { weeklyNotebookId } from './notebooks-mock.lib'
+import { registerNotebooksMockRoutes } from '#/features/notebooks/mock/notebooks-mock.routes'
+import { weeklyNotebookId } from '#/features/notebooks/mock/notebooks-mock.lib'
 
 /*
   As rotas de Cadernos com as de Questões registradas, como no app: o caderno
   por filtro pede as questões a Questões, e a resolução pede as do caderno a
-  Cadernos, pelo mecanismo.
+  Cadernos, pelo mecanismo. O teste junta as duas features, por isso fica em
+  `app/mocks`, ao lado de quem as registra (`domain-mocks.ts`, direção app →
+  feature): uma feature não importa outra, nem nos testes.
 */
 
 let catalog: StudyCatalog
