@@ -19,6 +19,7 @@ import { useQuestionPage } from '../hooks/use-question-page'
 import { PageLayout } from '#/shared/components/page-layout'
 import { Button } from '#/shared/components/ui/button'
 import { NotebookSolveHeader } from '../components/notebook-solve-header'
+import { SingleQuestionNotice } from '../components/single-question-notice'
 import { QuestionSolveArea } from '../components/question-solve-area'
 
 // Types
@@ -28,22 +29,41 @@ import type { QuestionListScope } from '../types/questions.types'
  * Resolver um caderno (regras de Questões, §4.8; regras de Cadernos, §4 e
  * §4.7): as páginas de Questões com as questões do caderno, na ordem dele, sem
  * os filtros. O "Continuar" chega com a posição da primeira não respondida
- * (§3.8). As respostas levam a origem "caderno" e o caderno.
+ * (§3.8). Do caderno de erros, pode chegar uma questão sozinha (§4.15). As
+ * respostas levam a origem "caderno" e o caderno.
  */
 export function NotebookQuestionsPage() {
   const { t } = useTranslation('questions')
-  const { notebookId, notebook, paging, setPaging } = useNotebookSolve()
+  const { notebookId, questionId, notebook, paging, setPaging } = useNotebookSolve()
   const statusAt = useFilterInstant(notebookId)
-  const scope = useMemo<QuestionListScope>(() => ({ kind: 'notebook', notebookId }), [notebookId])
+  const scope = useMemo<QuestionListScope>(
+    () => ({ kind: 'notebook', notebookId, questionId }),
+    [notebookId, questionId],
+  )
   const page = useQuestionPage({ scope, statusAt, paging, setPaging })
   const { list } = page
 
   return (
     <PageLayout>
       <NotebookSolveHeader notebook={notebook.data} />
+      {questionId && (
+        <SingleQuestionNotice
+          notebookId={notebookId}
+          code={page.list.data?.data[0]?.code ?? null}
+        />
+      )}
 
       <div className="flex flex-col gap-4">
-        {list.isError || notebook.isError ? (
+        {list.isError && questionId ? (
+          <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
+            <p className="font-medium">{t('notebook-solve.single-missing')}</p>
+            <Button asChild variant="outline">
+              <Link to="/notebooks/$notebookId" params={{ notebookId }} search={{}}>
+                {t('notebook-solve.single-whole')}
+              </Link>
+            </Button>
+          </div>
+        ) : list.isError || notebook.isError ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
             <p className="font-medium">{t('notebook-solve.error')}</p>
             <div className="flex gap-2">

@@ -215,7 +215,11 @@
     "progress_other": "{{answered}} de {{count}} questões respondidas no caderno · Acertos: {{correct}} · Erros: {{wrong}}",
     "error": "Não foi possível abrir o caderno.",
     "empty": "Este caderno está vazio. Em Questões, use \"Salvar no caderno\" para acrescentar questões.",
-    "go-to-questions": "Ir para Questões"
+    "go-to-questions": "Ir para Questões",
+    "single": "Só uma questão deste caderno",
+    "single-code": "Só a questão #{{code}} deste caderno",
+    "single-whole": "Resolver o caderno inteiro",
+    "single-missing": "Esta questão não está no caderno."
   },
   "card": {
     "position": "Questão {{position}} de {{total}}",

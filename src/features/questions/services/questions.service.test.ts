@@ -28,6 +28,7 @@ const NOTEBOOK_VIEW = {
   nextPosition: 1,
   solved: false,
   createdAt: NOW,
+  recoveredCount: null,
   resetAt: null,
 }
 
@@ -175,7 +176,7 @@ describe('questionsService', () => {
   it('pede as questões do caderno e responde com o caderno (regras de Questões, §4.8)', async () => {
     makeRequest.mockResolvedValueOnce({ data: [], count: 0, offset: 0, limit: 20 })
     await questionsService.list({
-      scope: { kind: 'notebook', notebookId: NOTEBOOK },
+      scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null },
       statusAt: NOW,
       offset: 0,
       limit: 20,

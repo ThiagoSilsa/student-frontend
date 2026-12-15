@@ -23,10 +23,11 @@ const route = getRouteApi('/_private/notebooks/$notebookId')
 
 /**
  * O caderno aberto na resolução (regras de Questões, §4.8; regras de
- * Cadernos, §4.7): o id e a página do endereço, e o caderno (nome, tipo e
- * progresso). Mudar a página troca o endereço sem empilhar.
+ * Cadernos, §4.7): o id, a questão sozinha (§4.15) e a página do endereço, e
+ * o caderno (nome, tipo e progresso). Mudar a página troca o endereço sem
+ * empilhar.
  *
- * @returns O caderno, a página pedida e a troca da página.
+ * @returns O caderno, a questão sozinha, a página pedida e a troca da página.
  */
 export function useNotebookSolve() {
   const { notebookId } = route.useParams()
@@ -53,5 +54,5 @@ export function useNotebookSolve() {
     [search.page, search.pageSize, search.position],
   )
 
-  return { notebookId, notebook, paging, setPaging }
+  return { notebookId, questionId: search.questionId ?? null, notebook, paging, setPaging }
 }

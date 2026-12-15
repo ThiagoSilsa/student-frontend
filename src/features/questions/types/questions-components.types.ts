@@ -142,3 +142,10 @@ export type QuestionSolveAreaProps = {
 export type NotebookSolveHeaderProps = {
   notebook: NotebookDetail | undefined
 }
+
+/** Props do aviso da questão sozinha do caderno (regras de Questões, §4.15). */
+export type SingleQuestionNoticeProps = {
+  notebookId: string
+  /** O código da questão, quando ela já chegou. */
+  code: number | null
+}

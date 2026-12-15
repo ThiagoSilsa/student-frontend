@@ -95,7 +95,7 @@ describe('toQuestionListQuery', () => {
 
   it('no caderno, leva só o caderno, o instante e a página (regras de Questões, §4.8)', () => {
     const query = toQuestionListQuery({
-      scope: { kind: 'notebook', notebookId: NOTEBOOK },
+      scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null },
       statusAt: '2026-12-14T12:00:00.000Z',
       offset: 0,
       limit: 20,
@@ -108,5 +108,18 @@ describe('toQuestionListQuery', () => {
       'offset',
     ])
     expect(new URLSearchParams(query).get('notebookId')).toBe(NOTEBOOK)
+  })
+
+  it('com a questão sozinha, leva também a questão (regras de Questões, §4.15)', () => {
+    const query = new URLSearchParams(
+      toQuestionListQuery({
+        scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: NOTEBOOK },
+        statusAt: '2026-12-14T12:00:00.000Z',
+        offset: 0,
+        limit: 20,
+      }),
+    )
+
+    expect([...query.keys()]).toEqual(['notebookId', 'questionId', 'statusAt', 'limit', 'offset'])
   })
 })

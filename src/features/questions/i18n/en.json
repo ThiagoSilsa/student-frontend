@@ -215,7 +215,11 @@
     "progress_other": "{{answered}} of {{count}} questions answered in the notebook · Right: {{correct}} · Wrong: {{wrong}}",
     "error": "We couldn't open the notebook.",
     "empty": "This notebook is empty. In Questions, use \"Save to notebook\" to add questions.",
-    "go-to-questions": "Go to Questions"
+    "go-to-questions": "Go to Questions",
+    "single": "Only one question from this notebook",
+    "single-code": "Only question #{{code}} from this notebook",
+    "single-whole": "Solve the whole notebook",
+    "single-missing": "This question is not in the notebook."
   },
   "card": {
     "position": "Question {{position}} of {{total}}",

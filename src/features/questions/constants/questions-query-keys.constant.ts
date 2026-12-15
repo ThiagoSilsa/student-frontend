@@ -23,7 +23,7 @@ export const questionQueryKeys = {
   list: (scope: QuestionListScope, statusAt: string, offset: number, limit: number) =>
     scope.kind === 'course'
       ? ([...questionQueryKeys.lists(scope), scope.filters, statusAt, offset, limit] as const)
-      : ([...questionQueryKeys.lists(scope), statusAt, offset, limit] as const),
+      : ([...questionQueryKeys.lists(scope), scope.questionId, statusAt, offset, limit] as const),
   /** As opções dos filtros do curso. */
   filterOptions: (courseId: string) =>
     [...studentQueryKeys.courseScope(courseId), 'questions', 'filters'] as const,

@@ -73,6 +73,8 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
   const query = new URLSearchParams()
   if (scope.kind === 'notebook') {
     query.set('notebookId', scope.notebookId)
+    // §4.15: só uma questão do caderno.
+    if (scope.questionId) query.set('questionId', scope.questionId)
   } else {
     query.set('courseId', scope.courseId)
     appendQuestionFilterQuery(query, scope.filters)

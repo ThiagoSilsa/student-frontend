@@ -58,7 +58,12 @@ export type QuestionFilterKey = keyof QuestionFilters
  */
 export type QuestionListScope =
   | { kind: 'course'; courseId: string; filters: QuestionFilters }
-  | { kind: 'notebook'; notebookId: string }
+  | {
+      kind: 'notebook'
+      notebookId: string
+      /** Só esta questão do caderno (regras de Questões, §4.15); `null` é o caderno inteiro. */
+      questionId: string | null
+    }
 
 /** O que a consulta da lista leva (ADR 0002, adendo de Questões). */
 export type QuestionListRequest = {
