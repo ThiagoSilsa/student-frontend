@@ -1,4 +1,9 @@
-import { brasiliaInstant, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
+import {
+  brasiliaCivilDate,
+  brasiliaInstant,
+  brasiliaWeekStart,
+  civilDaysBetween,
+} from '#/shared/lib/brasilia-week.lib'
 import type {
   QuestionComment,
   QuestionStatistics,
@@ -41,6 +46,12 @@ const COMMENTS_PER_QUESTION = { min: 1, max: 3 } as const
 
 /** Acertos de um aluno fictício numa semana inteira, num curso. */
 const WEEKLY_CORRECT = { min: 15, max: 190 } as const
+
+/** A régua de cada aluno fictício: a taxa média e a variação entre assuntos. */
+const CROWD_SKILL = { min: 0.45, max: 0.85, spread: 0.3, floor: 0.15, ceiling: 0.97 } as const
+
+/** Respostas por dia num assunto estudado, e a chance de o aluno estudar o assunto. */
+const CROWD_PACE = { min: 0.4, max: 3, studiedChance: 0.75 } as const
 
 /** Um dia em milissegundos. */
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -199,5 +210,87 @@ export function buildCrowdWeeklyScores(input: {
         correct,
         answered: Math.round(correct / rate),
       }
+    })
+}
+
+/** Os números de um aluno fictício num assunto, num período. */
+export interface CrowdLine {
+  answered: number
+  correct: number
+}
+
+/** Os números de um aluno fictício por assunto, num período. */
+export interface CrowdTopicLines {
+  studentId: string
+  /** Por id de assunto (só os que ele estudou no período). */
+  topics: Map<string, CrowdLine>
+}
+
+/**
+ * Quantos dias do período já passaram: os dias inteiros e, se o período
+ * chega a hoje, a parte de hoje que já passou em Brasília.
+ *
+ * @param from - Primeiro dia, `AAAA-MM-DD`.
+ * @param to - Último dia, `AAAA-MM-DD`.
+ * @param now - O instante de referência.
+ * @returns Os dias, com fração; zero se o período ainda não começou.
+ */
+export function elapsedPeriodDays(from: string, to: string, now: Date): number {
+  const today = brasiliaCivilDate(now)
+  const last = to < today ? to : today
+  if (last < from) return 0
+  const wholeDays = civilDaysBetween(from, last) + (last === today ? 0 : 1)
+  const todayPart =
+    last === today ? (now.getTime() - brasiliaInstant(today, 0).getTime()) / DAY_MS : 0
+  return wholeDays + Math.min(1, Math.max(0, todayPart))
+}
+
+/**
+ * Os números por assunto dos alunos fictícios de um curso, num período, para
+ * a posição na turma do Desempenho (regras de Desempenho, §4.9; ADR 0002,
+ * adendo do percentil). Como o Desempenho, os números de cada um são globais:
+ * ele estuda os assuntos de todos os seus cursos, cada um num ritmo diário e
+ * com uma taxa próprios, estáveis por aluno e assunto. Período mais longo,
+ * mais respostas; nada é sorteado por período.
+ *
+ * @param input - Catálogo, curso, período (dias de Brasília, os dois entram) e o instante.
+ * @returns Os alunos fictícios do curso, com os números de cada assunto.
+ */
+export function buildCrowdTopicLines(input: {
+  catalog: StudyCatalog
+  courseId: string
+  from: string
+  to: string
+  now: Date
+}): CrowdTopicLines[] {
+  const { catalog, courseId } = input
+  const courseIds = catalog.courses.map((course) => course.id)
+  const days = elapsedPeriodDays(input.from, input.to, input.now)
+
+  return buildDemoCrowd()
+    .filter((student) => crowdStudentCourses(student, courseIds).includes(courseId))
+    .map((student) => {
+      const mine = crowdStudentCourses(student, courseIds)
+      const topicIds = new Set(
+        catalog.questions
+          .filter((question) => question.courseIds.some((id) => mine.includes(id)))
+          .flatMap((question) => question.topicIds),
+      )
+      const level = seededRandom(`nivel:${student.id}`)
+      const base = CROWD_SKILL.min + level() * (CROWD_SKILL.max - CROWD_SKILL.min)
+      const topics = new Map<string, CrowdLine>()
+      for (const topicId of topicIds) {
+        const random = seededRandom(`ritmo:${student.id}:${topicId}`)
+        if (random() >= CROWD_PACE.studiedChance) continue
+        const pace = CROWD_PACE.min + random() * (CROWD_PACE.max - CROWD_PACE.min)
+        const skill = Math.min(
+          CROWD_SKILL.ceiling,
+          Math.max(CROWD_SKILL.floor, base + (random() - 0.5) * CROWD_SKILL.spread),
+        )
+        const answered = Math.floor(pace * days)
+        if (answered === 0) continue
+        topics.set(topicId, { answered, correct: Math.round(answered * skill) })
+      }
+      return { studentId: student.id, topics }
     })
 }

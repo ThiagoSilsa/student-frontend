@@ -21,13 +21,15 @@ export {
 
 export {
   DEMO_CROWD_SIZE,
+  buildCrowdTopicLines,
   buildCrowdWeeklyScores,
   buildDemoCrowd,
   buildQuestionComments,
   buildQuestionStatistics,
   crowdStudentCourses,
+  elapsedPeriodDays,
 } from '../demo-student/demo-crowd.lib'
-export type { CrowdStudent } from '../demo-student/demo-crowd.lib'
+export type { CrowdLine, CrowdStudent, CrowdTopicLines } from '../demo-student/demo-crowd.lib'
 
 export { buildDemoStudentHistory } from '../demo-student/demo-history.lib'
 
