@@ -1,5 +1,5 @@
 // React
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { createContext, useContext, useMemo } from 'react'
 
 // Charts
@@ -168,6 +168,13 @@ export type ChartLegendItem = {
   key: string
   label: string
   color: string
+  /**
+   * Ícone antes do texto, para a série não depender só da cor (o visto dos
+   * acertos, o X dos erros). Recebe a classe de cor de texto em `iconClassName`.
+   */
+  icon?: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
+  /** A classe do ícone: tamanho e cor de texto. */
+  iconClassName?: string
 }
 
 /**
@@ -186,6 +193,9 @@ export function ChartLegend({ items }: { items: ChartLegendItem[] }) {
             className="size-2.5 shrink-0 rounded-[2px]"
             style={{ backgroundColor: item.color }}
           />
+          {item.icon ? (
+            <item.icon aria-hidden className={cn('size-3.5 shrink-0', item.iconClassName)} />
+          ) : null}
           <span className="text-muted-foreground">{item.label}</span>
         </span>
       ))}

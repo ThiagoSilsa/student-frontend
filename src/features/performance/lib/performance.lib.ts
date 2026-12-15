@@ -102,11 +102,41 @@ export function donutParts(totals: { answered: number; correct: number }): {
   correct: number
   wrong: number
   percent: number | null
+  /** A fatia dos erros, o que falta da taxa até 100 (§4.14); nula sem resposta. */
+  wrongPercent: number | null
 } {
+  const percent = accuracyPercent(totals.correct, totals.answered)
   return {
     correct: totals.correct,
     wrong: Math.max(0, totals.answered - totals.correct),
-    percent: accuracyPercent(totals.correct, totals.answered),
+    percent,
+    wrongPercent: percent === null ? null : 100 - percent,
+  }
+}
+
+/** Uma barra do gráfico por disciplina (§4.4 e §4.13): a taxa em verde e o resto em vermelho. */
+export type AccuracyBarParts = {
+  /** A taxa de acerto, de 0 a 100; 0 sem resposta. */
+  percent: number
+  /** O que falta até 100; 0 sem resposta (a barra fica vazia). */
+  wrongPercent: number
+  /** A taxa, ou nula sem resposta (o rótulo direto vira "—"). */
+  accuracy: number | null
+}
+
+/**
+ * As duas partes da barra de uma linha (§4.4 e §4.13): somam 100 com
+ * resposta, e ficam em 0 sem resposta, para a barra vazia não parecer 0%.
+ *
+ * @param row - Acertos e respostas da linha.
+ * @returns A taxa, o resto e a taxa para o rótulo.
+ */
+export function accuracyBarParts(row: { correct: number; answered: number }): AccuracyBarParts {
+  const accuracy = accuracyPercent(row.correct, row.answered)
+  return {
+    percent: accuracy ?? 0,
+    wrongPercent: accuracy === null ? 0 : 100 - accuracy,
+    accuracy,
   }
 }
 

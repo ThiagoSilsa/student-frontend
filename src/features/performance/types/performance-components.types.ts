@@ -9,6 +9,9 @@ import type {
 } from './performance.types'
 
 /** Props da rosca do período (regras de Desempenho, §4.7). */
+/** Uma parte da rosca: os acertos ou os erros (§4.14). */
+export type DonutPart = 'correct' | 'wrong'
+
 export type AccuracyDonutProps = {
   totals: PerformanceSubjects['totals']
 }

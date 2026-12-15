@@ -6,6 +6,7 @@ import {
   evolutionSeries,
   hasNoAnswers,
   isCurrentPeriod,
+  accuracyBarParts,
   donutParts,
   requestedOpenIds,
   subjectLinks,
@@ -65,11 +66,23 @@ describe('subjectLinks (§4.10)', () => {
 
 describe('donutParts (§4.7)', () => {
   it('separa acertos e erros, com a taxa', () => {
-    expect(donutParts({ answered: 8, correct: 6 })).toEqual({ correct: 6, wrong: 2, percent: 75 })
+    expect(donutParts({ answered: 8, correct: 6 })).toEqual({
+      correct: 6,
+      wrong: 2,
+      percent: 75,
+      wrongPercent: 25,
+    })
+    // A fatia dos erros completa a taxa arredondada até 100 (§4.14).
+    expect(donutParts({ answered: 3, correct: 2 })).toMatchObject({ percent: 67, wrongPercent: 33 })
   })
 
   it('sem resposta, a taxa é nula', () => {
-    expect(donutParts({ answered: 0, correct: 0 })).toEqual({ correct: 0, wrong: 0, percent: null })
+    expect(donutParts({ answered: 0, correct: 0 })).toEqual({
+      correct: 0,
+      wrong: 0,
+      percent: null,
+      wrongPercent: null,
+    })
   })
 })
 
@@ -103,5 +116,28 @@ describe('hasNoAnswers (§10)', () => {
     }
     expect(hasNoAnswers({ summary })).toBe(true)
     expect(hasNoAnswers({ summary: { ...summary, answered: 1 } })).toBe(false)
+  })
+})
+
+describe('accuracyBarParts (§4.4 e §4.13)', () => {
+  it('a taxa em verde e o resto em vermelho somam 100', () => {
+    expect(accuracyBarParts({ correct: 2, answered: 3 })).toEqual({
+      percent: 67,
+      wrongPercent: 33,
+      accuracy: 67,
+    })
+    expect(accuracyBarParts({ correct: 0, answered: 4 })).toEqual({
+      percent: 0,
+      wrongPercent: 100,
+      accuracy: 0,
+    })
+  })
+
+  it('sem resposta, a barra fica vazia e a taxa é nula', () => {
+    expect(accuracyBarParts({ correct: 0, answered: 0 })).toEqual({
+      percent: 0,
+      wrongPercent: 0,
+      accuracy: null,
+    })
   })
 })

@@ -1,59 +1,114 @@
 // React
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 // i18n
 import { useTranslation } from 'react-i18next'
 
 // Charts
-import { Cell, Pie, PieChart, Tooltip } from 'recharts'
+import { Cell, Pie, PieChart } from 'recharts'
 
 // Icons
 import { CircleCheck, CircleX } from 'lucide-react'
 
 // Components
-import { ChartContainer, ChartTooltipContent } from '#/shared/components/ui/chart'
+import { ChartContainer } from '#/shared/components/ui/chart'
 
 // Hooks
 import { useChartTheme } from '../hooks/use-chart-theme'
 
 // Lib
+import { cn } from '#/shared/lib/utils'
 import { donutParts } from '../lib/performance.lib'
 
 // Constants
-import { DONUT_SIZE } from '../constants/performance-chart.constants'
+import {
+  CORRECT_ICON_CLASS,
+  DONUT_DIMMED_OPACITY,
+  DONUT_SIZE,
+  SEGMENT_GAP,
+  WRONG_ICON_CLASS,
+} from '../constants/performance-chart.constants'
 
 // Types
 import type { ChartConfig } from '#/shared/components/ui/chart'
-import type { AccuracyDonutProps } from '../types/performance-components.types'
+import type { AccuracyDonutProps, DonutPart } from '../types/performance-components.types'
+
+/** As duas partes, na ordem da rosca e da legenda. */
+const PARTS: readonly DonutPart[] = ['correct', 'wrong']
 
 /**
- * A rosca de acertos e erros do período (regras de Desempenho, §4.7): verde e
- * vermelho, a taxa no centro e, ao lado, a legenda com ícone, número e texto,
- * que é também a alternativa ao gráfico. Só aparece com resposta no período.
+ * A rosca de acertos e erros do período (regras de Desempenho, §4.7, §4.13 e
+ * §4.14): verde e vermelho, e, ao lado, a legenda com ícone, número e texto,
+ * que é também a alternativa ao gráfico. Não há tooltip: o centro mostra a
+ * taxa e, com o mouse numa parte, o foco ou o toque num item da legenda, ou
+ * o toque numa parte, mostra aquela parte, e avisa o leitor de tela. Só
+ * aparece com resposta no período.
  */
 export function AccuracyDonut({ totals }: AccuracyDonutProps) {
   const { t } = useTranslation('performance')
   const colors = useChartTheme()
   const parts = donutParts(totals)
   const percent = parts.percent === null ? t('dash') : t('percent', { value: parts.percent })
+
+  // A parte sob o mouse, e a escolhida pelo foco ou pelo toque (§4.14).
+  const [hovered, setHovered] = useState<DonutPart | null>(null)
+  const [selected, setSelected] = useState<DonutPart | null>(null)
+  const shown = hovered ?? selected
+  const rootRef = useRef<HTMLDivElement>(null)
+  // O último ponteiro usado: o toque também dispara os eventos de mouse do SVG.
+  const pointerRef = useRef<string>('mouse')
+  // Se a parte já estava escolhida quando o dedo ou o botão desceu no item da legenda.
+  const pressedSelectedRef = useRef(false)
+
+  // §4.14: tocar fora da rosca e da legenda volta à taxa.
+  useEffect(() => {
+    if (selected === null) return
+    const leave = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setSelected(null)
+    }
+    document.addEventListener('pointerdown', leave)
+    return () => document.removeEventListener('pointerdown', leave)
+  }, [selected])
+
   const data = useMemo(
     () => [
-      { key: 'correct', label: t('subjects.donut-correct'), value: parts.correct },
-      { key: 'wrong', label: t('subjects.donut-wrong'), value: parts.wrong },
+      { key: 'correct' as const, label: t('subjects.donut-correct'), value: parts.correct },
+      { key: 'wrong' as const, label: t('subjects.donut-wrong'), value: parts.wrong },
     ],
     [t, parts.correct, parts.wrong],
   )
-  const fills = { correct: colors.donutCorrect, wrong: colors.donutWrong }
+  const fills: Record<DonutPart, string> = { correct: colors.correct, wrong: colors.wrong }
   const config = useMemo<ChartConfig>(
     () => ({
-      correct: { label: t('subjects.donut-correct'), color: colors.donutCorrect },
-      wrong: { label: t('subjects.donut-wrong'), color: colors.donutWrong },
+      correct: { label: t('subjects.donut-correct'), color: colors.correct },
+      wrong: { label: t('subjects.donut-wrong'), color: colors.wrong },
     }),
-    [t, colors.donutCorrect, colors.donutWrong],
+    [t, colors.correct, colors.wrong],
   )
+  const count: Record<DonutPart, number> = { correct: parts.correct, wrong: parts.wrong }
+  const share: Record<DonutPart, string> = {
+    correct: parts.percent === null ? t('dash') : t('percent', { value: parts.percent }),
+    wrong: parts.wrongPercent === null ? t('dash') : t('percent', { value: parts.wrongPercent }),
+  }
+  const partLabel = (part: DonutPart) =>
+    t(part === 'correct' ? 'subjects.donut-center-correct' : 'subjects.donut-center-wrong', {
+      count: count[part],
+    })
+
+  /** Toca uma parte da rosca: escolhe, ou volta à taxa se já estava escolhida. */
+  const toggle = (part: DonutPart) => setSelected((current) => (current === part ? null : part))
 
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:flex-col xl:flex-row">
+    <div
+      ref={rootRef}
+      className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:flex-col xl:flex-row"
+      onPointerDownCapture={(event) => {
+        pointerRef.current = event.pointerType
+      }}
+      onPointerMoveCapture={(event) => {
+        pointerRef.current = event.pointerType
+      }}
+    >
       <div className="relative shrink-0" style={{ width: DONUT_SIZE, height: DONUT_SIZE }}>
         <ChartContainer
           config={config}
@@ -65,28 +120,8 @@ export function AccuracyDonut({ totals }: AccuracyDonutProps) {
             percent,
           })}
         >
-          <PieChart>
-            <Tooltip
-              isAnimationActive={false}
-              content={({ active, payload }) => {
-                const item = active
-                  ? (payload?.[0]?.payload as (typeof data)[number] | undefined)
-                  : undefined
-                if (!item) return null
-                return (
-                  <ChartTooltipContent
-                    label={item.label}
-                    items={[
-                      {
-                        dataKey: item.label,
-                        value: item.value,
-                        color: fills[item.key as keyof typeof fills],
-                      },
-                    ]}
-                  />
-                )
-              }}
-            />
+          {/* Sem a camada de teclado do recharts: o teclado usa a legenda (§4.14). */}
+          <PieChart accessibilityLayer={false}>
             <Pie
               data={data}
               dataKey="value"
@@ -96,58 +131,105 @@ export function AccuracyDonut({ totals }: AccuracyDonutProps) {
               startAngle={90}
               endAngle={-270}
               // A borda da cor do cartão separa as duas partes (2 px).
-              stroke="var(--color-card)"
-              strokeWidth={2}
+              stroke={SEGMENT_GAP.stroke}
+              strokeWidth={SEGMENT_GAP.strokeWidth}
               isAnimationActive={false}
+              className="cursor-pointer"
+              onMouseEnter={(_, index) => {
+                if (pointerRef.current === 'mouse') setHovered(data[index]?.key ?? null)
+              }}
+              onMouseLeave={() => setHovered(null)}
+              onClick={(_, index) => {
+                const part = data[index]?.key
+                if (part && pointerRef.current !== 'mouse') toggle(part)
+              }}
             >
               {data.map((item) => (
-                <Cell key={item.key} fill={fills[item.key as keyof typeof fills]} />
+                <Cell
+                  key={item.key}
+                  data-part={item.key}
+                  fill={fills[item.key]}
+                  fillOpacity={shown && shown !== item.key ? DONUT_DIMMED_OPACITY : 1}
+                />
               ))}
             </Pie>
           </PieChart>
         </ChartContainer>
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+          data-testid="donut-center"
+          aria-live="polite"
+          aria-atomic="true"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
         >
-          <span className="text-2xl font-semibold tabular-nums">{percent}</span>
-          <span className="text-muted-foreground text-xs">{t('subjects.donut-center')}</span>
+          {shown ? (
+            <>
+              <span className="text-lg leading-tight font-semibold tabular-nums">
+                {partLabel(shown)}
+              </span>
+              <span className="text-muted-foreground text-xs">
+                {t('subjects.donut-center-share', { percent: share[shown] })}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-2xl font-semibold tabular-nums">{percent}</span>
+              <span className="text-muted-foreground text-xs">{t('subjects.donut-center')}</span>
+            </>
+          )}
         </div>
       </div>
       <div className="flex flex-col gap-2 text-sm">
-        <ul className="flex flex-col gap-2">
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 shrink-0 rounded-sm"
-              style={{ backgroundColor: colors.donutCorrect }}
-            />
-            <CircleCheck
-              aria-hidden="true"
-              className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
-            />
-            <span>
-              {t('subjects.donut-correct')}:{' '}
-              <span className="font-semibold tabular-nums">{parts.correct}</span>
-            </span>
-          </li>
-          <li className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 shrink-0 rounded-sm"
-              style={{ backgroundColor: colors.donutWrong }}
-            />
-            <CircleX
-              aria-hidden="true"
-              className="size-4 shrink-0 text-red-700 dark:text-red-400"
-            />
-            <span>
-              {t('subjects.donut-wrong')}:{' '}
-              <span className="font-semibold tabular-nums">{parts.wrong}</span>
-            </span>
-          </li>
+        <ul className="flex flex-col gap-1">
+          {PARTS.map((part) => {
+            const Icon = part === 'correct' ? CircleCheck : CircleX
+            return (
+              <li key={part}>
+                <button
+                  type="button"
+                  aria-pressed={shown === part}
+                  className={cn(
+                    'hover:bg-accent focus-visible:ring-ring flex items-center gap-2 rounded-md px-2 py-1 text-left outline-none focus-visible:ring-2',
+                    shown === part && 'bg-accent',
+                  )}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setHovered(part)
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === 'mouse') setHovered(null)
+                  }}
+                  onPointerDown={() => {
+                    pressedSelectedRef.current = selected === part
+                  }}
+                  onFocus={() => setSelected(part)}
+                  onBlur={() => setSelected((current) => (current === part ? null : current))}
+                  onClick={(event) => {
+                    // O teclado já escolheu pelo foco; o toque ou o clique alterna.
+                    if (event.detail === 0) return
+                    setSelected(pressedSelectedRef.current ? null : part)
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-3 shrink-0 rounded-sm"
+                    style={{ backgroundColor: fills[part] }}
+                  />
+                  <Icon
+                    aria-hidden="true"
+                    className={cn(
+                      'size-4 shrink-0',
+                      part === 'correct' ? CORRECT_ICON_CLASS : WRONG_ICON_CLASS,
+                    )}
+                  />
+                  <span>
+                    {t(part === 'correct' ? 'subjects.donut-correct' : 'subjects.donut-wrong')}:{' '}
+                    <span className="font-semibold tabular-nums">{count[part]}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground px-2 text-xs">
           {t('subjects.donut-total', { count: totals.answered })}
         </p>
       </div>

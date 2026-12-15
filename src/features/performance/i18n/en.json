@@ -72,6 +72,13 @@
     "donut-total_zero": "No answers in the period",
     "donut-total_one": "{{count}} answer in the period",
     "donut-total_other": "{{count}} answers in the period",
+    "donut-center-correct_zero": "No correct answers",
+    "donut-center-correct_one": "{{count}} correct",
+    "donut-center-correct_other": "{{count}} correct",
+    "donut-center-wrong_zero": "No wrong answers",
+    "donut-center-wrong_one": "{{count}} wrong",
+    "donut-center-wrong_other": "{{count}} wrong",
+    "donut-center-share": "{{percent}} of answers",
     "empty-period": "No answers in the period.",
     "empty-period-hint": "Pick a longer period, or answer questions to see your numbers here.",
     "loading": "Loading the period…"

@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next'
 // Charts
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts'
 
+// Icons
+import { CircleCheck, CircleX } from 'lucide-react'
+
 // Components
 import { ChartContainer, ChartLegend, ChartTooltipContent } from '#/shared/components/ui/chart'
 
@@ -17,7 +20,12 @@ import { useChartTheme } from '../hooks/use-chart-theme'
 import { accuracyPercent } from '../lib/performance.lib'
 
 // Constants
-import { EVOLUTION_CHART_HEIGHT } from '../constants/performance-chart.constants'
+import {
+  CORRECT_ICON_CLASS,
+  EVOLUTION_CHART_HEIGHT,
+  SEGMENT_GAP,
+  WRONG_ICON_CLASS,
+} from '../constants/performance-chart.constants'
 
 // Types
 import type { ChartConfig } from '#/shared/components/ui/chart'
@@ -39,8 +47,10 @@ type EvolutionChartProps = {
 
 /**
  * Acertos e erros por período, em barras empilhadas numa escala só: o número
- * de respostas (regras de Desempenho, §5.2). A taxa vai no tooltip e na
- * tabela.
+ * de respostas (regras de Desempenho, §5.2), acertos em verde e erros em
+ * vermelho, separados por uma borda da cor do cartão (§4.13). A taxa vai no
+ * tooltip, que fica no alto do gráfico, e na tabela; a legenda tem ícone e
+ * texto.
  */
 export function EvolutionChart({ series, period, labelOf, tickOf }: EvolutionChartProps) {
   const { t } = useTranslation('performance')
@@ -99,6 +109,8 @@ export function EvolutionChart({ series, period, labelOf, tickOf }: EvolutionCha
           <Tooltip
             cursor={{ className: 'fill-muted' }}
             isAnimationActive={false}
+            // §4.14: no alto do gráfico, acompanhando o período, sem cobrir o eixo.
+            position={{ y: 0 }}
             content={({ active, payload }) => {
               const point = active
                 ? (payload?.[0]?.payload as (typeof data)[number] | undefined)
@@ -137,6 +149,9 @@ export function EvolutionChart({ series, period, labelOf, tickOf }: EvolutionCha
             dataKey="wrong"
             stackId="answers"
             fill={colors.wrong}
+            // A borda da cor do cartão separa os erros dos acertos (§4.13).
+            stroke={SEGMENT_GAP.stroke}
+            strokeWidth={SEGMENT_GAP.strokeWidth}
             radius={[4, 4, 0, 0]}
             isAnimationActive={false}
           />
@@ -144,8 +159,20 @@ export function EvolutionChart({ series, period, labelOf, tickOf }: EvolutionCha
       </ChartContainer>
       <ChartLegend
         items={[
-          { key: 'correct', label: t('evolution.correct'), color: colors.correct },
-          { key: 'wrong', label: t('evolution.wrong'), color: colors.wrong },
+          {
+            key: 'correct',
+            label: t('evolution.correct'),
+            color: colors.correct,
+            icon: CircleCheck,
+            iconClassName: CORRECT_ICON_CLASS,
+          },
+          {
+            key: 'wrong',
+            label: t('evolution.wrong'),
+            color: colors.wrong,
+            icon: CircleX,
+            iconClassName: WRONG_ICON_CLASS,
+          },
         ]}
       />
     </div>

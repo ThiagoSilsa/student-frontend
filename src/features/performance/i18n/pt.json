@@ -72,6 +72,13 @@
     "donut-total_zero": "Nenhuma resposta no período",
     "donut-total_one": "{{count}} resposta no período",
     "donut-total_other": "{{count}} respostas no período",
+    "donut-center-correct_zero": "Nenhum acerto",
+    "donut-center-correct_one": "{{count}} acerto",
+    "donut-center-correct_other": "{{count}} acertos",
+    "donut-center-wrong_zero": "Nenhum erro",
+    "donut-center-wrong_one": "{{count}} erro",
+    "donut-center-wrong_other": "{{count}} erros",
+    "donut-center-share": "{{percent}} das respostas",
     "empty-period": "Nenhuma resposta no período.",
     "empty-period-hint": "Escolha um período mais longo, ou responda questões para ver seus números aqui.",
     "loading": "Carregando o período…"
