@@ -21,7 +21,7 @@ const QUIZ_KEY_SEGMENT = 'quizzes'
 type AnswerVariables = { itemId: string; answer: string }
 
 /**
- * Responde um item do quiz (regras de Quiz, §5.2).
+ * Responde um item do quiz na confirmação (regras de Quiz, §5.2 e §5.6).
  *
  * O que depende do histórico do quiz (a lista e o quiz, em qualquer curso,
  * e depois o Desempenho) fica velho; a lista e o quiz da tela se refazem. A

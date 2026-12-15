@@ -42,8 +42,8 @@
     "shuffled": "The item order is shuffled every round.",
     "fixed-options": "The options always keep the same order.",
     "shuffled-options": "The option order is shuffled too.",
-    "keys-classify": "Keys: each list's letter or 1 to {{count}}; Enter goes to the next one.",
-    "keys-choice": "Keys: A to E or 1 to 5; Enter goes to the next one.",
+    "keys-classify": "Keys: each list's letter or 1 to {{count}} selects; Shift with the same key strikes out; Enter answers, then moves to the next one.",
+    "keys-choice": "Keys: A to E or 1 to 5 selects; Shift with the same key strikes out; Enter answers, then moves to the next one.",
     "guide-classify": "See the step-by-step to decide",
     "guide-choice": "See what the exam board swaps the most",
     "breakdown-classify": "Your mastery by list",
@@ -63,9 +63,7 @@
     "end": "End",
     "progress": "Round progress",
     "next": "Next",
-    "result": "See result",
-    "options": "Possible answers",
-    "sending": "Sending the answer…"
+    "result": "See result"
   },
   "correction": {
     "right": "Correct!",

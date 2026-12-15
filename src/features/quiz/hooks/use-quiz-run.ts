@@ -11,11 +11,14 @@ import { useAnswerQuizItem } from './use-answer-quiz-item'
 // Lib
 import {
   advanceRun,
+  canConfirm,
   currentItemId,
   currentOptions,
   currentRecord,
+  cutOption,
   itemsForMode,
   recordAnswer,
+  selectOption,
   startQuizRun,
 } from '../lib/quiz-run.lib'
 import type { QuizRun, RunMode, RunRecord } from '../lib/quiz-run.lib'
@@ -26,7 +29,7 @@ import type { QuizDetail } from '../types/quiz.types'
 
 /**
  * A rodada do quiz na página (regras de Quiz, §4.4, §5 e §7): começar,
- * responder, seguir, encerrar e o resultado. A rodada é estado da página:
+ * marcar, cortar, confirmar, seguir, encerrar e o resultado (§5.6). A rodada é estado da página:
  * a busca nova do quiz depois de cada resposta não a muda (§5.5).
  *
  * O estado também mora numa ref: o atalho pode disparar antes de a tela se
@@ -67,11 +70,34 @@ export function useQuizRun(detail: QuizDetail) {
   /** §4.3 e §4.4: todos, os erros pendentes ou um grupo. */
   const start = (mode: RunMode) => startWith(itemsForMode(detail, mode))
 
-  /** §5.2: responde o item na tela, uma vez. */
-  const respond = (value: string) => {
+  /**
+   * §5.6: muda a marcação ou os cortes do item na tela. Nada muda com a
+   * resposta a caminho nem depois da correção.
+   */
+  const changeDraft = (index: number, change: typeof selectOption) => {
+    const current = runRef.current
+    if (!current || sending.current) return
+    const options = currentOptions(detail, current)
+    const value = options[index]
+    if (value === undefined) return
+    const following = change(current, value, options)
+    if (following !== current) updateRun(following)
+  }
+
+  /** §5.6: marca a resposta (de novo, desmarca). */
+  const select = (index: number) => changeDraft(index, selectOption)
+
+  /** §5.6: corta a resposta (de novo, desfaz). */
+  const cut = (index: number) => changeDraft(index, cutOption)
+
+  /** §5.6: confirma a marcada; a correção vem do servidor, uma vez. */
+  const confirm = () => {
     const current = runRef.current
     const itemId = current ? currentItemId(current) : undefined
-    if (!current || itemId === undefined || currentRecord(current) || sending.current) return
+    const value = current?.draft.selected
+    if (!current || itemId === undefined || !value || !canConfirm(current) || sending.current) {
+      return
+    }
     sending.current = true
     sentToken.current = runToken.current
     answer.mutate(
@@ -110,15 +136,15 @@ export function useQuizRun(detail: QuizDetail) {
     updateRun(null)
   }
 
-  // §5.4: as teclas da rodada.
+  // §5.7: as teclas da rodada, as de Questões.
   const onShortcut = (shortcut: QuestionShortcut) => {
     const current = runRef.current
     if (!current) return
-    if (shortcut.kind === 'select') {
-      const value = currentOptions(detail, current)[shortcut.index]
-      if (value !== undefined) respond(value)
-    } else if (shortcut.kind === 'enter') {
-      next()
+    if (shortcut.kind === 'select') select(shortcut.index)
+    else if (shortcut.kind === 'cut') cut(shortcut.index)
+    else if (shortcut.kind === 'enter') {
+      if (currentRecord(current)) next()
+      else confirm()
     }
   }
   useQuestionShortcuts(
@@ -135,7 +161,9 @@ export function useQuizRun(detail: QuizDetail) {
     isSending: answer.isPending,
     start,
     startWith,
-    respond,
+    select,
+    cut,
+    confirm,
     next,
     finish,
     backToOverview,

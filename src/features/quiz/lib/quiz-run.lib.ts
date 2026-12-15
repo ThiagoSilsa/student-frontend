@@ -1,11 +1,25 @@
 // Types
+import type { AlternativeAppearance } from '#/shared/components/question-view'
 import type { QuizCorrection, QuizDetail, QuizListOption } from '../types/quiz.types'
 
 /*
   A rodada do quiz (regras de Quiz, §4.4, §5 e §7). Vive na página, e não no
-  servidor: a fila sorteada, a ordem das opções e as correções que chegaram.
-  As respostas vão ao servidor uma a uma (ADR 0005, decisão 4).
+  servidor: a fila sorteada, a ordem das opções, o que o aluno marcou e
+  cortou no item na tela (§5.6) e as correções que chegaram. As respostas vão
+  ao servidor uma a uma, na confirmação (ADR 0005, decisão 4 e adendo de
+  2026-12-16).
 */
+
+/** O que o aluno fez no item na tela antes de confirmar (§5.6). */
+export type ItemDraft = {
+  /** A resposta marcada (a chave da lista ou o texto da opção). */
+  selected: string | null
+  /** As respostas cortadas. */
+  cut: readonly string[]
+}
+
+/** O item ainda intocado: o seguinte começa assim, sem os cortes do anterior (§5.6). */
+export const EMPTY_DRAFT: ItemDraft = { selected: null, cut: [] }
 
 /** Um número de 0 (incluso) a 1 (excluso), como o `Math.random`. */
 export type RandomSource = () => number
@@ -26,6 +40,8 @@ export type QuizRun = {
   records: RunRecord[]
   /** Escolher: as opções de cada item, na ordem da rodada (§3.2). */
   optionOrders: Record<string, string[]>
+  /** A marcada e as cortadas do item na tela (§5.6). */
+  draft: ItemDraft
 }
 
 /** Como a rodada começa (§4.3 e §4.4). */
@@ -90,7 +106,7 @@ export function startQuizRun(
       optionOrders[item.id] = detail.fixedOptionOrder ? item.options : shuffle(item.options, random)
     }
   }
-  return { queue, index: 0, records: [], optionOrders }
+  return { queue, index: 0, records: [], optionOrders, draft: EMPTY_DRAFT }
 }
 
 /**
@@ -124,7 +140,78 @@ export function currentRecord(run: QuizRun): RunRecord | undefined {
  */
 export function recordAnswer(run: QuizRun, record: RunRecord): QuizRun {
   if (record.itemId !== currentItemId(run) || currentRecord(run)) return run
-  return { ...run, records: [...run.records, record] }
+  // §5.6: a marcação vira a resposta; os cortes continuam riscados.
+  return { ...run, records: [...run.records, record], draft: { ...run.draft, selected: null } }
+}
+
+/**
+ * Marca uma resposta do item na tela, ou desmarca se já estava marcada
+ * (§5.6). Não muda nada depois da correção, numa resposta cortada nem numa
+ * que o item não tem.
+ *
+ * @param run - A rodada.
+ * @param value - A chave da lista ou o texto da opção.
+ * @param options - As respostas do item (`currentOptions`).
+ * @returns A rodada nova, ou a mesma.
+ */
+export function selectOption(run: QuizRun, value: string, options: readonly string[]): QuizRun {
+  if (currentRecord(run) || !options.includes(value) || run.draft.cut.includes(value)) return run
+  return {
+    ...run,
+    draft: { ...run.draft, selected: run.draft.selected === value ? null : value },
+  }
+}
+
+/**
+ * Corta uma resposta do item na tela, ou desfaz o corte (§5.6). Cortar a
+ * marcada a desmarca. Depois da correção, não se corta mais.
+ *
+ * @param run - A rodada.
+ * @param value - A chave da lista ou o texto da opção.
+ * @param options - As respostas do item (`currentOptions`).
+ * @returns A rodada nova, ou a mesma.
+ */
+export function cutOption(run: QuizRun, value: string, options: readonly string[]): QuizRun {
+  if (currentRecord(run) || !options.includes(value)) return run
+  const { cut, selected } = run.draft
+  if (cut.includes(value)) {
+    return { ...run, draft: { ...run.draft, cut: cut.filter((item) => item !== value) } }
+  }
+  return {
+    ...run,
+    draft: { cut: [...cut, value], selected: selected === value ? null : selected },
+  }
+}
+
+/**
+ * Se dá para confirmar (§5.6): há uma resposta marcada e o item na tela
+ * ainda não foi corrigido.
+ *
+ * @param run - A rodada.
+ * @returns Se o "Responder" fica ativo.
+ */
+export function canConfirm(run: QuizRun): boolean {
+  return currentItemId(run) !== undefined && !currentRecord(run) && run.draft.selected !== null
+}
+
+/**
+ * Como uma resposta do item na tela aparece (§5.6): depois da correção, a
+ * certa e a marcada errada, e os cortes riscados; antes, a marcada e as
+ * cortadas.
+ *
+ * @param run - A rodada.
+ * @param value - A chave da lista ou o texto da opção.
+ * @returns A aparência.
+ */
+export function optionAppearance(run: QuizRun, value: string): AlternativeAppearance {
+  const record = currentRecord(run)
+  if (record) {
+    if (value === record.correction.answer) return 'correct'
+    if (value === record.correction.given) return 'wrong'
+  } else if (run.draft.selected === value) {
+    return 'selected'
+  }
+  return run.draft.cut.includes(value) ? 'cut' : 'idle'
 }
 
 /**
@@ -146,7 +233,7 @@ export function isLastItem(run: QuizRun): boolean {
 export function advanceRun(run: QuizRun): QuizRun | null {
   if (!currentRecord(run)) return run
   if (isLastItem(run)) return null
-  return { ...run, index: run.index + 1 }
+  return { ...run, index: run.index + 1, draft: EMPTY_DRAFT }
 }
 
 /**
@@ -275,7 +362,24 @@ export function answerLabel(detail: QuizDetail, value: string): string {
  * @returns As chaves ou os textos.
  */
 export function currentOptions(detail: QuizDetail, run: QuizRun): string[] {
+  return itemOptions(detail, run.optionOrders, currentItemId(run))
+}
+
+/**
+ * As respostas possíveis de um item, na ordem dos botões: as listas
+ * (classificar) ou as opções na ordem da rodada (escolher).
+ *
+ * @param detail - O quiz.
+ * @param optionOrders - A ordem das opções da rodada.
+ * @param itemId - O item, ou `undefined` depois do último.
+ * @returns As chaves ou os textos.
+ */
+export function itemOptions(
+  detail: QuizDetail,
+  optionOrders: QuizRun['optionOrders'],
+  itemId: string | undefined,
+): string[] {
+  if (itemId === undefined) return []
   if (detail.kind === 'classify') return detail.lists.map((list) => list.key)
-  const itemId = currentItemId(run)
-  return itemId === undefined ? [] : (run.optionOrders[itemId] ?? [])
+  return optionOrders[itemId] ?? []
 }

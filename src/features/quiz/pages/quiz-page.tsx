@@ -44,7 +44,9 @@ function QuizSession({ detail }: { detail: QuizDetail }) {
         detail={detail}
         run={session.run}
         isSending={session.isSending}
-        onRespond={session.respond}
+        onSelect={session.select}
+        onCut={session.cut}
+        onConfirm={session.confirm}
         onNext={session.next}
         onEnd={session.finish}
       />

@@ -9,9 +9,6 @@ import type {
   QuizListItem,
 } from './quiz.types'
 
-/** A aparência de uma resposta na rodada (regras de Quiz, §5.2). */
-export type QuizOptionAppearance = 'idle' | 'correct' | 'wrong' | 'muted'
-
 /** Props de um quiz na lista. */
 export type QuizCardProps = { quiz: QuizListItem }
 
@@ -19,16 +16,6 @@ export type QuizCardProps = { quiz: QuizListItem }
 export type QuizOverviewProps = {
   detail: QuizDetail
   onStart: (mode: RunMode) => void
-}
-
-/** Props dos botões de resposta. */
-export type QuizOptionsProps = {
-  /** O rótulo de cada botão e a tecla que o acompanha. */
-  options: { value: string; label: string; key: string }[]
-  layout: 'row' | 'column'
-  appearanceOf: (value: string) => QuizOptionAppearance
-  disabled: boolean
-  onChoose: (value: string) => void
 }
 
 /** Props da correção de um item. */
@@ -42,7 +29,12 @@ export type QuizRunViewProps = {
   detail: QuizDetail
   run: QuizRun
   isSending: boolean
-  onRespond: (value: string) => void
+  /** Marca a resposta na posição (§5.6). */
+  onSelect: (index: number) => void
+  /** Corta a resposta na posição (§5.6). */
+  onCut: (index: number) => void
+  /** O "Responder" (§5.6). */
+  onConfirm: () => void
   onNext: () => void
   onEnd: () => void
 }

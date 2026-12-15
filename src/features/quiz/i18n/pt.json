@@ -42,8 +42,8 @@
     "shuffled": "A ordem dos itens é sorteada a cada rodada.",
     "fixed-options": "As opções ficam sempre na mesma ordem.",
     "shuffled-options": "A ordem das opções também é sorteada.",
-    "keys-classify": "Teclas: a letra de cada lista ou 1 a {{count}}; Enter passa ao próximo.",
-    "keys-choice": "Teclas: A a E ou 1 a 5; Enter passa ao próximo.",
+    "keys-classify": "Teclas: a letra de cada lista ou 1 a {{count}} marca; Shift com a mesma tecla corta; Enter responde e depois passa ao próximo.",
+    "keys-choice": "Teclas: A a E ou 1 a 5 marca; Shift com a mesma tecla corta; Enter responde e depois passa ao próximo.",
     "guide-classify": "Ver o passo a passo para decidir",
     "guide-choice": "Ver o que a banca mais troca",
     "breakdown-classify": "Seu domínio por lista",
@@ -63,9 +63,7 @@
     "end": "Encerrar",
     "progress": "Progresso da rodada",
     "next": "Próximo",
-    "result": "Ver resultado",
-    "options": "Respostas possíveis",
-    "sending": "Enviando a resposta…"
+    "result": "Ver resultado"
   },
   "correction": {
     "right": "Certo!",

@@ -7,19 +7,25 @@ import {
   currentOptions,
   buildConfusion,
   buildGroupScores,
+  canConfirm,
   countCorrect,
+  cutOption,
+  EMPTY_DRAFT,
   currentItemId,
   currentRecord,
   isLastItem,
+  itemOptions,
   itemsForMode,
+  optionAppearance,
   percentOf,
   recordAnswer,
   runProgress,
+  selectOption,
   shuffle,
   startQuizRun,
   wrongRecords,
 } from './quiz-run.lib'
-import type { RunRecord } from './quiz-run.lib'
+import type { QuizRun, RunRecord } from './quiz-run.lib'
 
 // Types
 import type { ChoiceQuizDetail, ClassifyQuizDetail, QuizCorrection } from '../types/quiz.types'
@@ -119,7 +125,7 @@ describe('startQuizRun (§3.2 e §4.4)', () => {
     const run = startQuizRun(choice(false), ['a', 'b'], FIRST)
     expect(run.queue).toEqual(['b', 'a'])
     expect(run.optionOrders.a).toEqual(['2', '3', '1'])
-    expect(run).toMatchObject({ index: 0, records: [] })
+    expect(run).toMatchObject({ index: 0, records: [], draft: EMPTY_DRAFT })
   })
 
   it('com ordem fixa, as opções ficam na ordem do item; no classificar, não há opções', () => {
@@ -129,7 +135,13 @@ describe('startQuizRun (§3.2 e §4.4)', () => {
 })
 
 describe('responder e seguir (§5.2 e §5.3)', () => {
-  const start = { queue: ['a', 'b'], index: 0, records: [], optionOrders: {} }
+  const start: QuizRun = {
+    queue: ['a', 'b'],
+    index: 0,
+    records: [],
+    optionOrders: {},
+    draft: EMPTY_DRAFT,
+  }
 
   it('só segue depois da resposta, e o último acaba a rodada', () => {
     expect(advanceRun(start)).toBe(start)
@@ -153,6 +165,72 @@ describe('responder e seguir (§5.2 e §5.3)', () => {
 
   it('fila vazia não tem progresso', () => {
     expect(runProgress({ ...start, queue: [] })).toBe(0)
+  })
+})
+
+describe('marcar, cortar e confirmar (§5.6)', () => {
+  const OPTIONS = ['P', 'D', 'O']
+  const start: QuizRun = {
+    queue: ['a', 'b'],
+    index: 0,
+    records: [],
+    optionOrders: {},
+    draft: EMPTY_DRAFT,
+  }
+
+  it('marcar troca a marcada, e marcar de novo desmarca; nada disso corrige', () => {
+    const marked = selectOption(start, 'P', OPTIONS)
+    expect(marked.draft.selected).toBe('P')
+    expect(canConfirm(marked)).toBe(true)
+    expect(currentRecord(marked)).toBeUndefined()
+    const switched = selectOption(marked, 'D', OPTIONS)
+    expect(switched.draft.selected).toBe('D')
+    expect(optionAppearance(switched, 'D')).toBe('selected')
+    expect(optionAppearance(switched, 'P')).toBe('idle')
+    const cleared = selectOption(switched, 'D', OPTIONS)
+    expect(cleared.draft.selected).toBeNull()
+    expect(canConfirm(cleared)).toBe(false)
+  })
+
+  it('cortar risca e desfaz; cortar a marcada a desmarca; a cortada não se marca', () => {
+    const marked = selectOption(start, 'P', OPTIONS)
+    const cut = cutOption(marked, 'P', OPTIONS)
+    expect(cut.draft).toEqual({ selected: null, cut: ['P'] })
+    expect(optionAppearance(cut, 'P')).toBe('cut')
+    expect(selectOption(cut, 'P', OPTIONS)).toBe(cut)
+    const both = cutOption(selectOption(cut, 'D', OPTIONS), 'O', OPTIONS)
+    expect(both.draft).toEqual({ selected: 'D', cut: ['P', 'O'] })
+    const uncut = cutOption(both, 'P', OPTIONS)
+    expect(uncut.draft).toEqual({ selected: 'D', cut: ['O'] })
+    expect(optionAppearance(uncut, 'P')).toBe('idle')
+  })
+
+  it('resposta que o item não tem não muda nada', () => {
+    expect(selectOption(start, 'Z', OPTIONS)).toBe(start)
+    expect(cutOption(start, 'Z', OPTIONS)).toBe(start)
+  })
+
+  it('a correção trava o item: a certa, a errada e os cortes continuam riscados', () => {
+    const ready = cutOption(selectOption(start, 'D', OPTIONS), 'O', OPTIONS)
+    const answered = recordAnswer(ready, record('a', 'D', 'P'))
+    expect(answered.draft).toEqual({ selected: null, cut: ['O'] })
+    expect(canConfirm(answered)).toBe(false)
+    expect(optionAppearance(answered, 'P')).toBe('correct')
+    expect(optionAppearance(answered, 'D')).toBe('wrong')
+    expect(optionAppearance(answered, 'O')).toBe('cut')
+    expect(selectOption(answered, 'P', OPTIONS)).toBe(answered)
+    expect(cutOption(answered, 'P', OPTIONS)).toBe(answered)
+  })
+
+  it('o item seguinte começa sem marcação e sem os cortes do anterior', () => {
+    const ready = cutOption(selectOption(start, 'D', OPTIONS), 'O', OPTIONS)
+    const next = advanceRun(recordAnswer(ready, record('a', 'D', 'D')))
+    expect(next?.draft).toEqual(EMPTY_DRAFT)
+    expect(next && optionAppearance(next, 'O')).toBe('idle')
+  })
+
+  it('depois do último item, nada se confirma', () => {
+    expect(canConfirm({ ...start, index: 2, draft: { selected: 'P', cut: [] } })).toBe(false)
   })
 })
 
@@ -198,6 +276,7 @@ describe('answerLabel e currentOptions', () => {
     expect(answerLabel(CLASSIFY, 'Z')).toBe('Z')
     const run = startQuizRun(CLASSIFY, ['a'], FIRST)
     expect(currentOptions(CLASSIFY, run)).toEqual(['P', 'D'])
+    expect(itemOptions(CLASSIFY, {}, undefined)).toEqual([])
   })
 
   it('escolher: a opção e a ordem da rodada', () => {

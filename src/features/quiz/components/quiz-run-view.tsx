@@ -1,43 +1,45 @@
 // React
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 // i18n
 import { useTranslation } from 'react-i18next'
 
 // Components
+import { AlternativeList, AnswerSubmitBar } from '#/shared/components/question-view'
 import { RichText } from '#/shared/components/rich-text'
 import { Button } from '#/shared/components/ui/button'
 import { Card, CardContent } from '#/shared/components/ui/card'
 import { Progress } from '#/shared/components/ui/progress'
 import { QuizCorrectionView } from './quiz-correction-view'
-import { QuizOptions } from './quiz-options'
-
-// Constants
-import { CHOICE_LETTERS } from '../constants/quiz.constants'
 
 // Lib
 import {
   answerLabel,
+  canConfirm,
   countCorrect,
   currentItemId,
-  currentOptions,
   currentRecord,
   isLastItem,
+  itemOptions,
+  optionAppearance,
   runProgress,
 } from '../lib/quiz-run.lib'
 
 // Types
-import type { QuizOptionAppearance, QuizRunViewProps } from '../types/quiz-components.types'
+import type { QuizRunViewProps } from '../types/quiz-components.types'
 
 /**
- * A rodada (regras de Quiz, §5): a posição e os acertos, a barra, o item, os
- * botões de resposta, a correção e "Próximo" ou "Ver resultado".
+ * A rodada (regras de Quiz, §5): a posição e os acertos, a barra, o item, as
+ * respostas como as alternativas de Questões (marcar, cortar e "Responder",
+ * §5.6), a correção e "Próximo" ou "Ver resultado".
  */
 export function QuizRunView({
   detail,
   run,
   isSending,
-  onRespond,
+  onSelect,
+  onCut,
+  onConfirm,
   onNext,
   onEnd,
 }: QuizRunViewProps) {
@@ -46,23 +48,23 @@ export function QuizRunView({
   const record = currentRecord(run)
   const nextButton = useRef<HTMLButtonElement>(null)
 
-  // Com a correção na tela, o foco vai para "Próximo": o Enter segue (§5.4).
+  // Com a correção na tela, o foco vai para "Próximo": o Enter segue (§5.7).
   useEffect(() => {
     if (record) nextButton.current?.focus({ preventScroll: true })
   }, [record])
 
-  const values = currentOptions(detail, run)
-  const options = values.map((value, index) => ({
-    value,
-    label: answerLabel(detail, value),
-    key: detail.kind === 'classify' ? (detail.lists[index]?.key ?? '') : CHOICE_LETTERS[index],
-  }))
-  const appearanceOf = (value: string): QuizOptionAppearance => {
-    if (!record) return 'idle'
-    if (value === record.correction.answer) return 'correct'
-    if (value === record.correction.given) return 'wrong'
-    return 'muted'
-  }
+  const values = itemOptions(detail, run.optionOrders, itemId)
+  // Uma lista nova a cada item, e só a cada item: a lista compartilhada
+  // começa sem efeito ao trocar de item e toca na troca de estado (regras de
+  // Questões, §4.16). O quiz buscado de novo depois da resposta traz os
+  // mesmos textos, e a lista não pode recomeçar no meio do efeito.
+  const labelsKey = JSON.stringify(values.map((value) => answerLabel(detail, value)))
+  const labels = useMemo<string[]>(() => JSON.parse(labelsKey), [labelsKey, itemId])
+  // §5.6: no classificar, a tecla de cada lista; no escolher, A a E.
+  const letters = detail.kind === 'classify' ? detail.lists.map((list) => list.key) : undefined
+  const cutIndexes = values.flatMap((value, index) =>
+    run.draft.cut.includes(value) ? [index] : [],
+  )
 
   const classifyItem =
     detail.kind === 'classify' ? detail.items.find((item) => item.id === itemId) : undefined
@@ -103,18 +105,23 @@ export function QuizRunView({
             </>
           )}
 
-          <QuizOptions
-            options={options}
-            layout={detail.kind === 'classify' ? 'row' : 'column'}
-            appearanceOf={appearanceOf}
-            disabled={record !== undefined || isSending}
-            onChoose={onRespond}
+          <AlternativeList
+            alternatives={labels}
+            letters={letters}
+            appearanceOf={(index) => optionAppearance(run, values[index] ?? '')}
+            cut={cutIndexes}
+            locked={record !== undefined || isSending}
+            onSelect={onSelect}
+            onCut={onCut}
           />
 
-          {isSending && !record && (
-            <p className="text-muted-foreground text-xs" aria-live="polite">
-              {t('run.sending')}
-            </p>
+          {!record && (
+            <AnswerSubmitBar
+              canSubmit={canConfirm(run)}
+              isSending={isSending}
+              needsChoice={run.draft.selected === null}
+              onSubmit={onConfirm}
+            />
           )}
 
           {record && (
