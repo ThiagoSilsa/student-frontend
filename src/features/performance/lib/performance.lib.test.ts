@@ -120,26 +120,14 @@ describe('hasNoAnswers (§10)', () => {
   })
 })
 
-describe('accuracyBarParts (§4.4 e §4.13)', () => {
-  it('a taxa em verde e o resto em vermelho somam 100', () => {
-    expect(accuracyBarParts({ correct: 2, answered: 3 })).toEqual({
-      percent: 67,
-      wrongPercent: 33,
-      accuracy: 67,
-    })
-    expect(accuracyBarParts({ correct: 0, answered: 4 })).toEqual({
-      percent: 0,
-      wrongPercent: 100,
-      accuracy: 0,
-    })
+describe('accuracyBarParts (§4.4 e §4.16)', () => {
+  it('a barra é só a taxa, sobre o trilho; 0% fica com o trilho vazio e "0%"', () => {
+    expect(accuracyBarParts({ correct: 2, answered: 3 })).toEqual({ percent: 67, accuracy: 67 })
+    expect(accuracyBarParts({ correct: 0, answered: 4 })).toEqual({ percent: 0, accuracy: 0 })
   })
 
-  it('sem resposta, a barra fica vazia e a taxa é nula', () => {
-    expect(accuracyBarParts({ correct: 0, answered: 0 })).toEqual({
-      percent: 0,
-      wrongPercent: 0,
-      accuracy: null,
-    })
+  it('sem resposta, o trilho fica vazio e a taxa é nula', () => {
+    expect(accuracyBarParts({ correct: 0, answered: 0 })).toEqual({ percent: 0, accuracy: null })
   })
 })
 

@@ -139,30 +139,24 @@ export function donutShare(
   return { value: rounded, bound: null }
 }
 
-/** Uma barra do gráfico por disciplina (§4.4 e §4.13): a taxa em verde e o resto em vermelho. */
+/** Uma barra do gráfico por disciplina (§4.4 e §4.16): a taxa em verde sobre o trilho. */
 export type AccuracyBarParts = {
-  /** A taxa de acerto, de 0 a 100; 0 sem resposta. */
+  /** A taxa de acerto, de 0 a 100; 0 sem resposta (o trilho fica vazio). */
   percent: number
-  /** O que falta até 100; 0 sem resposta (a barra fica vazia). */
-  wrongPercent: number
   /** A taxa, ou nula sem resposta (o rótulo direto vira "—"). */
   accuracy: number | null
 }
 
 /**
- * As duas partes da barra de uma linha (§4.4 e §4.13): somam 100 com
- * resposta, e ficam em 0 sem resposta, para a barra vazia não parecer 0%.
+ * A barra de uma linha (§4.4 e §4.16; D61): só a taxa, sobre o trilho de 0%
+ * a 100%; sem resposta, o trilho vazio e o traço, para não parecer 0%.
  *
  * @param row - Acertos e respostas da linha.
- * @returns A taxa, o resto e a taxa para o rótulo.
+ * @returns A taxa da barra e a taxa para o rótulo.
  */
 export function accuracyBarParts(row: { correct: number; answered: number }): AccuracyBarParts {
   const accuracy = accuracyPercent(row.correct, row.answered)
-  return {
-    percent: accuracy ?? 0,
-    wrongPercent: accuracy === null ? 0 : 100 - accuracy,
-    accuracy,
-  }
+  return { percent: accuracy ?? 0, accuracy }
 }
 
 /**
