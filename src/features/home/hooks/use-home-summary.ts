@@ -9,13 +9,12 @@ import { homeRefetchDelay } from '../lib/home-refresh.lib'
 
 // Constants
 import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
-import { HOME_NO_COURSE_QUERY_KEY } from '../constants/home.constants'
 
 /**
  * O Início do curso ativo, ou o do aluno sem curso (regras do Início, §2.6).
  * Com curso, a chave começa pelo curso: trocar de curso busca o Início do
- * novo (ADR 0002, adendo de 2026-12-14); sem curso, a chave fica fora do
- * recorte. Pede de novo na virada do dia de Brasília (§9.3) e quando um card
+ * novo (ADR 0002, adendo de 2026-12-14); sem curso, a chave fica no recorte
+ * "sem curso" (`none`; adendo de 2026-12-16). Pede de novo na virada do dia de Brasília (§9.3) e quando um card
  * de flashcard volta em minutos, para o número subir sem recarregar (§5.3).
  *
  * @param courseId - O curso ativo, ou `null` sem curso.
@@ -24,10 +23,7 @@ import { HOME_NO_COURSE_QUERY_KEY } from '../constants/home.constants'
  */
 export function useHomeSummary(courseId: string | null, enabled = true) {
   return useQuery({
-    queryKey:
-      courseId === null
-        ? HOME_NO_COURSE_QUERY_KEY
-        : [...studentQueryKeys.courseScope(courseId), 'home'],
+    queryKey: [...studentQueryKeys.courseScope(courseId), 'home'],
     queryFn: () => homeService.getSummary(courseId),
     enabled,
     refetchInterval: (query) =>

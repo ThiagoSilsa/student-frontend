@@ -53,7 +53,7 @@ beforeAll(async () => {
 describe('cards do Início', () => {
   it('mostra o lote do dia e o baralho, e o aviso sem flashcard (§5)', () => {
     const { rerender } = render(<FlashcardsCard flashcards={FLASHCARDS} />)
-    expect(screen.getByText('Baralho do curso com 55 cards')).toBeTruthy()
+    expect(screen.getByText('Baralho com 55 cards')).toBeTruthy()
     expect(screen.getByText('6 para revisar · 14 novos')).toBeTruthy()
 
     rerender(
@@ -69,7 +69,7 @@ describe('cards do Início', () => {
         }}
       />,
     )
-    expect(screen.getByText('Este curso ainda não tem flashcards.')).toBeTruthy()
+    expect(screen.getByText('Ainda não há flashcards para estudar.')).toBeTruthy()
 
     rerender(
       <FlashcardsCard

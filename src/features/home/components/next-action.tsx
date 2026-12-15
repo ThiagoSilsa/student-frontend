@@ -27,7 +27,8 @@ interface NextActionProps {
 
 /**
  * A próxima ação (regras do Início, §4.1 e §4.2): o assunto em que o aluno
- * parou e os dois caminhos, "Resolver questões" e "Estudar".
+ * parou e os dois caminhos, "Resolver questões" e "Estudar". "Estudar" abre o
+ * Aprendizado, que funciona também sem curso (§2.10).
  */
 export function NextAction({ last, today, hasCourse }: NextActionProps) {
   const { t, i18n } = useTranslation('home')
@@ -71,18 +72,16 @@ export function NextAction({ last, today, hasCourse }: NextActionProps) {
             {t('next.solve')}
           </Link>
         </Button>
-        {last || hasCourse ? (
-          <Button asChild size="sm" variant="outline">
-            <Link
-              to="/learn"
-              search={links.learn}
-              aria-label={last ? t('next.study-label', { topic: last.topicName }) : undefined}
-            >
-              <BookOpen aria-hidden="true" />
-              {t('next.study')}
-            </Link>
-          </Button>
-        ) : null}
+        <Button asChild size="sm" variant="outline">
+          <Link
+            to="/learn"
+            search={links.learn}
+            aria-label={last ? t('next.study-label', { topic: last.topicName }) : undefined}
+          >
+            <BookOpen aria-hidden="true" />
+            {t('next.study')}
+          </Link>
+        </Button>
       </div>
     </section>
   )

@@ -15,9 +15,9 @@
     "split-new_zero": "nenhum novo",
     "split-new_one": "{{count}} novo",
     "split-new_other": "{{count}} novos",
-    "deck_one": "Baralho do curso com {{count}} card",
-    "deck_other": "Baralho do curso com {{count}} cards",
-    "empty": "Este curso ainda não tem flashcards.",
+    "deck_one": "Baralho com {{count}} card",
+    "deck_other": "Baralho com {{count}} cards",
+    "empty": "Ainda não há flashcards para estudar.",
     "action": "Revisar flashcards",
     "done": "Lote do dia concluído",
     "reviewed-today_one": "{{count}} card revisado hoje",
@@ -59,8 +59,8 @@
   "no-course": {
     "subtitle": "Nenhum curso escolhido",
     "title": "Escolha o curso pretendido",
-    "description": "Com um curso, o Início mostra os dados do concurso, as datas da prova, os flashcards do dia, o ranking e o próximo simulado.",
-    "free-study": "Você também pode estudar sem curso: as respostas, o seu ritmo e o caderno de erros contam do mesmo jeito.",
+    "description": "Com um curso, o Início mostra os dados do concurso, as datas da prova, o ranking e o próximo simulado.",
+    "free-study": "Você também pode estudar sem curso: questões, cadernos, Aprendizado, flashcards e quiz usam todo o catálogo, e as respostas, o seu ritmo e o caderno de erros contam do mesmo jeito.",
     "action": "Escolher curso"
   },
   "course": {
@@ -99,7 +99,7 @@
     "days-ago_one": "Há {{count}} dia",
     "days-ago_other": "Há {{count}} dias",
     "empty": "Você ainda não respondeu questões deste curso. Comece pelas questões ou pelo Aprendizado.",
-    "empty-no-course": "Você ainda não respondeu questões. Comece pelas questões.",
+    "empty-no-course": "Você ainda não respondeu questões. Comece pelas questões ou pelo Aprendizado.",
     "solve": "Resolver questões",
     "study": "Estudar",
     "solve-label": "Resolver questões de {{topic}}",

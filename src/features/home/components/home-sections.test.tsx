@@ -136,11 +136,11 @@ const SUMMARY: HomeSummary = {
 }
 
 /** Sem curso: só o que é global (§2.6). */
+/** Sem curso, os flashcards do dia vêm do catálogo inteiro (§2.10). */
 const NO_COURSE: HomeSummary = {
   ...SUMMARY,
   courseId: null,
   course: null,
-  flashcards: null,
   ranking: null,
   nextMockExam: null,
 }
@@ -309,7 +309,7 @@ describe('seu ritmo (§3.4 a §3.6)', () => {
   })
 })
 
-describe('Início sem curso (§2.6 e §4.2)', () => {
+describe('Início sem curso (§2.6, §2.10 e §4.2)', () => {
   it('convida a escolher o curso e mostra só o que é global', () => {
     renderGrid(NO_COURSE)
 
@@ -318,7 +318,7 @@ describe('Início sem curso (§2.6 e §4.2)', () => {
     expect(screen.getByText(/Você também pode estudar sem curso/)).toBeTruthy()
     expect(screen.getByText('Seu ritmo')).toBeTruthy()
     expect(screen.getByText('Caderno de erros da semana')).toBeTruthy()
-    expect(screen.queryByText('Flashcards do dia')).toBeNull()
+    expect(screen.getByText('Flashcards do dia')).toBeTruthy()
     expect(screen.queryByText('Ranking da semana')).toBeNull()
     expect(screen.queryByText('Próximo simulado')).toBeNull()
     expect(screen.queryByText('Datas importantes')).toBeNull()
@@ -331,13 +331,15 @@ describe('Início sem curso (§2.6 e §4.2)', () => {
     expect(link('Estudar Crase').search).toEqual({ topicId: TOPIC_ID })
   })
 
-  it('sem nenhuma resposta, convida a começar por Questões', () => {
+  it('sem nenhuma resposta, convida a começar por Questões ou pelo Aprendizado (§2.10)', () => {
     renderGrid({ ...NO_COURSE, continueStudying: null })
 
     expect(
-      screen.getByText('Você ainda não respondeu questões. Comece pelas questões.'),
+      screen.getByText(
+        'Você ainda não respondeu questões. Comece pelas questões ou pelo Aprendizado.',
+      ),
     ).toBeTruthy()
     expect(link(/Resolver questões/)).toEqual({ href: '/questions', search: {} })
-    expect(screen.queryByRole('link', { name: /Estudar/ })).toBeNull()
+    expect(link(/Estudar/)).toEqual({ href: '/learn', search: {} })
   })
 })
