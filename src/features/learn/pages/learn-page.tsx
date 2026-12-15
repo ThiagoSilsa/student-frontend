@@ -86,9 +86,19 @@ export function LearnPage() {
       view: view === 'map' ? 'map' : undefined,
       summaryId,
     })
+  // §2.5: abrir um resumo da busca mantém as abertas e abre a disciplina dele.
   const openSummary = (nextTopicId: string, summaryId: string) => {
     setText('')
-    update({ topicId: nextTopicId, summaryId })
+    const owner = openGroupIds({
+      groups: index.data?.disciplines ?? [],
+      open: undefined,
+      topicId: nextTopicId,
+    })
+    update({
+      topicId: nextTopicId,
+      summaryId,
+      open: search.open === undefined ? undefined : [...new Set([...openIds, ...owner])],
+    })
   }
 
   const content = searching ? (
