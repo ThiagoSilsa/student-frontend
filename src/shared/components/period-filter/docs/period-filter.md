@@ -57,6 +57,12 @@ const period: PeriodOption = search.period ?? 'all'
 ```
 
 `PERIOD_PRESETS` é a lista padrão (Tudo, 3, 6 e 12 meses, Personalizado).
+Os atalhos em dias (`today`, `7d`, `15d`, `30d`: hoje e os dias antes,
+corridos) também ficam fora dela: a tela que pergunta por dias monta a própria
+lista, como a aba por disciplina e assunto do Desempenho (Hoje, 7, 15 e 30 dias
+e Personalizado; regras de Desempenho, §4.6), que guarda o período no próprio
+endereço (`period`, `from`, `to`) e deixa o servidor resolver os dias no fuso
+de Brasília.
 "Este mês" (`month`) existe no controle, mas fica fora dela: só a tela em que o
 mês corrente tem sentido próprio o oferece, montando a lista com
 `PERIOD_OPTIONS`. Hoje é Custos › IA, cujo limite é mensal.

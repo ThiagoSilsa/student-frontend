@@ -12,6 +12,14 @@ const MONTHS_BY_PRESET: Record<'month' | '3m' | '6m' | '12m', number> = {
   '12m': 12,
 }
 
+/** Dias cobertos por cada atalho em dias, contando hoje. */
+const DAYS_BY_PRESET: Record<'today' | '7d' | '15d' | '30d', number> = {
+  today: 1,
+  '7d': 7,
+  '15d': 15,
+  '30d': 30,
+}
+
 /**
  * Formata uma data do intervalo personalizado para o botão.
  *
@@ -114,7 +122,17 @@ export function resolvePeriodRange(
     return settings.fallbackMonths ? rangeFromMonths(settings.fallbackMonths, reference) : null
   }
 
-  const months = MONTHS_BY_PRESET[option]
+  if (option in DAYS_BY_PRESET) {
+    const days = DAYS_BY_PRESET[option as keyof typeof DAYS_BY_PRESET]
+    // Dias corridos, com hoje: "7 dias" são hoje e os 6 antes. Sem fim, como os outros atalhos.
+    return {
+      from: toCivilDate(
+        new Date(reference.getFullYear(), reference.getMonth(), reference.getDate() - (days - 1)),
+      ),
+    }
+  }
+
+  const months = MONTHS_BY_PRESET[option as keyof typeof MONTHS_BY_PRESET]
 
   return rangeFromMonths(months, reference)
 }

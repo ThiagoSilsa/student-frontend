@@ -1,6 +1,10 @@
 {
   "label": "Período",
   "all": "Tudo",
+  "today": "Hoje",
+  "7d": "Últimos 7 dias",
+  "15d": "Últimos 15 dias",
+  "30d": "Últimos 30 dias",
   "month": "Este mês",
   "3m": "Últimos 3 meses",
   "6m": "Últimos 6 meses",

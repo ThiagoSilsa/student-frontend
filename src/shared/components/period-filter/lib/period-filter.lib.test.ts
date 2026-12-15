@@ -15,6 +15,16 @@ describe('resolvePeriodRange', () => {
     expect(resolvePeriodRange('12m', { reference: REFERENCE })).toEqual({ from: '2025-09-01' })
   })
 
+  it('os atalhos em dias contam hoje e os dias antes, sem fim', () => {
+    expect(resolvePeriodRange('today', { reference: REFERENCE })).toEqual({ from: '2026-08-04' })
+    expect(resolvePeriodRange('7d', { reference: REFERENCE })).toEqual({ from: '2026-07-29' })
+    expect(resolvePeriodRange('15d', { reference: REFERENCE })).toEqual({ from: '2026-07-21' })
+    expect(resolvePeriodRange('30d', { reference: REFERENCE })).toEqual({ from: '2026-07-06' })
+    expect(resolvePeriodRange('7d', { reference: new Date(2027, 0, 3) })).toEqual({
+      from: '2026-12-28',
+    })
+  })
+
   it('"Este mês" começa no primeiro dia do mês corrente', () => {
     expect(resolvePeriodRange('month', { reference: REFERENCE })).toEqual({ from: '2026-08-01' })
   })
