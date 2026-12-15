@@ -186,6 +186,8 @@ export function toAttemptView(
       : tentative.draft.expiresAt,
     finishedAt: finished ? tentative.attempt.finishedAt : null,
     timedOut: finished ? tentative.attempt.timedOut : false,
+    // §2.4 (D60): a tentativa de um curso que o aluno deixou abre só para leitura.
+    courseLeft: !context.studentCourseIds.includes(course.id),
     durationMinutes: exam.durationMinutes,
     questions: graded.map(({ question, choiceIndex }) => ({
       id: question.id,

@@ -15,6 +15,7 @@ import {
   readRawSeed,
   restoreDemoStudentState,
   setDemoWorld,
+  updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
@@ -213,5 +214,50 @@ describe('a prova', () => {
   it('recusa tentativa desconhecida', async () => {
     const response = await call('/mock-exam-attempts/00000000-0000-4000-8000-000000000000')
     expect(response).toMatchObject({ status: 404, body: { code: 'TENTATIVA_NAO_ENCONTRADA' } })
+  })
+})
+
+describe('o resultado de um curso que o aluno deixou (§2.4, D60)', () => {
+  /** Tira Angra dos cursos do aluno, como Minha conta ou a escolha de cursos. */
+  function leaveAngra() {
+    updateDemoStudent((state) => ({
+      ...state,
+      courseIds: state.courseIds.filter((id) => id !== angra),
+      activeCourseId: state.activeCourseId === angra ? null : state.activeCourseId,
+    }))
+  }
+
+  it('abre a tentativa entregue só para leitura, com courseLeft', async () => {
+    const attempt = readDemoActivity().mockExamAttempts.find((item) =>
+      angraExams().some((exam) => exam.id === item.mockExamId),
+    )
+    if (!attempt) throw new Error('tentativa fabricada de Angra ausente')
+    const enrolled = attemptViewSchema.parse((await call(`/mock-exam-attempts/${attempt.id}`)).body)
+    expect(enrolled.courseLeft).toBe(false)
+
+    leaveAngra()
+    const response = await call(`/mock-exam-attempts/${attempt.id}`)
+    expect(response.status).toBe(200)
+    const view = attemptViewSchema.parse(response.body)
+    expect(view).toMatchObject({ status: 'finished', courseLeft: true, courseId: angra })
+    expect(view.result).not.toBeNull()
+    expect(view.questions.every((question) => question.correction !== null)).toBe(true)
+  })
+
+  it('o resto continua pedindo o curso: regras, começar, a prova em andamento e a entrega', async () => {
+    const exam = angraExams()[1]
+    const { attempt } = await start(exam.id)
+    leaveAngra()
+
+    expect((await call(`/mock-exams/${exam.id}`)).status).toBe(404)
+    expect((await call(`/mock-exams/${exam.id}/attempts`, 'POST')).status).toBe(404)
+    expect(await call(`/mock-exam-attempts/${attempt.id}`)).toMatchObject({
+      status: 404,
+      body: { code: 'TENTATIVA_NAO_ENCONTRADA' },
+    })
+    expect(
+      (await call(`/mock-exam-attempts/${attempt.id}/submit`, 'POST', { choices: [] })).status,
+    ).toBe(404)
+    expect((await call('/mock-exams')).body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
   })
 })

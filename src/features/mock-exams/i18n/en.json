@@ -110,7 +110,10 @@
     "review-hint": "Green: right. Red: wrong. Gray: blank. Click a number to review the question.",
     "review-grid": "Exam questions, to review",
     "retry": "Retake",
-    "back-to-exam": "Back to the mock exam"
+    "back-to-exam": "Back to the mock exam",
+    "course-left": "You are no longer in this course. The result opens read-only.",
+    "course-left-link": "Choose the course again",
+    "back-to-history": "Mock exam history"
   },
   "score": {
     "discipline": "Subject",

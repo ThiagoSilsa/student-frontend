@@ -26,6 +26,7 @@ const ATTEMPT_VIEW = {
   expiresAt: '2026-12-14T17:00:00.000Z',
   finishedAt: null,
   timedOut: false,
+  courseLeft: false,
   durationMinutes: 300,
   questions: [
     {

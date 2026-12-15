@@ -110,7 +110,10 @@
     "review-hint": "Verde: certa. Vermelho: errada. Cinza: em branco. Clique num número para rever a questão.",
     "review-grid": "Questões da prova, para rever",
     "retry": "Refazer",
-    "back-to-exam": "Voltar ao simulado"
+    "back-to-exam": "Voltar ao simulado",
+    "course-left": "Você não está mais neste curso. O resultado abre só para leitura.",
+    "course-left-link": "Escolher o curso de novo",
+    "back-to-history": "Histórico de simulados"
   },
   "score": {
     "discipline": "Disciplina",

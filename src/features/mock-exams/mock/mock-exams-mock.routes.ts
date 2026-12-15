@@ -52,14 +52,19 @@ function now(): Date {
   return new Date(realNowIso())
 }
 
-/** Catálogo, curso e simulado, se o simulado for de um curso do aluno. */
-function contextOf(mockExamId: string): MockExamContext | undefined {
+/** Catálogo, curso e simulado, com ou sem o curso entre os do aluno. */
+function anyContextOf(mockExamId: string): MockExamContext | undefined {
   const { catalog, mockExams } = getDemoWorld()
   const exam = mockExams.find((item) => item.id === mockExamId)
   const course = catalog.courses.find((item) => item.id === exam?.courseId)
-  const studentCourseIds = readDemoStudent().courseIds
-  if (!exam || !course || !studentCourseIds.includes(course.id)) return undefined
-  return { catalog, course, exam, studentCourseIds }
+  if (!exam || !course) return undefined
+  return { catalog, course, exam, studentCourseIds: readDemoStudent().courseIds }
+}
+
+/** Catálogo, curso e simulado, se o simulado for de um curso do aluno. */
+function contextOf(mockExamId: string): MockExamContext | undefined {
+  const context = anyContextOf(mockExamId)
+  return context && context.studentCourseIds.includes(context.course.id) ? context : undefined
 }
 
 /** Entrega no prazo as tentativas cujo tempo acabou (§4.5) e devolve as em andamento. */
@@ -121,13 +126,16 @@ export function registerMockExamsMockRoutes() {
       return jsonResponse(toAttemptView(context, { kind: 'draft', draft }), 201)
     }),
 
-    // §4 e §7: a prova, ou o resultado e a revisão.
+    // §4 e §7: a prova, ou o resultado e a revisão. A tentativa entregue é
+    // do aluno e abre também de um curso que ele deixou, só para leitura
+    // (§2.4, D60); a prova em andamento continua pedindo o curso.
     mockRoute('GET', '/mock-exam-attempts/:id', ({ params }) => {
       const tentative = findTentative(params.id, settleDrafts())
       if (!tentative) return refuse('TENTATIVA_NAO_ENCONTRADA', 404)
-      const mockExamId =
-        tentative.kind === 'draft' ? tentative.draft.mockExamId : tentative.attempt.mockExamId
-      const context = contextOf(mockExamId)
+      const context =
+        tentative.kind === 'draft'
+          ? contextOf(tentative.draft.mockExamId)
+          : anyContextOf(tentative.attempt.mockExamId)
       if (!context) return refuse('TENTATIVA_NAO_ENCONTRADA', 404)
       return jsonResponse(toAttemptView(context, tentative))
     }),

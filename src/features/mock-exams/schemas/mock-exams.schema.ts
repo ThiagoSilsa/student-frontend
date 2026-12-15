@@ -171,6 +171,8 @@ export const attemptViewSchema = z.object({
   expiresAt: z.iso.datetime(),
   finishedAt: z.iso.datetime().nullable(),
   timedOut: z.boolean(),
+  /** O curso do simulado não está mais entre os do aluno: só leitura (§2.4, D60). */
+  courseLeft: z.boolean(),
   durationMinutes: z.int().positive(),
   questions: z.array(attemptQuestionSchema).min(1),
   result: attemptResultSchema.nullable(),

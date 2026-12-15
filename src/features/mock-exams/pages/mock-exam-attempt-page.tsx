@@ -66,10 +66,18 @@ export function MockExamAttemptPage() {
     <PageLayout>
       {attempt && (
         <Button asChild variant="ghost" size="sm" className="text-muted-foreground w-fit">
-          <Link to="/mock-exams/$mockExamId" params={{ mockExamId: attempt.mockExamId }}>
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {attempt.mockExamName}
-          </Link>
+          {/* §2.4 (D60): de um curso deixado, o simulado não abre; volta ao histórico. */}
+          {attempt.courseLeft ? (
+            <Link to="/performance" search={{ tab: 'mock-exams' }}>
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              {t('result.back-to-history')}
+            </Link>
+          ) : (
+            <Link to="/mock-exams/$mockExamId" params={{ mockExamId: attempt.mockExamId }}>
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              {attempt.mockExamName}
+            </Link>
+          )}
         </Button>
       )}
       {query.isError ? (

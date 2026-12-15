@@ -13,6 +13,7 @@ import { useStartMockExam } from '../hooks/use-start-mock-exam'
 // Components
 import { Button } from '#/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '#/shared/components/ui/card'
+import { CourseLeftNotice } from './course-left-notice'
 import { CutoffResult } from './cutoff-result'
 import { ExamGrid } from './exam-grid'
 import { ResultSummary } from './result-summary'
@@ -27,7 +28,8 @@ import type { ResultViewProps } from '../types/mock-exams-components.types'
 
 /**
  * O resultado (regras de Simulados, §7): os números, a nota como no edital, o
- * corte e o veredito, a grade da revisão e o refazer.
+ * corte e o veredito, a grade da revisão e o refazer. De um curso que o aluno
+ * deixou, só para leitura, com o aviso e sem refazer (§2.4, D60).
  */
 export function ResultView({ attempt, review, onReview }: ResultViewProps) {
   const { t } = useTranslation('mockExams')
@@ -42,6 +44,7 @@ export function ResultView({ attempt, review, onReview }: ResultViewProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      {attempt.courseLeft && <CourseLeftNotice />}
       {attempt.timedOut && (
         <p className="bg-muted/50 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm">
           <TimerOff aria-hidden="true" className="text-primary size-4 shrink-0" />
@@ -86,17 +89,19 @@ export function ResultView({ attempt, review, onReview }: ResultViewProps) {
 
       {review !== null && <ReviewPanel attempt={attempt} position={review} onGo={onReview} />}
 
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => start.mutate(attempt.mockExamId)} disabled={start.isPending}>
-          <RotateCcw aria-hidden="true" className="size-4" />
-          {t('result.retry')}
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/mock-exams/$mockExamId" params={{ mockExamId: attempt.mockExamId }}>
-            {t('result.back-to-exam')}
-          </Link>
-        </Button>
-      </div>
+      {attempt.courseLeft ? null : (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => start.mutate(attempt.mockExamId)} disabled={start.isPending}>
+            <RotateCcw aria-hidden="true" className="size-4" />
+            {t('result.retry')}
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/mock-exams/$mockExamId" params={{ mockExamId: attempt.mockExamId }}>
+              {t('result.back-to-exam')}
+            </Link>
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
