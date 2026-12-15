@@ -175,7 +175,7 @@ describe('cards do Início', () => {
       />,
     )
     expect(screen.getByText('Lote do dia concluído')).toBeTruthy()
-    expect(screen.getByText('2 cards voltam hoje; o próximo às 14:15')).toBeTruthy()
+    expect(screen.getByText('2 cards voltam; o próximo às 14:15')).toBeTruthy()
   })
 
   it('mostra o caderno da semana passada e os erros desta (§6)', () => {
