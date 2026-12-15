@@ -32,5 +32,6 @@ describe('AnswerSubmitBar', () => {
     render(<AnswerSubmitBar canSubmit isSending needsChoice={false} onSubmit={vi.fn()} />)
 
     expect(screen.getByRole('button', { name: 'Responder' })).toHaveProperty('disabled', true)
+    expect(screen.getByText('Enviando a resposta…')).toBeTruthy()
   })
 })

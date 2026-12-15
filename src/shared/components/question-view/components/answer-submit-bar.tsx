@@ -29,6 +29,10 @@ export function AnswerSubmitBar({
         {t('answer.submit')}
       </Button>
       {needsChoice && <span className="text-muted-foreground text-sm">{t('answer.pick-one')}</span>}
+      {/* O giro do botão não fala: o leitor de tela ouve que a resposta vai. */}
+      <span className="sr-only" aria-live="polite">
+        {isSending ? t('answer.sending') : ''}
+      </span>
     </div>
   )
 }

@@ -16,6 +16,7 @@
   },
   "answer": {
     "submit": "Responder",
-    "pick-one": "Marque uma alternativa para responder."
+    "pick-one": "Marque uma alternativa para responder.",
+    "sending": "Enviando a resposta…"
   }
 }
