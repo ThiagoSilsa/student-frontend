@@ -107,12 +107,12 @@ describe('GET /me/performance (regras de Desempenho)', () => {
 describe('GET /me/performance/subjects (§4.6 a §4.10)', () => {
   const courseOf = (index: number) => readDemoStudentCourse(index)
 
-  it('devolve a aba dos últimos 30 dias por padrão, com a turma do curso', async () => {
+  it('devolve a aba dos últimos 7 dias por padrão, com a turma do curso (§4.12)', async () => {
     const courseId = courseOf(0)
     const { status, body } = await call(`/me/performance/subjects?courseId=${courseId}`)
     expect(status).toBe(200)
     const subjects = performanceSubjectsSchema.parse(body)
-    expect(subjects).toMatchObject({ courseId, period: '30d', classSize: 30 })
+    expect(subjects).toMatchObject({ courseId, period: '7d', classSize: 30 })
     expect(subjects.totals.answered).toBeGreaterThan(0)
     expect(subjects.disciplines.length).toBeGreaterThan(0)
   })

@@ -19,10 +19,10 @@ describe('resolveSubjectPeriod (regras de Desempenho, §4.6)', () => {
     })
   })
 
-  it('sem período, vale o padrão de 30 dias', () => {
+  it('sem período, vale o padrão de 7 dias (§4.12; D51)', () => {
     expect(resolveSubjectPeriod({}, TODAY)).toEqual({
-      period: '30d',
-      from: '2026-11-16',
+      period: '7d',
+      from: '2026-12-09',
       to: TODAY,
     })
   })
@@ -55,8 +55,8 @@ describe('resolveSubjectPeriod (regras de Desempenho, §4.6)', () => {
 })
 
 describe('subjectPeriodRequest (§4.6 e §9)', () => {
-  it('sem nada no endereço, pede o padrão', () => {
-    expect(subjectPeriodRequest({})).toEqual({ period: '30d' })
+  it('sem nada no endereço (o link antigo também), pede o padrão de 7 dias (§4.12)', () => {
+    expect(subjectPeriodRequest({})).toEqual({ period: '7d' })
   })
 
   it('pede o atalho e ignora dias soltos', () => {
@@ -68,11 +68,11 @@ describe('subjectPeriodRequest (§4.6 e §9)', () => {
       subjectPeriodRequest({ period: 'custom', from: '2026-12-01', to: '2026-12-05' }),
     ).toEqual({ period: 'custom', from: '2026-12-01', to: '2026-12-05' })
     expect(subjectPeriodRequest({ period: 'custom', from: '2026-12-01' })).toEqual({
-      period: '30d',
+      period: '7d',
     })
     expect(
       subjectPeriodRequest({ period: 'custom', from: '2026-12-05', to: '2026-12-01' }),
-    ).toEqual({ period: '30d' })
+    ).toEqual({ period: '7d' })
   })
 })
 

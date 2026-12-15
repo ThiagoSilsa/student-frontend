@@ -35,7 +35,7 @@ export function isSubjectPeriod(value: string): value is SubjectPeriod {
 /**
  * Resolve o período pedido em dias (§4.6): "N dias" são hoje e os N − 1
  * dias antes; o personalizado são os dois dias escolhidos. Sem período, vale
- * o padrão (30 dias).
+ * o padrão (7 dias desde a D51, §4.12).
  *
  * @param request - O período e, no personalizado, os dois dias (`AAAA-MM-DD`).
  * @param today - Hoje em Brasília, `AAAA-MM-DD`.

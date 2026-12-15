@@ -29,8 +29,8 @@ export const ACCURACY_BANDS = { minAnswers: 10, good: 0.7, fair: 0.5 } as const
 /** Os períodos da aba por disciplina e assunto (§4.6), na ordem do seletor. */
 export const SUBJECT_PERIODS = ['today', '7d', '15d', '30d', 'custom'] as const
 
-/** O período padrão da aba (§4.6), que fica fora do endereço. */
-export const DEFAULT_SUBJECT_PERIOD = '30d'
+/** O período padrão da aba (§4.6 e §4.12; D51), que fica fora do endereço. */
+export const DEFAULT_SUBJECT_PERIOD = '7d'
 
 /** Quantos dias cada atalho cobre, contando hoje (§4.6). */
 export const SUBJECT_PERIOD_DAYS = { today: 1, '7d': 7, '15d': 15, '30d': 30 } as const
