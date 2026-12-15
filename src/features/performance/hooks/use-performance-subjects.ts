@@ -16,7 +16,7 @@ import type { SubjectPeriodRequest } from '../types/performance.types'
  * anterior à vista até a nova chegar; trocar de curso busca de novo, porque a
  * chave está no recorte do curso (ADR 0002, adendo do percentil).
  *
- * @param courseId - O curso ativo, ou `null` enquanto carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso: a aba vem sem turma (§4.15).
  * @param request - O período pedido.
  * @returns A consulta.
  */
@@ -24,9 +24,8 @@ export function usePerformanceSubjects(courseId: string | null, request: Subject
   const from = request.period === 'custom' ? request.from : ''
   const to = request.period === 'custom' ? request.to : ''
   return useQuery({
-    queryKey: performanceQueryKeys.subjects(courseId ?? '', request.period, from, to),
-    queryFn: () => performanceService.subjects(courseId ?? '', request),
-    enabled: courseId !== null,
+    queryKey: performanceQueryKeys.subjects(courseId, request.period, from, to),
+    queryFn: () => performanceService.subjects(courseId, request),
     // Só no mesmo curso: a turma de outro curso não fica à vista com o nome do novo.
     placeholderData: (previous) => (previous?.courseId === courseId ? previous : undefined),
   })

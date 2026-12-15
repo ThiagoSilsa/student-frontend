@@ -52,6 +52,7 @@
     "class-value-label": "Better than {{value}}% of the class",
     "class-none-few": "No comparison: you have fewer than 10 answers here in the period.",
     "class-none-classmates": "No comparison: fewer than 5 classmates have 10 answers here in the period.",
+    "class-none-course": "No comparison: choose a course to compare yourself with the class.",
     "toggle-label": "Topics of {{discipline}}",
     "solve": "Solve questions",
     "solve-label": "Solve questions on {{name}}",

@@ -30,7 +30,7 @@ export type SubjectsToolbarProps = {
 
 /** Props da aba por disciplina e assunto (§4). */
 export type SubjectsPanelProps = {
-  /** O curso ativo, a turma (§4.9). */
+  /** O curso ativo, a turma (§4.9), ou `null` sem curso (§4.15). */
   courseId: string | null
   courseName: string | null
 }
@@ -43,6 +43,8 @@ export type SubjectsTableProps = {
   /** A ordenação em uso (§4.11), e o que a troca. */
   sort: SubjectSort
   onSortChange: (sort: SubjectSort) => void
+  /** Se há turma: sem curso, a coluna Turma diz por que está vazia (§4.15). */
+  hasClass: boolean
 }
 
 /** Props de uma linha da tabela, disciplina ou assunto. */
@@ -53,11 +55,15 @@ export type SubjectRowProps = {
   disclosure?: { open: boolean; controls: string | undefined; onToggle: () => void }
   /** O id da linha, para a disciplina apontar os assuntos dela (`aria-controls`). */
   id?: string
+  /** Se há turma (§4.15). */
+  hasClass: boolean
 }
 
 /** Props da célula da turma (§4.9). */
 export type ClassPercentileCellProps = {
   row: Pick<PerformanceTopic, 'percentile' | 'answered'>
+  /** Se há turma: sem curso, o traço diz que a turma é de um curso (§4.15). */
+  hasClass: boolean
 }
 
 /** Props dos atalhos de uma linha (§4.10). */

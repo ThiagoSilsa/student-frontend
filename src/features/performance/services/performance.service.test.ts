@@ -78,6 +78,16 @@ describe('performanceService.subjects (§4.6)', () => {
     })
   })
 
+  it('sem curso, pede sem courseId e aceita a aba sem turma (§4.15)', async () => {
+    makeRequest.mockResolvedValue({ ...SUBJECTS, courseId: null, classSize: 0 })
+    const subjects = await performanceService.subjects(null, { period: '7d' })
+    expect(subjects.courseId).toBeNull()
+    expect(makeRequest).toHaveBeenCalledWith({
+      endpoint: '/me/performance/subjects?period=7d',
+      method: 'GET',
+    })
+  })
+
   it('recusa uma resposta fora do contrato', async () => {
     makeRequest.mockResolvedValue({ ...SUBJECTS, period: 'week' })
     await expect(performanceService.subjects(SUBJECTS.courseId, { period: '7d' })).rejects.toThrow()

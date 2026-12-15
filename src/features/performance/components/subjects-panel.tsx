@@ -9,6 +9,7 @@ import { usePerformanceSearch } from '../hooks/use-performance-search'
 import { usePerformanceSubjects } from '../hooks/use-performance-subjects'
 
 // Components
+import { CourseRequiredNote } from '#/shared/components/course-required'
 import { SectionCard } from '#/shared/components/section-card'
 import { Skeleton } from '#/shared/components/ui/skeleton'
 import { AccuracyBarChart } from './accuracy-bar-chart'
@@ -27,7 +28,8 @@ import type { SubjectsPanelProps } from '../types/performance-components.types'
 /**
  * Por disciplina e assunto (regras de Desempenho, §4): o período, a rosca, o
  * gráfico da taxa por disciplina e a tabela que se expande nos assuntos, com a
- * posição na turma do curso ativo e os atalhos.
+ * posição na turma do curso ativo e os atalhos. Sem curso, tudo vale sobre o
+ * que o aluno respondeu, e a coluna Turma convida a escolher um curso (§4.15).
  */
 export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
   const { t } = useTranslation('performance')
@@ -47,8 +49,13 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
         onCustomPeriodChange={search.setCustomPeriod}
         // Enquanto o período novo carrega, as datas do anterior não aparecem.
         range={data && !subjects.isPlaceholderData ? data : null}
-        classInfo={data && courseName ? { course: courseName, size: data.classSize } : null}
+        classInfo={
+          data && courseId !== null && courseName
+            ? { course: courseName, size: data.classSize }
+            : null
+        }
       />
+      {courseId === null && <CourseRequiredNote part="class" className="text-xs" />}
       {subjects.isError && !data ? (
         <PerformanceError onRetry={() => void subjects.refetch()} />
       ) : !data ? (
@@ -95,6 +102,7 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
               }
               sort={search.sort}
               onSortChange={search.setSort}
+              hasClass={data.courseId !== null}
             />
           </SectionCard>
         </div>

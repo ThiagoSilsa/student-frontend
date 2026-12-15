@@ -30,6 +30,7 @@ export function SubjectsTable({
   onToggle,
   sort,
   onSortChange,
+  hasClass,
 }: SubjectsTableProps) {
   const { t } = useTranslation('performance')
   const baseId = useId()
@@ -89,6 +90,7 @@ export function SubjectsTable({
               <SubjectRow
                 row={discipline}
                 level="discipline"
+                hasClass={hasClass}
                 disclosure={{
                   open,
                   // Aberta, aponta as linhas dos assuntos, que só existem abertas.
@@ -101,7 +103,13 @@ export function SubjectsTable({
               />
               {open &&
                 discipline.topics.map((topic) => (
-                  <SubjectRow key={topic.id} id={topicRowId(topic.id)} row={topic} level="topic" />
+                  <SubjectRow
+                    key={topic.id}
+                    id={topicRowId(topic.id)}
+                    row={topic}
+                    level="topic"
+                    hasClass={hasClass}
+                  />
                 ))}
             </tbody>
           )

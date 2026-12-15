@@ -23,7 +23,7 @@ const TD = 'px-3 py-2 tabular-nums'
  * §4.8 a §4.10). Na disciplina, o nome é o botão que abre e fecha os assuntos
  * (`aria-expanded`; clique, `Enter` ou espaço); o assunto vem recuado.
  */
-export function SubjectRow({ row, level, disclosure, id }: SubjectRowProps) {
+export function SubjectRow({ row, level, disclosure, id, hasClass }: SubjectRowProps) {
   const { t } = useTranslation('performance')
   const percent = accuracyPercent(row.correct, row.answered)
   const isTopic = level === 'topic'
@@ -64,7 +64,7 @@ export function SubjectRow({ row, level, disclosure, id }: SubjectRowProps) {
         <AccuracyStatusBadge status={accuracyStatus(row)} />
       </td>
       <td className={`${TD} whitespace-nowrap`}>
-        <ClassPercentileCell row={row} />
+        <ClassPercentileCell row={row} hasClass={hasClass} />
       </td>
       <td className="px-3 py-2">
         <SubjectActions row={row} level={level} />

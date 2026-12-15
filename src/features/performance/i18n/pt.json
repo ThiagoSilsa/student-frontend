@@ -52,6 +52,7 @@
     "class-value-label": "Melhor que {{value}}% da turma",
     "class-none-few": "Sem comparação: você tem menos de 10 respostas aqui no período.",
     "class-none-classmates": "Sem comparação: menos de 5 colegas têm 10 respostas aqui no período.",
+    "class-none-course": "Sem comparação: escolha um curso para se comparar com a turma.",
     "toggle-label": "Assuntos de {{discipline}}",
     "solve": "Resolver questões",
     "solve-label": "Resolver questões de {{name}}",

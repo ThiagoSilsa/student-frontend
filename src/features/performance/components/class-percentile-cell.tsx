@@ -10,13 +10,15 @@ import type { ClassPercentileCellProps } from '../types/performance-components.t
 /**
  * A posição na turma de uma linha (regras de Desempenho, §4.9): "Melhor que
  * 72%", ou o traço com o motivo, ao passar o mouse e para o leitor de tela.
+ * Sem curso, o motivo é a falta da turma (§4.15).
  */
-export function ClassPercentileCell({ row }: ClassPercentileCellProps) {
+export function ClassPercentileCell({ row, hasClass }: ClassPercentileCellProps) {
   const { t } = useTranslation('performance')
 
-  if (row.percentile === null) {
-    const reason =
-      row.answered < ACCURACY_BANDS.minAnswers
+  if (!hasClass || row.percentile === null) {
+    const reason = !hasClass
+      ? t('subjects.class-none-course')
+      : row.answered < ACCURACY_BANDS.minAnswers
         ? t('subjects.class-none-few')
         : t('subjects.class-none-classmates')
     return (

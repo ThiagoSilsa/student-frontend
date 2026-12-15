@@ -39,7 +39,7 @@ export function PerformancePage() {
   const { t } = useTranslation('performance')
   const performance = usePerformance()
   const search = usePerformanceSearch()
-  const { activeCourse } = useStudentCourse()
+  const { activeCourseId, activeCourse } = useStudentCourse()
   const data = performance.data
 
   return (
@@ -69,10 +69,7 @@ export function PerformancePage() {
               {hasNoAnswers(data) ? (
                 <PerformanceEmpty />
               ) : (
-                <SubjectsPanel
-                  courseId={activeCourse?.id ?? null}
-                  courseName={activeCourse?.name ?? null}
-                />
+                <SubjectsPanel courseId={activeCourseId} courseName={activeCourse?.name ?? null} />
               )}
             </TabsContent>
             <TabsContent value="evolution" className="pt-2">
