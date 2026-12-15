@@ -25,6 +25,9 @@ import {
 import { LearnTopicNav } from '../components/learn-topic-nav'
 import { TopicPanel } from '../components/topic-panel'
 
+// Lib
+import { openDisciplineIds, toggleDiscipline } from '../lib/learn-nav.lib'
+
 // Constants
 import { LEARN_SEARCH_DEBOUNCE_MS, LEARN_SEARCH_MIN_LENGTH } from '../constants/learn.constants'
 
@@ -33,8 +36,9 @@ import type { LearnView } from '../types/learn.types'
 
 /**
  * O Aprendizado do curso ativo (regras de Aprendizado): o índice de assuntos,
- * o assunto aberto com os resumos ou o mapa e a busca. O assunto, o modo, o
- * resumo a abrir e a busca ficam no endereço (§2.3, §6.1 e §7.3).
+ * com as disciplinas fechadas, o assunto aberto com os resumos ou o mapa e a
+ * busca. O assunto, as disciplinas abertas, o modo, o resumo a abrir e a busca
+ * ficam no endereço (§2.3, §2.5, §6.1 e §7.3).
  */
 export function LearnPage() {
   const { t } = useTranslation('learn')
@@ -49,6 +53,12 @@ export function LearnPage() {
     ? (search.topicId ?? null)
     : (topics[0]?.id ?? null)
   const topic = useLearnTopic(courseId, index.data ? topicId : null)
+  // §2.5: as abertas do endereço; sem elas, a do assunto do endereço.
+  const openIds = openDisciplineIds({
+    disciplines: index.data?.disciplines ?? [],
+    open: search.open,
+    topicId: search.topicId,
+  })
 
   // §7: o campo responde na hora; o endereço e a busca, depois da pausa.
   const [text, setText] = useState(search.q ?? '')
@@ -62,12 +72,20 @@ export function LearnPage() {
   const searching = query.length >= LEARN_SEARCH_MIN_LENGTH
   const results = useLearnSearch(courseId, query)
 
+  // §2.5: escolher um assunto não fecha a disciplina dele.
   const selectTopic = (nextTopicId: string) => {
     setText('')
-    update({ topicId: nextTopicId })
+    update({ topicId: nextTopicId, open: openIds })
   }
+  const toggle = (disciplineId: string) =>
+    update({ ...search, open: toggleDiscipline(openIds, disciplineId) })
   const changeView = (view: LearnView, summaryId?: string) =>
-    update({ topicId: topicId ?? undefined, view: view === 'map' ? 'map' : undefined, summaryId })
+    update({
+      topicId: topicId ?? undefined,
+      open: search.open,
+      view: view === 'map' ? 'map' : undefined,
+      summaryId,
+    })
   const openSummary = (nextTopicId: string, summaryId: string) => {
     setText('')
     update({ topicId: nextTopicId, summaryId })
@@ -116,6 +134,8 @@ export function LearnPage() {
                   <LearnTopicNav
                     disciplines={index.data.disciplines}
                     activeTopicId={searching ? null : topicId}
+                    openIds={openIds}
+                    onToggle={toggle}
                     onSelect={selectTopic}
                   />
                 </div>
@@ -124,6 +144,8 @@ export function LearnPage() {
                 <LearnTopicNav
                   disciplines={index.data.disciplines}
                   activeTopicId={searching ? null : topicId}
+                  openIds={openIds}
+                  onToggle={toggle}
                   onSelect={selectTopic}
                 />
               </div>

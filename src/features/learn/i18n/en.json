@@ -19,7 +19,9 @@
     "summaries_one": "{{count}} summary",
     "summaries_other": "{{count}} summaries",
     "reviewed": "{{reviewed}} of {{total}} reviewed",
-    "map-only": "Mind map only"
+    "map-only": "Mind map only",
+    "topics_one": "{{count}} topic",
+    "topics_other": "{{count}} topics"
   },
   "topic": {
     "open-map": "See the mind map",

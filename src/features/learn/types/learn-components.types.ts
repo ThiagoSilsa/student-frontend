@@ -13,6 +13,9 @@ import type {
 export type LearnTopicNavProps = {
   disciplines: LearnDiscipline[]
   activeTopicId: string | null
+  /** As disciplinas abertas (regras de Aprendizado, §2.5). */
+  openIds: readonly string[]
+  onToggle: (disciplineId: string) => void
   onSelect: (topicId: string) => void
 }
 

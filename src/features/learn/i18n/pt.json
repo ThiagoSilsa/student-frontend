@@ -19,7 +19,9 @@
     "summaries_one": "{{count}} resumo",
     "summaries_other": "{{count}} resumos",
     "reviewed": "{{reviewed}} de {{total}} revisados",
-    "map-only": "Só mapa mental"
+    "map-only": "Só mapa mental",
+    "topics_one": "{{count}} assunto",
+    "topics_other": "{{count}} assuntos"
   },
   "topic": {
     "open-map": "Ver o mapa mental",

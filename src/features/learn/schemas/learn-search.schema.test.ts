@@ -15,6 +15,12 @@ describe('learnSearchSchema (regras de Aprendizado, §2.3, §6.1 e §7.3)', () =
     expect(learnSearchSchema.parse({ q: 30 })).toEqual({ q: '30' })
   })
 
+  it('lê as disciplinas abertas, sem os ids errados nem os repetidos (§2.5)', () => {
+    expect(learnSearchSchema.parse({ open: [TOPIC, 'x', 3, TOPIC] })).toEqual({ open: [TOPIC] })
+    expect(learnSearchSchema.parse({ open: [] })).toEqual({ open: [] })
+    expect(learnSearchSchema.parse({ open: 'd1' })).toEqual({ open: undefined })
+  })
+
   it('valores errados só somem', () => {
     expect(learnSearchSchema.parse({ topicId: 'x', view: 'grid', summaryId: 1 })).toEqual({
       topicId: undefined,
