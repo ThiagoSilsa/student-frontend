@@ -20,6 +20,7 @@ import {
 // Lib
 import { readQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
 import { randomUuid } from '#/shared/lib/uuid'
+import { questionSummaryRefs } from '#/shared/lib/question-summaries.lib'
 
 // Schemas
 import {
@@ -230,6 +231,12 @@ export function registerQuestionsMockRoutes(): void {
             comment: question.comment,
             article: question.article,
             excerpts: question.excerpts,
+            // §5.4: os resumos da questão nos cursos do aluno.
+            summaries: questionSummaryRefs(
+              question,
+              getDemoWorld().catalog,
+              readDemoStudent().courseIds,
+            ),
           },
         },
         201,

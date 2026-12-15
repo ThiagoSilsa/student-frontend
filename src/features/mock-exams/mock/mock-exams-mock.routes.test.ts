@@ -161,6 +161,10 @@ describe('a prova', () => {
     expect(finished.timedOut).toBe(false)
     expect(finished.result?.blankCount).toBe(50)
     expect(finished.questions.every((question) => question.correction !== null)).toBe(true)
+    // §7.4: a correção traz os resumos de cada questão (há resumo para alguma delas).
+    expect(
+      finished.questions.some((question) => (question.correction?.summaries.length ?? 0) > 0),
+    ).toBe(true)
     const added = readDemoActivity().questionAnswers.slice(before)
     expect(added).toHaveLength(10)
     expect(added.every((answer) => answer.origin === 'mock_exam')).toBe(true)

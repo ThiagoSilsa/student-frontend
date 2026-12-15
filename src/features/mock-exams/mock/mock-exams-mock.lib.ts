@@ -6,6 +6,7 @@ import {
   maxPointsOf,
   sectionOf,
 } from './mock-exams-grading.lib'
+import { questionSummaryRefs } from '#/shared/lib/question-summaries.lib'
 
 // Types
 import type { MockExamAttempt, MockExamDraft } from '#/shared/types/student-activity.types'
@@ -30,6 +31,8 @@ export type MockExamContext = {
   catalog: StudyCatalog
   course: Course
   exam: MockExam
+  /** Os cursos do aluno: os resumos da correção saem deles (§7.4). */
+  studentCourseIds: readonly string[]
 }
 
 /**
@@ -197,6 +200,7 @@ export function toAttemptView(
             article: question.article,
             excerpts: question.excerpts,
             comment: question.comment,
+            summaries: questionSummaryRefs(question, catalog, context.studentCourseIds),
           }
         : null,
     })),

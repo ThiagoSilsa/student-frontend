@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 // Schemas
 import { cutoffSchema } from '#/shared/schemas/study-catalog.schema'
+import { summaryRefSchema } from '#/shared/schemas/summary-content.schema'
 
 /*
   O contrato de Simulados (regras de Simulados; ADR 0004, decisões 5 e 6). A
@@ -144,6 +145,8 @@ export const attemptCorrectionSchema = z.object({
   article: z.string(),
   excerpts: z.array(z.string()),
   comment: z.string().min(1),
+  /** Os resumos da questão, para "Revisar o assunto no resumo" (§7.4); vazio sem resumo. */
+  summaries: z.array(summaryRefSchema),
 })
 
 /** Uma questão da prova, na ordem, com a marcação do aluno. */

@@ -136,6 +136,7 @@ describe('useQuestionPage (regras de Questões, §3.8 e §4.10 a §4.13)', () =>
         correctIndex: payload.choiceIndex,
         article: 'Art. 1º',
         excerpts: [],
+        summaries: [],
         comment: 'ok',
       },
     }))

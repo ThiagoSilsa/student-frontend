@@ -20,7 +20,13 @@ function question(choiceIndex: number | null): AttemptQuestion {
     statement: 'Enunciado',
     alternatives: ['a', 'b', 'c', 'd'],
     choiceIndex,
-    correction: { correctIndex: 2, article: '', excerpts: [], comment: 'Comentário' },
+    correction: {
+      correctIndex: 2,
+      article: '',
+      excerpts: [],
+      comment: 'Comentário',
+      summaries: [],
+    },
   }
 }
 

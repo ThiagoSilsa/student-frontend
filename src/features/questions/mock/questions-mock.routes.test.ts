@@ -209,6 +209,20 @@ describe('POST /questions/:id/answers', () => {
     expect(stats.totalAnswers).toBe(statsBefore.totalAnswers + 1)
   })
 
+  it('a correção traz os resumos da questão, os do assunto principal primeiro (§5.4)', async () => {
+    const question = catalog.questions.find((item) => item.code === 100032)
+    if (!question) throw new Error('a amostra precisa da #100032')
+    const { body } = await call(`/questions/${question.id}/answers`, 'POST', {
+      choiceIndex: 0,
+      origin: 'questions',
+    })
+    const { summaries } = answerQuestionResultSchema.parse(body).correction
+    expect(summaries.length).toBeGreaterThanOrEqual(2)
+    const topicOf = (id: string) => catalog.summaries.find((item) => item.id === id)?.topicId
+    expect(topicOf(summaries[0].id)).toBe(question.topicIds[0])
+    expect(summaries.map((item) => topicOf(item.id))).toContain(question.topicIds[1])
+  })
+
   it('recusa corpo inválido, questão desconhecida e alternativa que não existe', async () => {
     const id = await firstQuestionId()
 

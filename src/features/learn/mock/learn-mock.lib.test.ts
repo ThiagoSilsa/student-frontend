@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { parseStudyCatalog, readRawSeed } from '#/shared/mocks/demo-world'
+import { summaryViewSchema } from '#/shared/schemas/summary-content.schema'
 import type { StudyCatalog, Summary } from '#/shared/types/study-catalog.types'
 
 import {
@@ -11,6 +12,7 @@ import {
 import {
   LEARN_SEARCH_MAX_POINTS,
   buildLearnIndex,
+  buildSummaryView,
   buildTopicView,
   countSummaryPoints,
   courseMaterial,
@@ -164,5 +166,21 @@ describe('searchSummaries (§7)', () => {
       truncated: false,
       groups: [],
     })
+  })
+})
+
+describe('buildSummaryView (§3.6)', () => {
+  it('traz o corpo, o título, o assunto e a disciplina, dentro do contrato', () => {
+    const view = buildSummaryView(catalog, first.id, [angra])
+    expect(view).not.toBeNull()
+    expect(summaryViewSchema.parse(view)).toEqual(view)
+    expect(view).toMatchObject({ id: first.id, title: first.title, idea: first.idea })
+    const topic = catalog.topics.find((item) => item.id === first.topicId)
+    expect(view?.topicName).toBe(topic?.name)
+  })
+
+  it('recusa resumo fora dos cursos do aluno, ou que não existe', () => {
+    expect(buildSummaryView(catalog, first.id, [])).toBeNull()
+    expect(buildSummaryView(catalog, '00000000-0000-4000-8000-000000000000', [angra])).toBeNull()
   })
 })

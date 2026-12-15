@@ -7,6 +7,7 @@ import {
 } from '#/shared/schemas/community.schema'
 import { questionAnswerSchema } from '#/shared/schemas/student-activity.schema'
 import { difficultySchema, questionOriginSchema } from '#/shared/schemas/study-catalog.schema'
+import { summaryRefSchema } from '#/shared/schemas/summary-content.schema'
 
 /*
   Contrato das rotas de Questões (regras de Questões; ADR 0002, adendo de
@@ -126,6 +127,8 @@ export const questionCorrectionSchema = z.object({
   comment: z.string().min(1),
   article: z.string(),
   excerpts: z.array(z.string()),
+  /** Os resumos da questão, para "Revisar o assunto no resumo" (§5.4); vazio sem resumo. */
+  summaries: z.array(summaryRefSchema),
 })
 
 /** A resposta gravada e a correção. */

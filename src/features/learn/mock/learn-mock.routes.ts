@@ -20,6 +20,7 @@ import { summaryReviewPayloadSchema } from '../schemas/learn.schema'
 import {
   LEARN_SEARCH_MIN_LENGTH,
   buildLearnIndex,
+  buildSummaryView,
   buildTopicView,
   searchSummaries,
 } from './learn-mock.lib'
@@ -27,7 +28,8 @@ import {
 /*
   As rotas do Aprendizado (regras de Aprendizado; ADR 0005, decisões 3 e 5).
   São o contrato do `student-backend` (ADR 0001, decisão 4): o índice, o
-  assunto e a busca são do curso ativo; o revisado é global.
+  assunto e a busca são do curso ativo; o revisado é global; o resumo por id
+  (a janela do gabarito, §3.6) vale em qualquer curso do aluno.
 */
 
 /** Recusa no formato da API: o código vira a chave de tradução. */
@@ -84,6 +86,12 @@ export function registerLearnMockRoutes(): void {
         readDemoActivity().summaryReviews,
       )
       return view ? jsonResponse(view) : refuse('ASSUNTO_FORA_DO_CURSO', 404)
+    }),
+
+    // §3.6: o resumo para ler na janela do gabarito, de um dos cursos do aluno, sem curso.
+    mockRoute('GET', '/learn/summaries/:id', ({ params }) => {
+      const view = buildSummaryView(getDemoWorld().catalog, params.id, readDemoStudent().courseIds)
+      return view ? jsonResponse(view) : refuse('RESUMO_NAO_ENCONTRADO', 404)
     }),
 
     // §5: marcar ou desmarcar como revisado; vale o último registro.

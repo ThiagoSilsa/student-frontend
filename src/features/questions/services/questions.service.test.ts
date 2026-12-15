@@ -87,7 +87,13 @@ describe('questionsService', () => {
         origin: 'questions',
         notebookId: null,
       },
-      correction: { correctIndex: 0, comment: 'Porque sim.', article: 'Art. 1º', excerpts: [] },
+      correction: {
+        correctIndex: 0,
+        comment: 'Porque sim.',
+        article: 'Art. 1º',
+        excerpts: [],
+        summaries: [],
+      },
     }
     makeRequest.mockResolvedValue(result)
 
@@ -195,7 +201,13 @@ describe('questionsService', () => {
         origin: 'notebook',
         notebookId: NOTEBOOK,
       },
-      correction: { correctIndex: 0, comment: 'Porque sim.', article: '', excerpts: [] },
+      correction: {
+        correctIndex: 0,
+        comment: 'Porque sim.',
+        article: '',
+        excerpts: [],
+        summaries: [],
+      },
     })
     await questionsService.answer(QUESTION, {
       choiceIndex: 0,

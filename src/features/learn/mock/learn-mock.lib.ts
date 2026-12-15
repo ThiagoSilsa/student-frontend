@@ -3,6 +3,7 @@ import { foldForComparison } from '#/shared/utils/normalize'
 
 // Types
 import type { SummaryReview } from '#/shared/types/student-activity.types'
+import type { SummaryView } from '#/shared/types/summary-content.types'
 import type { MindMap, StudyCatalog, StudyPoint, Summary } from '#/shared/types/study-catalog.types'
 import type {
   LearnIndex,
@@ -292,4 +293,37 @@ export function searchSummaries(
     })
   }
   return { query, total, truncated: total > LEARN_SEARCH_MAX_POINTS, groups }
+}
+
+/**
+ * Um resumo para ler fora do Aprendizado, na janela do gabarito (§3.6;
+ * regras de Questões, §5.4): o corpo, o título, o assunto e a disciplina, sem
+ * revisado e sem "Treinar". Só um resumo de um dos cursos do aluno.
+ *
+ * @param catalog - O catálogo.
+ * @param summaryId - O resumo.
+ * @param courseIds - Os cursos do aluno.
+ * @returns O resumo, ou nulo fora dos cursos do aluno.
+ */
+export function buildSummaryView(
+  catalog: StudyCatalog,
+  summaryId: string,
+  courseIds: readonly string[],
+): SummaryView | null {
+  const summary = catalog.summaries.find((item) => item.id === summaryId)
+  if (!summary || !summary.courseIds.some((id) => courseIds.includes(id))) return null
+  const topic = catalog.topics.find((item) => item.id === summary.topicId)
+  const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
+  return {
+    id: summary.id,
+    title: summary.title,
+    articles: summary.articles,
+    topicId: summary.topicId,
+    topicName: topic?.name ?? summary.title,
+    disciplineName: discipline?.name ?? summary.title,
+    idea: summary.idea,
+    sections: summary.sections,
+    pitfalls: summary.pitfalls,
+    mnemonic: summary.mnemonic,
+  }
 }

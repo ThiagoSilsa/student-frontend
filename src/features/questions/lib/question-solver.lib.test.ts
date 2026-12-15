@@ -13,7 +13,13 @@ import type { SolvedAnswer } from './question-solver.lib'
 const ANSWER: SolvedAnswer = {
   choiceIndex: 1,
   correct: false,
-  correction: { correctIndex: 2, comment: 'Porque sim.', article: 'Art. 1º', excerpts: [] },
+  correction: {
+    correctIndex: 2,
+    comment: 'Porque sim.',
+    article: 'Art. 1º',
+    excerpts: [],
+    summaries: [],
+  },
 }
 
 describe('selectAlternative', () => {

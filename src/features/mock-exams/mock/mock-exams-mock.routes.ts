@@ -58,8 +58,9 @@ function contextOf(mockExamId: string): MockExamContext | undefined {
   const { catalog, mockExams } = getDemoWorld()
   const exam = mockExams.find((item) => item.id === mockExamId)
   const course = catalog.courses.find((item) => item.id === exam?.courseId)
-  if (!exam || !course || !readDemoStudent().courseIds.includes(course.id)) return undefined
-  return { catalog, course, exam }
+  const studentCourseIds = readDemoStudent().courseIds
+  if (!exam || !course || !studentCourseIds.includes(course.id)) return undefined
+  return { catalog, course, exam, studentCourseIds }
 }
 
 /** Entrega no prazo as tentativas cujo tempo acabou (§4.5) e devolve as em andamento. */
@@ -93,7 +94,13 @@ export function registerMockExamsMockRoutes() {
       return jsonResponse({
         data: mockExams
           .filter((exam) => exam.courseId === courseId)
-          .map((exam) => toListItem({ catalog, course, exam }, attempts, drafts)),
+          .map((exam) =>
+            toListItem(
+              { catalog, course, exam, studentCourseIds: readDemoStudent().courseIds },
+              attempts,
+              drafts,
+            ),
+          ),
       })
     }),
 

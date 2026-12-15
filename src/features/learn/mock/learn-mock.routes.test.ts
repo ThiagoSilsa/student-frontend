@@ -14,8 +14,10 @@ import {
   readRawSeed,
   restoreDemoStudentState,
   setDemoWorld,
+  updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
+import { summaryViewSchema } from '#/shared/schemas/summary-content.schema'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 
 import {
@@ -153,5 +155,29 @@ describe('PUT /learn/summaries/:id/review (§5)', () => {
         })
       ).status,
     ).toBe(404)
+  })
+})
+
+describe('GET /learn/summaries/:id (§3.6)', () => {
+  it('devolve o resumo de um curso do aluno, sem curso na consulta', async () => {
+    const summary = catalog.summaries.find((item) => item.courseIds.includes(angra))
+    if (!summary) throw new Error('a amostra precisa de um resumo de Angra')
+    const { status, body } = await call(`/learn/summaries/${summary.id}`)
+    expect(status).toBe(200)
+    expect(summaryViewSchema.parse(body)).toMatchObject({ id: summary.id, title: summary.title })
+  })
+
+  it('recusa resumo fora dos cursos do aluno, ou que não existe', async () => {
+    const summary = catalog.summaries.find(
+      (item) => item.courseIds.includes(angra) && !item.courseIds.includes(saoGoncalo),
+    )
+    if (!summary) throw new Error('a amostra precisa de um resumo só de Angra')
+    updateDemoStudent((state) => ({
+      ...state,
+      courseIds: [saoGoncalo],
+      activeCourseId: saoGoncalo,
+    }))
+    expect((await call(`/learn/summaries/${summary.id}`)).status).toBe(404)
+    expect((await call('/learn/summaries/00000000-0000-4000-8000-000000000000')).status).toBe(404)
   })
 })
