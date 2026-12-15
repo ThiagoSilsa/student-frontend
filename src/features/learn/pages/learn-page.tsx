@@ -26,7 +26,7 @@ import { LearnTopicNav } from '../components/learn-topic-nav'
 import { TopicPanel } from '../components/topic-panel'
 
 // Lib
-import { openDisciplineIds, toggleDiscipline } from '../lib/learn-nav.lib'
+import { openGroupIds, toggleOpenGroup } from '#/shared/lib/open-groups.lib'
 
 // Constants
 import { LEARN_SEARCH_DEBOUNCE_MS, LEARN_SEARCH_MIN_LENGTH } from '../constants/learn.constants'
@@ -54,8 +54,8 @@ export function LearnPage() {
     : (topics[0]?.id ?? null)
   const topic = useLearnTopic(courseId, index.data ? topicId : null)
   // §2.5: as abertas do endereço; sem elas, a do assunto do endereço.
-  const openIds = openDisciplineIds({
-    disciplines: index.data?.disciplines ?? [],
+  const openIds = openGroupIds({
+    groups: index.data?.disciplines ?? [],
     open: search.open,
     topicId: search.topicId,
   })
@@ -78,7 +78,7 @@ export function LearnPage() {
     update({ topicId: nextTopicId, open: openIds })
   }
   const toggle = (disciplineId: string) =>
-    update({ ...search, open: toggleDiscipline(openIds, disciplineId) })
+    update({ ...search, open: toggleOpenGroup(openIds, disciplineId) })
   const changeView = (view: LearnView, summaryId?: string) =>
     update({
       topicId: topicId ?? undefined,

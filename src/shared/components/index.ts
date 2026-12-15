@@ -1,6 +1,7 @@
 export * from '#/shared/components/auto-save-status'
 export * from '#/shared/components/cascade-accordion'
 export * from '#/shared/components/collapsible-section'
+export * from '#/shared/components/disclosure-group'
 export * from '#/shared/components/copy-button'
 export * from '#/shared/components/entity-list'
 export * from '#/shared/components/field'

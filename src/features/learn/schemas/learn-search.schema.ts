@@ -1,20 +1,7 @@
 import { z } from 'zod'
 
-/** Até quantas disciplinas abertas o endereço guarda (mais que qualquer curso tem). */
-const MAX_OPEN_DISCIPLINES = 50
-
-/**
- * As disciplinas abertas (§2.5): cada id que não é um uuid sai sozinho, sem
- * derrubar os outros; o que não é lista some inteiro.
- */
-const openDisciplinesField = z
-  .array(z.unknown())
-  .max(MAX_OPEN_DISCIPLINES)
-  .transform((values) => [
-    ...new Set(values.filter((value): value is string => z.uuid().safeParse(value).success)),
-  ])
-  .optional()
-  .catch(undefined)
+// Schemas
+import { openGroupsSearchField } from '#/shared/schemas/open-groups-search.schema'
 
 /**
  * O que o endereço do Aprendizado carrega (regras de Aprendizado, §2.3, §2.5,
@@ -24,7 +11,8 @@ const openDisciplinesField = z
  */
 export const learnSearchSchema = z.object({
   topicId: z.uuid().optional().catch(undefined),
-  open: openDisciplinesField,
+  /** As disciplinas abertas (§2.5). */
+  open: openGroupsSearchField,
   view: z.literal('map').optional().catch(undefined),
   summaryId: z.uuid().optional().catch(undefined),
   /** O roteador lê `?q=30` como número; a busca guarda o texto. */
