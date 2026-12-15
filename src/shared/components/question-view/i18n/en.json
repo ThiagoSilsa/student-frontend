@@ -13,5 +13,9 @@
     "article": "Legal basis",
     "excerpts": "Excerpts",
     "comment": "Explanation"
+  },
+  "answer": {
+    "submit": "Answer",
+    "pick-one": "Select an option to answer."
   }
 }

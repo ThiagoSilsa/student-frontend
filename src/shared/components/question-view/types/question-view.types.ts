@@ -9,6 +9,11 @@ export type AlternativeListProps = {
   alternatives: readonly string[]
   /** Como cada alternativa aparece. */
   appearanceOf: (index: number) => AlternativeAppearance
+  /**
+   * A tecla de cada alternativa, na bolinha e nos rótulos; sem ela, `A` a `E`
+   * (no quiz de classificar, a letra de cada lista; regras de Quiz, §5.6).
+   */
+  letters?: readonly string[]
   /** As alternativas cortadas. */
   cut: readonly number[]
   /** Nada muda: enviando, respondida ou só para ler. */
@@ -27,4 +32,15 @@ export type QuestionCorrectionProps = {
    * Questões, §5.4). Sem resumo, sem botão.
    */
   summaries?: readonly SummaryRef[]
+}
+
+/** Props do "Responder" (regras de Questões, §4.5; regras de Quiz, §5.6). */
+export type AnswerSubmitBarProps = {
+  /** Se há uma alternativa marcada e nada respondido. */
+  canSubmit: boolean
+  /** Se a resposta está a caminho. */
+  isSending: boolean
+  /** Se nada está marcado: o aviso para marcar uma aparece ao lado. */
+  needsChoice: boolean
+  onSubmit: () => void
 }

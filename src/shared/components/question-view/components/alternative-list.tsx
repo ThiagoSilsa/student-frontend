@@ -82,6 +82,7 @@ const STATE_LABEL: Partial<Record<AlternativeAppearance, string>> = {
 export function AlternativeList({
   alternatives,
   appearanceOf,
+  letters,
   cut,
   locked,
   onSelect,
@@ -115,7 +116,7 @@ export function AlternativeList({
   return (
     <ol aria-label={t('alternatives.label')} className="flex flex-col gap-2">
       {alternatives.map((text, index) => {
-        const letter = ALTERNATIVE_LETTERS[index]
+        const letter = letters?.[index] ?? ALTERNATIVE_LETTERS[index] ?? String(index + 1)
         const appearance = appearances[index]
         const isCut = cut.includes(index)
         const stateLabel = STATE_LABEL[appearance]

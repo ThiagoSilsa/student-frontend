@@ -13,5 +13,9 @@
     "article": "Fundamento",
     "excerpts": "Trechos",
     "comment": "Comentário"
+  },
+  "answer": {
+    "submit": "Responder",
+    "pick-one": "Marque uma alternativa para responder."
   }
 }

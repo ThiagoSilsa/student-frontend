@@ -81,10 +81,8 @@
     "previous-count": "{{correct}} de {{count}} certas"
   },
   "answer": {
-    "submit": "Responder",
     "correct": "Você acertou!",
-    "wrong": "Você errou. Gabarito: {{letter}}",
-    "pick-one": "Marque uma alternativa para responder."
+    "wrong": "Você errou. Gabarito: {{letter}}"
   },
   "tabs": {
     "label": "Sobre a questão",

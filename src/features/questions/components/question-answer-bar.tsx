@@ -2,17 +2,14 @@
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import { CircleCheck, CircleX, Loader2 } from 'lucide-react'
+import { CircleCheck, CircleX } from 'lucide-react'
 
-// Components
-import { Button } from '#/shared/components/ui/button'
+// Components and constants
+import { ALTERNATIVE_LETTERS, AnswerSubmitBar } from '#/shared/components/question-view'
 
 // Lib
 import { canAnswer } from '../lib/question-solver.lib'
 import { cn } from '#/shared/lib/utils'
-
-// Constants
-import { ALTERNATIVE_LETTERS } from '#/shared/components/question-view'
 
 // Types
 import type { QuestionAnswerBarProps } from '../types/questions-components.types'
@@ -28,15 +25,12 @@ export function QuestionAnswerBar({ state, isSending, onAnswer }: QuestionAnswer
 
   if (!answered) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" disabled={!canAnswer(state) || isSending} onClick={onAnswer}>
-          {isSending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
-          {t('answer.submit')}
-        </Button>
-        {state.selected === null && (
-          <span className="text-muted-foreground text-sm">{t('answer.pick-one')}</span>
-        )}
-      </div>
+      <AnswerSubmitBar
+        canSubmit={canAnswer(state)}
+        isSending={isSending}
+        needsChoice={state.selected === null}
+        onSubmit={onAnswer}
+      />
     )
   }
 

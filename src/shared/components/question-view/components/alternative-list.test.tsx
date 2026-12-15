@@ -141,6 +141,40 @@ describe('AlternativeList (regras de Questões, §4.16)', () => {
     expect(choice('A').querySelector('[data-testid="alternative-state-icon"]')).not.toBeNull()
   })
 
+  it('com as teclas próprias (o quiz de classificar), a bolinha e os rótulos usam elas', () => {
+    render(
+      <AlternativeList
+        alternatives={['Princípio', 'Diretriz', 'Objetivo']}
+        appearanceOf={() => 'idle'}
+        letters={['P', 'D', 'O']}
+        cut={[]}
+        locked={false}
+        onSelect={vi.fn()}
+        onCut={vi.fn()}
+      />,
+    )
+
+    expect(choice('D').textContent).toContain('Diretriz')
+    expect(screen.getByRole('button', { name: 'Cortar a alternativa O' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Alternativa A/ })).toBeNull()
+  })
+
+  it('além da quinta, sem tecla própria, a alternativa leva o número', () => {
+    render(
+      <AlternativeList
+        alternatives={['1', '2', '3', '4', '5', '6']}
+        appearanceOf={() => 'idle'}
+        cut={[]}
+        locked={false}
+        onSelect={vi.fn()}
+        onCut={vi.fn()}
+      />,
+    )
+
+    expect(choice('E')).toBeTruthy()
+    expect(choice('6')).toBeTruthy()
+  })
+
   it('com menos movimento, o CSS desliga o risco animado, a escala, o brilho e o tremor', () => {
     const reduced = interactionCss.slice(interactionCss.indexOf('prefers-reduced-motion'))
     for (const name of [

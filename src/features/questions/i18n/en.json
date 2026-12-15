@@ -81,10 +81,8 @@
     "previous-count": "{{correct}} of {{count}} right"
   },
   "answer": {
-    "submit": "Answer",
     "correct": "You got it right!",
-    "wrong": "You got it wrong. Answer: {{letter}}",
-    "pick-one": "Select an option to answer."
+    "wrong": "You got it wrong. Answer: {{letter}}"
   },
   "tabs": {
     "label": "About the question",
