@@ -20,9 +20,9 @@ import { useDebouncedValue } from '#/shared/hooks/use-debounced-value'
 
 // Lib
 import {
-  canConfirmSelection,
   hasSelectionChanged,
   rememberCourses,
+  selectionNote,
   toggleCourseSelection,
 } from '../lib/course-selection.lib'
 
@@ -47,10 +47,11 @@ const HOME_PATH = '/home'
 const SEARCH_DELAY_MS = 300
 
 /**
- * A escolha de cursos (regras de cursos e recorte, §5.5, §5.9 e §5.11): um
- * convite, e não uma etapa obrigatória (D57). O aluno chega pelo Início, pela
- * barra lateral, por Minha conta ou pelas páginas que dependem de um curso,
- * marca e desmarca, e sempre pode voltar ao Início sem mudar nada. O
+ * A escolha de cursos (regras de cursos e recorte, §5.5, §5.9, §5.11 e
+ * §5.15): um convite, e não uma etapa obrigatória (D57). O aluno chega pelo
+ * Início, pela barra lateral, por Minha conta ou pelas páginas que dependem
+ * de um curso, marca e desmarca, confirma também sem curso (D59) e sempre
+ * pode voltar ao Início sem mudar nada. O
  * catálogo tem um curso por edital, então a tela começa pela busca.
  */
 export function OnboardingPage() {
@@ -105,6 +106,7 @@ export function OnboardingPage() {
     save.mutate(chosen, { onSuccess: goHome })
   }
 
+  const note = selectionNote(current, chosen)
   const results = catalog.data?.data ?? []
   const total = catalog.data?.count ?? 0
   const totalPages = Math.ceil(total / COURSE_PAGE_SIZE)
@@ -212,19 +214,17 @@ export function OnboardingPage() {
 
         <footer className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted-foreground text-center text-sm sm:text-left" aria-live="polite">
-            {canConfirmSelection(chosen)
+            {/* §5.15: confirmar vale também sem curso, e a linha diz o que acontece. */}
+            {note === 'selected'
               ? t('onboarding.selected', { count: chosen.length })
-              : t('onboarding.none-selected')}
+              : t(`onboarding.${note}`)}
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             {/* §5.11: o curso não é obrigatório; voltar não muda nada. */}
             <Button variant="ghost" onClick={goHome} disabled={save.isPending}>
               {t('onboarding.back')}
             </Button>
-            <Button
-              onClick={confirm}
-              disabled={isLoadingMe || !canConfirmSelection(chosen) || save.isPending}
-            >
+            <Button onClick={confirm} disabled={isLoadingMe || save.isPending}>
               {save.isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
               {t('onboarding.confirm')}
             </Button>
