@@ -89,8 +89,9 @@ function pruneDependents(
  * Troca os valores de um filtro e tira os que deixaram de fazer sentido
  * (§3.10): tirar uma disciplina tira os assuntos dela e os subassuntos
  * desses assuntos; tirar um assunto tira os subassuntos dele. Acrescentar
- * não tira nada, e tirar a última disciplina também não (todos os assuntos
- * voltam a ser oferecidos).
+ * não tira nada, menos a primeira disciplina: ela tira os assuntos escolhidos
+ * de outras disciplinas. Tirar a última disciplina não tira nada (todos os
+ * assuntos voltam a ser oferecidos).
  *
  * @param filters - Os filtros em vigor.
  * @param key - O filtro que mudou.

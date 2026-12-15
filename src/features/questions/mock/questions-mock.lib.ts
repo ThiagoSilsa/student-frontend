@@ -378,9 +378,11 @@ export function buildFilterOptions(
   }
   // O recorte pedido: a mesma união da tela (§3.10).
   const topics = topicsOf(full, narrowing.disciplineIds)
+  const offered = topics.map((topic) => topic.id)
+  // Um assunto pedido fora das disciplinas pedidas não traz os subassuntos.
   const subtopicParents = narrowing.topicIds?.length
-    ? narrowing.topicIds
-    : topics.map((topic) => topic.id)
+    ? narrowing.topicIds.filter((id) => offered.includes(id))
+    : offered
   return { ...full, topics, subtopics: subtopicsOf(full, subtopicParents) }
 }
 

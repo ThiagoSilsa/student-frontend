@@ -427,6 +427,18 @@ describe('buildFilterOptions', () => {
     expect(narrowed.disciplines).toEqual(full.disciplines)
   })
 
+  it('um assunto pedido fora das disciplinas pedidas não traz subassuntos (§3.10)', () => {
+    const full = buildFilterOptions(catalog, angra)
+    const [first, second] = full.disciplines.map((discipline) => discipline.id)
+    const outside = full.topics.find((topic) => topic.disciplineId === second)
+
+    expect(outside).toBeDefined()
+    expect(
+      buildFilterOptions(catalog, angra, { disciplineIds: [first], topicIds: [outside!.id] })
+        .subtopics,
+    ).toEqual([])
+  })
+
   it('o curso livre não tem as disciplinas de Direito', () => {
     const options = buildFilterOptions(catalog, free)
 
