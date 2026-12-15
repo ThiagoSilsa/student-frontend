@@ -53,14 +53,14 @@ describe('questionsService', () => {
 
     await expect(
       questionsService.list({
-        scope: { kind: 'course', courseId: COURSE, filters: { status: 'wrong' } },
+        scope: { kind: 'course', courseId: COURSE, filters: { statuses: ['wrong', 'unanswered'] } },
         statusAt: NOW,
         offset: 0,
         limit: 20,
       }),
     ).rejects.toThrow()
     expect(makeRequest).toHaveBeenCalledWith({
-      endpoint: `/questions?courseId=${COURSE}&status=wrong&statusAt=2026-12-14T12%3A00%3A00.000Z&limit=20&offset=0`,
+      endpoint: `/questions?courseId=${COURSE}&statuses=wrong&statuses=unanswered&statusAt=2026-12-14T12%3A00%3A00.000Z&limit=20&offset=0`,
       method: 'GET',
     })
   })

@@ -4,18 +4,12 @@ export const QUESTION_PAGE_SIZES = [5, 10, 20] as const
 /** O tamanho de página padrão, fora do endereço (§3.8; D28). */
 export const DEFAULT_QUESTION_PAGE_SIZE = 20
 
-/** A ordem dos filtros no painel e nas fichas (regras de Questões, §3.1). */
-export const QUESTION_FILTER_KEYS = [
-  'disciplineId',
-  'topicId',
-  'subtopicId',
-  'origin',
-  'board',
-  'year',
-  'difficulty',
-  'format',
-  'status',
-] as const
+/**
+ * A ordem dos filtros no painel e nas fichas (regras de Questões, §3.1), com o
+ * nome no plural (§3.11). Mora em `shared` porque Cadernos grava o mesmo
+ * formato.
+ */
+export { QUESTION_FILTER_KEYS } from '#/shared/lib/question-filter-lists.lib'
 
 /** As situações, na ordem do filtro (§3.3). */
 export const QUESTION_STATUSES = ['unanswered', 'answered', 'correct', 'wrong'] as const

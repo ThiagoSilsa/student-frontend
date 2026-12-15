@@ -1,3 +1,6 @@
+// Lib
+import { appendQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
+
 // Constants
 import { DEFAULT_QUESTION_PAGE_SIZE, QUESTION_FILTER_KEYS } from '../constants/questions.constants'
 
@@ -34,16 +37,33 @@ export function toPagingSearch(paging: QuestionPaging): QuestionPagingSearch {
 export function toQuestionFilters(search: QuestionsSearch): QuestionFilters {
   const filters: QuestionFilters = {}
   for (const key of QUESTION_FILTER_KEYS) {
-    const value = search[key]
-    if (value !== undefined) Object.assign(filters, { [key]: value })
+    const values = search[key]
+    if (values?.length) Object.assign(filters, { [key]: values })
   }
   return filters
 }
 
 /**
- * A consulta de `GET /questions`: o curso e os filtros na ordem do painel, ou
- * o caderno (§4.8), e depois o instante da situação e a página (ADR 0002,
- * adendo de Questões).
+ * Os filtros do "Criar caderno" (regras de Questões, §3.7; regras de Cadernos,
+ * §3.1): cada filtro em uso com a lista inteira de valores (§3.9).
+ *
+ * @param filters - Os filtros em uso.
+ * @returns Os filtros como o envio de `POST /notebooks` os leva.
+ */
+export function toNotebookFilters(filters: QuestionFilters): Record<string, string[]> {
+  const lists: Record<string, string[]> = {}
+  for (const key of QUESTION_FILTER_KEYS) {
+    const values = filters[key]
+    if (values?.length) lists[key] = [...values]
+  }
+  return lists
+}
+
+/**
+ * A consulta de `GET /questions`: o curso e os filtros na ordem do painel, com
+ * o nome repetido para cada valor (§3.11), ou o caderno (§4.8), e depois o
+ * instante da situação e a página (ADR 0002, adendos de Questões e de
+ * 2026-12-15).
  *
  * @param request - Curso e filtros ou caderno, instante e página.
  * @returns A consulta, sem o `?`.
@@ -55,10 +75,7 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
     query.set('notebookId', scope.notebookId)
   } else {
     query.set('courseId', scope.courseId)
-    for (const key of QUESTION_FILTER_KEYS) {
-      const value = scope.filters[key]
-      if (value !== undefined) query.set(key, String(value))
-    }
+    appendQuestionFilterQuery(query, scope.filters)
   }
   query.set('statusAt', request.statusAt)
   query.set('limit', String(request.limit))

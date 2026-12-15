@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { toPagingSearch, toQuestionFilters, toQuestionListQuery } from './questions-query.mapper'
+import {
+  toNotebookFilters,
+  toPagingSearch,
+  toQuestionFilters,
+  toQuestionListQuery,
+} from './questions-query.mapper'
 
 const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
 const TOPIC = '3d29eb96-500f-56e2-b3c8-4c1034971378'
@@ -10,18 +15,28 @@ describe('toQuestionFilters', () => {
   it('tira a página, o tamanho, a posição e os filtros vazios', () => {
     expect(
       toQuestionFilters({
-        topicId: TOPIC,
-        status: 'wrong',
+        topicIds: [TOPIC],
+        statuses: ['wrong', 'unanswered'],
         position: 4,
         page: 2,
         pageSize: 5,
-        board: undefined,
+        boards: undefined,
+        years: [],
       }),
-    ).toEqual({ topicId: TOPIC, status: 'wrong' })
+    ).toEqual({ topicIds: [TOPIC], statuses: ['wrong', 'unanswered'] })
   })
 
   it('sem filtro, fica vazio', () => {
     expect(toQuestionFilters({})).toEqual({})
+  })
+})
+
+describe('toNotebookFilters (regras de Questões, §3.7)', () => {
+  it('leva cada filtro em uso com todos os valores, sem os vazios', () => {
+    expect(
+      toNotebookFilters({ topicIds: [TOPIC], statuses: ['wrong', 'unanswered'], years: [] }),
+    ).toEqual({ topicIds: [TOPIC], statuses: ['wrong', 'unanswered'] })
+    expect(toNotebookFilters({})).toEqual({})
   })
 })
 
@@ -46,7 +61,7 @@ describe('toQuestionListQuery', () => {
       scope: {
         kind: 'course',
         courseId: COURSE,
-        filters: { status: 'unanswered', topicId: TOPIC, year: '2024' },
+        filters: { statuses: ['unanswered', 'wrong'], topicIds: [TOPIC], years: ['2024'] },
       },
       statusAt: '2026-12-14T12:00:00.000Z',
       offset: 20,
@@ -55,25 +70,27 @@ describe('toQuestionListQuery', () => {
 
     expect([...new URLSearchParams(query).keys()]).toEqual([
       'courseId',
-      'topicId',
-      'year',
-      'status',
+      'topicIds',
+      'years',
+      'statuses',
+      'statuses',
       'statusAt',
       'limit',
       'offset',
     ])
     expect(new URLSearchParams(query).get('statusAt')).toBe('2026-12-14T12:00:00.000Z')
+    expect(new URLSearchParams(query).getAll('statuses')).toEqual(['unanswered', 'wrong'])
   })
 
   it('escapa o valor da banca', () => {
     const query = toQuestionListQuery({
-      scope: { kind: 'course', courseId: COURSE, filters: { board: 'A & B' } },
+      scope: { kind: 'course', courseId: COURSE, filters: { boards: ['A & B'] } },
       statusAt: '2026-12-14T12:00:00.000Z',
       offset: 0,
       limit: 20,
     })
 
-    expect(query).toContain('board=A+%26+B')
+    expect(query).toContain('boards=A+%26+B')
   })
 
   it('no caderno, leva só o caderno, o instante e a página (regras de Questões, §4.8)', () => {

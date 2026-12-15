@@ -112,8 +112,9 @@ export function ContinueCard({ summary }: CardProps) {
       icon={PlayCircle}
       title={t('continue.title')}
       action={
+        // Os filtros de Questões são listas (regras de Questões, §3.11).
         <Button asChild size="sm">
-          <Link to="/questions" search={{ topicId: last.topicId }}>
+          <Link to="/questions" search={{ topicIds: [last.topicId] }}>
             <ActionLabel label={t('continue.action')} />
           </Link>
         </Button>

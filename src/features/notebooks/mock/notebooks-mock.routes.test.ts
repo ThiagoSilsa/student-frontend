@@ -80,7 +80,7 @@ async function createHardNotebook(name = 'Difíceis') {
     source: 'filters',
     name,
     courseId: angra,
-    filters: { difficulty: 'hard' },
+    filters: { difficulties: ['hard'] },
   })
   expect(status).toBe(201)
   return notebookViewSchema.parse(body)
@@ -158,6 +158,40 @@ describe('POST /notebooks', () => {
     expect(detail).toMatchObject({ source: 'filters', course: { id: angra }, nextPosition: 1 })
   })
 
+  it('por filtro com vários valores, grava as listas e junta os valores (§3.1; Questões, §3.9)', async () => {
+    const { status, body } = await call('/notebooks', 'POST', {
+      source: 'filters',
+      name: 'Fáceis e difíceis',
+      courseId: angra,
+      filters: { difficulties: ['easy', 'hard'] },
+    })
+    const notebook = notebookViewSchema.parse(body)
+    const expected = catalog.questions.filter(
+      (question) => question.courseIds.includes(angra) && question.difficulty !== 'medium',
+    )
+
+    expect(status).toBe(201)
+    expect(notebook.questionCount).toBe(expected.length)
+    expect(readDemoStudent().notebooks.find((item) => item.id === notebook.id)?.filters).toEqual({
+      difficulties: ['easy', 'hard'],
+    })
+  })
+
+  it('aceita o envio no formato de antes da D36, um valor no nome do singular', async () => {
+    const { status, body } = await call('/notebooks', 'POST', {
+      source: 'filters',
+      name: 'Formato antigo',
+      courseId: angra,
+      filters: { difficulty: 'hard' },
+    })
+    const notebook = notebookViewSchema.parse(body)
+
+    expect(status).toBe(201)
+    expect(readDemoStudent().notebooks.find((item) => item.id === notebook.id)?.filters).toEqual({
+      difficulties: ['hard'],
+    })
+  })
+
   it('por filtro de status, usa o instante da lista: a resposta dada depois não muda o caderno', async () => {
     const listedAt = new Date(Date.now() - 60_000).toISOString()
     const answered = new Set(
@@ -178,7 +212,7 @@ describe('POST /notebooks', () => {
         source: 'filters',
         name: 'Não respondidas',
         courseId: angra,
-        filters: { status: 'unanswered' },
+        filters: { statuses: ['unanswered'] },
         ...(statusAt ? { statusAt } : {}),
       })
     const atList = notebookViewSchema.parse((await create(listedAt)).body)
@@ -208,7 +242,7 @@ describe('POST /notebooks', () => {
       source: 'filters',
       name: 'Nada',
       courseId: angra,
-      filters: { year: '1900' },
+      filters: { years: ['1900'] },
     })
     const reserved = await call('/notebooks', 'POST', {
       source: 'filters',

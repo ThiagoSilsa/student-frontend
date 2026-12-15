@@ -81,6 +81,31 @@ describe('demo-student.store', () => {
     expect(state.activity.flashcardReviews).toEqual([{ ...review, grade: null }])
   })
 
+  it('lê o caderno por filtro de antes da D36, com um valor por filtro, como listas (regras de Cadernos, §3.1)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const notebook = {
+      id: '00000000-0000-4000-8000-000000000003',
+      name: 'Difíceis',
+      source: 'filters',
+      courseId: COURSE_A,
+      filters: { difficulty: 'hard', topicId: '00000000-0000-4000-8000-000000000004' },
+      questionIds: [],
+      createdAt: '2026-12-14T12:00:00.000Z',
+      updatedAt: '2026-12-14T12:00:00.000Z',
+    }
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...initial(), notebooks: [notebook] }),
+    )
+
+    const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
+    expect(state.courseIds).toEqual([COURSE_A])
+    expect(state.notebooks[0].filters).toEqual({
+      topicIds: ['00000000-0000-4000-8000-000000000004'],
+      difficulties: ['hard'],
+    })
+  })
+
   it('descarta preferência fora dos limites', () => {
     const storage = stubMemoryStorage('localStorage')
     storage.setItem(

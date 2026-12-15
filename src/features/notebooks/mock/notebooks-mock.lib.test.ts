@@ -47,7 +47,7 @@ function record(patch: Partial<NotebookRecord> = {}): NotebookRecord {
     name: 'Revisão',
     source: 'filters',
     courseId: COURSE,
-    filters: { difficulty: 'hard' },
+    filters: { difficulties: ['hard'] },
     questionIds: [Q1, Q2, Q3],
     createdAt: '2026-12-10T12:00:00.000Z',
     updatedAt: '2026-12-10T12:00:00.000Z',

@@ -15,21 +15,27 @@ import type {
 /** Uma opção pronta para o seletor e para a ficha. */
 export type FilterSelectOption = { id: string; name: string }
 
+/** Quantos nomes a ficha escreve antes do "+N" (regras de Questões, §3.12). */
+export const CHIP_NAMES_SHOWN = 2
+
 /**
  * O nome de um valor fixo de filtro: origem, dificuldade, formato e situação
  * têm tradução; banca e ano se escrevem como vêm. O formato desconhecido
  * aparece como veio do conteúdo.
  */
 function fixedValueName(key: QuestionFilterKey, value: string, t: Translate): string {
-  if (key === 'origin' || key === 'difficulty' || key === 'status') return t(`${key}.${value}`)
-  if (key === 'format') return t(`format.${value}`, { defaultValue: value })
+  if (key === 'origins') return t(`origin.${value}`)
+  if (key === 'difficulties') return t(`difficulty.${value}`)
+  if (key === 'statuses') return t(`status.${value}`)
+  if (key === 'formats') return t(`format.${value}`, { defaultValue: value })
   return value
 }
 
 /**
  * As opções de cada filtro, com o nome e quantas questões do curso têm cada
- * uma (regras de Questões, §3.1). Assunto e subassunto seguem a disciplina e
- * o assunto escolhidos (§3.2). A situação não tem contagem: depende do aluno.
+ * uma (regras de Questões, §3.1). Os assuntos são os das disciplinas
+ * escolhidas, e os subassuntos, os dos assuntos escolhidos (§3.10). A
+ * situação não tem contagem: depende do aluno.
  *
  * @param options - As opções do curso.
  * @param filters - Os filtros em vigor.
@@ -51,15 +57,15 @@ export function buildFilterSelectOptions(
     }))
 
   return {
-    disciplineId: counted('disciplineId', options.disciplines),
-    topicId: counted('topicId', topicsOf(options, filters.disciplineId)),
-    subtopicId: counted('subtopicId', subtopicsOf(options, filters.topicId)),
-    origin: counted('origin', options.origins),
-    board: counted('board', options.boards),
-    year: counted('year', options.years),
-    difficulty: counted('difficulty', options.difficulties),
-    format: counted('format', options.formats),
-    status: QUESTION_STATUSES.map((id) => ({ id, name: t(`status.${id}`) })),
+    disciplineIds: counted('disciplineIds', options.disciplines),
+    topicIds: counted('topicIds', topicsOf(options, filters.disciplineIds)),
+    subtopicIds: counted('subtopicIds', subtopicsOf(options, filters.topicIds)),
+    origins: counted('origins', options.origins),
+    boards: counted('boards', options.boards),
+    years: counted('years', options.years),
+    difficulties: counted('difficulties', options.difficulties),
+    formats: counted('formats', options.formats),
+    statuses: QUESTION_STATUSES.map((id) => ({ id, name: t(`status.${id}`) })),
   }
 }
 
@@ -80,15 +86,40 @@ export function filterValueName(
   options: QuestionFilterOptions | undefined,
   t: Translate,
 ): string {
-  if (key === 'disciplineId' || key === 'topicId' || key === 'subtopicId') {
+  if (key === 'disciplineIds' || key === 'topicIds' || key === 'subtopicIds') {
     if (!options) return t('filters.loading')
     const list =
-      key === 'disciplineId'
+      key === 'disciplineIds'
         ? options.disciplines
-        : key === 'topicId'
+        : key === 'topicIds'
           ? options.topics
           : options.subtopics
     return list.find((item) => item.id === value)?.name ?? t('filters.unavailable')
   }
   return fixedValueName(key, value, t)
+}
+
+/**
+ * O texto da ficha de um filtro com vários valores (§3.12): os nomes
+ * separados por vírgula e, passando de dois, os dois primeiros e quantos
+ * faltam ("2025, 2024 +2").
+ *
+ * @param key - O filtro.
+ * @param values - Os valores em uso.
+ * @param options - As opções do curso, se já chegaram.
+ * @param t - O `t` do namespace `questions`.
+ * @returns O texto da ficha.
+ */
+export function filterValuesLabel(
+  key: QuestionFilterKey,
+  values: readonly string[],
+  options: QuestionFilterOptions | undefined,
+  t: Translate,
+): string {
+  const names = values
+    .slice(0, CHIP_NAMES_SHOWN)
+    .map((value) => filterValueName(key, value, options, t))
+    .join(', ')
+  const hidden = values.length - CHIP_NAMES_SHOWN
+  return hidden > 0 ? t('filters.chip-more', { names, count: hidden }) : names
 }

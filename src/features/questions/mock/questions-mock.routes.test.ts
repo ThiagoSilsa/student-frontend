@@ -86,7 +86,7 @@ describe('GET /questions', () => {
 
   it('a situação vale no instante do filtro: responder depois não muda a lista (§3.3)', async () => {
     const statusAt = new Date().toISOString()
-    const endpoint = `/questions?courseId=${angra}&status=unanswered&statusAt=${statusAt}&limit=3`
+    const endpoint = `/questions?courseId=${angra}&statuses=unanswered&statusAt=${statusAt}&limit=3`
     const before = questionListSchema.parse((await call(endpoint)).body)
 
     await call(`/questions/${before.data[0].id}/answers`, 'POST', {
@@ -95,13 +95,39 @@ describe('GET /questions', () => {
     })
     const after = questionListSchema.parse((await call(endpoint)).body)
     const now = questionListSchema.parse(
-      (await call(`/questions?courseId=${angra}&status=unanswered&limit=3`)).body,
+      (await call(`/questions?courseId=${angra}&statuses=unanswered&limit=3`)).body,
     )
 
     expect(after.data.map((question) => question.id)).toEqual(
       before.data.map((question) => question.id),
     )
     expect(now.data.map((question) => question.id)).not.toContain(before.data[0].id)
+  })
+
+  it('aceita vários valores em cada filtro, com o nome repetido (§3.9 e §3.11)', async () => {
+    const options = questionFilterOptionsSchema.parse(
+      (await call(`/questions/filters?courseId=${angra}`)).body,
+    )
+    const [first, second] = options.disciplines
+    const one = async (id: string) =>
+      questionListSchema.parse(
+        (await call(`/questions?courseId=${angra}&disciplineIds=${id}&limit=1`)).body,
+      ).count
+    const both = questionListSchema.parse(
+      (
+        await call(
+          `/questions?courseId=${angra}&disciplineIds=${first.id}&disciplineIds=${second.id}&limit=1`,
+        )
+      ).body,
+    )
+
+    expect(both.count).toBe((await one(first.id)) + (await one(second.id)))
+  })
+
+  it('recusa um valor de filtro que não existe', async () => {
+    const { status } = await call(`/questions?courseId=${angra}&statuses=wrong&statuses=nada`)
+
+    expect(status).toBe(400)
   })
 
   it('recusa curso ausente, desconhecido e fora dos cursos do aluno', async () => {
@@ -121,7 +147,7 @@ describe('GET /questions', () => {
       catalog.courses.slice(0, 2).some((c) => c.id === id),
     )
     const list = questionListSchema.parse(
-      (await call(`/questions?courseId=${courseId}&topicId=${question?.topicIds[0]}&limit=100`))
+      (await call(`/questions?courseId=${courseId}&topicIds=${question?.topicIds[0]}&limit=100`))
         .body,
     )
 
@@ -138,6 +164,25 @@ describe('GET /questions/filters', () => {
 
     expect(status).toBe(200)
     expect(questionFilterOptionsSchema.parse(body).courseId).toBe(angra)
+  })
+
+  it('com disciplinas pedidas, devolve só os assuntos delas, juntos (§3.10)', async () => {
+    const full = questionFilterOptionsSchema.parse(
+      (await call(`/questions/filters?courseId=${angra}`)).body,
+    )
+    const [first, second] = full.disciplines.map((discipline) => discipline.id)
+    const narrowed = questionFilterOptionsSchema.parse(
+      (
+        await call(
+          `/questions/filters?courseId=${angra}&disciplineIds=${first}&disciplineIds=${second}`,
+        )
+      ).body,
+    )
+
+    expect(new Set(narrowed.topics.map((topic) => topic.disciplineId))).toEqual(
+      new Set([first, second]),
+    )
+    expect(narrowed.topics.length).toBeLessThan(full.topics.length)
   })
 
   it('recusa sem curso', async () => {

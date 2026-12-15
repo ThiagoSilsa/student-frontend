@@ -21,6 +21,9 @@
     "all-masculine": "Todos",
     "subtopic-needs-topic": "Escolha um assunto antes",
     "option": "{{name}} ({{count}})",
+    "chip-more": "{{names}} +{{count}}",
+    "search": "Buscar",
+    "empty": "Nenhuma opção",
     "unavailable": "Indisponível",
     "loading": "Carregando…"
   },

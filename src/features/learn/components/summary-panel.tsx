@@ -143,9 +143,10 @@ export function SummaryPanel({ summary, open, examplesOpen, onToggle }: SummaryP
               <Button asChild size="sm">
                 <Link
                   to="/questions"
+                  // Os filtros de Questões são listas (regras de Questões, §3.11).
                   search={{
-                    topicId: practice.topicId,
-                    subtopicId: practice.subtopicId ?? undefined,
+                    topicIds: [practice.topicId],
+                    subtopicIds: practice.subtopicId ? [practice.subtopicId] : undefined,
                   }}
                 >
                   <Dumbbell aria-hidden="true" className="size-4" />

@@ -25,6 +25,9 @@ import { Label } from '#/shared/components/ui/label'
 // Lib
 import { notebookCreationCheck } from '../lib/question-notebook.lib'
 
+// Mappers
+import { toNotebookFilters } from '../mappers/questions-query.mapper'
+
 // Constants
 import { NOTEBOOK_MAX_QUESTIONS, NOTEBOOK_NAME_MAX_LENGTH } from '#/shared/schemas/notebook.schema'
 
@@ -97,11 +100,7 @@ export function CreateNotebookFromFilters({
               name: name.trim(),
               courseId,
               statusAt,
-              filters: Object.fromEntries(
-                Object.entries(filters).filter(
-                  (entry): entry is [string, string] => typeof entry[1] === 'string',
-                ),
-              ),
+              filters: toNotebookFilters(filters),
             })
           }}
         >

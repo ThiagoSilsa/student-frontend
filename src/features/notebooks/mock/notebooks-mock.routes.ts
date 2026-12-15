@@ -19,6 +19,7 @@ import {
 // Lib
 import { currentWeekErrors } from '#/shared/lib/weekly-error-notebook.lib'
 import { randomUuid } from '#/shared/lib/uuid'
+import { appendQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
 
 // Schemas
 import {
@@ -103,22 +104,22 @@ function saveCustom(record: NotebookRecord): Response {
   return jsonResponse(toNotebookView({ source: { kind: 'custom', record }, ...viewContext() }))
 }
 
-/** As chaves que não são filtro: um filtro com elas mudaria a consulta de Questões. */
-const NOT_A_FILTER = new Set(['courseId', 'notebookId', 'statusAt', 'limit', 'offset', 'all'])
-
 /**
  * As questões que os filtros trazem agora, no curso (regras de Cadernos,
- * §3.1), pedidas a Questões pelo mecanismo.
+ * §3.1), pedidas a Questões pelo mecanismo, com cada filtro em lista (regras
+ * de Questões, §3.11). O envio só chega aqui com nomes de filtro: o schema
+ * recusa o resto.
  */
 function questionsOfFilters(
   courseId: string,
-  filters: Record<string, string>,
+  filters: Record<string, string[]>,
   statusAt: string | undefined,
 ): string[] | null {
   // O instante da lista do aluno, nunca no futuro.
   const current = realNowIso()
   const at = statusAt && Date.parse(statusAt) < Date.parse(current) ? statusAt : current
-  const query = new URLSearchParams({ ...filters, courseId, statusAt: at, all: 'true' })
+  const query = new URLSearchParams({ courseId, statusAt: at, all: 'true' })
+  appendQuestionFilterQuery(query, filters)
   try {
     const page = resolveMockBody<{ data: { id: string }[] }>({ endpoint: `/questions?${query}` })
     return page.data.map((question) => question.id)
@@ -176,9 +177,6 @@ export function registerNotebooksMockRoutes(): void {
 
       let questionIds: string[]
       if (payload.source === 'filters') {
-        if (Object.keys(payload.filters).some((key) => NOT_A_FILTER.has(key))) {
-          return refuse('VALIDATION_ERROR', 400)
-        }
         const courseRefusal = refuseCourse(payload.courseId)
         if (courseRefusal) return courseRefusal
         const found = questionsOfFilters(payload.courseId, payload.filters, payload.statusAt)

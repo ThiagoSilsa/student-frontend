@@ -18,6 +18,7 @@ import {
 } from '#/shared/mocks/demo-world'
 
 // Lib
+import { readQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
 import { randomUuid } from '#/shared/lib/uuid'
 
 // Schemas
@@ -135,7 +136,8 @@ function readStatusAt(query: URLSearchParams): string {
 /** Registra as rotas de Questões no router de mocks. */
 export function registerQuestionsMockRoutes(): void {
   registerMockRoutes([
-    // §2, §3 e §4.1: as questões do curso, sem o gabarito, na ordem do código;
+    // §2, §3 e §4.1: as questões do curso, sem o gabarito, na ordem do código,
+    // com os filtros em listas (§3.9 e §3.11; um valor inválido recusa);
     // §4.8: ou as do caderno, na ordem dele. Devolve o corpo, que Cadernos
     // também pede pelo mecanismo para criar o caderno por filtro.
     mockRoute('GET', '/questions', ({ query }) => {
@@ -157,12 +159,9 @@ export function registerQuestionsMockRoutes(): void {
       } else {
         const course = readCourse(query)
         if (course instanceof Response) return course
-        found = filterQuestions({
-          catalog,
-          courseId: course.courseId,
-          filters: readQuestionFilters(query),
-          answers,
-        })
+        const filters = readQuestionFilters(query)
+        if (!filters) return refuse('VALIDATION_ERROR', 400)
+        found = filterQuestions({ catalog, courseId: course.courseId, filters, answers })
       }
 
       const page = paginateRows(found, query)
@@ -177,11 +176,15 @@ export function registerQuestionsMockRoutes(): void {
       }
     }),
 
-    // §3.1: as opções dos filtros no curso.
+    // §3.1: as opções dos filtros no curso; com `disciplineIds` ou
+    // `topicIds`, só os assuntos e subassuntos deles (§3.10).
     mockRoute('GET', '/questions/filters', ({ query }) => {
       const course = readCourse(query)
       if (course instanceof Response) return course
-      return jsonResponse(buildFilterOptions(getDemoWorld().catalog, course.courseId))
+      const { disciplineIds, topicIds } = readQuestionFilterQuery(query)
+      return jsonResponse(
+        buildFilterOptions(getDemoWorld().catalog, course.courseId, { disciplineIds, topicIds }),
+      )
     }),
 
     // §4.5: responder grava no histórico global e devolve a correção.

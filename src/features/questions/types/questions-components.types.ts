@@ -21,7 +21,8 @@ export type QuestionsFilterBarProps = {
   options: QuestionFilterOptions | undefined
   /** Quantas questões o recorte traz, quando a lista responder. */
   total: number | undefined
-  onChange: (key: QuestionFilterKey, value: string | undefined) => void
+  /** Troca os valores de um filtro; a lista vazia tira o filtro (regras de Questões, §3.9). */
+  onChange: (key: QuestionFilterKey, values: string[]) => void
   onClear: () => void
   /** A ação ao lado do painel: o "Criar caderno" (regras de Questões, §3.7). */
   action?: ReactNode

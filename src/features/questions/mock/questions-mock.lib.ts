@@ -2,7 +2,9 @@
 import { buildQuestionStatistics, isInCourse } from '#/shared/mocks/demo-world'
 
 // Lib
+import { readQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
 import {
+  hasAnyTopic,
   indexTopics,
   mainSubtopicId,
   mainTopicId,
@@ -10,8 +12,11 @@ import {
   questionDisciplineIds,
 } from '#/shared/lib/question-topics.lib'
 
-// Constants
-import { QUESTION_FILTER_KEYS } from '../constants/questions.constants'
+// Lib
+import { subtopicsOf, topicsOf } from '../lib/question-filters.lib'
+
+// Schemas
+import { questionFilterListsSchema } from '../schemas/questions-search.schema'
 
 // Types
 import type {
@@ -82,18 +87,19 @@ export function lastAnswerStatus(
 }
 
 /**
- * Se a questão entra no filtro de situação (§3.3).
+ * Se a questão entra no filtro de situação (§3.3): basta uma das situações
+ * pedidas (§3.9).
  *
- * @param wanted - A situação pedida.
+ * @param wanted - As situações pedidas.
  * @param answers - As respostas da questão até o instante do filtro.
  * @returns Se entra.
  */
 export function matchesStatus(
-  wanted: QuestionStatus,
+  wanted: readonly QuestionStatus[],
   answers: readonly QuestionAnswer[] | undefined,
 ): boolean {
   const status = lastAnswerStatus(answers)
-  return wanted === 'answered' ? status !== 'unanswered' : status === wanted
+  return wanted.some((item) => (item === 'answered' ? status !== 'unanswered' : status === item))
 }
 
 /** O que a filtragem precisa. */
@@ -105,8 +111,16 @@ export interface FilterQuestionsInput {
   answers: AnswersByQuestion
 }
 
+/** Um filtro com valor, como conjunto; `null` sem valor (o filtro não recorta). */
+function chosen<T extends string>(values: readonly T[] | undefined): ReadonlySet<string> | null {
+  return values?.length ? new Set<string>(values) : null
+}
+
 /**
  * As questões do curso que passam nos filtros, na ordem do código (§2 e §3).
+ * Dentro de um filtro basta um dos valores; entre filtros, valem todos
+ * (§3.9). A questão em vários assuntos entra pelo que tiver (cursos e
+ * recorte, §4.4): basta um dos assuntos, subassuntos ou disciplinas dela.
  *
  * @param input - Catálogo, curso, filtros e respostas.
  * @returns As questões.
@@ -114,38 +128,47 @@ export interface FilterQuestionsInput {
 export function filterQuestions(input: FilterQuestionsInput): Question[] {
   const { filters } = input
   const topics = indexTopics(input.catalog.topics)
-  // A questão em vários assuntos entra pelo que tiver (cursos e recorte, §4.4).
+  const disciplines = chosen(filters.disciplineIds)
+  const topicIds = chosen(filters.topicIds)
+  const subtopicIds = chosen(filters.subtopicIds)
+  const origins = chosen(filters.origins)
+  const boards = chosen(filters.boards)
+  const years = chosen(filters.years)
+  const difficulties = chosen(filters.difficulties)
+  const formats = chosen(filters.formats)
+  const statuses = filters.statuses?.length ? filters.statuses : null
+  const has = (set: ReadonlySet<string>, value: string | null) => value !== null && set.has(value)
+
   return input.catalog.questions
     .filter((question) => isInCourse(question, input.courseId))
     .filter(
       (question) =>
-        (!filters.disciplineId ||
-          questionDisciplineIds(question, topics).includes(filters.disciplineId)) &&
-        (!filters.topicId || question.topicIds.includes(filters.topicId)) &&
-        (!filters.subtopicId || question.subtopicIds.includes(filters.subtopicId)) &&
-        (!filters.origin || question.origin === filters.origin) &&
-        (!filters.board || question.board === filters.board) &&
-        (!filters.year || String(question.year) === filters.year) &&
-        (!filters.difficulty || question.difficulty === filters.difficulty) &&
-        (!filters.format || question.format === filters.format) &&
-        (!filters.status || matchesStatus(filters.status, input.answers.get(question.id))),
+        (!disciplines ||
+          questionDisciplineIds(question, topics).some((id) => disciplines.has(id))) &&
+        (!topicIds || hasAnyTopic(question, topicIds)) &&
+        (!subtopicIds || question.subtopicIds.some((id) => subtopicIds.has(id))) &&
+        (!origins || has(origins, question.origin)) &&
+        (!boards || has(boards, question.board)) &&
+        (!years || has(years, question.year === null ? null : String(question.year))) &&
+        (!difficulties || has(difficulties, question.difficulty)) &&
+        (!formats || has(formats, question.format)) &&
+        (!statuses || matchesStatus(statuses, input.answers.get(question.id))),
     )
     .sort((a, b) => a.code - b.code)
 }
 
 /**
- * Lê os filtros da consulta, só os que o contrato conhece.
+ * Lê os filtros da consulta (ADR 0002, adendo de 2026-12-15): o nome no
+ * plural, repetido para cada valor (§3.11). Só os nomes do contrato; um valor
+ * que o filtro não aceita (uma situação que não existe, um ano com três
+ * dígitos) recusa a consulta.
  *
  * @param query - A consulta da rota.
- * @returns Os filtros com valor.
+ * @returns Os filtros com valor, ou `null` com um valor inválido.
  */
-export function readQuestionFilters(query: URLSearchParams): QuestionFilters {
-  const filters: Record<string, string> = {}
-  for (const key of QUESTION_FILTER_KEYS) {
-    const value = query.get(key)
-    if (value) filters[key] = value
-  }
-  return filters
+export function readQuestionFilters(query: URLSearchParams): QuestionFilters | null {
+  const parsed = questionFilterListsSchema.safeParse(readQuestionFilterQuery(query))
+  return parsed.success ? parsed.data : null
 }
 
 /**
@@ -266,17 +289,33 @@ function countBy<T>(
 }
 
 /**
+ * O recorte das opções de assunto e subassunto que `GET /questions/filters`
+ * aceita (ADR 0002, adendo de 2026-12-15): os assuntos das disciplinas e os
+ * subassuntos dos assuntos pedidos, a união (§3.10).
+ */
+export type FilterOptionsNarrowing = { disciplineIds?: string[]; topicIds?: string[] }
+
+/**
  * As opções dos filtros no curso, com quantas questões cada uma tem (§3.1).
  * A questão em vários assuntos conta em cada assunto e subassunto dela, e uma
  * vez só na disciplina (cursos e recorte, §4.4). Disciplinas e assuntos seguem
  * a ordem da classificação; bancas e formatos, a alfabética; anos, do mais
  * recente ao mais antigo.
  *
+ * Com `narrowing`, os assuntos são só os das disciplinas pedidas, e os
+ * subassuntos, só os dos assuntos pedidos (sem assunto pedido, todos os dos
+ * assuntos que ficaram): a mesma regra que a tela aplica com as opções do curso.
+ *
  * @param catalog - Catálogo.
  * @param courseId - Curso.
+ * @param narrowing - As disciplinas e os assuntos pedidos, se houver.
  * @returns As opções.
  */
-export function buildFilterOptions(catalog: StudyCatalog, courseId: string): QuestionFilterOptions {
+export function buildFilterOptions(
+  catalog: StudyCatalog,
+  courseId: string,
+  narrowing: FilterOptionsNarrowing = {},
+): QuestionFilterOptions {
   const questions = catalog.questions.filter((question) => isInCourse(question, courseId))
   const topicById = indexTopics(catalog.topics)
   const byTopic = countBy(questions, (question) => question.topicIds)
@@ -288,7 +327,7 @@ export function buildFilterOptions(catalog: StudyCatalog, courseId: string): Que
       .map(([id, count]) => ({ id, count }))
   const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order
 
-  return {
+  const full: QuestionFilterOptions = {
     courseId,
     total: questions.length,
     disciplines: catalog.disciplines
@@ -337,6 +376,12 @@ export function buildFilterOptions(catalog: StudyCatalog, courseId: string): Que
       .filter((option) => option.count > 0),
     formats: alphabetical(countBy(questions, (question) => question.format)),
   }
+  // O recorte pedido: a mesma união da tela (§3.10).
+  const topics = topicsOf(full, narrowing.disciplineIds)
+  const subtopicParents = narrowing.topicIds?.length
+    ? narrowing.topicIds
+    : topics.map((topic) => topic.id)
+  return { ...full, topics, subtopics: subtopicsOf(full, subtopicParents) }
 }
 
 /**

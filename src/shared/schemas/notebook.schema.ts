@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+// Lib
+import { isQuestionFilterName, toQuestionFilterLists } from '#/shared/lib/question-filter-lists.lib'
+
 /*
   Contrato dos cadernos (regras de Cadernos; ADR 0004). Fica em `shared`
   porque duas features o usam: Cadernos lista e organiza, e Questões resolve
@@ -19,6 +22,18 @@ export const notebookKindSchema = z.enum(['custom', 'weekly_errors'])
 /** Como o caderno do aluno nasceu: por filtro ou questão a questão (§3.1 e §3.2). */
 export const notebookSourceSchema = z.enum(['filters', 'manual'])
 
+/** Um valor de filtro como chega: um texto (antes da D36) ou uma lista. */
+const filterValueSchema = z.union([z.string(), z.array(z.string())])
+
+/**
+ * Os filtros do caderno por filtro, como listas no nome do plural (§3.1;
+ * regras de Questões, §3.9 e §3.11). O caderno gravado antes da D36, com um
+ * valor por filtro e o nome no singular, é convertido na leitura.
+ */
+export const notebookFiltersSchema = z
+  .record(z.string(), filterValueSchema)
+  .transform((filters): Record<string, string[]> => toQuestionFilterLists(filters))
+
 /** O nome do caderno: de 1 a 80 caracteres, sem os espaços das pontas (§2.4). */
 export const notebookNameSchema = z.string().trim().min(1).max(NOTEBOOK_NAME_MAX_LENGTH)
 
@@ -32,7 +47,7 @@ export const notebookRecordSchema = z.object({
   name: notebookNameSchema,
   source: notebookSourceSchema,
   courseId: z.uuid().nullable(),
-  filters: z.record(z.string(), z.string()).nullable(),
+  filters: notebookFiltersSchema.nullable(),
   questionIds: z.array(z.uuid()).max(NOTEBOOK_MAX_QUESTIONS),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -94,12 +109,21 @@ export const createManualNotebookPayloadSchema = z.object({
   questionIds: z.array(z.uuid()).max(NOTEBOOK_MAX_QUESTIONS),
 })
 
-/** Criar um caderno com os filtros de Questões, no curso (§3.1). */
+/**
+ * Criar um caderno com os filtros de Questões, no curso (§3.1). Os filtros
+ * vão como listas; o valor único e o nome no singular, de antes da D36,
+ * também valem. Um nome que não é de filtro recusa o envio.
+ */
 export const createFilterNotebookPayloadSchema = z.object({
   source: z.literal('filters'),
   name: notebookNameSchema,
   courseId: z.uuid(),
-  filters: z.record(z.string(), z.string()),
+  filters: z
+    .record(z.string(), filterValueSchema)
+    .refine((filters) => Object.keys(filters).every(isQuestionFilterName), {
+      message: 'NOT_A_QUESTION_FILTER',
+    })
+    .transform((filters): Record<string, string[]> => toQuestionFilterLists(filters)),
   /** O instante da lista: o status das questões vale nele (regras de Cadernos, §3.1). */
   statusAt: z.iso.datetime().optional(),
 })

@@ -70,8 +70,8 @@ export function QuestionsPage() {
     if (kept !== filters) setFilters(kept, { replace: true, keepPosition: true })
   }, [options.data, courseId, filters, setFilters])
 
-  const changeFilter = (key: QuestionFilterKey, value: string | undefined) => {
-    setFilters(changeQuestionFilter(filters, key, value, options.data))
+  const changeFilter = (key: QuestionFilterKey, values: string[]) => {
+    setFilters(changeQuestionFilter(filters, key, values, options.data))
   }
   const clearFilters = () => setFilters({})
   const filtered = listActiveQuestionFilters(filters).length > 0

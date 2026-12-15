@@ -4,112 +4,196 @@ import {
   changeQuestionFilter,
   keepFiltersOfCourse,
   listActiveQuestionFilters,
+  sameFilters,
   subtopicsOf,
   topicsOf,
 } from './question-filters.lib'
 import type { QuestionFilterOptions } from '../types/questions.types'
 
+// Duas disciplinas (Constitucional e Administrativo), com dois assuntos cada.
 const D1 = '10000000-0000-4000-8000-000000000001'
 const D2 = '10000000-0000-4000-8000-000000000002'
 const T1 = '20000000-0000-4000-8000-000000000001'
 const T2 = '20000000-0000-4000-8000-000000000002'
+const T3 = '20000000-0000-4000-8000-000000000003'
+const T4 = '20000000-0000-4000-8000-000000000004'
 const S1 = '30000000-0000-4000-8000-000000000001'
+const S2 = '30000000-0000-4000-8000-000000000002'
+const S3 = '30000000-0000-4000-8000-000000000003'
 
 const OPTIONS: QuestionFilterOptions = {
   courseId: '40000000-0000-4000-8000-000000000001',
   total: 10,
   disciplines: [
-    { id: D1, name: 'Português', count: 6 },
-    { id: D2, name: 'Penal', count: 4 },
+    { id: D1, name: 'Constitucional', count: 6 },
+    { id: D2, name: 'Administrativo', count: 4 },
   ],
   topics: [
-    { id: T1, disciplineId: D1, name: 'Crase', count: 6 },
-    { id: T2, disciplineId: D2, name: 'Crimes', count: 4 },
+    { id: T1, disciplineId: D1, name: 'Art. 5º', count: 3 },
+    { id: T2, disciplineId: D1, name: 'Art. 144', count: 3 },
+    { id: T3, disciplineId: D2, name: 'Atos', count: 2 },
+    { id: T4, disciplineId: D2, name: 'Poderes', count: 2 },
   ],
-  subtopics: [{ id: S1, topicId: T1, name: 'Crase antes de nome', count: 2 }],
+  subtopics: [
+    { id: S1, topicId: T1, name: 'Remédios', count: 2 },
+    { id: S2, topicId: T2, name: 'Guardas', count: 1 },
+    { id: S3, topicId: T3, name: 'Elementos', count: 2 },
+  ],
   origins: [{ id: 'original', count: 10 }],
-  boards: [{ id: 'Selecon', count: 3 }],
+  boards: [
+    { id: 'Selecon', count: 3 },
+    { id: 'IDIB', count: 2 },
+  ],
   years: [{ id: '2024', count: 3 }],
-  difficulties: [{ id: 'easy', count: 10 }],
+  difficulties: [
+    { id: 'easy', count: 6 },
+    { id: 'hard', count: 4 },
+  ],
   formats: [{ id: 'caso', count: 10 }],
 }
 
 describe('listActiveQuestionFilters', () => {
-  it('lista os filtros com valor, na ordem do painel (regras de Questões, §3.1)', () => {
-    expect(listActiveQuestionFilters({ status: 'wrong', topicId: T1, board: undefined })).toEqual([
-      'topicId',
-      'status',
-    ])
+  it('lista os filtros com algum valor, na ordem do painel (regras de Questões, §3.12)', () => {
+    expect(
+      listActiveQuestionFilters({ statuses: ['wrong', 'unanswered'], topicIds: [T1], boards: [] }),
+    ).toEqual(['topicIds', 'statuses'])
     expect(listActiveQuestionFilters({})).toEqual([])
   })
 })
 
-describe('topicsOf / subtopicsOf', () => {
-  it('recorta os assuntos pela disciplina e os subassuntos pelo assunto (§3.2)', () => {
-    expect(topicsOf(OPTIONS, D2).map((topic) => topic.id)).toEqual([T2])
-    expect(topicsOf(OPTIONS, undefined)).toHaveLength(2)
-    expect(subtopicsOf(OPTIONS, T1).map((subtopic) => subtopic.id)).toEqual([S1])
+describe('topicsOf / subtopicsOf (§3.10)', () => {
+  it('junta os assuntos das disciplinas escolhidas; sem disciplina, todos', () => {
+    expect(topicsOf(OPTIONS, [D2]).map((topic) => topic.id)).toEqual([T3, T4])
+    expect(topicsOf(OPTIONS, [D1, D2]).map((topic) => topic.id)).toEqual([T1, T2, T3, T4])
+    expect(topicsOf(OPTIONS, undefined)).toHaveLength(4)
+    expect(topicsOf(OPTIONS, [])).toHaveLength(4)
+  })
+
+  it('junta os subassuntos dos assuntos escolhidos; sem assunto, nenhum', () => {
+    expect(subtopicsOf(OPTIONS, [T1, T3]).map((subtopic) => subtopic.id)).toEqual([S1, S3])
     expect(subtopicsOf(OPTIONS, undefined)).toEqual([])
+    expect(subtopicsOf(OPTIONS, [])).toEqual([])
   })
 })
 
-describe('changeQuestionFilter', () => {
-  it('outra disciplina tira o assunto e o subassunto que não são dela (§3.2)', () => {
+describe('changeQuestionFilter (§3.10)', () => {
+  it('acrescentar uma disciplina não tira nada', () => {
     expect(
       changeQuestionFilter(
-        { topicId: T1, subtopicId: S1, status: 'wrong' },
-        'disciplineId',
-        D2,
+        { disciplineIds: [D1], topicIds: [T1], subtopicIds: [S1] },
+        'disciplineIds',
+        [D1, D2],
         OPTIONS,
       ),
-    ).toEqual({ disciplineId: D2, status: 'wrong' })
+    ).toEqual({ disciplineIds: [D1, D2], topicIds: [T1], subtopicIds: [S1] })
   })
 
-  it('a disciplina do próprio assunto mantém os dois', () => {
+  it('tirar uma disciplina tira os assuntos dela e os subassuntos deles', () => {
     expect(
-      changeQuestionFilter({ topicId: T1, subtopicId: S1 }, 'disciplineId', D1, OPTIONS),
-    ).toEqual({ disciplineId: D1, topicId: T1, subtopicId: S1 })
+      changeQuestionFilter(
+        { disciplineIds: [D1, D2], topicIds: [T1, T3], subtopicIds: [S1, S3], statuses: ['wrong'] },
+        'disciplineIds',
+        [D2],
+        OPTIONS,
+      ),
+    ).toEqual({ disciplineIds: [D2], topicIds: [T3], subtopicIds: [S3], statuses: ['wrong'] })
   })
 
-  it('outro assunto, ou nenhum, tira o subassunto', () => {
-    expect(changeQuestionFilter({ topicId: T1, subtopicId: S1 }, 'topicId', T2, OPTIONS)).toEqual({
-      topicId: T2,
-    })
+  it('tirar a última disciplina não tira os assuntos: todos voltam a ser oferecidos', () => {
     expect(
-      changeQuestionFilter({ topicId: T1, subtopicId: S1 }, 'topicId', undefined, OPTIONS),
+      changeQuestionFilter(
+        { disciplineIds: [D1], topicIds: [T1], subtopicIds: [S1] },
+        'disciplineIds',
+        [],
+        OPTIONS,
+      ),
+    ).toEqual({ topicIds: [T1], subtopicIds: [S1] })
+  })
+
+  it('escolher a primeira disciplina tira os assuntos escolhidos que não são dela', () => {
+    expect(
+      changeQuestionFilter(
+        { topicIds: [T1, T3], subtopicIds: [S1] },
+        'disciplineIds',
+        [D2],
+        OPTIONS,
+      ),
+    ).toEqual({ disciplineIds: [D2], topicIds: [T3] })
+  })
+
+  it('tirar um assunto tira os subassuntos dele; tirar o último tira todos', () => {
+    expect(
+      changeQuestionFilter(
+        { topicIds: [T1, T2], subtopicIds: [S1, S2] },
+        'topicIds',
+        [T2],
+        OPTIONS,
+      ),
+    ).toEqual({ topicIds: [T2], subtopicIds: [S2] })
+    expect(
+      changeQuestionFilter({ topicIds: [T1], subtopicIds: [S1] }, 'topicIds', [], OPTIONS),
     ).toEqual({})
   })
 
-  it('"Todos" tira o filtro, e sem as opções a dependência não é conferida', () => {
-    expect(changeQuestionFilter({ board: 'Selecon' }, 'board', undefined, OPTIONS)).toEqual({})
-    expect(changeQuestionFilter({ topicId: T1 }, 'disciplineId', D2, undefined)).toEqual({
-      disciplineId: D2,
+  it('a lista vazia tira o filtro, e os valores repetidos entram uma vez', () => {
+    expect(changeQuestionFilter({ boards: ['Selecon'] }, 'boards', [], OPTIONS)).toEqual({})
+    expect(changeQuestionFilter({}, 'years', ['2024', '2024'], OPTIONS)).toEqual({
+      years: ['2024'],
+    })
+  })
+
+  it('sem as opções, a dependência não é conferida', () => {
+    expect(changeQuestionFilter({ topicIds: [T1] }, 'disciplineIds', [D2], undefined)).toEqual({
+      disciplineIds: [D2],
+      topicIds: [T1],
     })
   })
 })
 
-describe('keepFiltersOfCourse', () => {
-  it('tira o valor que o curso não tem e mantém o resto (§3.5)', () => {
+describe('keepFiltersOfCourse (§3.5)', () => {
+  it('tira só o valor que o curso não tem e mantém o resto', () => {
     expect(
       keepFiltersOfCourse(
-        { disciplineId: D1, board: 'Cebraspe', year: '2024', status: 'unanswered' },
+        {
+          disciplineIds: [D1, '10000000-0000-4000-8000-000000000009'],
+          boards: ['Cebraspe', 'IDIB'],
+          years: ['2024'],
+          statuses: ['unanswered', 'wrong'],
+        },
         OPTIONS,
       ),
-    ).toEqual({ disciplineId: D1, year: '2024', status: 'unanswered' })
+    ).toEqual({
+      disciplineIds: [D1],
+      boards: ['IDIB'],
+      years: ['2024'],
+      statuses: ['unanswered', 'wrong'],
+    })
   })
 
-  it('tira o subassunto quando o assunto saiu', () => {
+  it('tira o filtro que fica sem valor e o subassunto cujo assunto saiu', () => {
     expect(
       keepFiltersOfCourse(
-        { topicId: '20000000-0000-4000-8000-000000000009', subtopicId: S1 },
+        {
+          topicIds: ['20000000-0000-4000-8000-000000000009'],
+          subtopicIds: [S1],
+          boards: ['Cebraspe'],
+        },
         OPTIONS,
       ),
     ).toEqual({})
   })
 
   it('devolve o mesmo objeto quando nada sai', () => {
-    const filters = { topicId: T1, difficulty: 'easy' as const }
+    const filters = { topicIds: [T1, T3], difficulties: ['easy' as const, 'hard' as const] }
 
     expect(keepFiltersOfCourse(filters, OPTIONS)).toBe(filters)
+  })
+})
+
+describe('sameFilters', () => {
+  it('compara valor a valor, na ordem', () => {
+    expect(sameFilters({ topicIds: [T1] }, { topicIds: [T1], boards: [] })).toBe(true)
+    expect(sameFilters({ topicIds: [T1, T2] }, { topicIds: [T2, T1] })).toBe(false)
+    expect(sameFilters({}, { years: ['2024'] })).toBe(false)
   })
 })

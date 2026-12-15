@@ -88,10 +88,14 @@ describe('lastAnswerStatus / matchesStatus', () => {
     expect(lastAnswerStatus(undefined)).toBe('unanswered')
     expect(lastAnswerStatus([])).toBe('unanswered')
     expect(lastAnswerStatus(wrongThenRight)).toBe('correct')
-    expect(matchesStatus('answered', wrongThenRight)).toBe(true)
-    expect(matchesStatus('wrong', wrongThenRight)).toBe(false)
-    expect(matchesStatus('unanswered', undefined)).toBe(true)
-    expect(matchesStatus('answered', undefined)).toBe(false)
+    expect(matchesStatus(['answered'], wrongThenRight)).toBe(true)
+    expect(matchesStatus(['wrong'], wrongThenRight)).toBe(false)
+    expect(matchesStatus(['unanswered'], undefined)).toBe(true)
+    expect(matchesStatus(['answered'], undefined)).toBe(false)
+    // Basta uma das situações pedidas (§3.9).
+    expect(matchesStatus(['wrong', 'correct'], wrongThenRight)).toBe(true)
+    expect(matchesStatus(['wrong', 'unanswered'], wrongThenRight)).toBe(false)
+    expect(matchesStatus([], wrongThenRight)).toBe(false)
   })
 })
 
@@ -117,14 +121,14 @@ describe('filterQuestions', () => {
       catalog,
       courseId: angra,
       filters: {
-        disciplineId,
-        topicId: sample.topicIds[0],
-        subtopicId: sample.subtopicIds[0],
-        origin: sample.origin,
-        board: sample.board ?? undefined,
-        year: sample.year ? String(sample.year) : undefined,
-        difficulty: sample.difficulty,
-        format: sample.format,
+        disciplineIds: disciplineId ? [disciplineId] : undefined,
+        topicIds: [sample.topicIds[0]],
+        subtopicIds: [sample.subtopicIds[0]],
+        origins: [sample.origin],
+        boards: sample.board ? [sample.board] : undefined,
+        years: sample.year ? [String(sample.year)] : undefined,
+        difficulties: [sample.difficulty],
+        formats: [sample.format],
       },
       answers: new Map(),
     })
@@ -152,13 +156,13 @@ describe('filterQuestions', () => {
     const wrong = filterQuestions({
       catalog,
       courseId: angra,
-      filters: { status: 'wrong' },
+      filters: { statuses: ['wrong'] },
       answers,
     })
     const unanswered = filterQuestions({
       catalog,
       courseId: angra,
-      filters: { status: 'unanswered' },
+      filters: { statuses: ['unanswered'] },
       answers,
     })
 
@@ -175,7 +179,7 @@ describe('filterQuestions', () => {
       filterQuestions({
         catalog,
         courseId: angra,
-        filters: { topicId, subtopicId },
+        filters: { topicIds: [topicId], subtopicIds: subtopicId ? [subtopicId] : undefined },
         answers: new Map(),
       })
 
@@ -187,16 +191,106 @@ describe('filterQuestions', () => {
 
   it('filtro sem questão devolve lista vazia', () => {
     expect(
-      filterQuestions({ catalog, courseId: angra, filters: { year: '1900' }, answers: new Map() }),
+      filterQuestions({
+        catalog,
+        courseId: angra,
+        filters: { years: ['1900'] },
+        answers: new Map(),
+      }),
     ).toEqual([])
   })
 })
 
-describe('readQuestionFilters', () => {
-  it('lê só os filtros do contrato, sem os vazios', () => {
-    const query = new URLSearchParams('courseId=x&topicId=t&board=&status=wrong&limit=20')
+describe('filterQuestions com vários valores (§3.9)', () => {
+  /** As questões de Angra com os filtros. */
+  const run = (filters: Parameters<typeof filterQuestions>[0]['filters']) =>
+    filterQuestions({ catalog, courseId: angra, filters, answers: new Map() })
+  const disciplineNamed = (name: string) =>
+    catalog.disciplines.find((discipline) => discipline.name === name)?.id ?? ''
+  const topicsOfDiscipline = (id: string) =>
+    new Set(catalog.topics.filter((topic) => topic.disciplineId === id).map((topic) => topic.id))
 
-    expect(readQuestionFilters(query)).toEqual({ topicId: 't', status: 'wrong' })
+  it('dentro do filtro vale qualquer valor (OU): duas disciplinas trazem as duas', () => {
+    const constitutional = disciplineNamed('Direito Constitucional')
+    const administrative = disciplineNamed('Direito Administrativo')
+    const both = run({ disciplineIds: [constitutional, administrative] })
+
+    expect(both).toHaveLength(
+      run({ disciplineIds: [constitutional] }).length +
+        run({ disciplineIds: [administrative] }).length,
+    )
+    const ofConstitutional = topicsOfDiscipline(constitutional)
+    expect(both.some((question) => ofConstitutional.has(question.topicIds[0]))).toBe(true)
+    expect(both.some((question) => !ofConstitutional.has(question.topicIds[0]))).toBe(true)
+  })
+
+  it('entre filtros valem todos (E): disciplinas e dificuldade', () => {
+    const constitutional = disciplineNamed('Direito Constitucional')
+    const administrative = disciplineNamed('Direito Administrativo')
+    const hard = run({ disciplineIds: [constitutional, administrative], difficulties: ['hard'] })
+
+    expect(hard.length).toBeGreaterThan(0)
+    expect(hard.every((question) => question.difficulty === 'hard')).toBe(true)
+    expect(hard.length).toBeLessThan(
+      run({ disciplineIds: [constitutional, administrative] }).length,
+    )
+  })
+
+  it('escolher um assunto traz só ele, mesmo com as duas disciplinas', () => {
+    const constitutional = disciplineNamed('Direito Constitucional')
+    const administrative = disciplineNamed('Direito Administrativo')
+    const [topic] = topicsOfDiscipline(constitutional)
+    const found = run({ disciplineIds: [constitutional, administrative], topicIds: [topic] })
+
+    expect(found.length).toBeGreaterThan(0)
+    expect(found.every((question) => question.topicIds.includes(topic))).toBe(true)
+  })
+
+  it('a questão em dois assuntos entra uma vez, com qualquer um dos dois escolhido', () => {
+    const multi = catalog.questions.find((question) => question.code === 100032) as Question
+    const found = run({ topicIds: multi.topicIds })
+
+    expect(found.filter((question) => question.id === multi.id)).toHaveLength(1)
+  })
+
+  it('várias situações, origens e anos', () => {
+    const all = run({})
+    const answers = groupAnswersByQuestion([
+      answer(all[0], '2026-12-10T10:00:00.000Z', false),
+      answer(all[1], '2026-12-10T10:00:00.000Z', true),
+    ])
+    const statuses = filterQuestions({
+      catalog,
+      courseId: angra,
+      filters: { statuses: ['wrong', 'correct'] },
+      answers,
+    })
+    const years = [...new Set(all.flatMap((question) => (question.year ? [question.year] : [])))]
+
+    expect(statuses).toEqual([all[0], all[1]])
+    expect(run({ origins: ['past_exam', 'original'] })).toHaveLength(all.length)
+    expect(run({ years: years.slice(0, 2).map(String) })).toHaveLength(
+      all.filter((question) => years.slice(0, 2).includes(question.year ?? 0)).length,
+    )
+  })
+})
+
+describe('readQuestionFilters (§3.11)', () => {
+  it('lê cada filtro com o nome repetido, só os do contrato, sem os vazios', () => {
+    const query = new URLSearchParams(
+      'courseId=x&topicIds=t1&topicIds=t2&boards=&statuses=wrong&statuses=unanswered&topicId=velho&limit=20',
+    )
+
+    expect(readQuestionFilters(query)).toEqual({
+      topicIds: ['t1', 't2'],
+      statuses: ['wrong', 'unanswered'],
+    })
+  })
+
+  it('recusa um valor que o filtro não aceita', () => {
+    expect(readQuestionFilters(new URLSearchParams('statuses=wrong&statuses=nada'))).toBeNull()
+    expect(readQuestionFilters(new URLSearchParams('years=99'))).toBeNull()
+    expect(readQuestionFilters(new URLSearchParams('origins=prova'))).toBeNull()
   })
 })
 
@@ -311,6 +405,26 @@ describe('buildFilterOptions', () => {
         options.topics.some((topic) => topic.id === subtopic.topicId),
       ),
     ).toBe(true)
+  })
+
+  it('com disciplinas e assuntos pedidos, junta os assuntos e subassuntos deles (§3.10)', () => {
+    const full = buildFilterOptions(catalog, angra)
+    const [first, second] = full.disciplines.map((discipline) => discipline.id)
+    const narrowed = buildFilterOptions(catalog, angra, { disciplineIds: [first, second] })
+    const [topic] = narrowed.topics
+
+    expect(narrowed.topics.every((item) => [first, second].includes(item.disciplineId))).toBe(true)
+    expect(new Set(narrowed.topics.map((item) => item.disciplineId)).size).toBe(2)
+    expect(
+      narrowed.subtopics.every((item) => narrowed.topics.some((t) => t.id === item.topicId)),
+    ).toBe(true)
+    expect(
+      buildFilterOptions(catalog, angra, { topicIds: [topic.id] }).subtopics.every(
+        (item) => item.topicId === topic.id,
+      ),
+    ).toBe(true)
+    expect(narrowed.total).toBe(full.total)
+    expect(narrowed.disciplines).toEqual(full.disciplines)
   })
 
   it('o curso livre não tem as disciplinas de Direito', () => {
