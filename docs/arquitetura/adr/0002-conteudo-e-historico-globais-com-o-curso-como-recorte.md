@@ -208,6 +208,29 @@ Depois da Parada 2, o responsável pediu contagens que acompanham os filtros, co
 - **Contar com todos os filtros, inclusive o da opção:** daria 0 para toda opção não escolhida do mesmo filtro, embora escolhê-la acrescente questões (dentro do filtro vale qualquer valor).
 - **Contar no navegador com a lista inteira do curso:** dispensaria a rota, mas a situação depende do histórico, que fica no servidor.
 
+## Adendo (2026-12-16) — o curso traz os dados do concurso e o cronograma, e o início vem num endpoint só, com ou sem curso, no relógio real
+
+O novo Início (decisões D53 a D57 do plano) mostra os dados do concurso, as datas importantes e o ritmo da semana, e passa a existir também para o aluno sem curso ativo. As regras estão no [Início](../../produto/regras-negocio-inicio.md), §2.3 a §2.9, §3.4 a §3.6, §4.1, §4.2 e §9.1, e em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §2.4.
+
+### Decisão
+
+- O curso (`courseSchema`) ganha `organization`, `vacancies` (`immediate` e `reserve`), `salaryCents`, `examPostponed` e `schedule` (`authorizedOn`, `noticePublishedOn`, `registrationStart`, `registrationEnd`), todos com valor padrão vazio (`null` ou `false`): uma amostra ou um estado antigo sem eles continua válido. O salário vai em centavos, como o preço da assinatura (ADR 0006).
+- A situação do edital, a contagem até a prova e a etapa atual da linha do tempo **não** são guardadas: saem das datas e de `today` numa lib da tela (`features/home/lib/contest-timeline.lib.ts`), que é a especificação para o backend.
+- `GET /me/home` aceita `courseId` opcional. Com curso, traz `course` (os dados do curso e as contagens de disciplinas e assuntos do recorte), a próxima ação, os flashcards, o ranking e o próximo simulado. Sem curso, esses campos vêm `null` e a próxima ação olha todos os cursos. `rhythm` traz as respostas e os acertos de hoje e os sete dias da semana corrente, de segunda a domingo. `streak.lastDays` saiu do contrato (o fogo saiu).
+- O Início inteiro conta no relógio real (D56): a rota usa o instante real para tudo, e não mais a âncora da demonstração. A tela pede o Início de novo na virada do dia de Brasília.
+- A consulta do Início sem curso fica fora do recorte (`['home', 'no-course']`); com curso, continua em `['course', courseId, 'home']`.
+
+### Consequências
+
+- O backoffice (F8) cadastra os campos novos do curso; a situação do edital nunca é editada à mão.
+- O histórico fabricado continua datado pela âncora, que é o instante em que a demonstração abre; o Início não depende mais dela.
+- Um aluno sem curso tem Início completo nas partes globais, sem chamada a mais.
+
+### Alternativas consideradas
+
+- **Guardar a situação do edital no curso:** ficaria errada no dia seguinte sem uma tarefa que a atualizasse.
+- **Uma rota de curso à parte para o card do curso:** mais uma chamada no Início para dados que a lista de cursos já traz; as contagens de disciplinas e assuntos precisariam dela de qualquer forma.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

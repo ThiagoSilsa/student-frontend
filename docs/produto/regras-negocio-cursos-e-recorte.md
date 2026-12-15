@@ -36,6 +36,18 @@ Algumas seções são somadas pelo edital num grupo (em São Gonçalo, Constituc
 
 O curso guarda o corte como o edital o escreve: o mínimo de pontos ou de percentual, os mínimos por área quando houver e o item do edital. O simulado (F5) usa esse critério.
 
+### 2.4. Dados do concurso e cronograma
+
+Desde 16/12/2026 (decisões D53 e D54 do plano), o curso de concurso também tem, para o Início ([regras do Início](regras-negocio-inicio.md), §2.3 a §2.9) e para o cadastro da equipe no backoffice:
+
+- o **órgão** ("Prefeitura Municipal de Angra dos Reis");
+- as **vagas**: as imediatas e, quando o edital prevê, as do cadastro de reserva;
+- o **salário inicial** do cargo, em reais, como o edital o escreve (vencimento ou remuneração base, sem adicionais);
+- a marca de **prova adiada**, que vale quando o órgão adiou a prova sem nova data (a data da prova fica vazia, §2.1);
+- o **cronograma**: a data da autorização do concurso, a da publicação do edital e o primeiro e o último dia das inscrições.
+
+Todos são opcionais: o que o edital não diz, ou que a equipe ainda não cadastrou, fica vazio, e o Início não mostra. O curso livre não tem nenhum deles. As datas são as do cronograma do edital e mudam quando o edital é retificado. A situação do edital (pré-edital, inscrições abertas, prova adiada e as outras) não é cadastrada: sai das datas e de hoje (§2.4 das regras do Início).
+
 ## 3. O que é global e o que o curso recorta
 
 ### 3.1. Regra central
@@ -193,6 +205,22 @@ A amostra marca quatro questões reais de Língua Portuguesa com um segundo assu
 | "Dadas as condições do mar" (`#100013`)                | Concordância › Concordância nominal                               | Leitura › Compreensão e interpretação          |
 | "mandou-os entrar na viatura" (`#100017`)              | Concordância › Concordância verbal                                | Crase e pronomes átonos › Colocação pronominal |
 | A concordância com o pronome de tratamento (`#100039`) | Manual de Redação › Pronomes de tratamento, signatário e vocativo | Concordância › Concordância verbal             |
+
+### 7.6. Dados dos concursos na demonstração
+
+Os dados do §2.4 da amostra vêm dos editais que estão no simulador antigo, e a prova adiada de São Gonçalo vem do aviso do aluno de 09/12/2026 (registro do plano). Nenhum valor é inventado: o que os editais não trazem (a data da autorização) fica vazio.
+
+| Dado             | GCM de Angra dos Reis                      | GM de São Gonçalo                                     |
+| ---------------- | ------------------------------------------ | ----------------------------------------------------- |
+| Órgão            | Prefeitura Municipal de Angra dos Reis     | Prefeitura Municipal de São Gonçalo                   |
+| Vagas            | 200 + 250 em cadastro de reserva (Anexo I) | 100 + 500 em cadastro de reserva (Anexo I e item 6.1) |
+| Salário inicial  | R$ 3.872,27 (Anexo I)                      | R$ 3.172,96 (Anexo I)                                 |
+| Autorização      | vazia                                      | vazia                                                 |
+| Edital publicado | 18/11/2026 (Anexo V)                       | 23/09/2026 (Anexo II)                                 |
+| Inscrições       | 18/11/2026 a 21/12/2026 (Anexo V)          | 28/09/2026 a 18/11/2026 (Anexo II)                    |
+| Prova            | 24/01/2027 (Anexo V)                       | adiada, sem nova data                                 |
+
+O curso livre "Raciocínio Lógico e Informática" não tem nenhum desses dados. O gerador da amostra (`scripts/mock-seed/build-mock-seed.mjs`) guarda a tabela com a fonte de cada valor.
 
 ## 8. Referências
 
