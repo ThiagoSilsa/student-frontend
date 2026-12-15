@@ -61,6 +61,7 @@
   "header": {
     "code": "Questão #{{code}}",
     "trail": "Classificação",
+    "also-in": "Também em:",
     "original": "Inédita",
     "board": "Banca",
     "year": "Ano",

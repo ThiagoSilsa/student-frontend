@@ -11,14 +11,16 @@ import { Badge } from '#/shared/components/ui/badge'
 import { formatCivilDate } from '#/shared/lib/civil-date.lib'
 import { languageTag } from '#/shared/lib/resolve-language.lib'
 import { cn } from '#/shared/lib/utils'
+import { otherTopicLabels } from '../lib/question-trail.lib'
 
 // Types
 import type { QuestionHeaderProps } from '../types/questions-components.types'
 
 /**
- * O cabeçalho da questão (regras de Questões, §4.2): o código, a trilha, a
- * prova (ou "Inédita"), a dificuldade, o formato e o resultado das vezes
- * anteriores, sem contar esta visita.
+ * O cabeçalho da questão (regras de Questões, §4.2): o código, a trilha do
+ * assunto principal e os outros assuntos (§4.14), a prova (ou "Inédita"), a
+ * dificuldade, o formato e o resultado das vezes anteriores, sem contar esta
+ * visita.
  */
 export function QuestionHeader({ question, action }: QuestionHeaderProps) {
   const { t, i18n } = useTranslation('questions')
@@ -28,6 +30,7 @@ export function QuestionHeader({ question, action }: QuestionHeaderProps) {
   const trail = [question.discipline.name, question.topic.name, question.subtopic?.name].filter(
     (item): item is string => Boolean(item),
   )
+  const others = otherTopicLabels(question)
   const exam =
     question.origin === 'original'
       ? []
@@ -55,6 +58,11 @@ export function QuestionHeader({ question, action }: QuestionHeaderProps) {
               ))}
             </ol>
           </nav>
+          {others.length > 0 && (
+            <p className="text-muted-foreground text-xs">
+              <span className="font-medium">{t('header.also-in')}</span> {others.join('; ')}
+            </p>
+          )}
         </div>
         {action}
       </div>

@@ -61,6 +61,7 @@
   "header": {
     "code": "Question #{{code}}",
     "trail": "Classification",
+    "also-in": "Also in:",
     "original": "Original",
     "board": "Exam board",
     "year": "Year",
