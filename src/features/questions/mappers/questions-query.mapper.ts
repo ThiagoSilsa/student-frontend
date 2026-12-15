@@ -77,7 +77,8 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
     // §4.15: só uma questão do caderno.
     if (scope.questionId) query.set('questionId', scope.questionId)
   } else {
-    query.set('courseId', scope.courseId)
+    // §2.3: sem curso, a consulta não leva o curso.
+    if (scope.courseId !== null) query.set('courseId', scope.courseId)
     appendQuestionFilterQuery(query, scope.filters)
   }
   query.set('statusAt', request.statusAt)
@@ -88,15 +89,15 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
 
 /**
  * A consulta de `GET /questions/filters` (regras de Questões, §3.14; ADR
- * 0002, adendo de 2026-12-16): o curso, os filtros em uso no formato de
- * `GET /questions` e o instante da situação.
+ * 0002, adendo de 2026-12-16): o curso (sem curso, nenhum, §2.3), os filtros
+ * em uso no formato de `GET /questions` e o instante da situação.
  *
  * @param request - Curso, filtros e instante.
  * @returns A consulta, sem o `?`.
  */
 export function toFilterOptionsQuery(request: QuestionFilterOptionsRequest): string {
   const query = new URLSearchParams()
-  query.set('courseId', request.courseId)
+  if (request.courseId !== null) query.set('courseId', request.courseId)
   appendQuestionFilterQuery(query, request.filters)
   query.set('statusAt', request.statusAt)
   return query.toString()

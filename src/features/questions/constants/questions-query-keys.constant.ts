@@ -7,7 +7,7 @@ import type { QuestionFilters, QuestionListScope } from '../types/questions.type
 
 /**
  * As chaves de consulta de Questões. A lista e as opções dos filtros são do
- * curso e começam por `courseScope`; estatística, histórico e comentários são
+ * curso, ou do catálogo inteiro sem curso, e começam por `courseScope`; estatística, histórico e comentários são
  * da questão, globais (ADR 0002, adendo de Questões).
  */
 export const questionQueryKeys = {
@@ -25,7 +25,7 @@ export const questionQueryKeys = {
       ? ([...questionQueryKeys.lists(scope), scope.filters, statusAt, offset, limit] as const)
       : ([...questionQueryKeys.lists(scope), scope.questionId, statusAt, offset, limit] as const),
   /** As opções dos filtros do curso, contadas com os filtros em uso (regras de Questões, §3.14). */
-  filterOptions: (courseId: string, filters: QuestionFilters, statusAt: string) =>
+  filterOptions: (courseId: string | null, filters: QuestionFilters, statusAt: string) =>
     [...studentQueryKeys.courseScope(courseId), 'questions', 'filters', filters, statusAt] as const,
   /** A estatística da questão. */
   statistics: (questionId: string) => [QUESTION_QUERY_ROOT, questionId, 'statistics'] as const,

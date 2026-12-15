@@ -12,7 +12,7 @@ import type { QuestionFilters } from '../types/questions.types'
 
 /** O que as opções precisam. */
 type QuestionFilterOptionsInput = {
-  /** O curso ativo, ou `null` enquanto ele carrega. */
+  /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
   courseId: string | null
   /** Os filtros em uso: cada opção conta com os outros (§3.14). */
   filters: QuestionFilters
@@ -34,12 +34,11 @@ export function useQuestionFilterOptions({
   filters,
   statusAt,
 }: QuestionFilterOptionsInput) {
-  const course = courseId ?? ''
   return useQuery({
-    queryKey: questionQueryKeys.filterOptions(course, filters, statusAt),
-    queryFn: () => questionsService.getFilterOptions({ courseId: course, filters, statusAt }),
-    enabled: courseId !== null,
-    // §3.14: os números anteriores ficam enquanto os novos chegam, só no mesmo curso.
+    queryKey: questionQueryKeys.filterOptions(courseId, filters, statusAt),
+    queryFn: () => questionsService.getFilterOptions({ courseId, filters, statusAt }),
+    // §3.14: os números anteriores ficam enquanto os novos chegam, só no mesmo
+    // recorte (o mesmo curso, ou sem curso).
     placeholderData: (previous) => (previous?.courseId === courseId ? previous : undefined),
   })
 }

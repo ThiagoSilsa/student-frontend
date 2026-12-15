@@ -37,7 +37,8 @@ import type { CreateNotebookFromFiltersProps } from '../types/questions-componen
 /**
  * "Criar caderno" com os filtros em uso (regras de Questões, §3.7; regras de
  * Cadernos, §3.1): o nome e quantas questões entram. Sem questão, ou com
- * mais de 500, não cria. Criado, o aviso oferece abrir o caderno.
+ * mais de 500, não cria. Criado, o aviso oferece abrir o caderno. Sem curso,
+ * cria com as questões do catálogo inteiro (§2.3).
  */
 export function CreateNotebookFromFilters({
   courseId,
@@ -63,7 +64,7 @@ export function CreateNotebookFromFilters({
   })
 
   const check = notebookCreationCheck(total, NOTEBOOK_MAX_QUESTIONS)
-  const canCreate = courseId !== null && check === 'ok' && name.trim() !== '' && !create.isPending
+  const canCreate = check === 'ok' && name.trim() !== '' && !create.isPending
 
   return (
     <>
@@ -71,7 +72,7 @@ export function CreateNotebookFromFilters({
         type="button"
         variant="outline"
         size="sm"
-        disabled={courseId === null || check !== 'ok'}
+        disabled={check !== 'ok'}
         title={
           check === 'too-many'
             ? t('create-notebook.too-many', { max: NOTEBOOK_MAX_QUESTIONS })
@@ -94,7 +95,7 @@ export function CreateNotebookFromFilters({
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!canCreate || courseId === null) return
+            if (!canCreate) return
             create.mutate({
               source: 'filters',
               name: name.trim(),

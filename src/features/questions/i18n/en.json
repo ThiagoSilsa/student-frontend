@@ -2,6 +2,10 @@
   "title": "Questions",
   "subtitle_one": "{{course}} · {{count}} question in the course",
   "subtitle_other": "{{course}} · {{count}} questions in the course",
+  "subtitle-all_zero": "All questions · no questions",
+  "subtitle-all_one": "All questions · {{count}} question",
+  "subtitle-all_other": "All questions · {{count}} questions",
+  "subtitle-all-loading": "All questions",
   "filters": {
     "summary_one": "{{count}} question with these filters",
     "summary_other": "{{count}} questions with these filters",

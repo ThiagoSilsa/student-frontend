@@ -124,6 +124,7 @@ export type SaveToNotebookDialogProps = { questionId: string }
 
 /** Props do "Criar caderno" com os filtros (regras de Questões, §3.7). */
 export type CreateNotebookFromFiltersProps = {
+  /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
   courseId: string | null
   filters: QuestionFilters
   /** Quantas questões os filtros trazem, quando a lista responder. */

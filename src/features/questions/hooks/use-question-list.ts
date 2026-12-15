@@ -15,7 +15,7 @@ import type { QuestionListScope } from '../types/questions.types'
 
 /** O que a lista precisa. */
 type QuestionListInput = {
-  /** O curso e os filtros, ou o caderno; `null` enquanto o curso não chega. */
+  /** O curso (talvez nenhum) e os filtros, ou o caderno; `null` enquanto o recorte não chega. */
   scope: QuestionListScope | null
   /** O instante em que os filtros foram aplicados (regras de Questões, §3.3). */
   statusAt: string

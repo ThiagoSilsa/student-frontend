@@ -57,7 +57,12 @@ export type QuestionFilterKey = keyof QuestionFilters
  * ordem dele (§4.8; ADR 0004, decisão 3).
  */
 export type QuestionListScope =
-  | { kind: 'course'; courseId: string; filters: QuestionFilters }
+  | {
+      kind: 'course'
+      /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
+      courseId: string | null
+      filters: QuestionFilters
+    }
   | {
       kind: 'notebook'
       notebookId: string
@@ -67,7 +72,8 @@ export type QuestionListScope =
 
 /** O pedido das opções dos filtros (regras de Questões, §3.14). */
 export type QuestionFilterOptionsRequest = {
-  courseId: string
+  /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
+  courseId: string | null
   /** Os filtros em uso: cada opção conta com os outros. */
   filters: QuestionFilters
   /** O instante em que os filtros foram aplicados, para a situação (§3.3). */

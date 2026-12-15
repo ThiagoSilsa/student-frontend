@@ -83,6 +83,17 @@ describe('toQuestionListQuery', () => {
     expect(new URLSearchParams(query).getAll('statuses')).toEqual(['unanswered', 'wrong'])
   })
 
+  it('sem curso, não leva o curso (§2.3, D57)', () => {
+    const query = toQuestionListQuery({
+      scope: { kind: 'course', courseId: null, filters: { years: ['2024'] } },
+      statusAt: '2026-12-14T12:00:00.000Z',
+      offset: 0,
+      limit: 20,
+    })
+
+    expect([...new URLSearchParams(query).keys()]).toEqual(['years', 'statusAt', 'limit', 'offset'])
+  })
+
   it('escapa o valor da banca', () => {
     const query = toQuestionListQuery({
       scope: { kind: 'course', courseId: COURSE, filters: { boards: ['A & B'] } },
@@ -144,5 +155,9 @@ describe('toFilterOptionsQuery (regras de Questões, §3.14)', () => {
     expect(
       toFilterOptionsQuery({ courseId: COURSE, filters: {}, statusAt: '2026-12-14T12:00:00.000Z' }),
     ).toBe(`courseId=${COURSE}&statusAt=2026-12-14T12%3A00%3A00.000Z`)
+    // §2.3: sem curso, a consulta não leva o curso (D57).
+    expect(
+      toFilterOptionsQuery({ courseId: null, filters: {}, statusAt: '2026-12-14T12:00:00.000Z' }),
+    ).toBe('statusAt=2026-12-14T12%3A00%3A00.000Z')
   })
 })
