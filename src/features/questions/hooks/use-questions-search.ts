@@ -42,6 +42,8 @@ export function useQuestionsSearch() {
               }
             : { ...next, pageSize: previous.pageSize },
         replace: options.replace ?? false,
+        // Os filtros são estado da tela: não levam ao topo (ADR 0001, adendo de 2026-12-16).
+        resetScroll: false,
       })
     },
     [navigate],

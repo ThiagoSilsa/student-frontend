@@ -1,6 +1,9 @@
 // Router
 import { getRouteApi } from '@tanstack/react-router'
 
+// Constants
+import { KEEP_SCROLL_NAVIGATION } from '#/shared/constants/screen-state-navigation.constant'
+
 const route = getRouteApi('/_private/flashcards')
 
 /**
@@ -16,8 +19,8 @@ export function useFlashcardsSearch() {
     study: search.study,
     topicId: search.topicId ?? null,
     open: search.open,
-    /** Grava as disciplinas abertas, sem empilhar no histórico. */
+    /** Grava as disciplinas abertas, sem empilhar no histórico e sem rolar a página. */
     setOpen: (open: string[]) =>
-      void navigate({ search: (current) => ({ ...current, open }), replace: true }),
+      void navigate({ search: (current) => ({ ...current, open }), ...KEEP_SCROLL_NAVIGATION }),
   }
 }

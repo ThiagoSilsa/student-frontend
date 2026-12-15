@@ -10,6 +10,9 @@ import { resolveNotebookTab } from '../lib/notebook-tabs.lib'
 // Types
 import type { NotebookTab } from '../types/notebooks.types'
 
+// Constants
+import { KEEP_SCROLL_NAVIGATION } from '#/shared/constants/screen-state-navigation.constant'
+
 const route = getRouteApi('/_private/notebooks/')
 
 /**
@@ -23,7 +26,10 @@ export function useNotebooksSearch() {
 
   const setTab = useCallback(
     (tab: NotebookTab) => {
-      void navigate({ search: { tab: tab === 'mine' ? undefined : tab }, replace: true })
+      void navigate({
+        search: { tab: tab === 'mine' ? undefined : tab },
+        ...KEEP_SCROLL_NAVIGATION,
+      })
     },
     [navigate],
   )

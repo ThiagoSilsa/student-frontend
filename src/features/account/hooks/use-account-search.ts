@@ -10,6 +10,9 @@ import { resolveAccountSection } from '../lib/account.lib'
 // Types
 import type { AccountSection } from '../types/account.types'
 
+// Constants
+import { KEEP_SCROLL_PUSH_NAVIGATION } from '#/shared/constants/screen-state-navigation.constant'
+
 const route = getRouteApi('/_private/account')
 
 /**
@@ -23,7 +26,10 @@ export function useAccountSearch() {
 
   const setSection = useCallback(
     (section: AccountSection) => {
-      void navigate({ search: { section: section === 'profile' ? undefined : section } })
+      void navigate({
+        search: { section: section === 'profile' ? undefined : section },
+        ...KEEP_SCROLL_PUSH_NAVIGATION,
+      })
     },
     [navigate],
   )

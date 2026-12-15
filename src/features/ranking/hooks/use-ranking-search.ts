@@ -4,6 +4,9 @@ import { useCallback } from 'react'
 // Router
 import { getRouteApi } from '@tanstack/react-router'
 
+// Constants
+import { KEEP_SCROLL_NAVIGATION } from '#/shared/constants/screen-state-navigation.constant'
+
 const route = getRouteApi('/_private/ranking')
 
 /**
@@ -18,7 +21,7 @@ export function useRankingSearch() {
 
   const setWeek = useCallback(
     (next: string | undefined) => {
-      void navigate({ search: { week: next }, replace: true })
+      void navigate({ search: { week: next }, ...KEEP_SCROLL_NAVIGATION })
     },
     [navigate],
   )

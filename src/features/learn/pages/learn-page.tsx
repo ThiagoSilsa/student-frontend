@@ -75,7 +75,7 @@ export function LearnPage() {
   // §2.5: escolher um assunto não fecha a disciplina dele.
   const selectTopic = (nextTopicId: string) => {
     setText('')
-    update({ topicId: nextTopicId, open: openIds })
+    update({ topicId: nextTopicId, open: openIds }, 'top')
   }
   const toggle = (disciplineId: string) =>
     update({ ...search, open: toggleOpenGroup(openIds, disciplineId) })
@@ -94,11 +94,14 @@ export function LearnPage() {
       open: undefined,
       topicId: nextTopicId,
     })
-    update({
-      topicId: nextTopicId,
-      summaryId,
-      open: search.open === undefined ? undefined : [...new Set([...openIds, ...owner])],
-    })
+    update(
+      {
+        topicId: nextTopicId,
+        summaryId,
+        open: search.open === undefined ? undefined : [...new Set([...openIds, ...owner])],
+      },
+      'top',
+    )
   }
 
   const content = searching ? (

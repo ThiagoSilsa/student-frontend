@@ -12,6 +12,7 @@ import { subjectPeriodRequest } from '../lib/subject-period.lib'
 
 // Constants
 import { DEFAULT_SUBJECT_PERIOD } from '../constants/performance.constants'
+import { KEEP_SCROLL_NAVIGATION } from '#/shared/constants/screen-state-navigation.constant'
 
 // Types
 import type { CustomPeriod } from '#/shared/components/period-filter'
@@ -44,7 +45,7 @@ export function usePerformanceSearch() {
     (tab: PerformanceTab) => {
       void navigate({
         search: (prev) => ({ ...prev, tab: tab === 'subjects' ? undefined : tab }),
-        replace: true,
+        ...KEEP_SCROLL_NAVIGATION,
       })
     },
     [navigate],
@@ -53,7 +54,7 @@ export function usePerformanceSearch() {
     (groupBy: EvolutionPeriod) => {
       void navigate({
         search: (prev) => ({ ...prev, groupBy: groupBy === 'day' ? undefined : groupBy }),
-        replace: true,
+        ...KEEP_SCROLL_NAVIGATION,
       })
     },
     [navigate],
@@ -68,7 +69,7 @@ export function usePerformanceSearch() {
           // Sair do personalizado descarta os dias dele (§4.6).
           ...(period === 'custom' ? {} : { from: undefined, to: undefined }),
         }),
-        replace: true,
+        ...KEEP_SCROLL_NAVIGATION,
       })
     },
     [navigate],
@@ -81,7 +82,7 @@ export function usePerformanceSearch() {
         setPendingStart(null)
         void navigate({
           search: (prev) => ({ ...prev, from: undefined, to: undefined }),
-          replace: true,
+          ...KEEP_SCROLL_NAVIGATION,
         })
         return
       }
@@ -94,7 +95,7 @@ export function usePerformanceSearch() {
       setPendingStart(null)
       void navigate({
         search: (prev) => ({ ...prev, from: toCivilDate(from), to: toCivilDate(to) }),
-        replace: true,
+        ...KEEP_SCROLL_NAVIGATION,
       })
     },
     [navigate, pendingStart, search.from, search.to],
@@ -108,7 +109,7 @@ export function usePerformanceSearch() {
           open: toggleOpenGroup(openIds, disciplineId),
           disciplineId: undefined,
         }),
-        replace: true,
+        ...KEEP_SCROLL_NAVIGATION,
       })
     },
     [navigate],
@@ -119,7 +120,7 @@ export function usePerformanceSearch() {
     (sort: SubjectSort) => {
       void navigate({
         search: (prev) => ({ ...prev, sort: sort?.key, dir: sort?.direction }),
-        replace: true,
+        ...KEEP_SCROLL_NAVIGATION,
       })
     },
     [navigate],
