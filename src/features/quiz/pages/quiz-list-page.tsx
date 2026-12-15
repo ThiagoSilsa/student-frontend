@@ -1,3 +1,6 @@
+// React
+import { useEffect } from 'react'
+
 // i18n
 import { useTranslation } from 'react-i18next'
 
@@ -5,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useStudentCourse } from '#/app/providers/student-course-provider'
 
 // Hooks
+import { useQuizDisciplineMemory } from '../hooks/use-quiz-discipline-memory'
 import { useQuizListSearch } from '../hooks/use-quiz-list-search'
 import { useQuizList } from '../hooks/use-quizzes'
 
@@ -16,18 +20,31 @@ import { QuizDisciplineFilter } from '../components/quiz-discipline-filter'
 import { QuizEmptyCourse, QuizError, QuizSkeleton } from '../components/quiz-state'
 
 // Lib
+import { isStaleQuizDiscipline, pickQuizDiscipline } from '../lib/quiz-discipline-memory.lib'
 import { ALL_QUIZ_DISCIPLINES, selectQuizDiscipline } from '../lib/quiz-list.lib'
 
 /**
  * Os quizzes do curso ativo, por disciplina, com a escolha da disciplina ou
- * "Todos" no endereço (regras de Quiz, §2 e §2.4).
+ * "Todos" no endereço (regras de Quiz, §2 e §2.4). Sem disciplina no
+ * endereço, vale a última escolhida no curso, lembrada no navegador (§2.5).
  */
 export function QuizListPage() {
   const { t } = useTranslation('quiz')
   const { activeCourse } = useStudentCourse()
-  const list = useQuizList(activeCourse?.id ?? null)
+  const courseId = activeCourse?.id ?? null
+  const list = useQuizList(courseId)
   const { disciplineId, setDisciplineId } = useQuizListSearch()
-  const selection = selectQuizDiscipline(list.data?.data ?? [], disciplineId)
+  const { remembered, remember } = useQuizDisciplineMemory(courseId)
+  const groups = list.data?.data
+  const selection = selectQuizDiscipline(
+    groups ?? [],
+    pickQuizDiscipline(groups ?? [], disciplineId, remembered),
+  )
+
+  // §2.5: a disciplina lembrada que não tem mais quiz no curso é esquecida.
+  useEffect(() => {
+    if (groups && isStaleQuizDiscipline(groups, remembered)) remember(null)
+  }, [groups, remembered, remember])
 
   return (
     <PageLayout>
@@ -43,7 +60,10 @@ export function QuizListPage() {
           <QuizDisciplineFilter
             options={selection.options}
             selected={selection.selected}
-            onChange={(id) => setDisciplineId(id === ALL_QUIZ_DISCIPLINES ? undefined : id)}
+            onChange={(id) => {
+              setDisciplineId(id === ALL_QUIZ_DISCIPLINES ? undefined : id)
+              remember(id)
+            }}
           />
           {selection.groups.map((group) => (
             <section key={group.disciplineId} className="flex flex-col gap-3">
