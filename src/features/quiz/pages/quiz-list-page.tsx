@@ -46,6 +46,12 @@ export function QuizListPage() {
     if (groups && isStaleQuizDiscipline(groups, remembered)) remember(null)
   }, [groups, remembered, remember])
 
+  // §2.4 e §2.5: a disciplina do endereço sem quiz no curso sai do endereço,
+  // para o link não dizer uma coisa e a página mostrar outra.
+  useEffect(() => {
+    if (groups && isStaleQuizDiscipline(groups, disciplineId ?? null)) setDisciplineId(undefined)
+  }, [groups, disciplineId, setDisciplineId])
+
   return (
     <PageLayout>
       <Header title={t('title')} subtitle={activeCourse ? activeCourse.name : undefined} />

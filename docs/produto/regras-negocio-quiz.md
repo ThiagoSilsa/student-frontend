@@ -39,7 +39,7 @@ Desde a decisão D49 do plano (16/12/2026), que muda a premissa L2:
 - A lembrança fica **no navegador**, separada por conta e por curso: outro aparelho ou outro navegador abre em "Todos", e duas contas no mesmo navegador não dividem a escolha. Não é dado do servidor nem dado pessoal: guarda só o id da disciplina.
 - Se a disciplina lembrada não tem mais quiz no curso, a página abre em "Todos" e esquece a escolha.
 - **O endereço manda:** um link ou recarregar com `?disciplineId=` abre aquela disciplina, como no §2.4, e não muda a lembrança; só a escolha no seletor muda o que fica lembrado.
-- Uma disciplina do endereço que não tem quiz no curso ativo (link antigo, troca de curso) dá lugar à lembrança daquele curso e, sem ela, a "Todos". Assim, trocar de curso abre a disciplina lembrada no outro curso.
+- Uma disciplina do endereço que não tem quiz no curso ativo (link antigo, troca de curso) sai do endereço e dá lugar à lembrança daquele curso e, sem ela, a "Todos". Assim, trocar de curso abre a disciplina lembrada no outro curso.
 
 ## 3. Os dois tipos
 
