@@ -6,7 +6,7 @@ import { Badge } from '#/shared/components/ui/badge'
 
 /** O selo do ponto de doutrina (regras de Aprendizado, §3.4). */
 export function DoctrineBadge() {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('summaryContent')
   return (
     <Badge
       variant="outline"

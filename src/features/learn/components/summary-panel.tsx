@@ -14,12 +14,9 @@ import { CheckCircle2, ChevronDown, Circle, Dumbbell } from 'lucide-react'
 import { useSetSummaryReviewed } from '../hooks/use-learn'
 
 // Components
-import { RichText } from '#/shared/components/rich-text'
+import { SummaryContent } from '#/shared/components/summary-content'
 import { Badge } from '#/shared/components/ui/badge'
 import { Button } from '#/shared/components/ui/button'
-import { PracticeExample } from './practice-example'
-import { StudyPointItem } from './study-point-item'
-import { SummaryTable } from './summary-table'
 
 // Constants
 import { summaryElementId } from '../constants/learn.constants'
@@ -34,8 +31,8 @@ import type { SummaryPanelProps } from '../types/learn-components.types'
 
 /**
  * Um resumo na sanfona do assunto (regras de Aprendizado, §3): o cabeçalho
- * com o número, o título, os artigos e o selo de revisado; aberto, a ideia,
- * as seções, as pegadinhas, o "Para lembrar" e as ações (§4 e §5).
+ * com o número, o título, os artigos e o selo de revisado; aberto, o corpo
+ * do resumo (`shared/components/summary-content`, §3.6) e as ações (§4 e §5).
  */
 export function SummaryPanel({ summary, open, examplesOpen, onToggle }: SummaryPanelProps) {
   const { t, i18n } = useTranslation('learn')
@@ -79,64 +76,7 @@ export function SummaryPanel({ summary, open, examplesOpen, onToggle }: SummaryP
 
       {open && (
         <div id={bodyId} className="flex flex-col gap-5 border-t px-4 py-4">
-          <div className="bg-primary/5 border-primary/20 rounded-lg border px-4 py-3">
-            <RichText text={summary.idea} className="leading-relaxed" />
-          </div>
-
-          {summary.sections.map((section, index) => (
-            <section key={index} className="flex flex-col gap-2">
-              <h4 className="font-semibold">{section.title}</h4>
-              {section.items && (
-                <ul className="ml-5 flex list-disc flex-col gap-2 text-sm">
-                  {section.items.map((item, itemIndex) => (
-                    <StudyPointItem
-                      key={itemIndex}
-                      text={item.text}
-                      article={item.article}
-                      excerpts={item.excerpts}
-                      doctrine={item.doctrine === true}
-                      example={item.example ?? null}
-                      examplesOpen={examplesOpen}
-                    />
-                  ))}
-                </ul>
-              )}
-              {section.table && (
-                <SummaryTable columns={section.table.columns} rows={section.table.rows} />
-              )}
-              {section.example && (
-                <PracticeExample text={section.example} defaultOpen={examplesOpen} />
-              )}
-            </section>
-          ))}
-
-          {summary.pitfalls.length > 0 && (
-            <section className="flex flex-col gap-2 rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3">
-              <h4 className="font-semibold text-red-700 dark:text-red-300">
-                {t('summary.pitfalls')}
-              </h4>
-              <ul className="ml-5 flex list-disc flex-col gap-2 text-sm">
-                {summary.pitfalls.map((item, index) => (
-                  <StudyPointItem
-                    key={index}
-                    text={item.text}
-                    article={item.article}
-                    excerpts={item.excerpts}
-                    doctrine={item.doctrine === true}
-                    example={item.example ?? null}
-                    examplesOpen={examplesOpen}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {summary.mnemonic && (
-            <p className="text-sm">
-              <strong>{t('summary.mnemonic')}</strong>{' '}
-              <RichText as="inline" text={summary.mnemonic} />
-            </p>
-          )}
+          <SummaryContent summary={summary} examplesOpen={examplesOpen} />
 
           <div className="flex flex-wrap gap-2 border-t pt-4">
             {practice.questionCount > 0 ? (

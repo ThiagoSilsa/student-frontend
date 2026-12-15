@@ -1,0 +1,13 @@
+{
+  "pitfalls": "Pegadinhas da banca",
+  "mnemonic": "Para lembrar:",
+  "column-article": "Lei",
+  "point": {
+    "show-excerpt": "Ver o texto da lei: {{article}}",
+    "hide-excerpt": "Fechar o texto da lei: {{article}}",
+    "doctrine": "Doutrina",
+    "doctrine-title": "Posição da doutrina, sem texto de lei",
+    "doctrine-note": "Este ponto vem da doutrina, sem texto de lei.",
+    "example": "Na prática"
+  }
+}

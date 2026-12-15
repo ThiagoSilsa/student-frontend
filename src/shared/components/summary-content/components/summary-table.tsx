@@ -8,14 +8,14 @@ import { useTranslation } from 'react-i18next'
 import { RichText } from '#/shared/components/rich-text'
 
 // Types
-import type { SummaryTableProps } from '../types/learn-components.types'
+import type { SummaryTableProps } from '../types/summary-content.types'
 
 /**
  * Uma seção em tabela (regras de Aprendizado, §3.2): cada linha termina com
  * o artigo, que abre o trecho da lei numa linha logo abaixo (§3.3).
  */
 export function SummaryTable({ columns, rows }: SummaryTableProps) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('summaryContent')
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
 
   const toggle = (index: number) =>
@@ -36,7 +36,7 @@ export function SummaryTable({ columns, rows }: SummaryTableProps) {
                 {column}
               </th>
             ))}
-            <th className="px-3 py-2 text-right font-medium">{t('summary.column-article')}</th>
+            <th className="px-3 py-2 text-right font-medium">{t('column-article')}</th>
           </tr>
         </thead>
         <tbody className="divide-y">

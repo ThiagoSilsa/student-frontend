@@ -19,36 +19,6 @@ export type LearnTopicNavProps = {
   onSelect: (topicId: string) => void
 }
 
-/** Props do texto da lei que o artigo abre. */
-export type ArticleExcerptProps = {
-  article: string | null
-  excerpts: string[]
-  doctrine: boolean
-}
-
-/** Props de uma história "Na prática". */
-export type PracticeExampleProps = {
-  text: string
-  /** Se a história começa aberta (o botão "Abrir todos os exemplos"). */
-  defaultOpen: boolean
-}
-
-/** Props de um ponto do resumo. */
-export type StudyPointItemProps = {
-  text: string
-  article: string | null
-  excerpts: string[]
-  doctrine: boolean
-  example: string | null
-  examplesOpen: boolean
-}
-
-/** Props de uma tabela do resumo. */
-export type SummaryTableProps = {
-  columns: string[]
-  rows: { cells: string[]; article: string | null; excerpts: string[] }[]
-}
-
 /** Props de um resumo na sanfona. */
 export type SummaryPanelProps = {
   summary: LearnSummary

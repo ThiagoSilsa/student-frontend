@@ -36,22 +36,14 @@
     "points_one": "{{count}} ponto",
     "points_other": "{{count}} pontos",
     "reviewed-badge": "Revisado",
-    "pitfalls": "Pegadinhas da banca",
     "mnemonic": "Para lembrar:",
     "train": "Treinar este assunto ({{count}})",
     "train-none": "Ainda não há questões deste assunto no curso",
     "mark-reviewed": "Marcar como revisado",
     "reviewed-on": "Revisado em {{date}}",
-    "reviewed-on-label": "Revisado em {{date}}. Clique para desfazer.",
-    "column-article": "Lei"
+    "reviewed-on-label": "Revisado em {{date}}. Clique para desfazer."
   },
   "point": {
-    "show-excerpt": "Ver o texto da lei: {{article}}",
-    "hide-excerpt": "Fechar o texto da lei: {{article}}",
-    "doctrine": "Doutrina",
-    "doctrine-title": "Posição da doutrina, sem texto de lei",
-    "doctrine-note": "Este ponto vem da doutrina, sem texto de lei.",
-    "example": "Na prática",
     "pitfall": "Pegadinha"
   },
   "map": {

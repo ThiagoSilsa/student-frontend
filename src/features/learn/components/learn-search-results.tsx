@@ -6,8 +6,7 @@ import { ArrowRight } from 'lucide-react'
 
 // Components
 import { Button } from '#/shared/components/ui/button'
-import { ArticleExcerpt } from './article-excerpt'
-import { DoctrineBadge } from './doctrine-badge'
+import { ArticleExcerpt, DoctrineBadge } from '#/shared/components/summary-content'
 import { HighlightedText } from './highlighted-text'
 
 // Types

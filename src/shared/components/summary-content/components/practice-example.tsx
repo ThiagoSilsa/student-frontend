@@ -5,14 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { RichText } from '#/shared/components/rich-text'
 
 // Types
-import type { PracticeExampleProps } from '../types/learn-components.types'
+import type { PracticeExampleProps } from '../types/summary-content.types'
 
 /**
  * A história "Na prática", fechada até o clique (regras de Aprendizado,
  * §3.5). Quem a abre ou fecha toda de uma vez troca a `key`.
  */
 export function PracticeExample({ text, defaultOpen }: PracticeExampleProps) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('summaryContent')
   return (
     <details
       open={defaultOpen}

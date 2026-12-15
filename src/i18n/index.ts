@@ -53,6 +53,8 @@ import richTextPt from '#/shared/components/rich-text/i18n/pt.json'
 import richTextEn from '#/shared/components/rich-text/i18n/en.json'
 import questionViewPt from '#/shared/components/question-view/i18n/pt.json'
 import questionViewEn from '#/shared/components/question-view/i18n/en.json'
+import summaryContentPt from '#/shared/components/summary-content/i18n/pt.json'
+import summaryContentEn from '#/shared/components/summary-content/i18n/en.json'
 
 // Comum
 import commonPt from './locales/pt/common.json'
@@ -86,6 +88,7 @@ i18n
         filtersPanel: filtersPanelPt,
         richText: richTextPt,
         questionView: questionViewPt,
+        summaryContent: summaryContentPt,
       },
 
       en: {
@@ -111,6 +114,7 @@ i18n
         filtersPanel: filtersPanelEn,
         richText: richTextEn,
         questionView: questionViewEn,
+        summaryContent: summaryContentEn,
       },
     },
 
@@ -148,6 +152,7 @@ i18n
       'filtersPanel',
       'richText',
       'questionView',
+      'summaryContent',
     ],
 
     defaultNS: 'common',

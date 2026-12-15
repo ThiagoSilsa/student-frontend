@@ -11,7 +11,7 @@ import { RichText } from '#/shared/components/rich-text'
 import { cn } from '#/shared/lib/utils'
 
 // Types
-import type { ArticleExcerptProps } from '../types/learn-components.types'
+import type { ArticleExcerptProps } from '../types/summary-content.types'
 
 /**
  * O artigo que abre o trecho da lei logo abaixo (regras de Aprendizado, §3.3);
@@ -19,7 +19,7 @@ import type { ArticleExcerptProps } from '../types/learn-components.types'
  * nem doutrina, o artigo aparece sem botão.
  */
 export function ArticleExcerpt({ article, excerpts, doctrine }: ArticleExcerptProps) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('summaryContent')
   const [open, setOpen] = useState(false)
   const panelId = useId()
 

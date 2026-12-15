@@ -5,7 +5,7 @@ import { DoctrineBadge } from './doctrine-badge'
 import { PracticeExample } from './practice-example'
 
 // Types
-import type { StudyPointItemProps } from '../types/learn-components.types'
+import type { StudyPointItemProps } from '../types/summary-content.types'
 
 /**
  * Um ponto do resumo (regras de Aprendizado, §3.2 a §3.5): o selo de

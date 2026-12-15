@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 // Components
 import { RichText } from '#/shared/components/rich-text'
 import { Badge } from '#/shared/components/ui/badge'
-import { ArticleExcerpt } from './article-excerpt'
-import { DoctrineBadge } from './doctrine-badge'
+import { ArticleExcerpt, DoctrineBadge } from '#/shared/components/summary-content'
 
 // Types
 import type { MindMapNodeItemProps } from '../types/learn-components.types'
