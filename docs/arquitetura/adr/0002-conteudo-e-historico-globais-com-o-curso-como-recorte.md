@@ -178,7 +178,7 @@ O responsável pediu, no Desempenho, o filtro de período, a rosca de acertos e 
 
 - O `student-backend` precisa das taxas por aluno, assunto e dia de todos os alunos do curso; uma visão materializada por dia evita ler as respostas de todo mundo a cada consulta.
 - Um mesmo aluno pode estar "melhor que 80%" em Angra e "melhor que 60%" em São Gonçalo com os mesmos números, porque as turmas são outras; a tela diz qual turma.
-- Os links antigos com `?period=week` (a evolução) perdem o agrupamento, que passou a `?groupBy=`; o `?disciplineId=` antigo vira a disciplina aberta.
+- O agrupamento da evolução passou de `?period=` a `?groupBy=`: o link antigo com `?period=day` ou `?period=week` é lido como `?groupBy=`, e o `?disciplineId=` antigo vira a disciplina aberta.
 
 ### Alternativas consideradas
 

@@ -78,7 +78,7 @@ No alto da aba, uma rosca mostra as respostas do período: os **acertos em verde
 
 ### 4.8. Disciplina que se expande
 
-Clicar no nome da disciplina **expande a linha** e mostra os assuntos dela logo abaixo, sem trocar de página (decisão D41 do plano); clicar de novo fecha. Várias podem ficar abertas, e as abertas ficam no endereço. A disciplina é um botão que diz se está aberta, e abre com clique, `Enter` ou espaço. As linhas de assunto têm os mesmos números da §4.2, recuadas sob a disciplina.
+Clicar no nome da disciplina **expande a linha** e mostra os assuntos dela logo abaixo, sem trocar de página (decisão D41 do plano); clicar de novo fecha. Várias podem ficar abertas, e as abertas ficam no endereço. A disciplina aberta que some num período sem resposta dela continua aberta quando volta a aparecer. A disciplina é um botão que diz se está aberta, e abre com clique, `Enter` ou espaço. As linhas de assunto têm os mesmos números da §4.2, recuadas sob a disciplina.
 
 ### 4.9. Posição na turma
 
@@ -144,7 +144,7 @@ Um quiz por linha, dos que o aluno já respondeu, do respondido por último ao m
 
 ## 9. Navegação
 
-A aba aberta, a disciplina escolhida (§4.1) e o período da evolução (§5.1) ficam no endereço: recarregar ou compartilhar o link abre a mesma vista. Um valor desconhecido no endereço é ignorado e a página abre no padrão. Desde a rodada 2 de ajustes: o período da aba por disciplina e assunto (§4.6) vai em `?period=` (`today`, `7d`, `15d`, `30d` ou `custom`; o padrão, 30 dias, fica fora do endereço), com `?from=` e `?to=` (`AAAA-MM-DD`) no personalizado; as disciplinas abertas (§4.8), em `?open=[…]`; a ordenação da tabela (§4.11), em `?sort=` (`name`, `answered`, `correct`, `accuracy`, `questions`, `pending`, `status` ou `class`) e `?dir=` (`asc` ou `desc`), fora do endereço na ordem padrão; o agrupamento da evolução (§5.1), que usava `?period=`, passou a `?groupBy=` (`day` ou `week`). O link antigo com `?disciplineId=` abre aquela disciplina expandida; o antigo `?period=week` volta ao padrão.
+A aba aberta, a disciplina escolhida (§4.1) e o período da evolução (§5.1) ficam no endereço: recarregar ou compartilhar o link abre a mesma vista. Um valor desconhecido no endereço é ignorado e a página abre no padrão. Desde a rodada 2 de ajustes: o período da aba por disciplina e assunto (§4.6) vai em `?period=` (`today`, `7d`, `15d`, `30d` ou `custom`; o padrão, 30 dias, fica fora do endereço), com `?from=` e `?to=` (`AAAA-MM-DD`) no personalizado; as disciplinas abertas (§4.8), em `?open=[…]`; a ordenação da tabela (§4.11), em `?sort=` (`name`, `answered`, `correct`, `accuracy`, `questions`, `pending`, `status` ou `class`) e `?dir=` (`asc` ou `desc`), fora do endereço na ordem padrão; o agrupamento da evolução (§5.1), que usava `?period=`, passou a `?groupBy=` (`day` ou `week`). O link antigo com `?disciplineId=` abre aquela disciplina expandida; o antigo `?period=day` ou `?period=week` vira o `?groupBy=` da evolução, e a aba por disciplina fica no período padrão.
 
 ## 10. Sem resposta, carregamento e erro
 

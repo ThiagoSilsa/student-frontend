@@ -45,7 +45,8 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
         customPeriod={search.customPeriod}
         onPeriodChange={search.setPeriod}
         onCustomPeriodChange={search.setCustomPeriod}
-        range={data ?? null}
+        // Enquanto o período novo carrega, as datas do anterior não aparecem.
+        range={data && !subjects.isPlaceholderData ? data : null}
         classInfo={data && courseName ? { course: courseName, size: data.classSize } : null}
       />
       {subjects.isError && !data ? (
@@ -86,7 +87,12 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
             <SubjectsTable
               disciplines={data.disciplines}
               openIds={openIds}
-              onToggle={(disciplineId) => search.toggleDiscipline(disciplineId, openIds)}
+              // A troca parte da lista do endereço, e não só das abertas agora: a
+              // disciplina aberta que não tem resposta neste período continua aberta
+              // quando o aluno volta a um período em que ela aparece (§4.8).
+              onToggle={(disciplineId) =>
+                search.toggleDiscipline(disciplineId, search.requestedOpen ?? openIds)
+              }
               sort={search.sort}
               onSortChange={search.setSort}
             />

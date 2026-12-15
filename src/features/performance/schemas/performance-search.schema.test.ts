@@ -56,6 +56,22 @@ describe('performanceSearchSchema (regras de Desempenho, §9)', () => {
     })
   })
 
+  it('leva o agrupamento do link antigo da evolução para o groupBy (§9)', () => {
+    expect(performanceSearchSchema.parse({ tab: 'evolution', period: 'week' })).toMatchObject({
+      tab: 'evolution',
+      period: undefined,
+      groupBy: 'week',
+    })
+    expect(performanceSearchSchema.parse({ period: 'day', groupBy: 'week' })).toMatchObject({
+      period: undefined,
+      groupBy: 'week',
+    })
+    expect(performanceSearchSchema.parse({ period: '7d' })).toMatchObject({
+      period: '7d',
+      groupBy: undefined,
+    })
+  })
+
   it('guarda a disciplina do link antigo (§9)', () => {
     expect(performanceSearchSchema.parse({ disciplineId: D1 }).disciplineId).toBe(D1)
   })
