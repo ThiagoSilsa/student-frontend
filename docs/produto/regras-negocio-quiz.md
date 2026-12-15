@@ -26,10 +26,20 @@ O menu esconde o Quiz num curso sem quiz ([cursos e recorte](regras-negocio-curs
 
 Desde a D34, acima da lista, o aluno escolhe a disciplina, como no seletor de matéria do simulador antigo (`quiz.js`): um botão "Todos" e um por disciplina, cada um com o número de quizzes dela ("Português 2"). Só aparecem as disciplinas do curso ativo que têm quiz, na ordem da classificação.
 
-- "Todos" mostra todos os quizzes do curso, agrupados por disciplina (§2.2); é o padrão ao abrir a página.
+- "Todos" mostra todos os quizzes do curso, agrupados por disciplina (§2.2); é o padrão ao abrir a página. **Em parte substituído pelo §2.5** (D49): a página abre na última disciplina escolhida.
 - Uma disciplina mostra só os quizzes dela.
 - A escolha fica no endereço (`?disciplineId=`): um link ou recarregar abre a mesma disciplina. Uma disciplina que não tem quiz no curso ativo (link antigo, troca de curso) dá lugar a "Todos".
 - O seletor funciona pelo teclado, como um grupo de opções, e diz qual está escolhida.
+
+### 2.5. A página lembra a disciplina
+
+Desde a decisão D49 do plano (16/12/2026), que muda a premissa L2:
+
+- A página **lembra a última escolha** do seletor (§2.4), **por curso**: ao voltar ao Quiz sem disciplina no endereço, ela abre na disciplina escolhida da última vez naquele curso. Escolher "Todos" também é lembrado. Quem nunca escolheu vê "Todos".
+- A lembrança fica **no navegador**, separada por conta e por curso: outro aparelho ou outro navegador abre em "Todos", e duas contas no mesmo navegador não dividem a escolha. Não é dado do servidor nem dado pessoal: guarda só o id da disciplina.
+- Se a disciplina lembrada não tem mais quiz no curso, a página abre em "Todos" e esquece a escolha.
+- **O endereço manda:** um link ou recarregar com `?disciplineId=` abre aquela disciplina, como no §2.4, e não muda a lembrança; só a escolha no seletor muda o que fica lembrado.
+- Uma disciplina do endereço que não tem quiz no curso ativo (link antigo, troca de curso) dá lugar à lembrança daquele curso e, sem ela, a "Todos". Assim, trocar de curso abre a disciplina lembrada no outro curso.
 
 ## 3. Os dois tipos
 

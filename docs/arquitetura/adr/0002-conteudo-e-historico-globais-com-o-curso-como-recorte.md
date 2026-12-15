@@ -186,6 +186,28 @@ O responsável pediu, no Desempenho, o filtro de período, a rosca de acertos e 
 - **Percentil global como o resto da página:** o pedido foi "comparação com o restante da turma dele"; a turma só existe dentro de um curso.
 - **Mandar o período em `GET /me/performance`:** refaria a página inteira a cada troca de período, e a chave global (adendo do Desempenho) passaria a depender do curso.
 
+## Adendo (2026-12-16) — as opções dos filtros recebem os filtros em uso e contam por faceta
+
+Depois da Parada 2, o responsável pediu contagens que acompanham os filtros, como nos sites de busca (decisão D48 do plano, que muda a premissa K6), e que escolher uma disciplina não tire os assuntos de outras (D47). As regras estão em [Questões](../../produto/regras-negocio-questoes.md), §3.13 e §3.14.
+
+### Decisão
+
+- `GET /questions/filters` recebe o curso, os filtros em uso **no mesmo formato de `GET /questions`** (o nome no plural repetido para cada valor) e o `statusAt` da situação; um valor inválido recusa com 400, como na lista. Sem filtro, as contagens são as do curso, como antes.
+- A resposta mantém o formato e lista sempre **todas as opções do curso** (as que têm questão nele); o recorte de assuntos por disciplina e de subassuntos por assunto, que o adendo anterior fazia no servidor com `disciplineIds` e `topicIds`, fica só na tela, porque esses nomes agora são filtros. Cada opção traz a **contagem de faceta**: as questões que passam em todos os outros filtros, ignorando o filtro da opção. A resposta ganha `statuses`, com a contagem de cada situação (padrão vazio na leitura).
+- A conta fica em `features/questions/lib/question-facets.lib.ts`, pura e com teste, e é a especificação do backend: uma passada pelas questões do curso; a questão que falha em dois filtros não conta em nenhum; a que falha em um só conta só na faceta dele; a que passa em todos conta em todas. Os valores de uma questão num filtro são um conjunto: a questão em dois assuntos conta uma vez em cada, e uma vez só na disciplina.
+- A tela pede as opções a cada mudança de filtro ou de curso, com os filtros e o instante na chave; enquanto a resposta nova não chega, mostra a anterior do mesmo curso.
+- Escolher uma disciplina acrescenta à seleção a disciplina dos assuntos já escolhidos, em vez de tirá-los (`changeQuestionFilter`, em `features/questions/lib/question-filters.lib.ts`).
+
+### Consequências
+
+- Cada mudança de filtro faz duas consultas (a página e as opções). No `student-backend`, a conta de faceta é uma agregação por filtro sobre o recorte do curso; com o banco de hoje (milhares de questões por curso), uma passada em memória basta, e um índice por curso e filtro resolve o crescimento.
+- As contagens da situação dependem do aluno e do instante, por isso o `statusAt` vai na consulta e na chave.
+
+### Alternativas consideradas
+
+- **Contar com todos os filtros, inclusive o da opção:** daria 0 para toda opção não escolhida do mesmo filtro, embora escolhê-la acrescente questões (dentro do filtro vale qualquer valor).
+- **Contar no navegador com a lista inteira do curso:** dispensaria a rota, mas a situação depende do histórico, que fica no servidor.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

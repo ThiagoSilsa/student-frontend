@@ -34,7 +34,7 @@ Cada filtro aceita **vários valores**, ou "Todos" quando nenhum está escolhido
 | Formato     | O estilo do enunciado: classificação, palavra da lei, caso prático, correspondência ("respectivamente"), reescrita, troca de termo ou enumeração |
 | Situação    | Não respondidas, respondidas, que acertei ou que errei (§3.3)                                                                                    |
 
-Cada opção mostra quantas questões o curso tem com ela; uma questão em dois assuntos conta nos dois, e uma vez só na disciplina ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4). O painel diz quantas questões o recorte inteiro traz.
+Cada opção mostra quantas questões o curso tem com ela; uma questão em dois assuntos conta nos dois, e uma vez só na disciplina ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4). O painel diz quantas questões o recorte inteiro traz. Desde a D48, a contagem de cada opção acompanha os outros filtros (§3.14).
 
 ### 3.2. Dependências
 
@@ -87,13 +87,13 @@ Assunto e subassunto também são filtros diferentes entre si: com os assuntos C
 
 ### 3.10. Assunto e subassunto com vários valores
 
-Substitui o §3.2.
+Substitui o §3.2. **Em parte substituída pelo §3.13** (decisão D47 do plano, 16/12/2026): a primeira disciplina deixou de tirar os assuntos escolhidos de outras disciplinas.
 
 - **Assuntos oferecidos:** os das disciplinas escolhidas, juntos; sem disciplina escolhida, todos os do curso.
 - **Subassuntos oferecidos:** os dos assuntos escolhidos, juntos. O subassunto só se escolhe com algum assunto escolhido; sem assunto, o campo diz que é preciso escolher um assunto antes.
 - **Tirar uma disciplina** tira os assuntos dela que estavam escolhidos e, com eles, os subassuntos desses assuntos. Tirar a última disciplina não tira nada: sem disciplina, todos os assuntos voltam a ser oferecidos.
 - **Tirar um assunto** tira os subassuntos dele. Tirar o último assunto tira todos os subassuntos.
-- **Acrescentar** uma disciplina ou um assunto não tira nada. A exceção é a **primeira** disciplina: sem disciplina, todos os assuntos são oferecidos; escolhida a primeira, só os dela, e os assuntos escolhidos de outras disciplinas saem (com os subassuntos deles).
+- **Acrescentar** uma disciplina ou um assunto não tira nada. A exceção é a **primeira** disciplina: sem disciplina, todos os assuntos são oferecidos; escolhida a primeira, só os dela, e os assuntos escolhidos de outras disciplinas saem (com os subassuntos deles). **Substituído pelo §3.13:** a primeira disciplina também não tira nada.
 - Um endereço com subassunto e sem assunto perde o subassunto (§3.11).
 
 ### 3.11. Filtros no endereço com vários valores
@@ -109,7 +109,31 @@ A consulta ao servidor (`GET /questions`) repete o nome do filtro para cada valo
 - No painel "Filtros", cada filtro é uma lista de escolha múltipla: cada opção com a contagem do curso, as escolhidas como etiquetas que se tiram no X, e busca quando a lista passa de 8 opções. Nada vem escolhido sozinho, nem quando a lista tem uma opção só.
 - Uma ficha por filtro em uso, com os nomes escolhidos: "Disciplina: Constitucional, Administrativo". Com mais de dois valores, a ficha mostra os dois primeiros e quantos faltam ("Ano: 2025, 2024 +2") **(premissa)**. Clicar na ficha abre o painel, onde está a lista com busca e etiquetas; o X da ficha tira o filtro inteiro.
 - O número do botão "Filtros" conta os filtros em uso, e não os valores: Constitucional e Administrativo contam 1.
-- As contagens das opções são as do curso, e não mudam com os outros filtros (§3.1).
+- As contagens das opções são as do curso, e não mudam com os outros filtros (§3.1). **Substituído pelo §3.14** (D48): as contagens acompanham os outros filtros.
+
+### 3.13. Escolher uma disciplina não tira assuntos
+
+Desde a decisão D47 do plano (16/12/2026), substitui a exceção da primeira disciplina do §3.10.
+
+- **Escolher uma disciplina não tira nenhum assunto escolhido.** Se há assunto escolhido de outra disciplina, a disciplina dele **entra também na seleção**, para que os assuntos oferecidos (a união das disciplinas escolhidas, §3.10) continuem incluindo o que está escolhido. Ex.: com o assunto Crase escolhido e nenhuma disciplina, escolher Direito Constitucional deixa as disciplinas em Português e Direito Constitucional, e Crase fica; os assuntos oferecidos passam a ser os das duas.
+- **Tirar uma disciplina** continua tirando os assuntos dela e, com eles, os subassuntos desses assuntos (§3.10). Tirar Português no exemplo tira Crase.
+- **Escolher um assunto** sem disciplina escolhida não escolhe a disciplina dele: sem disciplina, todos os assuntos são oferecidos.
+- **Os filtros continuam se combinando como no §3.9:** disciplina e assunto são filtros diferentes, e com assunto escolhido a lista traz só as questões dos assuntos escolhidos ("escolher assuntos restringe a eles", D36). No exemplo, a lista traz as questões de Crase; escolher a disciplina serve para oferecer os assuntos de Direito Constitucional, e as questões dela entram quando o aluno escolhe um desses assuntos **(premissa)**.
+- **Endereço com assunto de outra disciplina** (`?disciplineIds=Constitucional&topicIds=Crase`, um link antigo ou escrito à mão): a disciplina do assunto entra, como na escolha pelo painel, e nada sai; a página reescreve o endereço sem criar entrada no histórico.
+
+### 3.14. Contagens que acompanham os filtros
+
+Desde a decisão D48 do plano (16/12/2026), substitui o último item do §3.12 e completa o §3.1. As contagens funcionam como nos sites de busca (contagem de faceta):
+
+- **Cada opção conta as questões do curso que passam em todos os outros filtros em uso, ignorando o filtro dela.** O número diz quantas questões aquela opção traria sozinha no filtro dela, com o resto do recorte como está. Ex.: com "difícil" e Direito Constitucional escolhidos, "2025 (4)" no Ano são as questões difíceis de Constitucional de 2025; e, na Disciplina, "Direito Administrativo (7)" são as difíceis de Administrativo, porque a contagem da Disciplina ignora as disciplinas escolhidas (dentro do filtro vale qualquer valor, §3.9: escolher Administrativo acrescenta essas 7).
+- **Assunto e subassunto contam com a disciplina, e a disciplina conta com eles**, como qualquer outro par de filtros: com Crase escolhida, as outras disciplinas contam 0 (§3.13).
+- **A questão em vários assuntos** conta uma vez em cada assunto e subassunto dela, e uma vez só na disciplina ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4).
+- **A situação também tem contagem**, pela situação no instante em que os filtros foram aplicados (§3.3): "respondidas" é a soma de "que acertei" e "que errei".
+- **Opção com 0 fica esmaecida e continua escolhível** **(premissa)**: escolher uma disciplina com 0 é o jeito de oferecer os assuntos dela (§3.13), e a opção escolhida que passou a 0 continua marcada, esmaecida, até o aluno tirá-la. O número entre parênteses diz o 0 também ao leitor de tela.
+- **As opções não mudam com os filtros**: a lista é a do curso (§3.1), e só os números mudam; os assuntos e subassuntos oferecidos seguem o §3.10 e o §3.13.
+- **Quando os números mudam:** a cada filtro escolhido ou tirado e a cada troca de curso. Enquanto os números novos chegam, o painel continua com os anteriores, sem piscar. Responder uma questão não muda os números da situação até um filtro mudar ou o aluno voltar à página, como a lista (§3.3).
+- O subtítulo da página continua dizendo quantas questões o curso tem, e o painel, quantas o recorte traz.
+- **Contrato:** `GET /questions/filters` recebe o curso, os filtros em uso no mesmo formato de `GET /questions` (§3.11) e o `statusAt` da situação, e devolve as opções do curso com as contagens de faceta, inclusive as da situação. O contrato está no adendo D48 do [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md).
 
 ## 4. Resolver
 

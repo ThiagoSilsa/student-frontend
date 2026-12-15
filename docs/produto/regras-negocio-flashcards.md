@@ -92,6 +92,8 @@ Para o aluno, cada card está numa de três situações:
 
 ### 3.8. Revisões de antes dos quatro botões
 
+**Em parte substituída pelo §3.12** (D50): o "não sabia" passou a valer como o Errei da regra nova (15 minutos); o "sabia" continua como abaixo.
+
 As revisões gravadas antes da Parada 2 só dizem "sabia" ou "não sabia". Elas continuam no histórico e mantêm o dia de volta que cada card já tinha:
 
 - "não sabia" vale como "Errei": intervalo de 1 dia, e o card recomeça;
@@ -122,7 +124,19 @@ O card que volta em minutos vence **na hora** da última revisão mais os minuto
 
 ### 3.11. Revisões de antes da D43
 
+**Substituída pelo §3.12** (decisão D50 do plano, 16/12/2026): as revisões de antes da D43 passaram a ser lidas pela regra nova.
+
 As revisões com os quatro botões gravadas antes da D43 seguem a regra do §3.5, sem minutos: o Errei delas volta no dia seguinte, e o Difícil do card novo, em 2 dias. O registro diz por qual regra foi feito, e o que não diz é da regra antiga. Nada é regravado: a conversão acontece ao calcular o estado do card, como no §3.8, e o dia de volta dos cards já agendados não muda. A revisão seguinte, já com a regra nova, parte do estado assim obtido. O histórico fabricado da demonstração (§7) fica na regra antiga, como um passado de antes da D43 **(premissa)**.
+
+### 3.12. Todas as revisões pela regra nova
+
+Desde a decisão D50 do plano (16/12/2026), que muda a premissa L10 e substitui o §3.11:
+
+- **Todas as revisões com os quatro botões valem pela regra do §3.9**, inclusive as gravadas antes da D43: Errei volta em 15 minutos; Difícil de um card em aprendizado, em 25 minutos; Bom e Fácil de um card em aprendizado, em 3 e 5 dias; o card em revisão segue o SM-2 do §3.5 (com o Errei em 15 minutos e o fator −0,20).
+- O estado de cada card é **recalculado na leitura**, a partir da sequência das respostas dele, na ordem do tempo, como sempre (§3.8). Nada é regravado nem apagado: o histórico guarda as mesmas revisões, e a marca de qual regra valia quando cada uma foi feita continua no registro, só deixou de mudar a conta.
+- O "não sabia" das revisões de antes dos quatro botões (§3.8) vale como o Errei da regra nova: o card volta em 15 minutos e fica em aprendizado, sem mudar o fator **(premissa)**. O "sabia" continua levando à caixa seguinte da regra antiga.
+- **Consequência para o aluno:** o card cuja última resposta antiga foi Errei (que voltaria no dia seguinte) ou Difícil num card novo (que voltaria em 2 dias) passa a ter vencido 15 ou 25 minutos depois dessa resposta, e **pode aparecer vencido já hoje**, no "para revisar" do lote, mesmo que antes estivesse marcado para amanhã. Os cards depois de Bom ou Fácil mudam pouco: a escada recomeça do mesmo ponto, mas o intervalo de um card que antes passou por um Errei em dias pode encurtar ou alongar alguns dias.
+- O histórico fabricado da demonstração (§7) também é feito pela regra nova: num dia de estudo, o card errado volta 15 minutos depois na mesma noite, e assim por diante, até sair do aprendizado ou até o quarto passo seguido; o card que fica em aprendizado ao fim da noite está vencido no dia seguinte.
 
 ## 4. Lote do dia
 
@@ -227,7 +241,7 @@ Enquanto o baralho carrega, a página mostra o contorno do conteúdo. Se a carga
 
 ## 7. Dados da demonstração
 
-O aluno demo chega com parte do baralho de Angra já revisada nas semanas anteriores, com acertos e erros: o lote do dia tem cards vencidos e novos. Desde a Parada 2, o histórico fabricado usa os quatro botões (§3.5), revendo cada card no dia em que ele volta; o store guardado antes continua válido (§3.8).
+O aluno demo chega com parte do baralho de Angra já revisada nas semanas anteriores, com acertos e erros: o lote do dia tem cards vencidos e novos. Desde a Parada 2, o histórico fabricado usa os quatro botões (§3.5), revendo cada card no dia em que ele volta; o store guardado antes continua válido (§3.8). Desde a D50, o histórico fabricado segue a regra dos minutos (§3.12), e o que já estava guardado é lido por ela.
 
 ## 8. Referências
 

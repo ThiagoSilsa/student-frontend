@@ -70,9 +70,11 @@ Nas "Questões que mais erra" (§6.2), a disciplina e o assunto mostrados são o
 
 ### 4.6. Período
 
-A aba inteira (a rosca, o gráfico e a tabela) conta só as respostas do período escolhido (decisão D40 do plano): **Hoje**, **7 dias**, **15 dias**, **30 dias** ou **Personalizado**. "N dias" são hoje e os N − 1 dias antes, inteiros; os dias são os de Brasília, no relógio real (§2.3). O padrão é **30 dias**. No personalizado, o aluno escolhe no calendário o primeiro e o último dia (os dois entram); o calendário não oferece dia depois de hoje. Enquanto o intervalo não está completo, a aba segue mostrando o padrão. A aba diz o intervalo em uso ("De 16/11/2026 a 15/12/2026"). Os números gerais (§3) e as outras abas não mudam com o período.
+A aba inteira (a rosca, o gráfico e a tabela) conta só as respostas do período escolhido (decisão D40 do plano): **Hoje**, **7 dias**, **15 dias**, **30 dias** ou **Personalizado**. "N dias" são hoje e os N − 1 dias antes, inteiros; os dias são os de Brasília, no relógio real (§2.3). O padrão é **30 dias** (**substituído pelo §4.12**, D51: o padrão passou a 7 dias). No personalizado, o aluno escolhe no calendário o primeiro e o último dia (os dois entram); o calendário não oferece dia depois de hoje. Enquanto o intervalo não está completo, a aba segue mostrando o padrão. A aba diz o intervalo em uso ("De 16/11/2026 a 15/12/2026"). Os números gerais (§3) e as outras abas não mudam com o período.
 
 ### 4.7. Rosca de acertos e erros
+
+**Em parte substituída pelo §4.13 e pelo §4.14** (D52 e o pedido de 16/12/2026): as cores valem para todos os gráficos, e o centro da rosca responde ao mouse, ao foco e ao toque, sem tooltip.
 
 No alto da aba, uma rosca mostra as respostas do período: os **acertos em verde** e os **erros em vermelho**, com a **taxa de acerto no centro** (decisão D39 do plano). Para não depender só da cor, a legenda ao lado escreve cada parte com ícone, número e texto ("Acertos: 120", "Erros: 64"), e o centro escreve a taxa e "de acerto". Os dois tons diferem também na luminosidade, para quem não distingue vermelho de verde. Cada resposta conta uma vez, mesmo a da questão em vários assuntos (§4.5). Sem resposta no período, a rosca dá lugar a "Nenhuma resposta no período", com o convite para mudar o período.
 
@@ -106,6 +108,29 @@ O aluno ordena a tabela clicando no título de uma coluna (decisão D46 do plano
 - **Empate:** vale a ordem padrão entre os empatados.
 - A coluna e a direção ficam no endereço (§9).
 
+### 4.12. Período padrão de 7 dias
+
+Desde a decisão D51 do plano (16/12/2026), que muda a premissa M1, a aba por disciplina e assunto abre em **Últimos 7 dias** (hoje e os 6 dias antes, nos dias de Brasília). O padrão continua fora do endereço; por isso, um link guardado antes, sem `?period=`, passa a abrir em 7 dias, e quem quer 30 dias escolhe no seletor (o endereço passa a levar `?period=30d`). A consulta `GET /me/performance/subjects` sem período também responde com 7 dias.
+
+### 4.13. Verde para acertos, vermelho para erros, em todos os gráficos
+
+Desde a decisão D52 do plano (16/12/2026), que muda a premissa M7, **todos os gráficos do Desempenho** usam verde para os acertos e vermelho para os erros, e não só a rosca: a rosca (§4.7), a evolução (§5.2) e as barras por disciplina (§4.4), que passam a mostrar a taxa de acerto em verde e o resto até 100% em vermelho, com a taxa escrita no fim de cada barra.
+
+- **Tons:** verde esmeralda 600 e vermelho 800 no tema claro; verde esmeralda 600 e vermelho 700 no escuro. O par difere muito em luminosidade (o vermelho é bem mais escuro que o verde), para quem não distingue vermelho de verde (deuteranopia e protanopia). Conferidos no validador de paleta sobre a cor real do cartão nos dois temas: no claro, separação para daltonismo ΔE 15,4 (deutan; o mínimo pedido é 8), 32,8 na visão comum, contraste de 3:1 ou mais com o cartão; no escuro, ΔE 10,6 (deutan) e 32,9, contraste de 3:1 ou mais. Como os dois ficam acima do mínimo, não é preciso textura; ainda assim, as partes empilhadas se separam por uma borda de 2 px da cor do cartão.
+- **A cor nunca é a única pista:** a legenda de cada gráfico escreve "Acertos" e "Erros" com ícone (o visto e o X); a rosca e as barras têm rótulos diretos com os números; e a tabela de cada aba é a alternativa com todos os números.
+- A situação da linha (Bom, Regular, Atenção) continua com ícone e texto (§4.3), e não usa estas cores como única pista.
+
+### 4.14. O centro da rosca responde ao mouse, ao foco e ao toque
+
+Pedido do aluno de 16/12/2026: o tooltip flutuante da rosca cobria a taxa do centro e os dois ficavam ilegíveis. A rosca **não tem tooltip**; o próprio centro é a leitura:
+
+- Sem nada em destaque, o centro mostra a taxa de acerto ("68% de acerto").
+- Com o mouse sobre uma parte, ou com o foco num item da legenda, o centro mostra aquela parte, com o número e a fatia ("261 acertos · 68%", "125 erros · 32%"), e a parte em destaque fica cheia enquanto a outra esmaece um pouco.
+- **Teclado:** os itens da legenda são botões; o foco num deles destaca a parte, e o centro avisa a mudança ao leitor de tela, sem roubar o foco.
+- **Toque:** tocar numa parte ou num item da legenda destaca a parte; tocar de novo, ou fora, volta à taxa.
+- A legenda continua com os números das duas partes.
+- Nos outros gráficos do Desempenho, o tooltip não cobre rótulos: na evolução, fica no alto do gráfico, acima das barras do período em destaque; nas barras por disciplina, fica preso ao lado esquerdo da área das barras, longe da taxa escrita no fim de cada barra.
+
 ## 5. Evolução
 
 ### 5.1. Por dia ou por semana
@@ -114,7 +139,7 @@ O aluno escolhe ver por dia (os últimos 28 dias, até hoje) ou por semana (as �
 
 ### 5.2. Gráfico
 
-Barras empilhadas, uma por dia ou semana: acertos embaixo e erros em cima, na mesma escala (número de respostas), com a legenda. A taxa de acerto do período aparece ao passar o mouse e na tabela. A semana em andamento e o dia de hoje estão incompletos, e a tabela diz isso.
+Barras empilhadas, uma por dia ou semana: acertos embaixo e erros em cima, na mesma escala (número de respostas), com a legenda. A taxa de acerto do período aparece ao passar o mouse e na tabela. Acertos em verde e erros em vermelho desde a D52 (§4.13). A semana em andamento e o dia de hoje estão incompletos, e a tabela diz isso.
 
 ### 5.3. Tabela
 
@@ -144,7 +169,7 @@ Um quiz por linha, dos que o aluno já respondeu, do respondido por último ao m
 
 ## 9. Navegação
 
-A aba aberta, a disciplina escolhida (§4.1) e o período da evolução (§5.1) ficam no endereço: recarregar ou compartilhar o link abre a mesma vista. Um valor desconhecido no endereço é ignorado e a página abre no padrão. Desde a rodada 2 de ajustes: o período da aba por disciplina e assunto (§4.6) vai em `?period=` (`today`, `7d`, `15d`, `30d` ou `custom`; o padrão, 30 dias, fica fora do endereço), com `?from=` e `?to=` (`AAAA-MM-DD`) no personalizado; as disciplinas abertas (§4.8), em `?open=[…]`; a ordenação da tabela (§4.11), em `?sort=` (`name`, `answered`, `correct`, `accuracy`, `questions`, `pending`, `status` ou `class`) e `?dir=` (`asc` ou `desc`), fora do endereço na ordem padrão; o agrupamento da evolução (§5.1), que usava `?period=`, passou a `?groupBy=` (`day` ou `week`). O link antigo com `?disciplineId=` abre aquela disciplina expandida; o antigo `?period=day` ou `?period=week` vira o `?groupBy=` da evolução, e a aba por disciplina fica no período padrão.
+A aba aberta, a disciplina escolhida (§4.1) e o período da evolução (§5.1) ficam no endereço: recarregar ou compartilhar o link abre a mesma vista. Um valor desconhecido no endereço é ignorado e a página abre no padrão. Desde a rodada 2 de ajustes: o período da aba por disciplina e assunto (§4.6) vai em `?period=` (`today`, `7d`, `15d`, `30d` ou `custom`; o padrão, 30 dias (7 dias desde a D51, §4.12), fica fora do endereço), com `?from=` e `?to=` (`AAAA-MM-DD`) no personalizado; as disciplinas abertas (§4.8), em `?open=[…]`; a ordenação da tabela (§4.11), em `?sort=` (`name`, `answered`, `correct`, `accuracy`, `questions`, `pending`, `status` ou `class`) e `?dir=` (`asc` ou `desc`), fora do endereço na ordem padrão; o agrupamento da evolução (§5.1), que usava `?period=`, passou a `?groupBy=` (`day` ou `week`). O link antigo com `?disciplineId=` abre aquela disciplina expandida; o antigo `?period=day` ou `?period=week` vira o `?groupBy=` da evolução, e a aba por disciplina fica no período padrão.
 
 ## 10. Sem resposta, carregamento e erro
 

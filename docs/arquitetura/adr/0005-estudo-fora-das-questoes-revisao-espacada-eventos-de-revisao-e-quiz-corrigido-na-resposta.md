@@ -138,6 +138,25 @@ O responsável pediu que a correção da questão tenha o botão que abre o resu
 - **Mandar o resumo inteiro na correção:** dispensa a segunda consulta, mas pesa em cada resposta, também quando o aluno não abre a janela.
 - **Abrir o Aprendizado em outra aba:** tira o aluno da sessão, que é o que o simulador antigo evitava.
 
+## Adendo (2026-12-16) — as revisões de antes da d43 passam a valer pela regra dos minutos
+
+O responsável decidiu que as revisões feitas antes da D43 também valem pela regra nova (decisão D50 do plano, que muda a premissa L10). As regras estão em [Flashcards](../../produto/regras-negocio-flashcards.md), §3.12.
+
+### Decisão
+
+- `applyReview` (`shared/lib/flashcard-review.lib.ts`) aplica `applyGrade` a toda revisão com botão, com ou sem `learningSteps`; o "não sabia" das revisões sem botão vale o Errei da regra nova, sem mudar o fator; o "sabia" continua na caixa seguinte. A conversão é determinística e acontece ao calcular o estado, como as outras.
+- `learningSteps` continua no registro e no contrato (padrão `false`), gravado `true` pela rota de revisão: o store não perde nada, e a informação de qual regra valia fica para auditoria, mas deixou de mudar a conta. `applyDayGrade` fica só como a parte em dias de `applyGrade`.
+- O histórico fabricado do demo é gerado pela mesma `applyGrade`: os passos em minutos se repetem na mesma noite, até o card sair do aprendizado ou até quatro passos seguidos.
+
+### Consequências
+
+- Cards já agendados podem mudar de dia; o caso que o aluno nota é o card errado antes, que volta vencido já hoje.
+- O estado do card depende só da sequência de botões e dos instantes: o `student-backend` não precisa guardar a versão da regra para calcular.
+
+### Alternativas consideradas
+
+- **Regravar as revisões antigas com `learningSteps: true`:** daria o mesmo resultado, mas mexeria no histórico, e a regra do projeto é calcular na leitura.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.
