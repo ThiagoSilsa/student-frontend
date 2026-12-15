@@ -46,11 +46,11 @@ export function RhythmDayTooltip({ day, align }: RhythmDayTooltipProps) {
       aria-hidden="true"
       data-testid="rhythm-day-tooltip"
       className={cn(
-        'bg-popover text-popover-foreground pointer-events-none absolute bottom-full z-20 mb-1 flex w-max max-w-44 flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-left text-xs leading-4 shadow-md',
+        'bg-popover text-popover-foreground pointer-events-none absolute bottom-full z-20 mb-1 flex w-max max-w-56 flex-col gap-0.5 rounded-md border px-2.5 py-1.5 text-left text-xs leading-4 shadow-md',
         ALIGN_CLASS[align],
       )}
     >
-      <span className="text-muted-foreground first-letter:uppercase">
+      <span className="text-muted-foreground whitespace-nowrap first-letter:uppercase">
         {formatCivilDate(day.date, locale, TOOLTIP_DATE)}
       </span>
       {day.state === 'future' ? (
