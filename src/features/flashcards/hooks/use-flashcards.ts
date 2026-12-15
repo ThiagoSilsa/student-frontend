@@ -13,6 +13,7 @@ import { flashcardQueryKeys } from '../constants/flashcards-query-keys.constant'
 
 // Lib
 import { getAPIErrorTranslationKey } from '#/shared/lib/api-error'
+import { refetchDelayUntilReturn } from '#/shared/lib/flashcard-return.lib'
 
 // Types
 import type { FlashcardGrade } from '#/shared/types/student-activity.types'
@@ -20,6 +21,8 @@ import type { FlashcardSessionMode } from '../types/flashcards.types'
 
 /**
  * O baralho do curso ativo, com o lote do dia (regras de Flashcards, §2 e §4).
+ * Com card voltando em minutos, pede de novo quando ele vence, para o número
+ * subir sem recarregar (§4.7).
  *
  * @param courseId - O curso ativo, ou `null` enquanto carrega.
  * @returns A consulta.
@@ -29,6 +32,8 @@ export function useFlashcardDeck(courseId: string | null) {
     queryKey: flashcardQueryKeys.deck(courseId ?? ''),
     queryFn: () => flashcardsService.deck(courseId ?? ''),
     enabled: courseId !== null,
+    refetchInterval: (query) =>
+      refetchDelayUntilReturn(query.state.data?.nextReturnAt ?? null, Date.now()),
   })
 }
 

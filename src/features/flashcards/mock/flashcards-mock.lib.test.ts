@@ -28,6 +28,7 @@ function review(flashcardId: string, knew: boolean, reviewedAt: string): Flashca
     flashcardId,
     knew,
     grade: null,
+    learningSteps: false,
     reviewedAt,
   }
 }
@@ -106,7 +107,13 @@ describe('buildSession (§5.1)', () => {
     expect(flashcardSessionSchema.parse(session)).toEqual(session)
     expect(session.cards.map((card) => card.id)).toEqual([deck[1].id, deck[2].id])
     expect(session.cards[0].status).toBe('new')
-    expect(session.cards[0].nextIntervals).toEqual({ again: 1, hard: 2, good: 3, easy: 5 })
+    // §5.10: os botões do card novo, em minutos e em dias.
+    expect(session.cards[0].nextIntervals).toEqual({
+      again: { unit: 'minutes', value: 15 },
+      hard: { unit: 'minutes', value: 25 },
+      good: { unit: 'days', value: 3 },
+      easy: { unit: 'days', value: 5 },
+    })
     expect(session.cards[0].disciplineName).toBeTruthy()
   })
 
@@ -142,8 +149,8 @@ describe('buildSession (§5.1)', () => {
   })
 })
 
-describe('reviewResult (§3.5, §3.6 e §5.8)', () => {
-  it('dá o intervalo, o fator, o dia de volta e os próximos intervalos', () => {
+describe('reviewResult (§3.5, §3.6, §3.9 e §5.8)', () => {
+  it('dá o intervalo, o fator, a volta e os próximos intervalos', () => {
     // Uma revisão antiga (§3.8): caixa 1, intervalo 1.
     const first = review('a0000000-0000-4000-8000-000000000001', true, '2026-12-10T12:00:00.000Z')
     const second = graded(first.flashcardId, 'good', NOW.toISOString())
@@ -152,19 +159,55 @@ describe('reviewResult (§3.5, §3.6 e §5.8)', () => {
       grade: 'good',
       knew: true,
       reviewedAt: NOW.toISOString(),
-      intervalDays: 3,
+      interval: { unit: 'days', value: 3 },
       ease: 2.5,
+      dueAt: '2026-12-17T03:00:00.000Z',
       dueOn: '2026-12-17',
       status: 'learning',
-      nextIntervals: { again: 1, hard: 4, good: 8, easy: 10 },
+      nextIntervals: {
+        again: { unit: 'minutes', value: 15 },
+        hard: { unit: 'days', value: 4 },
+        good: { unit: 'days', value: 8 },
+        easy: { unit: 'days', value: 10 },
+      },
     })
+  })
+
+  it('o Errei de antes da D43 segue a regra antiga, de um dia (§3.11)', () => {
+    const first = review('a0000000-0000-4000-8000-000000000001', true, '2026-12-10T12:00:00.000Z')
+    const second = graded(first.flashcardId, 'good', '2026-12-11T12:00:00.000Z')
     const miss = graded(first.flashcardId, 'again', NOW.toISOString())
     expect(reviewResult([first, second, miss], miss)).toMatchObject({
       knew: false,
-      intervalDays: 1,
+      interval: { unit: 'days', value: 1 },
       ease: 2.3,
       dueOn: '2026-12-15',
-      nextIntervals: { again: 1, hard: 2, good: 3, easy: 5 },
+      nextIntervals: {
+        again: { unit: 'minutes', value: 15 },
+        hard: { unit: 'minutes', value: 25 },
+        good: { unit: 'days', value: 3 },
+        easy: { unit: 'days', value: 5 },
+      },
+    })
+  })
+
+  it('o Errei novo volta em 15 minutos e tira 0,2 do fator do card em revisão (§3.9)', () => {
+    const first = review('a0000000-0000-4000-8000-000000000001', true, '2026-12-10T12:00:00.000Z')
+    const second = graded(first.flashcardId, 'good', '2026-12-11T12:00:00.000Z')
+    const miss = { ...graded(first.flashcardId, 'again', NOW.toISOString()), learningSteps: true }
+    expect(reviewResult([first, second, miss], miss)).toMatchObject({
+      knew: false,
+      interval: { unit: 'minutes', value: 15 },
+      ease: 2.3,
+      dueAt: '2026-12-14T18:15:00.000Z',
+      dueOn: '2026-12-14',
+      status: 'learning',
+      nextIntervals: {
+        again: { unit: 'minutes', value: 15 },
+        hard: { unit: 'minutes', value: 25 },
+        good: { unit: 'days', value: 3 },
+        easy: { unit: 'days', value: 5 },
+      },
     })
   })
 })

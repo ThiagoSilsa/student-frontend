@@ -141,11 +141,13 @@ describe('buildDemoStudentHistory', () => {
     expect(flashcardReviews.every((review) => review.knew === (review.grade !== 'again'))).toBe(
       true,
     )
+    // O passado fabricado fica na regra em dias, de antes da D43 (§3.11).
+    expect(flashcardReviews.every((review) => !review.learningSteps)).toBe(true)
     expect(
       flashcardReviews.every((review) => brasiliaCivilDate(new Date(review.reviewedAt)) < today),
     ).toBe(true)
 
-    const batch = buildDailyBatch({ deck, reviews: flashcardReviews, today, perDay: 20 })
+    const batch = buildDailyBatch({ deck, reviews: flashcardReviews, now: NOW, perDay: 20 })
     expect(batch.reviewedToday).toBe(0)
     expect(batch.cardIds.some((id) => reviewed.has(id))).toBe(true)
     expect(batch.cardIds.some((id) => !reviewed.has(id))).toBe(true)

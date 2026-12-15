@@ -69,6 +69,8 @@
     },
     "grade-label": "{{grade}}: back in {{interval}}",
     "interval": {
+      "minute_one": "{{count}} min",
+      "minute_other": "{{count}} min",
       "day_one": "{{count}} day",
       "day_other": "{{count}} days",
       "month_one": "{{count}} month",
@@ -91,5 +93,14 @@
   "error": {
     "title": "Could not load the flashcards.",
     "retry": "Try again"
+  },
+  "returning_one": "{{count}} card comes back at {{time}}",
+  "returning_other": "{{count}} cards come back today; the next one at {{time}}",
+  "waiting": {
+    "title": "A card is still coming back",
+    "next_one": "{{count}} card comes back at {{time}}.",
+    "next_other": "{{count}} cards are still coming back; the next one at {{time}}.",
+    "hint": "The session goes on by itself when it comes back. If you prefer, end now: it shows up in today's batch when it is due.",
+    "stop": "End now"
   }
 }

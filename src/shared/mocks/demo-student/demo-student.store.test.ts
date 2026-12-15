@@ -61,7 +61,7 @@ describe('demo-student.store', () => {
     expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
   })
 
-  it('lê as revisões de flashcard de antes dos quatro botões, com o botão nulo (regras de Flashcards, §3.8)', () => {
+  it('lê as revisões de flashcard de antes dos quatro botões e dos passos em minutos, com o botão nulo e a regra antiga (regras de Flashcards, §3.8 e §3.11)', () => {
     const storage = stubMemoryStorage('localStorage')
     const review = {
       id: '00000000-0000-4000-8000-000000000001',
@@ -78,7 +78,28 @@ describe('demo-student.store', () => {
     const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
     expect(state.version).toBe(1)
     expect(state.courseIds).toEqual([COURSE_A])
-    expect(state.activity.flashcardReviews).toEqual([{ ...review, grade: null }])
+    expect(state.activity.flashcardReviews).toEqual([
+      { ...review, grade: null, learningSteps: false },
+    ])
+  })
+
+  it('lê a revisão de antes da D43, com o botão, na regra antiga (regras de Flashcards, §3.11)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const review = {
+      id: '00000000-0000-4000-8000-000000000001',
+      flashcardId: '00000000-0000-4000-8000-000000000002',
+      knew: false,
+      grade: 'again',
+      reviewedAt: '2026-12-14T12:00:00.000Z',
+    }
+    const before = initial()
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...before, activity: { ...before.activity, flashcardReviews: [review] } }),
+    )
+
+    const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
+    expect(state.activity.flashcardReviews).toEqual([{ ...review, learningSteps: false }])
   })
 
   it('lê o caderno por filtro de antes da D36, com um valor por filtro, como listas (regras de Cadernos, §3.1)', () => {

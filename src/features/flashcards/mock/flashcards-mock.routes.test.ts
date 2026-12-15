@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { clearAuthSession, setAuthSession } from '#/shared/lib/auth-storage'
 import {
@@ -116,23 +116,79 @@ describe('POST /flashcards/:id/reviews (§3.1 e §5.6)', () => {
       grade: 'again',
     })
     expect(status).toBe(201)
-    expect(reviewFlashcardResultSchema.parse(body)).toMatchObject({
+    const result = reviewFlashcardResultSchema.parse(body)
+    // §3.9: Errei volta em 15 minutos, em aprendizado, e os botões seguintes
+    // são os do aprendizado (§5.10).
+    expect(result).toMatchObject({
       flashcardId: card.id,
       grade: 'again',
       knew: false,
-      intervalDays: 1,
+      interval: { unit: 'minutes', value: 15 },
       status: 'learning',
-      nextIntervals: { again: 1, hard: 2, good: 3, easy: 5 },
+      nextIntervals: {
+        again: { unit: 'minutes', value: 15 },
+        hard: { unit: 'minutes', value: 25 },
+        good: { unit: 'days', value: 3 },
+        easy: { unit: 'days', value: 5 },
+      },
     })
+    expect(Date.parse(result.dueAt) - Date.parse(result.reviewedAt)).toBe(15 * 60_000)
     expect(readDemoActivity().flashcardReviews.at(-1)).toMatchObject({
       flashcardId: card.id,
       grade: 'again',
       knew: false,
+      learningSteps: true,
     })
+    // §4.7: o card sai do lote e fica voltando, com a hora da volta.
     const deck = flashcardDeckSchema.parse((await call(`/flashcards?courseId=${angra}`)).body)
     expect(deck.remainingToday).toBe(before.remainingToday - 1)
     expect(deck.reviewToday + deck.newToday).toBe(deck.remainingToday)
     expect(deck.reviewedToday).toBe(1)
+    expect(deck.returningCount).toBe(before.returningCount + 1)
+    expect(deck.nextReturnAt).toBe(result.dueAt)
+  })
+
+  it('o card errado volta ao lote, em "para revisar", quando vence (§3.10)', async () => {
+    const before = flashcardDeckSchema.parse((await call(`/flashcards?courseId=${angra}`)).body)
+    const session = flashcardSessionSchema.parse(
+      (await call(`/flashcards/session?courseId=${angra}&mode=today`)).body,
+    )
+    const card = session.cards[0]
+    const result = reviewFlashcardResultSchema.parse(
+      (await call(`/flashcards/${card.id}/reviews`, 'POST', { grade: 'again' })).body,
+    )
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(Date.parse(result.dueAt) + 1_000))
+      const deck = flashcardDeckSchema.parse((await call(`/flashcards?courseId=${angra}`)).body)
+      expect(deck.returningCount).toBe(before.returningCount)
+      expect(deck.reviewToday).toBeGreaterThanOrEqual(1)
+      const again = flashcardSessionSchema.parse(
+        (await call(`/flashcards/session?courseId=${angra}&mode=today`)).body,
+      )
+      expect(again.cards.some((item) => item.id === card.id)).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Difícil no aprendizado volta em 25 minutos; Bom, em 3 dias (§3.9)', async () => {
+    const session = flashcardSessionSchema.parse(
+      (await call(`/flashcards/session?courseId=${angra}&mode=today`)).body,
+    )
+    const [first, second] = session.cards
+    await call(`/flashcards/${first.id}/reviews`, 'POST', { grade: 'again' })
+    const hard = reviewFlashcardResultSchema.parse(
+      (await call(`/flashcards/${first.id}/reviews`, 'POST', { grade: 'hard' })).body,
+    )
+    expect(hard.interval).toEqual({ unit: 'minutes', value: 25 })
+    expect(hard.status).toBe('learning')
+    if (second.status === 'new') {
+      const good = reviewFlashcardResultSchema.parse(
+        (await call(`/flashcards/${second.id}/reviews`, 'POST', { grade: 'good' })).body,
+      )
+      expect(good.interval).toEqual({ unit: 'days', value: 3 })
+    }
   })
 
   it('recusa corpo inválido e card fora dos cursos do aluno', async () => {

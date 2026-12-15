@@ -110,6 +110,8 @@ export function registerFlashcardsMockRoutes(): void {
         flashcardId: card.id,
         knew: grade !== 'again',
         grade,
+        // §3.9: a revisão nova segue os passos em minutos (D43).
+        learningSteps: true,
         reviewedAt: realNowIso(),
       }
       const state = updateDemoStudent((current) => ({

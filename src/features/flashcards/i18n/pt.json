@@ -69,6 +69,8 @@
     },
     "grade-label": "{{grade}}: volta em {{interval}}",
     "interval": {
+      "minute_one": "{{count}} min",
+      "minute_other": "{{count}} min",
       "day_one": "{{count}} dia",
       "day_other": "{{count}} dias",
       "month_one": "{{count}} mês",
@@ -91,5 +93,14 @@
   "error": {
     "title": "Não foi possível carregar os flashcards.",
     "retry": "Tentar de novo"
+  },
+  "returning_one": "{{count}} card volta às {{time}}",
+  "returning_other": "{{count}} cards voltam hoje; o próximo às {{time}}",
+  "waiting": {
+    "title": "Falta um card voltar",
+    "next_one": "{{count}} card volta às {{time}}.",
+    "next_other": "{{count}} cards ainda voltam; o próximo às {{time}}.",
+    "hint": "A sessão continua sozinha quando ele voltar. Se preferir, encerre agora: ele aparece no lote do dia quando vencer.",
+    "stop": "Encerrar agora"
   }
 }

@@ -10,14 +10,15 @@ import { CalendarCheck, Play } from 'lucide-react'
 // Components
 import { Button } from '#/shared/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '#/shared/components/ui/card'
+import { ReturningNotice } from './returning-notice'
 
 // Types
 import type { DeckBatchCardProps } from '../types/flashcards-components.types'
 
 /**
- * O lote do dia (regras de Flashcards, §4.5 e §4.6): o que falta hoje, com a
- * divisão entre vencidos e novos, o que já foi revisado e o limite de novos,
- * com o botão de estudar o lote.
+ * O lote do dia (regras de Flashcards, §4.5 a §4.7): o que falta hoje, com a
+ * divisão entre vencidos e novos, os cards que voltam em minutos, o que já
+ * foi revisado e o limite de novos, com o botão de estudar o lote.
  */
 export function DeckBatchCard({ deck }: DeckBatchCardProps) {
   const { t } = useTranslation('flashcards')
@@ -51,6 +52,8 @@ export function DeckBatchCard({ deck }: DeckBatchCardProps) {
             </p>
           </>
         )}
+        {/* §4.7: os cards que voltam em minutos e a hora do próximo. */}
+        <ReturningNotice count={deck.returningCount} nextAt={deck.nextReturnAt} />
         <p className="text-muted-foreground text-sm">
           {t('batch.reviewed-today', { count: deck.reviewedToday })} ·{' '}
           {t('batch.limit', { count: deck.perDay })}

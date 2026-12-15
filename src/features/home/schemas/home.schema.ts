@@ -67,6 +67,9 @@ export const homeSummarySchema = z.object({
     reviewToday: z.int().nonnegative(),
     newToday: z.int().nonnegative(),
     reviewedToday: z.int().nonnegative(),
+    /** §5.3: os cards que voltam em minutos e ainda não venceram, e quando o próximo vence. */
+    returningCount: z.int().nonnegative(),
+    nextReturnAt: z.iso.datetime().nullable(),
     deckSize: z.int().nonnegative(),
   }),
   /** §6: global. */

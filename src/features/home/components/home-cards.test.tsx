@@ -43,7 +43,15 @@ const SUMMARY: HomeSummary = {
     disciplineName: 'Língua Portuguesa',
     answeredAt: '2026-12-17T23:15:00Z',
   },
-  flashcards: { dueToday: 20, reviewToday: 6, newToday: 14, reviewedToday: 0, deckSize: 55 },
+  flashcards: {
+    dueToday: 20,
+    reviewToday: 6,
+    newToday: 14,
+    reviewedToday: 0,
+    returningCount: 0,
+    nextReturnAt: null,
+    deckSize: 55,
+  },
   errorNotebook: {
     lastWeekStart: '2026-12-07',
     lastWeekEnd: '2026-12-13',
@@ -114,7 +122,15 @@ describe('cards do Início', () => {
       <FlashcardsCard
         summary={{
           ...SUMMARY,
-          flashcards: { dueToday: 0, reviewToday: 0, newToday: 0, reviewedToday: 0, deckSize: 0 },
+          flashcards: {
+            dueToday: 0,
+            reviewToday: 0,
+            newToday: 0,
+            reviewedToday: 0,
+            returningCount: 0,
+            nextReturnAt: null,
+            deckSize: 0,
+          },
         }}
       />,
     )
@@ -124,7 +140,15 @@ describe('cards do Início', () => {
       <FlashcardsCard
         summary={{
           ...SUMMARY,
-          flashcards: { dueToday: 0, reviewToday: 0, newToday: 0, reviewedToday: 20, deckSize: 55 },
+          flashcards: {
+            dueToday: 0,
+            reviewToday: 0,
+            newToday: 0,
+            reviewedToday: 20,
+            returningCount: 0,
+            nextReturnAt: null,
+            deckSize: 55,
+          },
         }}
       />,
     )

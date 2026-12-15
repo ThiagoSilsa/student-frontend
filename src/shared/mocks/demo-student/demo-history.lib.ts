@@ -4,7 +4,7 @@ import {
   brasiliaInstant,
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
-import { applyGrade } from '#/shared/lib/flashcard-review.lib'
+import { applyDayGrade } from '#/shared/lib/flashcard-review.lib'
 import { mainTopicId } from '#/shared/lib/question-topics.lib'
 import type { FlashcardSchedule } from '#/shared/lib/flashcard-review.lib'
 import type {
@@ -305,7 +305,7 @@ function buildSummaryReviews(
  * Revisões de flashcards (regras de Flashcards, §7): os primeiros cards do
  * baralho do curso ativo, vistos pela primeira vez nos primeiros dias do
  * histórico e revistos no dia em que voltam (§3.6), com os quatro botões
- * (§3.5), até ontem. Hoje fica sem revisão: o lote do dia começa inteiro.
+ * (§3.5) na regra em dias de antes da D43 (§3.11), até ontem. Hoje fica sem revisão: o lote do dia começa inteiro.
  */
 function buildFlashcardReviews(
   catalog: StudyCatalog,
@@ -329,9 +329,11 @@ function buildFlashcardReviews(
         flashcardId: card.id,
         knew: grade !== 'again',
         grade,
+        // §3.11: o passado fabricado é de antes da D43, na regra em dias.
+        learningSteps: false,
         reviewedAt: brasiliaInstant(day, 20 * 60 + (index % 60)).toISOString(),
       })
-      schedule = applyGrade(schedule, grade)
+      schedule = applyDayGrade(schedule, grade)
       day = addCivilDays(day, schedule.intervalDays)
     }
   })

@@ -283,7 +283,7 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
   const batch = buildDailyBatch({
     deck,
     reviews: activity.flashcardReviews,
-    today: brasiliaCivilDate(flashcardsNow),
+    now: flashcardsNow,
     perDay: preferences.flashcardsPerDay,
   })
 
@@ -298,6 +298,8 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
       reviewToday: batch.dueCount,
       newToday: batch.newCount,
       reviewedToday: batch.reviewedToday,
+      returningCount: batch.returningCount,
+      nextReturnAt: batch.nextReturnAt,
       deckSize: deck.length,
     },
     errorNotebook: buildErrorNotebook(answers, now),

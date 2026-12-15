@@ -34,7 +34,7 @@ export type FlashcardSessionProps = {
 /** Props do card na tela. */
 export type FlashcardStudyCardProps = {
   card: SessionCard
-  /** Os dias de cada botão: os do card, ou os da última revisão na sessão (§5.8). */
+  /** Quando o card volta em cada botão: os do card, ou os da última revisão na sessão (§5.8 e §5.10). */
   intervals: NextIntervals
   flipped: boolean
   busy: boolean
@@ -56,4 +56,21 @@ export type SessionResultProps = {
   /** Quantos cards errados, sem repetir. */
   missed: number
   onReviewMissed: () => void
+}
+
+/** Props da espera do card que volta (§5.9). */
+export type SessionWaitingProps = {
+  /** Quantos cards ainda voltam. */
+  count: number
+  /** Quando o próximo vence, em ISO. */
+  nextAt: string
+  onStop: () => void
+}
+
+/** Props do aviso dos cards que voltam em minutos (§4.7). */
+export type ReturningNoticeProps = {
+  count: number
+  /** Quando o próximo vence, em ISO, ou `null` sem card voltando. */
+  nextAt: string | null
+  className?: string
 }

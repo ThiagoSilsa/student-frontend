@@ -50,6 +50,10 @@ export const flashcardDeckSchema = z.object({
   newToday: z.int().nonnegative(),
   /** Os cards do baralho revisados hoje (§4.3 e §4.4). */
   reviewedToday: z.int().nonnegative(),
+  /** Os cards que voltam em minutos e ainda não venceram (§4.7). */
+  returningCount: z.int().nonnegative(),
+  /** Quando o próximo deles vence, ou nulo (§4.7). */
+  nextReturnAt: z.iso.datetime().nullable(),
   counts: flashcardCountsSchema,
   disciplines: z.array(deckDisciplineSchema),
 })
@@ -57,12 +61,18 @@ export const flashcardDeckSchema = z.object({
 /** De onde vem a fila da sessão (§5.1). */
 export const flashcardSessionModeSchema = z.enum(['today', 'topic'])
 
-/** Os dias até o card voltar, para cada botão (§3.5 e §5.6). */
+/** Quando o card volta: em minutos ou em dias (§5.6 e §5.10). */
+export const flashcardIntervalSchema = z.object({
+  unit: z.enum(['minutes', 'days']),
+  value: z.int().positive(),
+})
+
+/** Quando o card volta, para cada botão (§3.9, §5.6 e §5.10). */
 export const nextIntervalsSchema = z.object({
-  again: z.int().positive(),
-  hard: z.int().positive(),
-  good: z.int().positive(),
-  easy: z.int().positive(),
+  again: flashcardIntervalSchema,
+  hard: flashcardIntervalSchema,
+  good: flashcardIntervalSchema,
+  easy: flashcardIntervalSchema,
 })
 
 /** Um card da sessão: a frente, o verso, de onde ele é e os intervalos dos botões (§5.2 e §5.6). */
@@ -88,16 +98,19 @@ export const flashcardSessionSchema = z.object({
 export const reviewFlashcardPayloadSchema = z.object({ grade: flashcardGradeSchema })
 
 /**
- * O estado do card depois da revisão (§3.5 e §3.6), com os intervalos dos
- * botões na próxima revisão (para "Rever os que errei", §5.8).
+ * O estado do card depois da revisão (§3.5, §3.6, §3.9 e §3.10), com os
+ * intervalos dos botões na próxima revisão (para a volta na sessão, §5.9, e
+ * "Rever os que errei", §5.8). `dueAt` é quando o card vence; com o intervalo
+ * em minutos, a sessão espera por ele.
  */
 export const reviewFlashcardResultSchema = z.object({
   flashcardId: z.uuid(),
   grade: flashcardGradeSchema,
   knew: z.boolean(),
   reviewedAt: z.iso.datetime(),
-  intervalDays: z.int().positive(),
+  interval: flashcardIntervalSchema,
   ease: z.number().min(1.3),
+  dueAt: z.iso.datetime(),
   dueOn: z.iso.date(),
   status: flashcardStatusSchema,
   nextIntervals: nextIntervalsSchema,

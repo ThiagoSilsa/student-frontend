@@ -100,6 +100,13 @@ export const flashcardReviewSchema = z.object({
   flashcardId: z.uuid(),
   knew: z.boolean(),
   grade: flashcardGradeSchema.nullable().default(null),
+  /**
+   * Se a revisão segue a regra dos passos em minutos (regras de Flashcards,
+   * §3.9; D43): Errei volta em 15 minutos e Difícil em aprendizado em 25. A
+   * revisão gravada antes não tem o campo (padrão `false`) e segue a regra
+   * de antes, em dias (§3.11).
+   */
+  learningSteps: z.boolean().default(false),
   reviewedAt: z.iso.datetime(),
 })
 

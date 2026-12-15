@@ -5,12 +5,18 @@ import {
   FLASHCARD_FIRST_INTERVAL_DAYS,
   FLASHCARD_MAX_INTERVAL_DAYS,
   FLASHCARD_MIN_EASE,
+  applyDayGrade,
   applyGrade,
   applyLegacyReview,
+  applyReview,
   buildDailyBatch,
   buildFlashcardStates,
+  dueOf,
   flashcardStatus,
   isFlashcardDue,
+  isFlashcardReturning,
+  isLearning,
+  nextIntervalDays,
   nextIntervals,
 } from './flashcard-review.lib'
 
@@ -27,32 +33,46 @@ function review(flashcardId: string, knew: boolean, reviewedAt: string): Flashca
     flashcardId,
     knew,
     grade: null,
+    learningSteps: false,
     reviewedAt,
   }
 }
 
-/** Uma revisão com um dos quatro botões (§5.6). */
+/** Uma revisão com um dos quatro botões, gravada antes da D43 (§3.5 e §3.11). */
 function graded(flashcardId: string, grade: FlashcardGrade, reviewedAt: string): FlashcardReview {
   return { ...review(flashcardId, grade !== 'again', reviewedAt), grade }
 }
 
-describe('nextIntervals e applyGrade (regras de Flashcards, §3.5)', () => {
+/** Uma revisão com um dos quatro botões, na regra dos passos em minutos (§3.9). */
+function stepped(flashcardId: string, grade: FlashcardGrade, reviewedAt: string): FlashcardReview {
+  return { ...graded(flashcardId, grade, reviewedAt), learningSteps: true }
+}
+
+/** Meio-dia de Brasília (15h UTC) do dia. */
+function noon(day: string): Date {
+  return new Date(`${day}T15:00:00.000Z`)
+}
+
+/** Um agendamento sem passo em minutos. */
+function inDays(intervalDays: number, ease: number, streak: number) {
+  return { intervalDays, ease, streak, stepMinutes: null }
+}
+
+describe('nextIntervalDays e applyDayGrade (a regra de antes da D43, §3.5 e §3.11)', () => {
   it('no card novo, os intervalos são fixos: 1, 2, 3 e 5 dias', () => {
-    expect(nextIntervals(undefined)).toEqual({ again: 1, hard: 2, good: 3, easy: 5 })
-    expect(nextIntervals({ intervalDays: 1, ease: 2.5, streak: 0 })).toEqual(
-      FLASHCARD_FIRST_INTERVAL_DAYS,
-    )
+    expect(nextIntervalDays(undefined)).toEqual({ again: 1, hard: 2, good: 3, easy: 5 })
+    expect(nextIntervalDays(inDays(1, 2.5, 0))).toEqual(FLASHCARD_FIRST_INTERVAL_DAYS)
   })
 
   it('depois do primeiro acerto, multiplica o intervalo pelo fator', () => {
     // I = 3, F = 2,5: Difícil max(4, 3,6) = 4; Bom max(5, 7,5) = 8; Fácil max(9, 9,75) = 10.
-    expect(nextIntervals({ intervalDays: 3, ease: 2.5, streak: 1 })).toEqual({
+    expect(nextIntervalDays(inDays(3, 2.5, 1))).toEqual({
       again: 1,
       hard: 4,
       good: 8,
       easy: 10,
     })
-    expect(nextIntervals({ intervalDays: 8, ease: 2.5, streak: 2 })).toEqual({
+    expect(nextIntervalDays(inDays(8, 2.5, 2))).toEqual({
       again: 1,
       hard: 10,
       good: 20,
@@ -61,34 +81,142 @@ describe('nextIntervals e applyGrade (regras de Flashcards, §3.5)', () => {
   })
 
   it('cada botão volta ao menos um dia depois do anterior, mesmo com o fator mínimo', () => {
-    const intervals = nextIntervals({ intervalDays: 1, ease: FLASHCARD_MIN_EASE, streak: 3 })
+    const intervals = nextIntervalDays(inDays(1, FLASHCARD_MIN_EASE, 3))
     expect(intervals).toEqual({ again: 1, hard: 2, good: 3, easy: 4 })
   })
 
   it('não passa de 365 dias', () => {
-    const intervals = nextIntervals({ intervalDays: 320, ease: 2.5, streak: 6 })
+    const intervals = nextIntervalDays(inDays(320, 2.5, 6))
     expect(intervals.hard).toBe(FLASHCARD_MAX_INTERVAL_DAYS)
     expect(intervals.easy).toBe(FLASHCARD_MAX_INTERVAL_DAYS)
   })
 
   it('ajusta o fator: Errei −0,20, Difícil −0,15, Bom igual, Fácil +0,15', () => {
-    const start = { intervalDays: 8, ease: 2.5, streak: 2 }
-    expect(applyGrade(start, 'again')).toEqual({ intervalDays: 1, ease: 2.3, streak: 0 })
-    expect(applyGrade(start, 'hard')).toEqual({ intervalDays: 10, ease: 2.35, streak: 3 })
-    expect(applyGrade(start, 'good')).toEqual({ intervalDays: 20, ease: 2.5, streak: 3 })
-    expect(applyGrade(start, 'easy')).toEqual({ intervalDays: 26, ease: 2.65, streak: 3 })
+    const start = inDays(8, 2.5, 2)
+    expect(applyDayGrade(start, 'again')).toEqual(inDays(1, 2.3, 0))
+    expect(applyDayGrade(start, 'hard')).toEqual(inDays(10, 2.35, 3))
+    expect(applyDayGrade(start, 'good')).toEqual(inDays(20, 2.5, 3))
+    expect(applyDayGrade(start, 'easy')).toEqual(inDays(26, 2.65, 3))
   })
 
   it('o fator nunca fica abaixo de 1,3', () => {
-    let schedule = applyGrade(undefined, 'again')
-    for (let index = 0; index < 10; index += 1) schedule = applyGrade(schedule, 'again')
+    let schedule = applyDayGrade(undefined, 'again')
+    for (let index = 0; index < 10; index += 1) schedule = applyDayGrade(schedule, 'again')
     expect(schedule.ease).toBe(FLASHCARD_MIN_EASE)
-    expect(applyGrade({ intervalDays: 5, ease: 1.4, streak: 1 }, 'hard').ease).toBe(1.3)
+    expect(applyDayGrade(inDays(5, 1.4, 1), 'hard').ease).toBe(1.3)
   })
 
   it('o card novo começa no fator 2,5', () => {
-    expect(applyGrade(undefined, 'good')).toEqual({ intervalDays: 3, ease: 2.5, streak: 1 })
-    expect(applyGrade(undefined, 'again')).toEqual({ intervalDays: 1, ease: 2.3, streak: 0 })
+    expect(applyDayGrade(undefined, 'good')).toEqual(inDays(3, 2.5, 1))
+    expect(applyDayGrade(undefined, 'again')).toEqual(inDays(1, 2.3, 0))
+  })
+})
+
+describe('nextIntervals e applyGrade (os passos em minutos, §3.9; D43)', () => {
+  it('no card em aprendizado: Errei 15 min, Difícil 25 min, Bom 3 dias, Fácil 5 dias', () => {
+    const learning = {
+      again: { unit: 'minutes', value: 15 },
+      hard: { unit: 'minutes', value: 25 },
+      good: { unit: 'days', value: 3 },
+      easy: { unit: 'days', value: 5 },
+    }
+    expect(nextIntervals(undefined)).toEqual(learning)
+    expect(nextIntervals({ intervalDays: 0, ease: 2.3, streak: 0, stepMinutes: 15 })).toEqual(
+      learning,
+    )
+    // Um card errado pela regra de antes (1 dia, zero acertos) também está em aprendizado.
+    expect(nextIntervals(inDays(1, 2.3, 0))).toEqual(learning)
+  })
+
+  it('no card em revisão: Errei 15 min, e os outros pelo SM-2 em dias', () => {
+    expect(nextIntervals(inDays(8, 2.5, 2))).toEqual({
+      again: { unit: 'minutes', value: 15 },
+      hard: { unit: 'days', value: 10 },
+      good: { unit: 'days', value: 20 },
+      easy: { unit: 'days', value: 26 },
+    })
+  })
+
+  it('Errei e Difícil em aprendizado voltam em minutos, sem mudar o fator nem sair do aprendizado', () => {
+    expect(applyGrade(undefined, 'again')).toEqual({
+      intervalDays: 0,
+      ease: 2.5,
+      streak: 0,
+      stepMinutes: 15,
+    })
+    const afterAgain = applyGrade(undefined, 'again')
+    expect(applyGrade(afterAgain, 'hard')).toEqual({
+      intervalDays: 0,
+      ease: 2.5,
+      streak: 0,
+      stepMinutes: 25,
+    })
+    expect(isLearning(applyGrade(afterAgain, 'hard'))).toBe(true)
+  })
+
+  it('Bom e Fácil em aprendizado levam a 3 e 5 dias, e o card sai do aprendizado', () => {
+    const afterHard = applyGrade(undefined, 'hard')
+    expect(applyGrade(afterHard, 'good')).toEqual(inDays(3, 2.5, 1))
+    expect(applyGrade(afterHard, 'easy')).toEqual(inDays(5, 2.65, 1))
+    expect(isLearning(applyGrade(afterHard, 'good'))).toBe(false)
+  })
+
+  it('Errei num card em revisão volta em 15 min, tira 0,20 do fator e recomeça a escada', () => {
+    const lapsed = applyGrade(inDays(20, 2.5, 3), 'again')
+    expect(lapsed).toEqual({ intervalDays: 0, ease: 2.3, streak: 0, stepMinutes: 15 })
+    // Na volta, Bom recomeça em 3 dias, e depois multiplica pelo fator novo.
+    const relearned = applyGrade(lapsed, 'good')
+    expect(relearned).toEqual(inDays(3, 2.3, 1))
+    expect(applyGrade(relearned, 'good').intervalDays).toBe(7)
+  })
+
+  it('num card em revisão, Difícil, Bom e Fácil seguem o §3.5', () => {
+    const start = inDays(8, 2.5, 2)
+    expect(applyGrade(start, 'hard')).toEqual(applyDayGrade(start, 'hard'))
+    expect(applyGrade(start, 'good')).toEqual(applyDayGrade(start, 'good'))
+    expect(applyGrade(start, 'easy')).toEqual(applyDayGrade(start, 'easy'))
+  })
+
+  it('errar várias vezes em aprendizado não derruba o fator; em revisão, para em 1,3', () => {
+    let schedule = applyGrade(undefined, 'again')
+    for (let index = 0; index < 10; index += 1) schedule = applyGrade(schedule, 'again')
+    expect(schedule.ease).toBe(2.5)
+    expect(applyGrade(inDays(5, 1.4, 1), 'again').ease).toBe(FLASHCARD_MIN_EASE)
+  })
+})
+
+describe('applyReview (cada revisão pela regra em que foi feita, §3.8 e §3.11)', () => {
+  it('sem botão, as caixas; com botão e sem learningSteps, dias; com learningSteps, minutos', () => {
+    expect(applyReview(undefined, { grade: null, knew: false, learningSteps: false })).toEqual(
+      inDays(1, 2.5, 0),
+    )
+    expect(applyReview(undefined, { grade: 'hard', knew: true, learningSteps: false })).toEqual(
+      inDays(2, 2.35, 1),
+    )
+    expect(applyReview(undefined, { grade: 'hard', knew: true, learningSteps: true })).toEqual({
+      intervalDays: 0,
+      ease: 2.5,
+      streak: 0,
+      stepMinutes: 25,
+    })
+  })
+})
+
+describe('dueOf (§3.6 e §3.10)', () => {
+  it('o passo em minutos vence na hora; o intervalo em dias, às 0h de Brasília do dia', () => {
+    expect(
+      dueOf({ intervalDays: 0, ease: 2.5, streak: 0, stepMinutes: 15 }, '2026-12-14T17:00:00.000Z'),
+    ).toEqual({ dueAt: '2026-12-14T17:15:00.000Z', dueOn: '2026-12-14' })
+    expect(dueOf(inDays(3, 2.5, 1), '2026-12-14T17:00:00.000Z')).toEqual({
+      dueAt: '2026-12-17T03:00:00.000Z',
+      dueOn: '2026-12-17',
+    })
+  })
+
+  it('o passo que passa da meia-noite de Brasília vence no dia seguinte', () => {
+    expect(
+      dueOf({ intervalDays: 0, ease: 2.5, streak: 0, stepMinutes: 25 }, '2026-12-15T02:50:00.000Z'),
+    ).toEqual({ dueAt: '2026-12-15T03:15:00.000Z', dueOn: '2026-12-15' })
   })
 })
 
@@ -106,15 +234,11 @@ describe('applyLegacyReview (revisões de antes dos quatro botões, §3.8)', () 
   })
 
   it('"não sabia" volta a 1 dia, recomeça e não mexe no fator', () => {
-    expect(applyLegacyReview({ intervalDays: 14, ease: 2.2, streak: 4 }, false)).toEqual({
-      intervalDays: 1,
-      ease: 2.2,
-      streak: 0,
-    })
+    expect(applyLegacyReview(inDays(14, 2.2, 4), false)).toEqual(inDays(1, 2.2, 0))
   })
 
   it('depois de um intervalo que não é de caixa, vai para a caixa acima dele', () => {
-    expect(applyLegacyReview({ intervalDays: 8, ease: 2.5, streak: 2 }, true).intervalDays).toBe(14)
+    expect(applyLegacyReview(inDays(8, 2.5, 2), true).intervalDays).toBe(14)
   })
 })
 
@@ -131,7 +255,10 @@ describe('buildFlashcardStates (§3.5, §3.6 e §3.8)', () => {
       intervalDays: 7,
       ease: 2.5,
       streak: 3,
+      stepMinutes: null,
+      lastReviewedAt: '2026-12-05T12:00:00.000Z',
       lastReviewedOn: '2026-12-05',
+      dueAt: '2026-12-12T03:00:00.000Z',
       dueOn: '2026-12-12',
     })
     expect(states.get('b')).toMatchObject({ intervalDays: 1, streak: 0, dueOn: '2026-12-03' })
@@ -150,7 +277,7 @@ describe('buildFlashcardStates (§3.5, §3.6 e §3.8)', () => {
     ])
     expect(states.get('a')).toMatchObject({ intervalDays: 3, dueOn: '2026-12-05' })
     // b: 3 dias, depois 8, depois Difícil max(9, 9,6) = 10, com o fator 2,35.
-    expect(states.get('b')).toEqual({
+    expect(states.get('b')).toMatchObject({
       intervalDays: 10,
       ease: 2.35,
       streak: 3,
@@ -159,13 +286,40 @@ describe('buildFlashcardStates (§3.5, §3.6 e §3.8)', () => {
     })
   })
 
-  it('Errei volta o card para amanhã, e ele recomeça', () => {
+  it('o Errei de antes da D43 volta o card para amanhã, e ele recomeça (§3.11)', () => {
     const states = buildFlashcardStates([
       graded('a', 'easy', '2026-12-01T12:00:00.000Z'),
       graded('a', 'again', '2026-12-06T12:00:00.000Z'),
     ])
     expect(states.get('a')).toMatchObject({ intervalDays: 1, streak: 0, dueOn: '2026-12-07' })
-    expect(nextIntervals(states.get('a'))).toEqual(FLASHCARD_FIRST_INTERVAL_DAYS)
+    expect(nextIntervalDays(states.get('a'))).toEqual(FLASHCARD_FIRST_INTERVAL_DAYS)
+  })
+
+  it('o Errei de depois da D43 volta em 15 minutos, e a volta com Bom recomeça em 3 dias (§3.9)', () => {
+    const states = buildFlashcardStates([
+      graded('a', 'good', '2026-12-01T12:00:00.000Z'),
+      stepped('a', 'again', '2026-12-04T17:00:00.000Z'),
+    ])
+    expect(states.get('a')).toMatchObject({
+      intervalDays: 0,
+      stepMinutes: 15,
+      ease: 2.3,
+      dueAt: '2026-12-04T17:15:00.000Z',
+      dueOn: '2026-12-04',
+    })
+    const relearned = buildFlashcardStates([
+      graded('a', 'good', '2026-12-01T12:00:00.000Z'),
+      stepped('a', 'again', '2026-12-04T17:00:00.000Z'),
+      stepped('a', 'hard', '2026-12-04T17:16:00.000Z'),
+      stepped('a', 'good', '2026-12-04T17:45:00.000Z'),
+    ])
+    expect(relearned.get('a')).toMatchObject({
+      intervalDays: 3,
+      stepMinutes: null,
+      ease: 2.3,
+      streak: 1,
+      dueOn: '2026-12-07',
+    })
   })
 
   it('lê o histórico na ordem do tempo, mesmo fora de ordem', () => {
@@ -187,23 +341,51 @@ describe('buildFlashcardStates (§3.5, §3.6 e §3.8)', () => {
   })
 })
 
-describe('flashcardStatus e isFlashcardDue (§3.6 e §3.7)', () => {
-  const base = { ease: 2.5, streak: 2, lastReviewedOn: '2026-12-01' }
+describe('flashcardStatus, isFlashcardDue e isFlashcardReturning (§3.6, §3.7 e §3.10)', () => {
+  const base = {
+    ease: 2.5,
+    streak: 2,
+    stepMinutes: null,
+    lastReviewedAt: '2026-12-01T12:00:00.000Z',
+    lastReviewedOn: '2026-12-01',
+  }
 
-  it('novo, aprendendo (abaixo de 14 dias) e dominado (14 ou mais)', () => {
+  it('novo, aprendendo (abaixo de 14 dias, também o que volta em minutos) e dominado (14 ou mais)', () => {
     expect(flashcardStatus(undefined)).toBe('new')
-    const learning = { ...base, intervalDays: 13, dueOn: '2026-12-14' }
-    const mastered = { ...base, intervalDays: 14, dueOn: '2026-12-15' }
-    expect(flashcardStatus(learning)).toBe('learning')
-    expect(flashcardStatus(mastered)).toBe('mastered')
+    expect(flashcardStatus(inDays(13, 2.5, 2))).toBe('learning')
+    expect(flashcardStatus(inDays(14, 2.5, 2))).toBe('mastered')
+    expect(flashcardStatus({ intervalDays: 0, ease: 2.5, streak: 0, stepMinutes: 15 })).toBe(
+      'learning',
+    )
   })
 
-  it('vence no dia da volta e depois; o novo não vence', () => {
-    const state = { ...base, intervalDays: 1, dueOn: '2026-12-02' }
-    expect(isFlashcardDue(state, '2026-12-01')).toBe(false)
-    expect(isFlashcardDue(state, '2026-12-02')).toBe(true)
-    expect(isFlashcardDue(state, '2026-12-20')).toBe(true)
-    expect(isFlashcardDue(undefined, '2026-12-20')).toBe(false)
+  it('o card em dias vence às 0h de Brasília do dia da volta e depois; o novo não vence', () => {
+    const state = {
+      ...base,
+      intervalDays: 1,
+      dueAt: '2026-12-02T03:00:00.000Z',
+      dueOn: '2026-12-02',
+    }
+    expect(isFlashcardDue(state, new Date('2026-12-02T02:59:00.000Z'))).toBe(false)
+    expect(isFlashcardDue(state, new Date('2026-12-02T03:00:00.000Z'))).toBe(true)
+    expect(isFlashcardDue(state, noon('2026-12-20'))).toBe(true)
+    expect(isFlashcardDue(undefined, noon('2026-12-20'))).toBe(false)
+  })
+
+  it('o card em minutos vence na hora, e até lá está voltando', () => {
+    const state = {
+      ...base,
+      intervalDays: 0,
+      streak: 0,
+      stepMinutes: 15,
+      dueAt: '2026-12-01T12:15:00.000Z',
+      dueOn: '2026-12-01',
+    }
+    expect(isFlashcardDue(state, new Date('2026-12-01T12:14:59.000Z'))).toBe(false)
+    expect(isFlashcardReturning(state, new Date('2026-12-01T12:14:59.000Z'))).toBe(true)
+    expect(isFlashcardDue(state, new Date('2026-12-01T12:15:00.000Z'))).toBe(true)
+    expect(isFlashcardReturning(state, new Date('2026-12-01T12:15:00.000Z'))).toBe(false)
+    expect(isFlashcardReturning(undefined, noon('2026-12-01'))).toBe(false)
   })
 })
 
@@ -220,13 +402,15 @@ describe('buildDailyBatch (§4.5 e §4.6)', () => {
       review('b', true, '2026-12-12T13:00:00.000Z'),
       review('b', true, '2026-12-13T12:00:00.000Z'),
     ]
-    const batch = buildDailyBatch({ deck, reviews, today: '2026-12-14', perDay: 2 })
+    const batch = buildDailyBatch({ deck, reviews, now: noon('2026-12-14'), perDay: 2 })
     expect(batch).toEqual({
       cardIds: ['c', 'a', 'd', 'e'],
       dueCount: 2,
       newCount: 2,
       reviewedToday: 0,
       newStartedToday: 0,
+      returningCount: 0,
+      nextReturnAt: null,
     })
   })
 
@@ -234,10 +418,10 @@ describe('buildDailyBatch (§4.5 e §4.6)', () => {
     const reviews = ['a', 'b', 'c', 'd'].map((id, index) =>
       review(id, true, `2026-12-1${index}T12:00:00.000Z`),
     )
-    const batch = buildDailyBatch({ deck, reviews, today: '2026-12-20', perDay: 1 })
+    const batch = buildDailyBatch({ deck, reviews, now: noon('2026-12-20'), perDay: 1 })
     expect(batch.cardIds).toEqual(['a', 'b', 'c', 'd', 'e'])
     expect(batch).toMatchObject({ dueCount: 4, newCount: 1 })
-    expect(buildDailyBatch({ deck, reviews, today: '2026-12-20', perDay: 0 }).cardIds).toEqual([
+    expect(buildDailyBatch({ deck, reviews, now: noon('2026-12-20'), perDay: 0 }).cardIds).toEqual([
       'a',
       'b',
       'c',
@@ -250,7 +434,7 @@ describe('buildDailyBatch (§4.5 e §4.6)', () => {
       review('e', true, '2026-12-13T12:00:00.000Z'),
       review('b', true, '2026-12-13T13:00:00.000Z'),
     ]
-    const batch = buildDailyBatch({ deck, reviews, today: '2026-12-14', perDay: 0 })
+    const batch = buildDailyBatch({ deck, reviews, now: noon('2026-12-14'), perDay: 0 })
     expect(batch.cardIds).toEqual(['b', 'e'])
   })
 
@@ -265,46 +449,96 @@ describe('buildDailyBatch (§4.5 e §4.6)', () => {
       // Um card de outro baralho não conta.
       graded('z', 'good', '2026-12-14T12:15:00.000Z'),
     ]
-    const batch = buildDailyBatch({ deck, reviews, today: '2026-12-14', perDay: 3 })
+    const batch = buildDailyBatch({ deck, reviews, now: noon('2026-12-14'), perDay: 3 })
     expect(batch).toEqual({
       cardIds: ['d'],
       dueCount: 0,
       newCount: 1,
       reviewedToday: 3,
       newStartedToday: 2,
+      returningCount: 0,
+      nextReturnAt: null,
     })
   })
 
   it('lote concluído quando não há vencido e o limite de novos foi alcançado', () => {
     const reviews = deck.map((id, index) => graded(id, 'good', `2026-12-14T1${index}:00:00.000Z`))
-    const batch = buildDailyBatch({ deck, reviews, today: '2026-12-14', perDay: 5 })
+    const batch = buildDailyBatch({ deck, reviews, now: noon('2026-12-14'), perDay: 5 })
     expect(batch).toMatchObject({ cardIds: [], reviewedToday: 6, newStartedToday: 6 })
   })
 
-  it('o card errado hoje volta amanhã, e não no lote de hoje', () => {
+  it('o card errado hoje antes da D43 volta amanhã, e não no lote de hoje (§3.11)', () => {
     const reviews = [graded('a', 'again', '2026-12-14T12:00:00.000Z')]
-    expect(buildDailyBatch({ deck, reviews, today: '2026-12-14', perDay: 1 }).cardIds).toEqual([])
+    expect(buildDailyBatch({ deck, reviews, now: noon('2026-12-14'), perDay: 1 }).cardIds).toEqual(
+      [],
+    )
     expect(
-      buildDailyBatch({ deck, reviews, today: '2026-12-15', perDay: 1 }).cardIds.slice(0, 2),
+      buildDailyBatch({ deck, reviews, now: noon('2026-12-15'), perDay: 1 }).cardIds.slice(0, 2),
     ).toEqual(['a', 'b'])
   })
 
   it('baralho vazio, ou limite zero sem vencido, dá lote vazio', () => {
-    expect(buildDailyBatch({ deck: [], reviews: [], today: '2026-12-14', perDay: 20 })).toEqual({
-      cardIds: [],
-      dueCount: 0,
-      newCount: 0,
-      reviewedToday: 0,
-      newStartedToday: 0,
-    })
-    expect(buildDailyBatch({ deck, reviews: [], today: '2026-12-14', perDay: 0 }).cardIds).toEqual(
-      [],
+    expect(buildDailyBatch({ deck: [], reviews: [], now: noon('2026-12-14'), perDay: 20 })).toEqual(
+      {
+        cardIds: [],
+        dueCount: 0,
+        newCount: 0,
+        reviewedToday: 0,
+        newStartedToday: 0,
+        returningCount: 0,
+        nextReturnAt: null,
+      },
     )
+    expect(
+      buildDailyBatch({ deck, reviews: [], now: noon('2026-12-14'), perDay: 0 }).cardIds,
+    ).toEqual([])
   })
 
   it('sem revisão, o lote é o começo do baralho', () => {
-    expect(buildDailyBatch({ deck, reviews: [], today: '2026-12-14', perDay: 20 }).cardIds).toEqual(
+    expect(
+      buildDailyBatch({ deck, reviews: [], now: noon('2026-12-14'), perDay: 20 }).cardIds,
+    ).toEqual(deck)
+  })
+
+  it('o card errado volta ao lote em 15 minutos, como revisão, e não conta de novo como novo (§4.7)', () => {
+    // Meio-dia de Brasília é 15h UTC.
+    const reviews = [
+      stepped('a', 'again', '2026-12-14T15:00:00.000Z'),
+      stepped('b', 'hard', '2026-12-14T15:05:00.000Z'),
+    ]
+    const before = buildDailyBatch({
       deck,
-    )
+      reviews,
+      now: new Date('2026-12-14T15:10:00.000Z'),
+      perDay: 3,
+    })
+    expect(before).toMatchObject({
+      cardIds: ['c'],
+      dueCount: 0,
+      newCount: 1,
+      newStartedToday: 2,
+      returningCount: 2,
+      nextReturnAt: '2026-12-14T15:15:00.000Z',
+    })
+    const after = buildDailyBatch({
+      deck,
+      reviews,
+      now: new Date('2026-12-14T15:20:00.000Z'),
+      perDay: 3,
+    })
+    expect(after).toMatchObject({
+      cardIds: ['a', 'c'],
+      dueCount: 1,
+      newCount: 1,
+      returningCount: 1,
+      nextReturnAt: '2026-12-14T15:30:00.000Z',
+    })
+    const later = buildDailyBatch({
+      deck,
+      reviews,
+      now: new Date('2026-12-14T15:40:00.000Z'),
+      perDay: 3,
+    })
+    expect(later).toMatchObject({ cardIds: ['a', 'b', 'c'], returningCount: 0, nextReturnAt: null })
   })
 })

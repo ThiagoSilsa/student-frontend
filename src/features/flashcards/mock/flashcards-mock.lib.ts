@@ -1,9 +1,10 @@
 // Lib
-import { addCivilDays, brasiliaCivilDate } from '#/shared/lib/brasilia-week.lib'
+import { brasiliaCivilDate } from '#/shared/lib/brasilia-week.lib'
 import {
   FLASHCARD_START_EASE,
   buildDailyBatch,
   buildFlashcardStates,
+  dueOf,
   flashcardStatus,
   isFlashcardDue,
   nextIntervals,
@@ -55,14 +56,14 @@ export function deckOf(catalog: StudyCatalog, courseId: string): Flashcard[] {
 function countCards(
   cards: readonly Flashcard[],
   states: ReadonlyMap<string, FlashcardState>,
-  today: string,
+  now: Date,
 ): FlashcardCounts {
   const counts: FlashcardCounts = { total: 0, new: 0, learning: 0, mastered: 0, due: 0 }
   for (const card of cards) {
     const state = states.get(card.id)
     counts.total += 1
     counts[flashcardStatus(state)] += 1
-    if (isFlashcardDue(state, today)) counts.due += 1
+    if (isFlashcardDue(state, now)) counts.due += 1
   }
   return counts
 }
@@ -79,7 +80,7 @@ export function buildDeck(input: DeckInput): FlashcardDeck {
   const today = brasiliaCivilDate(now)
   const cards = deckOf(catalog, courseId)
   const states = buildFlashcardStates(reviews)
-  const batch = buildDailyBatch({ deck: cards.map((card) => card.id), reviews, today, perDay })
+  const batch = buildDailyBatch({ deck: cards.map((card) => card.id), reviews, now, perDay })
 
   const topics = catalog.topics
     .filter((topic) => cards.some((card) => card.topicId === topic.id))
@@ -98,7 +99,7 @@ export function buildDeck(input: DeckInput): FlashcardDeck {
           counts: countCards(
             cards.filter((card) => card.topicId === topic.id),
             states,
-            today,
+            now,
           ),
         })),
     }))
@@ -111,7 +112,9 @@ export function buildDeck(input: DeckInput): FlashcardDeck {
     reviewToday: batch.dueCount,
     newToday: batch.newCount,
     reviewedToday: batch.reviewedToday,
-    counts: countCards(cards, states, today),
+    returningCount: batch.returningCount,
+    nextReturnAt: batch.nextReturnAt,
+    counts: countCards(cards, states, now),
     disciplines,
   }
 }
@@ -141,7 +144,7 @@ export function buildSession(input: SessionInput): FlashcardSession {
       ? buildDailyBatch({
           deck: cards.map((card) => card.id),
           reviews,
-          today: brasiliaCivilDate(now),
+          now,
           perDay,
         }).cardIds.flatMap((id) => byId.get(id) ?? [])
       : cards.filter((card) => card.topicId === topicId)
@@ -161,7 +164,7 @@ export function buildSession(input: SessionInput): FlashcardSession {
         front: card.front,
         back: card.back,
         status: flashcardStatus(states.get(card.id)),
-        // §5.6: a tela só mostra os dias; a conta é a do §3.5.
+        // §5.6 e §5.10: a tela só mostra os intervalos; a conta é a do §3.9.
         nextIntervals: nextIntervals(states.get(card.id)),
       },
     ]
@@ -175,12 +178,12 @@ export function buildSession(input: SessionInput): FlashcardSession {
 }
 
 /**
- * O estado do card depois de uma revisão nova (§3.5 e §3.6), com os
- * intervalos dos botões na próxima revisão (§5.8).
+ * O estado do card depois de uma revisão nova (§3.5, §3.6, §3.9 e §3.10),
+ * com os intervalos dos botões na próxima revisão (§5.8 e §5.9).
  *
  * @param reviews - As revisões do aluno, já com a nova.
  * @param review - A revisão nova, com o botão.
- * @returns O intervalo, o fator, o dia de volta, a situação e os próximos intervalos.
+ * @returns O intervalo, o fator, quando o card vence, a situação e os próximos intervalos.
  */
 export function reviewResult(
   reviews: readonly FlashcardReview[],
@@ -189,15 +192,26 @@ export function reviewResult(
   const state = buildFlashcardStates(
     reviews.filter((item) => item.flashcardId === review.flashcardId),
   ).get(review.flashcardId)
-  const reviewedOn = brasiliaCivilDate(new Date(review.reviewedAt))
+  // O card acabou de ser revisado: o estado existe; o padrão só protege o tipo.
+  const schedule = state ?? {
+    intervalDays: 1,
+    ease: FLASHCARD_START_EASE,
+    streak: 0,
+    stepMinutes: null,
+  }
+  const due = state ?? dueOf(schedule, review.reviewedAt)
   return {
     flashcardId: review.flashcardId,
     grade: review.grade,
     knew: review.knew,
     reviewedAt: review.reviewedAt,
-    intervalDays: state?.intervalDays ?? 1,
-    ease: state?.ease ?? FLASHCARD_START_EASE,
-    dueOn: state?.dueOn ?? addCivilDays(reviewedOn, 1),
+    interval:
+      schedule.stepMinutes !== null
+        ? { unit: 'minutes', value: schedule.stepMinutes }
+        : { unit: 'days', value: schedule.intervalDays },
+    ease: schedule.ease,
+    dueAt: due.dueAt,
+    dueOn: due.dueOn,
     status: flashcardStatus(state),
     nextIntervals: nextIntervals(state),
   }

@@ -261,6 +261,7 @@ describe('buildHomeSummary', () => {
         flashcardId: card.id,
         knew: index % 2 === 0,
         grade: null,
+        learningSteps: false,
         reviewedAt: NOW.toISOString(),
       })),
     }
@@ -272,6 +273,8 @@ describe('buildHomeSummary', () => {
       reviewToday: 0,
       newToday: 1,
       reviewedToday: 19,
+      returningCount: 0,
+      nextReturnAt: null,
       deckSize: 143,
     })
     const done = {
@@ -283,6 +286,7 @@ describe('buildHomeSummary', () => {
           flashcardId: deck[19].id,
           knew: true,
           grade: 'good' as const,
+          learningSteps: true,
           reviewedAt: NOW.toISOString(),
         },
       ],
@@ -302,6 +306,7 @@ describe('buildHomeSummary', () => {
           flashcardId: deck[0].id,
           knew: true,
           grade: null,
+          learningSteps: false,
           reviewedAt: nextDay.toISOString(),
         },
       ],

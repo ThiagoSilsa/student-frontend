@@ -29,6 +29,8 @@ describe('flashcardsService', () => {
       reviewToday: 1,
       newToday: 0,
       reviewedToday: 0,
+      returningCount: 0,
+      nextReturnAt: null,
       counts: COUNTS,
       disciplines: [
         { id: TOPIC, name: 'Direito', topics: [{ id: TOPIC, name: 'Atos', counts: COUNTS }] },
@@ -63,14 +65,20 @@ describe('flashcardsService', () => {
       grade: 'good',
       knew: true,
       reviewedAt: '2026-12-14T18:00:00.000Z',
-      intervalDays: 3,
+      interval: { unit: 'days', value: 3 },
       ease: 2.5,
+      dueAt: '2026-12-17T18:00:00.000Z',
       dueOn: '2026-12-17',
       status: 'learning',
-      nextIntervals: { again: 1, hard: 4, good: 8, easy: 10 },
+      nextIntervals: {
+        again: { unit: 'minutes', value: 15 },
+        hard: { unit: 'days', value: 4 },
+        good: { unit: 'days', value: 8 },
+        easy: { unit: 'days', value: 10 },
+      },
     })
     await expect(flashcardsService.review(CARD, 'good')).resolves.toMatchObject({
-      intervalDays: 3,
+      interval: { unit: 'days', value: 3 },
     })
     expect(makeRequest).toHaveBeenCalledWith({
       endpoint: `/flashcards/${CARD}/reviews`,
