@@ -35,15 +35,15 @@ import { LEARN_SEARCH_DEBOUNCE_MS, LEARN_SEARCH_MIN_LENGTH } from '../constants/
 import type { LearnView } from '../types/learn.types'
 
 /**
- * O Aprendizado do curso ativo (regras de Aprendizado): o índice de assuntos,
+ * O Aprendizado do curso ativo, ou de todo o catálogo sem curso (regras de
+ * Aprendizado, §2.6): o índice de assuntos,
  * com as disciplinas fechadas, o assunto aberto com os resumos ou o mapa e a
  * busca. O assunto, as disciplinas abertas, o modo, o resumo a abrir e a busca
  * ficam no endereço (§2.3, §2.5, §6.1 e §7.3).
  */
 export function LearnPage() {
   const { t } = useTranslation('learn')
-  const { activeCourse } = useStudentCourse()
-  const courseId = activeCourse?.id ?? null
+  const { activeCourseId: courseId, activeCourse } = useStudentCourse()
   const { search, update } = useLearnSearchParams()
 
   const index = useLearnIndex(courseId)
@@ -124,7 +124,10 @@ export function LearnPage() {
 
   return (
     <PageLayout>
-      <Header title={t('title')} subtitle={activeCourse ? activeCourse.name : undefined} />
+      <Header
+        title={t('title')}
+        subtitle={courseId === null ? t('all-courses') : activeCourse?.name}
+      />
       {index.isError ? (
         <LearnError onRetry={() => void index.refetch()} />
       ) : !index.data ? (

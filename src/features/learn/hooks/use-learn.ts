@@ -16,31 +16,31 @@ import { LEARN_SEARCH_MIN_LENGTH } from '../constants/learn.constants'
 import { getAPIErrorTranslationKey } from '#/shared/lib/api-error'
 
 /**
- * O índice do curso ativo (regras de Aprendizado, §2).
+ * O índice do curso ativo, ou de todo o catálogo sem curso (regras de
+ * Aprendizado, §2 e §2.6).
  *
- * @param courseId - O curso ativo, ou `null` enquanto carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso.
  * @returns A consulta.
  */
 export function useLearnIndex(courseId: string | null) {
   return useQuery({
-    queryKey: learnQueryKeys.index(courseId ?? ''),
-    queryFn: () => learnService.index(courseId ?? ''),
-    enabled: courseId !== null,
+    queryKey: learnQueryKeys.index(courseId),
+    queryFn: () => learnService.index(courseId),
   })
 }
 
 /**
  * O assunto aberto, com os resumos e o mapa (§2.3, §3 e §6).
  *
- * @param courseId - O curso ativo.
+ * @param courseId - O curso ativo, ou `null` sem curso.
  * @param topicId - O assunto, ou `null` enquanto o índice carrega.
  * @returns A consulta.
  */
 export function useLearnTopic(courseId: string | null, topicId: string | null) {
   return useQuery({
-    queryKey: learnQueryKeys.topic(courseId ?? '', topicId ?? ''),
-    queryFn: () => learnService.topic(courseId ?? '', topicId ?? ''),
-    enabled: courseId !== null && topicId !== null,
+    queryKey: learnQueryKeys.topic(courseId, topicId ?? ''),
+    queryFn: () => learnService.topic(courseId, topicId ?? ''),
+    enabled: topicId !== null,
   })
 }
 
@@ -48,15 +48,15 @@ export function useLearnTopic(courseId: string | null, topicId: string | null) {
  * A busca nos resumos do curso, com 2 letras ou mais (§7.1). Enquanto o
  * termo muda, o resultado anterior fica na tela.
  *
- * @param courseId - O curso ativo.
+ * @param courseId - O curso ativo, ou `null` sem curso.
  * @param query - O termo, já sem espaços nas bordas.
  * @returns A consulta.
  */
 export function useLearnSearch(courseId: string | null, query: string) {
   return useQuery({
-    queryKey: learnQueryKeys.search(courseId ?? '', query),
-    queryFn: () => learnService.search(courseId ?? '', query),
-    enabled: courseId !== null && query.length >= LEARN_SEARCH_MIN_LENGTH,
+    queryKey: learnQueryKeys.search(courseId, query),
+    queryFn: () => learnService.search(courseId, query),
+    enabled: query.length >= LEARN_SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,
   })
 }
