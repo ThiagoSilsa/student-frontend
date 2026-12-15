@@ -5,33 +5,23 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import {
-  ArrowRight,
-  FileCheck2,
-  Flame,
-  GalleryVerticalEnd,
-  ListChecks,
-  NotebookPen,
-  PlayCircle,
-  Trophy,
-} from 'lucide-react'
+import { ArrowRight, FileCheck2, GalleryVerticalEnd, NotebookPen, Trophy } from 'lucide-react'
 
 // Components
-import { StreakWeek } from './streak-week'
 import { HomeCard, HomeCardNote, HomeCardNumber } from './home-card'
 import { Button } from '#/shared/components/ui/button'
-import { Progress } from '#/shared/components/ui/progress'
 
 // Lib
-import { describeAnsweredAt } from '../lib/answered-at.lib'
-import { goalProgress } from '../lib/home-header.lib'
 import { formatCivilDayMonth } from '#/shared/lib/format-date.lib'
 import { formatReturnTime } from '#/shared/lib/flashcard-return.lib'
 
 // Types
-import type { HomeSummary } from '../types/home.types'
+import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
 
-type CardProps = { summary: HomeSummary }
+type FlashcardsCardProps = { flashcards: NonNullable<HomeSummary['flashcards']> }
+type ErrorNotebookCardProps = { notebook: HomeSummary['errorNotebook'] }
+type RankingCardProps = { ranking: NonNullable<HomeSummary['ranking']> }
+type MockExamCardProps = { exam: HomeNextMockExam }
 
 /** O botão do pé de um card: o rótulo e a seta. */
 function ActionLabel({ label }: { label: string }) {
@@ -43,102 +33,11 @@ function ActionLabel({ label }: { label: string }) {
   )
 }
 
-/** Meta do dia e sequência (regras do Início, §3). */
-export function DailyGoalCard({ summary }: CardProps) {
-  const { t } = useTranslation('home')
-  const { target, answeredToday } = summary.dailyGoal
-  const { days, studiedToday } = summary.streak
-  const remaining = Math.max(0, target - answeredToday)
-
-  return (
-    <HomeCard
-      icon={ListChecks}
-      title={t('goal.title')}
-      action={
-        <Button asChild variant="outline" size="sm">
-          <Link to="/questions">
-            <ActionLabel label={t('goal.action')} />
-          </Link>
-        </Button>
-      }
-    >
-      <HomeCardNumber value={answeredToday} suffix={t('goal.progress', { target })} />
-      <Progress
-        value={goalProgress(answeredToday, target)}
-        aria-label={t('goal.title')}
-        className="h-2"
-      />
-      <HomeCardNote>
-        {remaining === 0 ? t('goal.done') : t('goal.remaining', { count: remaining })}
-      </HomeCardNote>
-      <p className="mt-1 flex items-center gap-1.5 text-sm font-medium">
-        <Flame
-          aria-hidden="true"
-          className={days > 0 ? 'size-4 text-orange-500' : 'text-muted-foreground size-4'}
-        />
-        {days > 0 ? t('goal.streak', { count: days }) : t('goal.streak-zero')}
-      </p>
-      {!studiedToday && days > 0 ? <HomeCardNote>{t('goal.keep')}</HomeCardNote> : null}
-      <StreakWeek summary={summary} />
-    </HomeCard>
-  )
-}
-
-/** Continuar de onde parou (§4). */
-export function ContinueCard({ summary }: CardProps) {
-  const { t, i18n } = useTranslation('home')
-  const last = summary.continueStudying
-
-  if (!last) {
-    return (
-      <HomeCard
-        icon={PlayCircle}
-        title={t('continue.title')}
-        action={
-          <Button asChild variant="outline" size="sm">
-            <Link to="/questions">
-              <ActionLabel label={t('continue.start')} />
-            </Link>
-          </Button>
-        }
-      >
-        <HomeCardNote>{t('continue.empty')}</HomeCardNote>
-      </HomeCard>
-    )
-  }
-
-  const when = describeAnsweredAt(last.answeredAt, summary.today, i18n.language)
-  return (
-    <HomeCard
-      icon={PlayCircle}
-      title={t('continue.title')}
-      action={
-        // Os filtros de Questões são listas (regras de Questões, §3.11).
-        <Button asChild size="sm">
-          <Link to="/questions" search={{ topicIds: [last.topicId] }}>
-            <ActionLabel label={t('continue.action')} />
-          </Link>
-        </Button>
-      }
-    >
-      <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-        {last.disciplineName}
-      </p>
-      <p className="text-base leading-snug font-semibold">{last.topicName}</p>
-      <HomeCardNote>
-        {when.kind === 'days-ago'
-          ? t('continue.days-ago', { count: when.days })
-          : t(`continue.${when.kind}`, { time: when.time })}
-      </HomeCardNote>
-    </HomeCard>
-  )
-}
-
 /** Flashcards do dia (§5). */
-export function FlashcardsCard({ summary }: CardProps) {
+export function FlashcardsCard({ flashcards }: FlashcardsCardProps) {
   const { t, i18n } = useTranslation('home')
   const { dueToday, reviewToday, newToday, reviewedToday, deckSize, returningCount, nextReturnAt } =
-    summary.flashcards
+    flashcards
   // §5.1: com o lote concluído, o card diz isso e quantos foram revisados hoje.
   const batchDone = dueToday === 0 && reviewedToday > 0
 
@@ -191,9 +90,8 @@ export function FlashcardsCard({ summary }: CardProps) {
 }
 
 /** Caderno de erros da semana (§6). */
-export function ErrorNotebookCard({ summary }: CardProps) {
+export function ErrorNotebookCard({ notebook }: ErrorNotebookCardProps) {
   const { t, i18n } = useTranslation('home')
-  const notebook = summary.errorNotebook
   const week = t('errors.last-week', {
     from: formatCivilDayMonth(notebook.lastWeekStart, i18n.language),
     to: formatCivilDayMonth(notebook.lastWeekEnd, i18n.language),
@@ -230,9 +128,9 @@ export function ErrorNotebookCard({ summary }: CardProps) {
 }
 
 /** Posição no ranking (§7). */
-export function RankingCard({ summary }: CardProps) {
+export function RankingCard({ ranking }: RankingCardProps) {
   const { t } = useTranslation('home')
-  const { position, total, correct, gapToNext } = summary.ranking
+  const { position, total, correct, gapToNext } = ranking
 
   return (
     <HomeCard
@@ -259,9 +157,8 @@ export function RankingCard({ summary }: CardProps) {
 }
 
 /** Próximo simulado (§8). */
-export function MockExamCard({ summary }: CardProps) {
+export function MockExamCard({ exam }: MockExamCardProps) {
   const { t } = useTranslation('home')
-  const exam = summary.nextMockExam
 
   return (
     <HomeCard

@@ -13,7 +13,9 @@ import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 import {
   DAILY_GOAL_TARGET,
   buildErrorNotebook,
+  buildHomeCourse,
   buildHomeSummary,
+  buildRhythm,
   computeStreak,
   countAnsweredOn,
   findContinueStudying,
@@ -59,53 +61,108 @@ describe('countAnsweredOn', () => {
 })
 
 describe('computeStreak', () => {
-  const days = (streak: { lastDays: { days: number }[] }) => streak.lastDays.map((day) => day.days)
-
   it('conta os dias seguidos até hoje (§3.2)', () => {
     const answers = ['15', '16', '17'].map((day) => answer(`2026-12-${day}T22:00:00Z`))
-    const streak = computeStreak(answers, '2026-12-17')
-
-    expect(streak).toMatchObject({ days: 3, studiedToday: true })
-    expect(days(streak)).toEqual([0, 0, 0, 0, 1, 2, 3])
+    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 3, studiedToday: true })
   })
 
   it('sem resposta hoje, conta até ontem e avisa', () => {
     const answers = ['15', '16'].map((day) => answer(`2026-12-${day}T22:00:00Z`))
-    const streak = computeStreak(answers, '2026-12-17')
-
-    expect(streak).toMatchObject({ days: 2, studiedToday: false })
-    expect(days(streak)).toEqual([0, 0, 0, 0, 1, 2, 0])
+    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 2, studiedToday: false })
   })
 
   it('zera com um dia sem resposta', () => {
     const answers = [answer('2026-12-14T22:00:00Z')]
-    expect(computeStreak(answers, '2026-12-17')).toMatchObject({ days: 0, studiedToday: false })
+    expect(computeStreak(answers, '2026-12-17')).toEqual({ days: 0, studiedToday: false })
   })
+})
 
-  it('traz os últimos 7 dias, de 6 dias atrás até hoje (§3.3)', () => {
-    const streak = computeStreak([], '2026-12-17')
+describe('buildRhythm', () => {
+  it('traz a semana de segunda a domingo de Brasília, com respostas e acertos por dia (§3.5)', () => {
+    const answers = [
+      answer('2026-12-14T12:00:00Z'),
+      answer('2026-12-14T13:00:00Z', { correct: false }),
+      answer('2026-12-17T12:00:00Z'),
+      answer('2026-12-17T14:00:00Z', { correct: false }),
+      answer('2026-12-17T14:30:00Z'),
+    ]
 
-    expect(streak.lastDays.map((day) => day.date)).toEqual([
-      '2026-12-11',
-      '2026-12-12',
-      '2026-12-13',
+    const rhythm = buildRhythm(answers, NOW)
+
+    expect(rhythm.week.map((day) => day.date)).toEqual([
       '2026-12-14',
       '2026-12-15',
       '2026-12-16',
       '2026-12-17',
+      '2026-12-18',
+      '2026-12-19',
+      '2026-12-20',
     ])
+    expect(rhythm.week[0]).toEqual({ date: '2026-12-14', answered: 2, correct: 1 })
+    expect(rhythm.week[3]).toEqual({ date: '2026-12-17', answered: 3, correct: 2 })
+    expect(rhythm.correctToday).toBe(2)
+    // Os dias que ainda não chegaram vêm zerados (a tela os mostra vazios).
+    expect(rhythm.week.slice(4).every((day) => day.answered === 0)).toBe(true)
   })
 
-  it('cada dia conta a sequência que vinha de antes da janela, e recomeça depois de um furo', () => {
-    // 01 a 13 seguidos, furo no dia 14, e 15 a 17 de novo.
+  it('deixa a semana passada de fora e conta pelo dia de Brasília, e não pelo UTC', () => {
     const answers = [
-      ...Array.from({ length: 13 }, (_, index) =>
-        answer(`2026-12-${String(index + 1).padStart(2, '0')}T22:00:00Z`),
-      ),
-      ...['15', '16', '17'].map((day) => answer(`2026-12-${day}T22:00:00Z`)),
+      // Domingo, 13/12, 23h50 de Brasília (02h50 UTC do dia 14): semana passada.
+      answer('2026-12-14T02:50:00Z'),
+      // Segunda, 14/12, 0h10 de Brasília: esta semana.
+      answer('2026-12-14T03:10:00Z'),
     ]
 
-    expect(days(computeStreak(answers, '2026-12-17'))).toEqual([11, 12, 13, 0, 1, 2, 3])
+    const rhythm = buildRhythm(answers, NOW)
+
+    expect(rhythm.week[0].answered).toBe(1)
+    expect(rhythm.week.reduce((sum, day) => sum + day.answered, 0)).toBe(1)
+  })
+
+  it('recomeça vazia na virada da semana, segunda 0h de Brasília', () => {
+    const answers = [answer('2026-12-20T20:00:00Z'), answer('2026-12-21T02:59:00Z')]
+    // Domingo, 20/12, 23h59 de Brasília: ainda a semana de 14/12.
+    const sunday = buildRhythm(answers, new Date('2026-12-21T02:59:30Z'))
+    // Segunda, 21/12, 0h de Brasília: a semana nova, sem resposta.
+    const monday = buildRhythm(answers, new Date('2026-12-21T03:00:00Z'))
+
+    expect(sunday.week[6]).toEqual({ date: '2026-12-20', answered: 2, correct: 2 })
+    expect(sunday.correctToday).toBe(2)
+    expect(monday.week[0].date).toBe('2026-12-21')
+    expect(monday.week.every((day) => day.answered === 0)).toBe(true)
+    expect(monday.correctToday).toBe(0)
+  })
+})
+
+describe('buildHomeCourse', () => {
+  it('conta as disciplinas e os assuntos do recorte pela classificação global (§2.3)', () => {
+    const course = catalog.courses[0]
+    const topicIds = new Set(
+      course.syllabus.flatMap((section) => section.topics.map((topic) => topic.topicId)),
+    )
+    const home = buildHomeCourse(catalog, course)
+
+    expect(home.topicCount).toBe(topicIds.size)
+    expect(home.disciplineCount).toBeGreaterThan(0)
+    expect(home.disciplineCount).toBeLessThanOrEqual(home.topicCount)
+    expect(home).toMatchObject({
+      board: 'IDIB',
+      examDate: '2027-01-24',
+      vacancies: { immediate: 200, reserve: 250 },
+    })
+  })
+
+  it('leva o curso livre sem dados de concurso (§2.5)', () => {
+    const free = catalog.courses.find((course) => course.kind === 'free')
+    if (!free) throw new Error('curso livre ausente')
+
+    expect(buildHomeCourse(catalog, free)).toMatchObject({
+      kind: 'free',
+      board: null,
+      vacancies: null,
+      salaryCents: null,
+      examDate: null,
+    })
   })
 })
 
@@ -123,6 +180,34 @@ describe('findContinueStudying', () => {
 
     expect(found?.topicId).toBe(second.topicIds[0])
     expect(found?.answeredAt).toBe('2026-12-17T10:00:00Z')
+  })
+
+  it('sem curso, olha as respostas de todos os cursos (§4.2)', () => {
+    const onlyOther = catalog.questions.find(
+      (question) => !question.courseIds.includes(angra) && question.courseIds.length > 0,
+    )
+    if (!onlyOther) throw new Error('questão fora de Angra ausente')
+    const answers = [answer('2026-12-17T10:00:00Z', { questionId: onlyOther.id })]
+
+    expect(findContinueStudying(catalog, answers, angra)).toBeNull()
+    expect(findContinueStudying(catalog, answers, null)?.topicId).toBe(onlyOther.topicIds[0])
+  })
+
+  it('diz se o assunto tem resumo ou mapa para "Estudar" (§4.1)', () => {
+    const learnTopics = new Set(
+      [...catalog.summaries, ...catalog.mindMaps]
+        .filter((item) => item.courseIds.includes(angra))
+        .map((item) => item.topicId),
+    )
+    const withLearn = catalog.questions.find(
+      (question) => question.courseIds.includes(angra) && learnTopics.has(question.topicIds[0]),
+    )
+    if (!withLearn) throw new Error('questão com resumo ausente')
+    const answers = [answer('2026-12-17T10:00:00Z', { questionId: withLearn.id })]
+    const withoutContent = { ...catalog, summaries: [], mindMaps: [] }
+
+    expect(findContinueStudying(catalog, answers, angra)?.hasLearn).toBe(true)
+    expect(findContinueStudying(withoutContent, answers, angra)?.hasLearn).toBe(false)
   })
 
   it('com a questão em vários assuntos, abre o principal (§4)', () => {
@@ -248,8 +333,37 @@ describe('buildHomeSummary', () => {
     // Regras de Flashcards, §4.5: os vencidos sem teto, mais 20 novos.
     const { flashcards } = summary
     expect(flashcards).toMatchObject({ newToday: 20, reviewedToday: 0, deckSize: 143 })
-    expect(flashcards.reviewToday).toBeGreaterThan(0)
-    expect(flashcards.dueToday).toBe(flashcards.reviewToday + flashcards.newToday)
+    expect(flashcards?.reviewToday).toBeGreaterThan(0)
+    expect(flashcards?.dueToday).toBe((flashcards?.reviewToday ?? 0) + (flashcards?.newToday ?? 0))
+    expect(summary.course?.id).toBe(angra)
+    expect(summary.rhythm.week[3]).toMatchObject({
+      date: '2026-12-17',
+      answered: summary.dailyGoal.answeredToday,
+    })
+  })
+
+  it('sem curso, monta só o que é global e deixa nulo o que é do curso (§2.6)', () => {
+    const activity = buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW })
+    const summary = buildHomeSummary({
+      catalog,
+      mockExams,
+      activity,
+      crowdScores: [],
+      courseId: null,
+      now: NOW,
+    })
+
+    expect(homeSummarySchema.parse(summary)).toEqual(summary)
+    expect(summary).toMatchObject({
+      courseId: null,
+      course: null,
+      flashcards: null,
+      ranking: null,
+      nextMockExam: null,
+    })
+    expect(summary.errorNotebook.lastWeekQuestions).toBeGreaterThan(0)
+    expect(summary.continueStudying).not.toBeNull()
+    expect(summary.rhythm.week).toHaveLength(7)
   })
 
   it('o lote do dia desce a cada card revisado hoje (§5.1)', () => {
@@ -292,30 +406,29 @@ describe('buildHomeSummary', () => {
         },
       ],
     }
-    expect(buildHomeSummary({ ...input, activity: done }).flashcards.dueToday).toBe(0)
+    expect(buildHomeSummary({ ...input, activity: done }).flashcards?.dueToday).toBe(0)
   })
 
-  it('o lote conta o dia do relógio real, o mesmo da página de Flashcards (§5.1)', () => {
-    const deck = catalog.flashcards.filter((card) => card.courseIds.includes(angra))
-    // A demonstração abriu no dia 17; a revisão foi feita já no dia 18.
-    const nextDay = new Date('2026-12-18T03:30:00Z')
+  it('conta tudo no relógio real: a resposta das 23h50 fica no dia dela (§9.1)', () => {
+    const question = catalog.questions.find((item) => item.courseIds.includes(angra))
+    if (!question) throw new Error('questão de Angra ausente')
     const activity = {
       ...buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW }),
-      flashcardReviews: [
-        {
-          id: deck[0].id,
-          flashcardId: deck[0].id,
-          knew: true,
-          grade: null,
-          learningSteps: false,
-          reviewedAt: nextDay.toISOString(),
-        },
+      questionAnswers: [
+        // Quinta, 17/12, 23h50 de Brasília.
+        answer('2026-12-18T02:50:00Z', { questionId: question.id }),
       ],
     }
-    const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW, activity }
+    const input = { catalog, mockExams, crowdScores: [], courseId: angra, activity }
 
-    expect(buildHomeSummary(input).flashcards.reviewedToday).toBe(0)
-    expect(buildHomeSummary({ ...input, flashcardsNow: nextDay }).flashcards.reviewedToday).toBe(1)
+    const lateThursday = buildHomeSummary({ ...input, now: new Date('2026-12-18T02:55:00Z') })
+    const friday = buildHomeSummary({ ...input, now: new Date('2026-12-18T03:05:00Z') })
+
+    expect(lateThursday).toMatchObject({ today: '2026-12-17', dailyGoal: { answeredToday: 1 } })
+    expect(lateThursday.ranking?.correct).toBe(1)
+    expect(friday).toMatchObject({ today: '2026-12-18', dailyGoal: { answeredToday: 0 } })
+    expect(friday.streak).toEqual({ days: 1, studiedToday: false })
+    expect(friday.rhythm.week[3]).toMatchObject({ date: '2026-12-17', answered: 1 })
   })
 
   it('a meta e o lote seguem as preferências do aluno (ADR 0006, decisão 1)', () => {
@@ -332,31 +445,7 @@ describe('buildHomeSummary', () => {
 
     expect(summary.dailyGoal.target).toBe(35)
     // O limite é só dos novos (regras de Flashcards, §4.5).
-    expect(summary.flashcards.newToday).toBe(8)
-    expect(summary.flashcards.dueToday).toBe(summary.flashcards.reviewToday + 8)
-  })
-
-  it('a parcial do ranking conta a resposta dada depois do carregamento (§7.1)', () => {
-    const question = catalog.questions.find((item) => item.courseIds.includes(angra))
-    if (!question) throw new Error('questão de Angra ausente')
-    const later = new Date(NOW.getTime() + 60 * 60 * 1000)
-    const activity = {
-      ...buildDemoStudentHistory({ catalog, mockExams, courseIds: [angra], now: NOW }),
-      questionAnswers: [
-        {
-          id: question.id,
-          questionId: question.id,
-          choiceIndex: question.correctIndex,
-          correct: true,
-          answeredAt: later.toISOString(),
-          origin: 'questions' as const,
-          notebookId: null,
-        },
-      ],
-    }
-    const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW, activity }
-
-    expect(buildHomeSummary(input).ranking.correct).toBe(0)
-    expect(buildHomeSummary({ ...input, rankingNow: later }).ranking.correct).toBe(1)
+    expect(summary.flashcards?.newToday).toBe(8)
+    expect(summary.flashcards?.dueToday).toBe((summary.flashcards?.reviewToday ?? 0) + 8)
   })
 })

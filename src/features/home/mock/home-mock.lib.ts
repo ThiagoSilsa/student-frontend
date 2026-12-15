@@ -7,21 +7,20 @@ import { mainTopicId } from '#/shared/lib/question-topics.lib'
 
 // Constants
 import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
-
-// Constants
-import { STREAK_WINDOW_DAYS } from '../constants/home.constants'
+import { WEEK_DAYS } from '../constants/home.constants'
 
 // Types
 import type { WeeklyScore } from '#/shared/types/community.types'
 import type { StudentPreferences } from '#/shared/schemas/student-preferences.schema'
 import type { QuestionAnswer, StudentActivity } from '#/shared/types/student-activity.types'
-import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
-import type { HomeNextMockExam, HomeSummary } from '../types/home.types'
+import type { Course, MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
+import type { HomeCourse, HomeNextMockExam, HomeSummary } from '../types/home.types'
 
 /*
   O Início da demonstração (regras do Início), calculado da atividade do
-  aluno demo, do catálogo e do placar da turma fictícia, no relógio da
-  demonstração. Funções puras: a rota de mock só junta as peças.
+  aluno demo, do catálogo e do placar da turma fictícia, no relógio real
+  (§9.1, decisão D56 do plano). Funções puras: a rota de mock só junta as
+  peças.
 */
 
 /** A meta de questões por dia antes de o aluno ajustar (§3.1). */
@@ -57,14 +56,13 @@ function runEndingOn(days: ReadonlySet<string>, end: string): number {
 }
 
 /**
- * A sequência de dias com ao menos uma resposta, até hoje (§3.2), e os
- * últimos 7 dias (§3.3). Sem resposta hoje, a sequência conta até ontem: o
- * dia ainda não acabou.
+ * A sequência de dias com ao menos uma resposta, até hoje (§3.2), que o card
+ * "Seu ritmo" mostra em texto (§3.6). Sem resposta hoje, a sequência conta até
+ * ontem: o dia ainda não acabou.
  *
  * @param answers - As respostas do aluno.
  * @param today - Hoje em Brasília.
- * @returns Os dias seguidos, se o aluno já respondeu hoje e os últimos 7 dias,
- * do mais antigo a hoje, cada um com os dias seguidos até ele.
+ * @returns Os dias seguidos e se o aluno já respondeu hoje.
  */
 export function computeStreak(
   answers: readonly QuestionAnswer[],
@@ -72,34 +70,99 @@ export function computeStreak(
 ): HomeSummary['streak'] {
   const days = new Set(answers.map((answer) => brasiliaCivilDate(new Date(answer.answeredAt))))
   const studiedToday = days.has(today)
-  const lastDays = Array.from({ length: STREAK_WINDOW_DAYS }, (_, index) => {
-    const date = addCivilDays(today, index - (STREAK_WINDOW_DAYS - 1))
-    return { date, days: runEndingOn(days, date) }
-  })
   return {
     days: runEndingOn(days, studiedToday ? today : addCivilDays(today, -1)),
     studiedToday,
-    lastDays,
   }
 }
 
 /**
- * A última questão do curso respondida em Questões ou num caderno (§4).
+ * O ritmo da semana (§3.4 e §3.5): os acertos de hoje e a semana corrente, de
+ * segunda a domingo de Brasília, com as respostas e os acertos de cada dia, de
+ * qualquer curso e de qualquer origem (§3.1). Os dias que ainda não chegaram
+ * vêm zerados; a tela os mostra vazios.
+ *
+ * @param answers - As respostas do aluno.
+ * @param now - O instante real.
+ * @returns Os acertos de hoje e os 7 dias, de segunda a domingo.
+ */
+export function buildRhythm(answers: readonly QuestionAnswer[], now: Date): HomeSummary['rhythm'] {
+  const weekStart = brasiliaWeekKey(now)
+  const week = Array.from({ length: WEEK_DAYS }, (_, index) => ({
+    date: addCivilDays(weekStart, index),
+    answered: 0,
+    correct: 0,
+  }))
+  const byDate = new Map(week.map((day) => [day.date, day]))
+  for (const answer of answers) {
+    const day = byDate.get(brasiliaCivilDate(new Date(answer.answeredAt)))
+    if (!day) continue
+    day.answered += 1
+    if (answer.correct) day.correct += 1
+  }
+  return { correctToday: byDate.get(brasiliaCivilDate(now))?.correct ?? 0, week }
+}
+
+/**
+ * O curso no Início (§2.3): os dados do concurso e o tamanho do recorte, em
+ * disciplinas e assuntos da classificação global (cursos e recorte, §4), e
+ * não em seções do edital.
+ *
+ * @param catalog - Catálogo.
+ * @param course - O curso ativo.
+ * @returns O curso do Início.
+ */
+export function buildHomeCourse(catalog: StudyCatalog, course: Course): HomeCourse {
+  const topicIds = new Set(
+    course.syllabus.flatMap((section) => section.topics.map((topic) => topic.topicId)),
+  )
+  const disciplineIds = new Set(
+    catalog.topics.filter((topic) => topicIds.has(topic.id)).map((topic) => topic.disciplineId),
+  )
+  return {
+    id: course.id,
+    kind: course.kind,
+    name: course.name,
+    shortName: course.shortName,
+    position: course.position,
+    organization: course.organization,
+    board: course.board,
+    notice: course.notice,
+    vacancies: course.vacancies,
+    salaryCents: course.salaryCents,
+    examDate: course.examDate,
+    examPostponed: course.examPostponed,
+    schedule: course.schedule,
+    disciplineCount: disciplineIds.size,
+    topicCount: topicIds.size,
+  }
+}
+
+/**
+ * A última questão respondida em Questões ou num caderno (§4.1): entre as do
+ * curso ativo, ou entre todas sem curso (§4.2). `hasLearn` diz se o assunto
+ * tem resumo ou mapa, no curso ou em qualquer curso sem curso, para o botão
+ * "Estudar" abrir Aprendizado nele.
  *
  * @param catalog - Catálogo.
  * @param answers - As respostas do aluno.
- * @param courseId - Curso ativo.
+ * @param courseId - Curso ativo, ou `null` sem curso.
  * @returns O assunto e quando foi, ou `null`.
  */
 export function findContinueStudying(
   catalog: StudyCatalog,
   answers: readonly QuestionAnswer[],
-  courseId: string,
+  courseId: string | null,
 ): HomeSummary['continueStudying'] {
+  const inScope = (courseIds: readonly string[]) =>
+    courseId === null || courseIds.includes(courseId)
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
   const latest = answers
     .filter((answer) => answer.origin !== 'mock_exam')
-    .filter((answer) => questions.get(answer.questionId)?.courseIds.includes(courseId))
+    .filter((answer) => {
+      const question = questions.get(answer.questionId)
+      return question !== undefined && inScope(question.courseIds)
+    })
     .reduce<QuestionAnswer | null>(
       (last, answer) => (!last || answer.answeredAt > last.answeredAt ? answer : last),
       null,
@@ -117,15 +180,17 @@ export function findContinueStudying(
     topicName: topic.name,
     disciplineName: discipline.name,
     answeredAt: latest.answeredAt,
+    hasLearn: [...catalog.summaries, ...catalog.mindMaps].some(
+      (item) => item.topicId === topic.id && inScope(item.courseIds),
+    ),
   }
 }
 
 /**
  * O caderno de erros da semana passada e os erros da semana em andamento
  * (§6). As contas são as da tarefa do caderno semanal (regras de Cadernos,
- * §5), as mesmas da página de Cadernos. O Início usa o relógio ancorado no
- * carregamento: se a sessão atravessar a segunda 0h, o card fica na semana do
- * carregamento até a página recarregar.
+ * §5), as mesmas da página de Cadernos, no relógio real (§9.1). Na segunda
+ * 0h, a tela pede o Início de novo (§9.3).
  *
  * @param answers - As respostas do aluno.
  * @param now - O instante de referência.
@@ -157,7 +222,7 @@ export function buildErrorNotebook(
 export function rankStudent(
   crowd: readonly Pick<WeeklyScore, 'correct' | 'answered'>[],
   mine: { correct: number; answered: number },
-): HomeSummary['ranking'] {
+): NonNullable<HomeSummary['ranking']> {
   const { position, total, gapToNext } = positionAmong(crowd, mine)
   return { position, total, correct: mine.correct, answered: mine.answered, gapToNext }
 }
@@ -238,44 +303,68 @@ export interface HomeSummaryInput {
   catalog: StudyCatalog
   mockExams: readonly MockExam[]
   activity: StudentActivity
-  /** O placar dos outros alunos do curso na semana em andamento, em `rankingNow`. */
+  /** O placar dos outros alunos do curso na semana de `now`; vazio sem curso. */
   crowdScores: readonly WeeklyScore[]
-  courseId: string
+  /** O curso ativo, ou `null` sem curso (§2.6). */
+  courseId: string | null
+  /**
+   * O instante real (§9.1, D56): tudo no Início conta por ele, como
+   * Flashcards, Desempenho e Ranking.
+   */
   now: Date
-  /**
-   * O instante real, para o lote de Flashcards: as revisões são gravadas no
-   * relógio real, e o lote do Início tem de contar o mesmo dia que a página de
-   * Flashcards. Sem ele, vale `now`.
-   */
-  flashcardsNow?: Date
-  /**
-   * O instante real, para a parcial do ranking (§7.1): a mesma conta da página
-   * de Ranking, que inclui as respostas dadas depois do carregamento. Sem ele,
-   * vale `now`.
-   */
-  rankingNow?: Date
   /** A meta do dia e o lote de flashcards do aluno (ADR 0006, decisão 1). */
   preferences?: StudentPreferences
 }
 
 /**
- * Monta o Início inteiro (regras do Início, §3 a §8).
+ * Monta o Início inteiro (regras do Início, §2 a §8). Sem curso, as partes
+ * do curso vêm nulas (§2.6).
  *
  * @param input - Catálogo, simulados, atividade, placar, curso e instante.
  * @returns O Início.
  */
 export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
-  const {
-    catalog,
-    activity,
-    courseId,
-    now,
-    flashcardsNow = now,
-    rankingNow = now,
-    preferences = DEFAULT_STUDENT_PREFERENCES,
-  } = input
+  const { catalog, activity, courseId, now, preferences = DEFAULT_STUDENT_PREFERENCES } = input
   const answers = activity.questionAnswers
   const today = brasiliaCivilDate(now)
+  const course =
+    courseId === null ? undefined : catalog.courses.find((item) => item.id === courseId)
+
+  return {
+    courseId: course?.id ?? null,
+    today,
+    dailyGoal: { target: preferences.dailyGoal, answeredToday: countAnsweredOn(answers, today) },
+    rhythm: buildRhythm(answers, now),
+    streak: computeStreak(answers, today),
+    course: course ? buildHomeCourse(catalog, course) : null,
+    continueStudying: findContinueStudying(catalog, answers, course?.id ?? null),
+    flashcards: course ? buildFlashcards(catalog, activity, course.id, now, preferences) : null,
+    errorNotebook: buildErrorNotebook(answers, now),
+    ranking: course
+      ? rankStudent(input.crowdScores, studentWeeklyScore(catalog, answers, course.id, now))
+      : null,
+    nextMockExam: course ? findNextMockExam(input.mockExams, activity, course.id) : null,
+  }
+}
+
+/**
+ * Os flashcards do dia do baralho do curso (§5), pela revisão espaçada de
+ * Flashcards.
+ *
+ * @param catalog - Catálogo.
+ * @param activity - A atividade do aluno.
+ * @param courseId - Curso ativo.
+ * @param now - O instante real.
+ * @param preferences - O lote de cards novos por dia.
+ * @returns O lote do dia e o tamanho do baralho.
+ */
+function buildFlashcards(
+  catalog: StudyCatalog,
+  activity: StudentActivity,
+  courseId: string,
+  now: Date,
+  preferences: StudentPreferences,
+): NonNullable<HomeSummary['flashcards']> {
   const deck = catalog.flashcards
     .filter((card) => card.courseIds.includes(courseId))
     .map((card) => card.id)
@@ -283,30 +372,16 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
   const batch = buildDailyBatch({
     deck,
     reviews: activity.flashcardReviews,
-    now: flashcardsNow,
+    now,
     perDay: preferences.flashcardsPerDay,
   })
-
   return {
-    courseId,
-    today,
-    dailyGoal: { target: preferences.dailyGoal, answeredToday: countAnsweredOn(answers, today) },
-    streak: computeStreak(answers, today),
-    continueStudying: findContinueStudying(catalog, answers, courseId),
-    flashcards: {
-      dueToday: batch.cardIds.length,
-      reviewToday: batch.dueCount,
-      newToday: batch.newCount,
-      reviewedToday: batch.reviewedToday,
-      returningCount: batch.returningCount,
-      nextReturnAt: batch.nextReturnAt,
-      deckSize: deck.length,
-    },
-    errorNotebook: buildErrorNotebook(answers, now),
-    ranking: rankStudent(
-      input.crowdScores,
-      studentWeeklyScore(catalog, answers, courseId, rankingNow),
-    ),
-    nextMockExam: findNextMockExam(input.mockExams, activity, courseId),
+    dueToday: batch.cardIds.length,
+    reviewToday: batch.dueCount,
+    newToday: batch.newCount,
+    reviewedToday: batch.reviewedToday,
+    returningCount: batch.returningCount,
+    nextReturnAt: batch.nextReturnAt,
+    deckSize: deck.length,
   }
 }

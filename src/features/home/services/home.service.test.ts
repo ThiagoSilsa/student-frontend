@@ -24,4 +24,11 @@ describe('homeService', () => {
       method: 'GET',
     })
   })
+
+  it('sem curso, pede o Início sem o curso na consulta (regras do Início, §2.6)', async () => {
+    makeRequest.mockResolvedValue({})
+
+    await expect(homeService.getSummary(null)).rejects.toThrow()
+    expect(makeRequest).toHaveBeenCalledWith({ endpoint: '/me/home', method: 'GET' })
+  })
 })
