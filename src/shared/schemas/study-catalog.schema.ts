@@ -64,7 +64,46 @@ export const cutoffSchema = z.object({
   note: z.string().nullable(),
 })
 
-/** Curso: um concurso ou um curso livre (§2.1). */
+/** As vagas do edital: as imediatas e as do cadastro de reserva, quando houver (§2.4). */
+export const courseVacanciesSchema = z.object({
+  immediate: z.int().positive(),
+  reserve: z.int().positive().nullable(),
+})
+
+/**
+ * O cronograma do edital (§2.4): datas de Brasília, cada uma vazia enquanto o
+ * edital não a traz. As inscrições têm o primeiro e o último dia, os dois
+ * inclusive.
+ */
+export const courseScheduleSchema = z
+  .object({
+    authorizedOn: z.iso.date().nullable().default(null),
+    noticePublishedOn: z.iso.date().nullable().default(null),
+    registrationStart: z.iso.date().nullable().default(null),
+    registrationEnd: z.iso.date().nullable().default(null),
+  })
+  .refine(
+    (schedule) =>
+      !schedule.registrationStart ||
+      !schedule.registrationEnd ||
+      schedule.registrationStart <= schedule.registrationEnd,
+    { message: 'As inscrições terminam antes de começar.', path: ['registrationEnd'] },
+  )
+
+/** O cronograma vazio: o padrão do curso sem datas (curso livre, pré-edital). */
+export const EMPTY_COURSE_SCHEDULE = {
+  authorizedOn: null,
+  noticePublishedOn: null,
+  registrationStart: null,
+  registrationEnd: null,
+} as const
+
+/**
+ * Curso: um concurso ou um curso livre (§2.1). Os dados do concurso do §2.4
+ * (órgão, vagas, salário, prova adiada e cronograma) têm padrão vazio: uma
+ * amostra ou um estado sem eles continua válido (ADR 0002, adendo de
+ * 2026-12-16).
+ */
 export const courseSchema = z.object({
   id: z.uuid(),
   kind: z.enum(['contest', 'free']),
@@ -75,6 +114,13 @@ export const courseSchema = z.object({
   notice: z.string().min(1).nullable(),
   examDate: z.iso.date().nullable(),
   examPeriod: z.string().min(1).nullable(),
+  /** A prova foi adiada sem nova data (§2.4); a data da prova fica vazia. */
+  examPostponed: z.boolean().default(false),
+  organization: z.string().min(1).nullable().default(null),
+  vacancies: courseVacanciesSchema.nullable().default(null),
+  /** O salário inicial do cargo, em centavos de real (§2.4). */
+  salaryCents: z.int().positive().nullable().default(null),
+  schedule: courseScheduleSchema.default(EMPTY_COURSE_SCHEDULE),
   alternatives: z.union([z.literal(4), z.literal(5)]),
   durationMinutes: z.int().positive(),
   totalQuestions: z.int().positive(),

@@ -166,6 +166,49 @@ const COURSE_NAMES = {
   sg: { name: 'GM de São Gonçalo', shortName: 'GM São Gonçalo' },
 }
 
+/**
+ * Dados do concurso e cronograma de cada edital (regras de cursos e recorte,
+ * §2.4 e §7.6; decisões D53 e D54 do plano). Tirados dos editais que estão no
+ * simulador antigo (`GCM-ANGRA-EDITAL.pdf` e `GCM-SG-EDITAL.pdf`, na raiz do
+ * old-project), com o anexo de cada valor. Não há valor inventado: o que o
+ * edital não traz (a data da autorização) fica `null`. A prova de São Gonçalo
+ * foi adiada sem nova data (aviso do aluno em 09/12/2026, registro do plano),
+ * e por isso o simulador já tem `data: null` nela.
+ */
+const CONTEST_FACTS = {
+  angra: {
+    organization: 'Prefeitura Municipal de Angra dos Reis',
+    // Anexo I: 200 vagas e 250 em cadastro de reserva; remuneração R$ 3.872,27.
+    vacancies: { immediate: 200, reserve: 250 },
+    salaryCents: 387227,
+    examPostponed: false,
+    // Anexo V (cronograma previsto): edital em 18/11/2026, inscrições de
+    // 18/11/2026 a 21/12/2026; a prova (24/01/2027) vem de `concursos.js`.
+    schedule: {
+      authorizedOn: null,
+      noticePublishedOn: '2026-11-18',
+      registrationStart: '2026-11-18',
+      registrationEnd: '2026-12-21',
+    },
+  },
+  sg: {
+    organization: 'Prefeitura Municipal de São Gonçalo',
+    // Anexo I e item 6.1: 100 vagas imediatas e 500 em cadastro de reserva;
+    // vencimento inicial R$ 3.172,96.
+    vacancies: { immediate: 100, reserve: 500 },
+    salaryCents: 317296,
+    examPostponed: true,
+    // Anexo II (cronograma): edital em 23/09/2026, inscrições de 28/09/2026 a
+    // 18/11/2026. A data da prova do edital (24/01/2027) deixou de valer.
+    schedule: {
+      authorizedOn: null,
+      noticePublishedOn: '2026-09-23',
+      registrationStart: '2026-09-28',
+      registrationEnd: '2026-11-18',
+    },
+  },
+}
+
 /** Quizzes da amostra: os textos vêm de `js/quiz.js` do simulador. */
 const QUIZZES = [
   {
@@ -496,6 +539,7 @@ function build(simulatorDir, apkgPath) {
       notice: contest.edital,
       examDate: contest.data,
       examPeriod: contest.turno || null,
+      ...CONTEST_FACTS[contest.id],
       alternatives: contest.alternativas,
       durationMinutes: contest.duracaoMin,
       totalQuestions: contest.totalQuestoes,
@@ -539,6 +583,16 @@ function build(simulatorDir, apkgPath) {
       notice: null,
       examDate: null,
       examPeriod: null,
+      examPostponed: false,
+      organization: null,
+      vacancies: null,
+      salaryCents: null,
+      schedule: {
+        authorizedOn: null,
+        noticePublishedOn: null,
+        registrationStart: null,
+        registrationEnd: null,
+      },
       alternatives: FREE_COURSE.alternatives,
       durationMinutes: FREE_COURSE.durationMinutes,
       totalQuestions: FREE_COURSE.totalQuestions,

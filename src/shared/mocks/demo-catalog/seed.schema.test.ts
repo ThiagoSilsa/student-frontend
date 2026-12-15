@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 
+import { courseSchema } from '#/shared/schemas/study-catalog.schema'
+
 import { parseStudyCatalog, readRawSeed } from './demo-catalog.lib'
 
 /*
@@ -184,5 +186,86 @@ describe('disciplinas da amostra (regras de cursos e recorte, §4.3)', () => {
   it('separa Direito Penal de Direito Processual Penal', () => {
     expect(disciplineOf('CP, arts. 13')).toBe('Direito Penal')
     expect(disciplineOf('CPP, arts. 4º')).toBe('Direito Processual Penal')
+  })
+})
+
+describe('dados dos concursos (regras de cursos e recorte, §2.4 e §7.6)', () => {
+  const byShortName = (shortName: string) =>
+    catalog.courses.find((course) => course.shortName === shortName)
+
+  it('traz Angra com a prova de 24/01/2027, a banca IDIB e o cronograma do edital', () => {
+    const angra = byShortName('GCM Angra')
+
+    expect(angra).toMatchObject({
+      board: 'IDIB',
+      examDate: '2027-01-24',
+      examPostponed: false,
+      vacancies: { immediate: 200, reserve: 250 },
+      salaryCents: 387227,
+      schedule: {
+        authorizedOn: null,
+        noticePublishedOn: '2026-11-18',
+        registrationStart: '2026-11-18',
+        registrationEnd: '2026-12-21',
+      },
+    })
+  })
+
+  it('traz São Gonçalo com a prova adiada e sem data', () => {
+    const saoGoncalo = byShortName('GM São Gonçalo')
+
+    expect(saoGoncalo?.examDate).toBeNull()
+    expect(saoGoncalo?.examPostponed).toBe(true)
+    expect(saoGoncalo?.schedule.registrationEnd).toBe('2026-11-18')
+  })
+
+  it('deixa o curso livre sem nenhum dado de concurso', () => {
+    const free = catalog.courses.find((course) => course.kind === 'free')
+
+    expect(free).toMatchObject({
+      organization: null,
+      vacancies: null,
+      salaryCents: null,
+      examPostponed: false,
+      schedule: {
+        authorizedOn: null,
+        noticePublishedOn: null,
+        registrationStart: null,
+        registrationEnd: null,
+      },
+    })
+  })
+
+  it('aceita um curso sem os campos novos, com os padrões vazios', () => {
+    const {
+      organization: _organization,
+      vacancies: _vacancies,
+      salaryCents: _salary,
+      examPostponed: _postponed,
+      schedule: _schedule,
+      ...older
+    } = catalog.courses[0]
+
+    expect(courseSchema.parse(older)).toMatchObject({
+      organization: null,
+      vacancies: null,
+      salaryCents: null,
+      examPostponed: false,
+      schedule: { noticePublishedOn: null, registrationEnd: null },
+    })
+  })
+
+  it('recusa inscrições que terminam antes de começar', () => {
+    const [course] = catalog.courses
+    const result = courseSchema.safeParse({
+      ...course,
+      schedule: {
+        ...course.schedule,
+        registrationStart: '2026-12-21',
+        registrationEnd: '2026-11-18',
+      },
+    })
+
+    expect(result.success).toBe(false)
   })
 })
