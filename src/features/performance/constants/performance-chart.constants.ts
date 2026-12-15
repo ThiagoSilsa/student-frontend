@@ -26,3 +26,23 @@ export const ACCURACY_AXIS_MAX_CHARS = 22
 
 /** A altura do gráfico da evolução, em px. */
 export const EVOLUTION_CHART_HEIGHT = 240
+
+/*
+  A rosca de acertos e erros (§4.7): verde e vermelho, como o aluno pediu
+  (D39), num par que difere também na luminosidade. Conferidos no validador de
+  paleta (separação para daltonismo deutan/protan acima de 12, contraste de 3:1
+  com o fundo do cartão nos dois temas). A legenda com ícone, número e texto
+  garante que a cor nunca é a única pista.
+*/
+
+/** Acertos na rosca. */
+export const DONUT_CORRECT_COLOR = {
+  light: 'var(--color-emerald-600)',
+  dark: 'var(--color-emerald-500)',
+}
+
+/** Erros na rosca. */
+export const DONUT_WRONG_COLOR = { light: 'var(--color-red-800)', dark: 'var(--color-red-600)' }
+
+/** O tamanho da rosca, em px. */
+export const DONUT_SIZE = 184

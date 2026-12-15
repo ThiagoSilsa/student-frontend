@@ -1,23 +1,39 @@
 // React
-import { useCallback } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 // Router
 import { getRouteApi } from '@tanstack/react-router'
 
+// Lib
+import { fromCivilDate, toCivilDate } from '#/shared/lib/civil-date.lib'
+import { toggleOpenGroup } from '#/shared/lib/open-groups.lib'
+import { requestedOpenIds } from '../lib/performance.lib'
+import { subjectPeriodRequest } from '../lib/subject-period.lib'
+
+// Constants
+import { DEFAULT_SUBJECT_PERIOD } from '../constants/performance.constants'
+
 // Types
-import type { EvolutionPeriod, PerformanceTab } from '../types/performance.types'
+import type { CustomPeriod } from '#/shared/components/period-filter'
+import type { EvolutionPeriod, PerformanceTab, SubjectPeriod } from '../types/performance.types'
 
 const route = getRouteApi('/_private/performance')
 
 /**
- * A vista do Desempenho no endereço (regras de Desempenho, §9): a aba, a
- * disciplina e o período, com o padrão fora do endereço.
+ * A vista do Desempenho no endereço (regras de Desempenho, §9): a aba, o
+ * período e as disciplinas abertas da aba por disciplina e assunto (§4.6 e
+ * §4.8) e o agrupamento da evolução (§5.1), com o padrão fora do endereço.
+ *
+ * O primeiro clique do calendário do personalizado fica aqui, e não no
+ * endereço, como no `usePeriodSearch` de `shared/components/period-filter`:
+ * só o par completo vai para o endereço, e até lá a aba segue no padrão.
  *
  * @returns A vista e as trocas.
  */
 export function usePerformanceSearch() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
+  const [pendingStart, setPendingStart] = useState<Date | null>(null)
 
   const setTab = useCallback(
     (tab: PerformanceTab) => {
@@ -28,28 +44,96 @@ export function usePerformanceSearch() {
     },
     [navigate],
   )
-  const setDisciplineId = useCallback(
-    (disciplineId: string | undefined) => {
-      void navigate({ search: (prev) => ({ ...prev, disciplineId }), replace: true })
+  const setGroupBy = useCallback(
+    (groupBy: EvolutionPeriod) => {
+      void navigate({
+        search: (prev) => ({ ...prev, groupBy: groupBy === 'day' ? undefined : groupBy }),
+        replace: true,
+      })
     },
     [navigate],
   )
   const setPeriod = useCallback(
-    (period: EvolutionPeriod) => {
+    (period: SubjectPeriod) => {
+      setPendingStart(null)
       void navigate({
-        search: (prev) => ({ ...prev, period: period === 'day' ? undefined : period }),
+        search: (prev) => ({
+          ...prev,
+          period: period === DEFAULT_SUBJECT_PERIOD ? undefined : period,
+          // Sair do personalizado descarta os dias dele (§4.6).
+          ...(period === 'custom' ? {} : { from: undefined, to: undefined }),
+        }),
+        replace: true,
+      })
+    },
+    [navigate],
+  )
+  /** Cada clique no calendário: só o par completo vai para o endereço (§4.6). */
+  const setCustomPeriod = useCallback(
+    (range: CustomPeriod | undefined) => {
+      const { from, to } = range ?? {}
+      if (!from) {
+        setPendingStart(null)
+        void navigate({
+          search: (prev) => ({ ...prev, from: undefined, to: undefined }),
+          replace: true,
+        })
+        return
+      }
+      const sameDay = to !== undefined && toCivilDate(to) === toCivilDate(from)
+      const bounded = search.from !== undefined && search.to !== undefined
+      if (to === undefined || (sameDay && !pendingStart && !bounded)) {
+        setPendingStart(from)
+        return
+      }
+      setPendingStart(null)
+      void navigate({
+        search: (prev) => ({ ...prev, from: toCivilDate(from), to: toCivilDate(to) }),
+        replace: true,
+      })
+    },
+    [navigate, pendingStart, search.from, search.to],
+  )
+  /** Abre a disciplina fechada, ou fecha a aberta (§4.8); o link antigo sai do endereço. */
+  const toggleDiscipline = useCallback(
+    (disciplineId: string, openIds: readonly string[]) => {
+      void navigate({
+        search: (prev) => ({
+          ...prev,
+          open: toggleOpenGroup(openIds, disciplineId),
+          disciplineId: undefined,
+        }),
         replace: true,
       })
     },
     [navigate],
   )
 
+  const period = search.period ?? DEFAULT_SUBJECT_PERIOD
+  const customPeriod = useMemo<CustomPeriod>(
+    () => ({
+      from: search.from ? fromCivilDate(search.from) : (pendingStart ?? undefined),
+      to: search.to ? fromCivilDate(search.to) : undefined,
+    }),
+    [search.from, search.to, pendingStart],
+  )
+  const request = useMemo(
+    () => subjectPeriodRequest({ period: search.period, from: search.from, to: search.to }),
+    [search.period, search.from, search.to],
+  )
+
   return {
     tab: search.tab ?? 'subjects',
-    disciplineId: search.disciplineId,
-    period: search.period ?? 'day',
+    groupBy: search.groupBy ?? 'day',
+    period,
+    customPeriod,
+    /** O que a aba pede ao servidor: o personalizado pela metade pede o padrão. */
+    request,
+    requestedOpen: requestedOpenIds(search),
     setTab,
-    setDisciplineId,
+    setGroupBy,
     setPeriod,
+    setCustomPeriod,
+    toggleDiscipline,
   }
 }

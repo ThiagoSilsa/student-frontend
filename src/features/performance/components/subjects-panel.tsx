@@ -2,63 +2,95 @@
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import { ChartNoAxesColumn } from 'lucide-react'
+import { ChartNoAxesColumn, ChartPie, Table2 } from 'lucide-react'
+
+// Hooks
+import { usePerformanceSearch } from '../hooks/use-performance-search'
+import { usePerformanceSubjects } from '../hooks/use-performance-subjects'
 
 // Components
 import { SectionCard } from '#/shared/components/section-card'
-import { SelectFilter } from '#/shared/components/select-filter'
+import { Skeleton } from '#/shared/components/ui/skeleton'
 import { AccuracyBarChart } from './accuracy-bar-chart'
+import { AccuracyDonut } from './accuracy-donut'
+import { PerformanceError } from './performance-state'
 import { SubjectsTable } from './subjects-table'
+import { SubjectsToolbar } from './subjects-toolbar'
 
 // Lib
-import { subjectRows } from '../lib/performance.lib'
+import { openGroupIds } from '#/shared/lib/open-groups.lib'
+import { cn } from '#/shared/lib/utils'
 
 // Types
-import type { PerformanceDiscipline } from '../types/performance.types'
-
-type SubjectsPanelProps = {
-  disciplines: readonly PerformanceDiscipline[]
-  disciplineId: string | undefined
-  onDisciplineChange: (disciplineId: string | undefined) => void
-}
+import type { SubjectsPanelProps } from '../types/performance-components.types'
 
 /**
- * Por disciplina e assunto (regras de Desempenho, §4): o seletor de
- * disciplina, o gráfico da taxa e a tabela.
+ * Por disciplina e assunto (regras de Desempenho, §4): o período, a rosca, o
+ * gráfico da taxa por disciplina e a tabela que se expande nos assuntos, com a
+ * posição na turma do curso ativo e os atalhos.
  */
-export function SubjectsPanel({
-  disciplines,
-  disciplineId,
-  onDisciplineChange,
-}: SubjectsPanelProps) {
+export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
   const { t } = useTranslation('performance')
-  const { discipline, rows } = subjectRows(disciplines, disciplineId)
+  const search = usePerformanceSearch()
+  const subjects = usePerformanceSubjects(courseId, search.request)
+  const data = subjects.data
+  const openIds = data
+    ? openGroupIds({ groups: data.disciplines, open: search.requestedOpen, topicId: undefined })
+    : []
 
   return (
-    <SectionCard
-      icon={ChartNoAxesColumn}
-      title={
-        discipline
-          ? t('subjects.chart-title-topics', { discipline: discipline.name })
-          : t('subjects.chart-title-all')
-      }
-      wrapAction
-      action={
-        <SelectFilter
-          className="w-64"
-          value={discipline?.id ?? 'all'}
-          onValueChange={onDisciplineChange}
-          options={disciplines.map((item) => ({ id: item.id, name: item.name }))}
-          allLabel={t('subjects.all')}
-          ariaLabel={t('subjects.discipline')}
-          lockSingleOption={false}
-        />
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <AccuracyBarChart rows={rows} />
-        <SubjectsTable rows={rows} discipline={discipline} onOpenDiscipline={onDisciplineChange} />
-      </div>
-    </SectionCard>
+    <div className="flex flex-col gap-4">
+      <SubjectsToolbar
+        period={search.period}
+        customPeriod={search.customPeriod}
+        onPeriodChange={search.setPeriod}
+        onCustomPeriodChange={search.setCustomPeriod}
+        range={data ?? null}
+        classInfo={data && courseName ? { course: courseName, size: data.classSize } : null}
+      />
+      {subjects.isError && !data ? (
+        <PerformanceError onRetry={() => void subjects.refetch()} />
+      ) : !data ? (
+        <div className="flex flex-col gap-4" aria-busy="true" aria-label={t('subjects.loading')}>
+          <Skeleton className="h-56 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </div>
+      ) : data.totals.answered === 0 ? (
+        <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed py-10 text-center">
+          <p className="font-medium">{t('subjects.empty-period')}</p>
+          <p className="text-muted-foreground max-w-md text-sm">
+            {t('subjects.empty-period-hint')}
+          </p>
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'flex flex-col gap-4 transition-opacity',
+            subjects.isPlaceholderData && 'opacity-60',
+          )}
+          aria-busy={subjects.isPlaceholderData}
+        >
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <SectionCard icon={ChartPie} title={t('subjects.donut-title')}>
+              <AccuracyDonut totals={data.totals} />
+            </SectionCard>
+            <SectionCard icon={ChartNoAxesColumn} title={t('subjects.chart-title')}>
+              <AccuracyBarChart rows={data.disciplines} />
+            </SectionCard>
+          </div>
+          <SectionCard
+            icon={Table2}
+            title={t('subjects.table-title')}
+            description={t('subjects.table-description')}
+          >
+            <SubjectsTable
+              disciplines={data.disciplines}
+              openIds={openIds}
+              onToggle={(disciplineId) => search.toggleDiscipline(disciplineId, openIds)}
+            />
+          </SectionCard>
+        </div>
+      )}
+    </div>
   )
 }

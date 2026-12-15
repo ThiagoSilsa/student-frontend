@@ -19,7 +19,7 @@ import {
 import { stubMemoryStorage } from '#/shared/mocks/storage.test-support'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 
-import { performanceSchema } from '../schemas/performance.schema'
+import { performanceSchema, performanceSubjectsSchema } from '../schemas/performance.schema'
 import { registerPerformanceMockRoutes } from './performance-mock.routes'
 
 let catalog: StudyCatalog
@@ -46,6 +46,16 @@ afterEach(() => {
   resetMockRoutes()
 })
 
+/** Os cursos do aluno demo, no começo. */
+function restoredCourseIds(): string[] {
+  return catalog.courses.filter((course) => course.kind === 'contest').map((course) => course.id)
+}
+
+/** Um curso do aluno demo. */
+function readDemoStudentCourse(index: number): string {
+  return restoredCourseIds()[index]
+}
+
 async function call(endpoint: string) {
   const response = resolveMockResponse({ endpoint, method: 'GET' })
   return { status: response.status, body: (await response.json()) as unknown }
@@ -57,7 +67,6 @@ describe('GET /me/performance (regras de Desempenho)', () => {
     expect(status).toBe(200)
     const performance = performanceSchema.parse(body)
     expect(performance.summary.answered).toBe(readDemoActivity().questionAnswers.length)
-    expect(performance.disciplines.length).toBeGreaterThan(0)
   })
 
   it('não muda com o curso ativo (§2.1)', async () => {
@@ -65,7 +74,7 @@ describe('GET /me/performance (regras de Desempenho)', () => {
     updateDemoStudent((state) => ({ ...state, activeCourseId: state.courseIds[1] }))
     const after = performanceSchema.parse((await call('/me/performance')).body)
     expect(after.summary).toEqual(before.summary)
-    expect(after.disciplines).toEqual(before.disciplines)
+    expect(after.mostMissed).toEqual(before.mostMissed)
   })
 
   it('entrega o simulado vencido antes de contar (§2.4)', async () => {
@@ -92,5 +101,72 @@ describe('GET /me/performance (regras de Desempenho)', () => {
 
     expect(performance.summary.mockExams).toBe(before + 1)
     expect(performance.mockExams[0]).toMatchObject({ mockExamId: exam.id, timedOut: true })
+  })
+})
+
+describe('GET /me/performance/subjects (§4.6 a §4.10)', () => {
+  const courseOf = (index: number) => readDemoStudentCourse(index)
+
+  it('devolve a aba dos últimos 30 dias por padrão, com a turma do curso', async () => {
+    const courseId = courseOf(0)
+    const { status, body } = await call(`/me/performance/subjects?courseId=${courseId}`)
+    expect(status).toBe(200)
+    const subjects = performanceSubjectsSchema.parse(body)
+    expect(subjects).toMatchObject({ courseId, period: '30d', classSize: 30 })
+    expect(subjects.totals.answered).toBeGreaterThan(0)
+    expect(subjects.disciplines.length).toBeGreaterThan(0)
+  })
+
+  it('trocar de curso muda só a turma e os atalhos, e não os números (§2.1)', async () => {
+    const parse = async (courseId: string) =>
+      performanceSubjectsSchema.parse(
+        (await call(`/me/performance/subjects?courseId=${courseId}&period=30d`)).body,
+      )
+    const numbers = (subjects: Awaited<ReturnType<typeof parse>>) =>
+      subjects.disciplines.map(({ id, answered, correct, questions, pendingErrors }) => ({
+        id,
+        answered,
+        correct,
+        questions,
+        pendingErrors,
+      }))
+    const first = await parse(courseOf(0))
+    const second = await parse(courseOf(1))
+    expect(numbers(second)).toEqual(numbers(first))
+    expect(second.totals).toEqual(first.totals)
+    expect(second.classSize).toBeLessThan(first.classSize)
+  })
+
+  it('aceita o personalizado e recusa o período inválido', async () => {
+    const courseId = courseOf(0)
+    const custom = await call(
+      `/me/performance/subjects?courseId=${courseId}&period=custom&from=2026-01-01&to=2026-01-02`,
+    )
+    expect(custom.status).toBe(200)
+    expect(performanceSubjectsSchema.parse(custom.body)).toMatchObject({
+      from: '2026-01-01',
+      to: '2026-01-02',
+      totals: { answered: 0, correct: 0 },
+      disciplines: [],
+    })
+    for (const query of [
+      'period=90d',
+      'period=custom&from=2026-01-02',
+      'period=custom&from=2026-01-02&to=2026-01-01',
+    ]) {
+      expect((await call(`/me/performance/subjects?courseId=${courseId}&${query}`)).status).toBe(
+        400,
+      )
+    }
+  })
+
+  it('recusa curso inválido, desconhecido ou fora dos cursos do aluno', async () => {
+    expect((await call('/me/performance/subjects')).status).toBe(400)
+    expect(
+      (await call('/me/performance/subjects?courseId=00000000-0000-4000-8000-000000000999')).status,
+    ).toBe(404)
+    const outside = catalog.courses.find((course) => !restoredCourseIds().includes(course.id))?.id
+    if (!outside) throw new Error('a amostra precisa de um curso fora dos do aluno')
+    expect((await call(`/me/performance/subjects?courseId=${outside}`)).status).toBe(422)
   })
 })

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
+  buildCrowdTopicLines,
   buildDemoMockExams,
   buildDemoStudentHistory,
   parseStudyCatalog,
@@ -9,14 +10,16 @@ import {
 import type { QuestionAnswer, QuizAnswer } from '#/shared/types/student-activity.types'
 import type { MockExam, Question, StudyCatalog } from '#/shared/types/study-catalog.types'
 
-import { performanceSchema } from '../schemas/performance.schema'
+import { performanceSchema, performanceSubjectsSchema } from '../schemas/performance.schema'
 import {
   answersByQuestion,
+  answersInPeriod,
   buildDisciplineLines,
   buildEvolution,
   buildMockExamHistory,
   buildMostMissed,
   buildPerformance,
+  buildPerformanceSubjects,
   buildQuizHistory,
   countReviewedSummaries,
   statementPreview,
@@ -320,8 +323,189 @@ describe('buildPerformance', () => {
     expect(performance.today).toBe('2026-12-16')
     expect(performance.summary.answered).toBe(activity.questionAnswers.length)
     expect(performance.summary.mockExams).toBe(activity.mockExamAttempts.length)
-    expect(performance.disciplines.length).toBeGreaterThan(3)
     expect(performance.mostMissed.length).toBeGreaterThan(0)
     expect(performance.mockExams.length).toBe(activity.mockExamAttempts.length)
+  })
+})
+
+describe('answersInPeriod (§4.6)', () => {
+  it('conta os dias de Brasília, os dois extremos incluídos, e nada depois de agora', () => {
+    const answers = [
+      // 30/11 23h em Brasília: fora.
+      answer(q1, '2026-12-01T02:00:00.000Z', true),
+      // 01/12 0h em Brasília: dentro.
+      answer(q1, '2026-12-01T03:00:00.000Z', true),
+      // 16/12 11h em Brasília: dentro.
+      answer(q1, '2026-12-16T14:00:00.000Z', false),
+      // 16/12 13h em Brasília, depois de agora: fora.
+      answer(q1, '2026-12-16T16:00:00.000Z', false),
+    ]
+    expect(
+      answersInPeriod(answers, { from: '2026-12-01', to: '2026-12-16' }, NOW).map(
+        (item) => item.id,
+      ),
+    ).toEqual([answers[1].id, answers[2].id])
+  })
+})
+
+describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
+  const PERIOD = { period: '7d' as const, from: '2026-12-10', to: '2026-12-16' }
+  /** Dez respostas a `question` no dia, `correct` delas certas. */
+  const ten = (question: Question, day: string, correct: number) =>
+    Array.from({ length: 10 }, (_, index) =>
+      answer(question, `${day}T1${index}:00:00.000Z`, index < correct),
+    )
+  /** Um colega com `correct` de 10 no assunto de `q1`. */
+  const classmate = (correct: number, topicId = q1.topicIds[0]) => ({
+    studentId: `c-${correct}-${topicId}`,
+    topics: new Map([[topicId, { answered: 10, correct }]]),
+  })
+
+  it('conta só o período, com a rosca e as linhas, e o percentil da turma', () => {
+    const answers = [...ten(q1, '2026-12-12', 7), answer(q1, '2026-12-01T15:00:00.000Z', false)]
+    const crowd = [classmate(3), classmate(5), classmate(7), classmate(7), classmate(9)]
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: answers },
+      courseId: angra,
+      period: PERIOD,
+      crowd,
+      now: NOW,
+    })
+
+    expect(performanceSubjectsSchema.parse(result)).toEqual(result)
+    expect(result).toMatchObject({
+      courseId: angra,
+      classSize: 5,
+      period: '7d',
+      from: '2026-12-10',
+      to: '2026-12-16',
+      totals: { answered: 10, correct: 7 },
+    })
+    const [discipline] = result.disciplines
+    expect(discipline).toMatchObject({ answered: 10, correct: 7, percentile: 60, classmates: 5 })
+    expect(discipline.topics[0]).toMatchObject({
+      id: q1.topicIds[0],
+      percentile: 60,
+      classmates: 5,
+    })
+  })
+
+  it('a disciplina do colega soma os assuntos dela', () => {
+    const sibling = catalog.topics.find(
+      (topic) =>
+        topic.parentId === null &&
+        topic.disciplineId === disciplineOf(q1) &&
+        topic.id !== q1.topicIds[0],
+    )
+    if (!sibling) throw new Error('a disciplina precisa de dois assuntos')
+    // Cada colega: 5 de 10 em cada assunto = 10 de 20 na disciplina (50%).
+    const crowd = Array.from({ length: 5 }, (_, index) => ({
+      studentId: `c-${index}`,
+      topics: new Map([
+        [q1.topicIds[0], { answered: 10, correct: 5 }],
+        [sibling.id, { answered: 10, correct: 5 }],
+      ]),
+    }))
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: ten(q1, '2026-12-12', 6) },
+      courseId: angra,
+      period: PERIOD,
+      crowd,
+      now: NOW,
+    })
+    expect(result.disciplines[0]).toMatchObject({ percentile: 100, classmates: 5 })
+  })
+
+  it('poucas respostas do aluno, ou poucos colegas, dão nulo', () => {
+    const few = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: ten(q1, '2026-12-12', 7).slice(0, 9) },
+      courseId: angra,
+      period: PERIOD,
+      crowd: [classmate(3), classmate(5), classmate(7), classmate(7), classmate(9)],
+      now: NOW,
+    })
+    expect(few.disciplines[0]).toMatchObject({ percentile: null, classmates: 5 })
+    const lonely = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: ten(q1, '2026-12-12', 7) },
+      courseId: angra,
+      period: PERIOD,
+      crowd: [classmate(3), classmate(5)],
+      now: NOW,
+    })
+    expect(lonely.disciplines[0]).toMatchObject({ percentile: null, classmates: 2 })
+  })
+
+  it('conta as questões do curso e o conteúdo do Aprendizado de cada linha (§4.10)', () => {
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: ten(q1, '2026-12-12', 7) },
+      courseId: angra,
+      period: PERIOD,
+      crowd: [],
+      now: NOW,
+    })
+    const [discipline] = result.disciplines
+    const topicId = q1.topicIds[0]
+    expect(discipline.topics[0].questionCount).toBe(
+      catalog.questions.filter(
+        (question) => question.courseIds.includes(angra) && question.topicIds.includes(topicId),
+      ).length,
+    )
+    expect(discipline.questionCount).toBeGreaterThanOrEqual(discipline.topics[0].questionCount)
+    const hasLearn = [...catalog.summaries, ...catalog.mindMaps].some(
+      (item) => item.topicId === topicId && item.courseIds.includes(angra),
+    )
+    expect(discipline.topics[0].hasLearn).toBe(hasLearn)
+    if (hasLearn) expect(discipline.hasLearn).toBe(true)
+  })
+
+  it('sem curso com as questões, zero questões e nenhum conteúdo', () => {
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: ten(q1, '2026-12-12', 7) },
+      courseId: '00000000-0000-4000-8000-000000000999',
+      period: PERIOD,
+      crowd: [],
+      now: NOW,
+    })
+    expect(result.disciplines[0]).toMatchObject({ questionCount: 0, hasLearn: false })
+  })
+
+  it('sem resposta no período, a rosca e a tabela ficam vazias', () => {
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: [answer(q1, '2026-11-01T15:00:00.000Z', true)] },
+      courseId: angra,
+      period: PERIOD,
+      crowd: [],
+      now: NOW,
+    })
+    expect(result.totals).toEqual({ answered: 0, correct: 0 })
+    expect(result.disciplines).toEqual([])
+  })
+
+  it('com a turma fictícia e o aluno demo, fica dentro do contrato', () => {
+    const activity = buildDemoStudentHistory({
+      catalog,
+      mockExams,
+      courseIds: catalog.courses.filter((course) => course.kind === 'contest').map((c) => c.id),
+      now: NOW,
+    })
+    const period = { period: '30d' as const, from: '2026-11-17', to: '2026-12-16' }
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity,
+      courseId: angra,
+      period,
+      crowd: buildCrowdTopicLines({ catalog, courseId: angra, ...period, now: NOW }),
+      now: NOW,
+    })
+    expect(performanceSubjectsSchema.parse(result)).toEqual(result)
+    expect(result.classSize).toBe(30)
+    expect(result.disciplines.some((discipline) => discipline.percentile !== null)).toBe(true)
   })
 })

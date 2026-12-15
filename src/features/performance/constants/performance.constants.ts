@@ -7,7 +7,7 @@ export const PERFORMANCE_TABS = [
   'quizzes',
 ] as const
 
-/** Os agrupamentos da evolução (§5.1). */
+/** Os agrupamentos da evolução (§5.1), em `?groupBy=` (§9). */
 export const EVOLUTION_PERIODS = ['day', 'week'] as const
 
 /** Quantos dias e semanas a evolução mostra (§5.1). */
@@ -25,3 +25,19 @@ export const STATEMENT_PREVIEW_LENGTH = 140
 
 /** As faixas da situação (§4.3): abaixo de `minAnswers`, "Poucas respostas". */
 export const ACCURACY_BANDS = { minAnswers: 10, good: 0.7, fair: 0.5 } as const
+
+/** Os períodos da aba por disciplina e assunto (§4.6), na ordem do seletor. */
+export const SUBJECT_PERIODS = ['today', '7d', '15d', '30d', 'custom'] as const
+
+/** O período padrão da aba (§4.6), que fica fora do endereço. */
+export const DEFAULT_SUBJECT_PERIOD = '30d'
+
+/** Quantos dias cada atalho cobre, contando hoje (§4.6). */
+export const SUBJECT_PERIOD_DAYS = { today: 1, '7d': 7, '15d': 15, '30d': 30 } as const
+
+/**
+ * A posição na turma (§4.9): o aluno precisa da régua de "Poucas respostas"
+ * (`ACCURACY_BANDS.minAnswers`) na linha, e a conta, de ao menos este número
+ * de colegas com a mesma régua.
+ */
+export const PERCENTILE_MIN_CLASSMATES = 5

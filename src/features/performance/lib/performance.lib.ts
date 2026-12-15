@@ -6,7 +6,6 @@ import type {
   AccuracyStatus,
   EvolutionPeriod,
   Performance,
-  PerformanceDiscipline,
   PerformancePeriod,
   RateLine,
 } from '../types/performance.types'
@@ -46,20 +45,69 @@ export function accuracyStatus(line: Pick<RateLine, 'correct' | 'answered'>): Ac
 export type SubjectRow = RateLine & { id: string; name: string }
 
 /**
- * As linhas da aba (§4.1): uma por disciplina, ou os assuntos da disciplina
- * escolhida. Disciplina que não está no Desempenho volta à vista de todas.
+ * As disciplinas abertas no endereço (§4.8 e §9): as de `?open=`; sem ele, a
+ * do link antigo `?disciplineId=`; sem os dois, nenhuma.
  *
- * @param disciplines - As disciplinas.
- * @param disciplineId - A disciplina escolhida, ou nada.
- * @returns A disciplina aberta (ou nula) e as linhas.
+ * @param search - As abertas e a disciplina do link antigo.
+ * @returns As abertas, ou `undefined` quando o endereço não diz nada.
  */
-export function subjectRows(
-  disciplines: readonly PerformanceDiscipline[],
-  disciplineId: string | undefined,
-): { discipline: PerformanceDiscipline | null; rows: SubjectRow[] } {
-  const discipline = disciplines.find((item) => item.id === disciplineId) ?? null
-  if (discipline) return { discipline, rows: discipline.topics }
-  return { discipline: null, rows: disciplines.map(({ topics: _topics, ...line }) => line) }
+export function requestedOpenIds(search: {
+  open?: readonly string[]
+  disciplineId?: string
+}): readonly string[] | undefined {
+  if (search.open !== undefined) return search.open
+  return search.disciplineId ? [search.disciplineId] : undefined
+}
+
+/** Onde os atalhos de uma linha levam (§4.10). */
+export type SubjectLinks = {
+  /** O filtro de Questões, em listas (regras de Questões, §3.11). */
+  questions: { disciplineIds: string[] } | { topicIds: string[] }
+  /** O endereço do Aprendizado; nulo quando o curso não tem conteúdo da linha. */
+  learn: { open: string[] } | { topicId: string } | null
+}
+
+/**
+ * Os atalhos de uma linha (§4.10): "Resolver questões" pela disciplina ou pelo
+ * assunto; "Estudar assunto" no assunto aberto, ou na lista com a disciplina
+ * aberta, só quando o curso tem conteúdo.
+ *
+ * @param row - A linha, com o id e se há conteúdo no Aprendizado.
+ * @param level - Disciplina ou assunto.
+ * @returns Os dois destinos.
+ */
+export function subjectLinks(
+  row: { id: string; hasLearn: boolean },
+  level: 'discipline' | 'topic',
+): SubjectLinks {
+  if (level === 'discipline') {
+    return {
+      questions: { disciplineIds: [row.id] },
+      learn: row.hasLearn ? { open: [row.id] } : null,
+    }
+  }
+  return {
+    questions: { topicIds: [row.id] },
+    learn: row.hasLearn ? { topicId: row.id } : null,
+  }
+}
+
+/**
+ * Os erros do período, para a rosca (§4.7).
+ *
+ * @param totals - Respostas e acertos do período.
+ * @returns Os acertos, os erros e a taxa (nula sem resposta).
+ */
+export function donutParts(totals: { answered: number; correct: number }): {
+  correct: number
+  wrong: number
+  percent: number | null
+} {
+  return {
+    correct: totals.correct,
+    wrong: Math.max(0, totals.answered - totals.correct),
+    percent: accuracyPercent(totals.correct, totals.answered),
+  }
 }
 
 /**

@@ -20,7 +20,6 @@ const EMPTY = {
     flashcardReviews: 0,
     summariesReviewed: 0,
   },
-  disciplines: [],
   evolution: { days: [{ start: '2026-12-16', answered: 0, correct: 0 }], weeks: [] },
   mostMissed: [],
   mockExams: [],
@@ -41,5 +40,46 @@ describe('performanceService', () => {
   it('recusa uma resposta fora do contrato', async () => {
     makeRequest.mockResolvedValue({ ...EMPTY, summary: null })
     await expect(performanceService.get()).rejects.toThrow()
+  })
+})
+
+const SUBJECTS = {
+  courseId: '11111111-1111-4111-8111-111111111111',
+  classSize: 30,
+  period: '7d',
+  from: '2026-12-10',
+  to: '2026-12-16',
+  totals: { answered: 0, correct: 0 },
+  disciplines: [],
+}
+
+describe('performanceService.subjects (§4.6)', () => {
+  it('pede o atalho com o curso', async () => {
+    makeRequest.mockResolvedValue(SUBJECTS)
+    await expect(performanceService.subjects(SUBJECTS.courseId, { period: '7d' })).resolves.toEqual(
+      SUBJECTS,
+    )
+    expect(makeRequest).toHaveBeenCalledWith({
+      endpoint: `/me/performance/subjects?courseId=${SUBJECTS.courseId}&period=7d`,
+      method: 'GET',
+    })
+  })
+
+  it('pede o personalizado com os dois dias', async () => {
+    makeRequest.mockResolvedValue({ ...SUBJECTS, period: 'custom' })
+    await performanceService.subjects(SUBJECTS.courseId, {
+      period: 'custom',
+      from: '2026-12-01',
+      to: '2026-12-05',
+    })
+    expect(makeRequest).toHaveBeenCalledWith({
+      endpoint: `/me/performance/subjects?courseId=${SUBJECTS.courseId}&period=custom&from=2026-12-01&to=2026-12-05`,
+      method: 'GET',
+    })
+  })
+
+  it('recusa uma resposta fora do contrato', async () => {
+    makeRequest.mockResolvedValue({ ...SUBJECTS, period: 'week' })
+    await expect(performanceService.subjects(SUBJECTS.courseId, { period: '7d' })).rejects.toThrow()
   })
 })

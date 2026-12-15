@@ -3,9 +3,14 @@ import { z } from 'zod'
 // Schemas
 import { answerOriginSchema } from '#/shared/schemas/student-activity.schema'
 
+// Constants
+import { SUBJECT_PERIODS } from '../constants/performance.constants'
+
 /*
   O Desempenho (regras de Desempenho; ADR 0002, adendo do Desempenho): o
-  contrato de `GET /me/performance`. É global: não leva curso.
+  contrato de `GET /me/performance`, global, sem curso, e o de
+  `GET /me/performance/subjects`, a aba por disciplina e assunto num período,
+  com a posição na turma do curso (adendo do percentil).
 */
 
 /** Os números de uma linha: disciplina ou assunto (§4.2). */
@@ -19,11 +24,24 @@ const rateLineShape = {
   pendingErrors: z.int().nonnegative(),
 }
 
+/** O que cada linha da aba traz além dos números (§4.9 e §4.10). */
+const subjectExtrasShape = {
+  /** "Melhor que N% da turma"; nulo sem comparação (§4.9). */
+  percentile: z.int().min(0).max(100).nullable(),
+  /** Quantos colegas entraram na conta (os de 10 respostas ou mais na linha). */
+  classmates: z.int().nonnegative(),
+  /** Quantas questões do curso têm a disciplina ou o assunto (§4.10). */
+  questionCount: z.int().nonnegative(),
+  /** Se o curso tem resumo ou mapa do assunto, ou de algum assunto da disciplina (§4.10). */
+  hasLearn: z.boolean(),
+}
+
 /** Um assunto, com os números dele. */
 export const performanceTopicSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1),
   ...rateLineShape,
+  ...subjectExtrasShape,
 })
 
 /** Uma disciplina, com os números dela e os assuntos respondidos (§4.1). */
@@ -31,7 +49,23 @@ export const performanceDisciplineSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1),
   ...rateLineShape,
+  ...subjectExtrasShape,
   topics: z.array(performanceTopicSchema),
+})
+
+/** `GET /me/performance/subjects`: a aba por disciplina e assunto no período (§4.6 a §4.10). */
+export const performanceSubjectsSchema = z.object({
+  /** O curso da turma (§4.9). */
+  courseId: z.uuid(),
+  /** Quantos colegas o curso tem, além do aluno. */
+  classSize: z.int().nonnegative(),
+  period: z.enum(SUBJECT_PERIODS),
+  /** O período resolvido, em dias de Brasília; os dois entram (§4.6). */
+  from: z.iso.date(),
+  to: z.iso.date(),
+  /** A rosca: cada resposta do período uma vez (§4.7). */
+  totals: z.object({ answered: z.int().nonnegative(), correct: z.int().nonnegative() }),
+  disciplines: z.array(performanceDisciplineSchema),
 })
 
 /** Um dia ou uma semana da evolução (§5): `start` é o dia, ou a segunda da semana. */
@@ -102,7 +136,6 @@ export const performanceSchema = z.object({
     flashcardReviews: z.int().nonnegative(),
     summariesReviewed: z.int().nonnegative(),
   }),
-  disciplines: z.array(performanceDisciplineSchema),
   /** Do período mais antigo ao mais recente, com zeros (§5.1). */
   evolution: z.object({
     days: z.array(performancePeriodSchema),

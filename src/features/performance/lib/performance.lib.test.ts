@@ -6,20 +6,10 @@ import {
   evolutionSeries,
   hasNoAnswers,
   isCurrentPeriod,
-  subjectRows,
+  donutParts,
+  requestedOpenIds,
+  subjectLinks,
 } from './performance.lib'
-import type { PerformanceDiscipline } from '../types/performance.types'
-
-const LINE = { answered: 10, correct: 7, questions: 8, pendingErrors: 1 }
-const DISCIPLINES: PerformanceDiscipline[] = [
-  {
-    id: 'd1',
-    name: 'Português',
-    ...LINE,
-    topics: [{ id: 't1', name: 'Crase', ...LINE }],
-  },
-  { id: 'd2', name: 'Constitucional', ...LINE, topics: [] },
-]
 
 describe('accuracyPercent (regras de Desempenho, §3)', () => {
   it('arredonda para inteiro e dá nulo sem resposta', () => {
@@ -43,17 +33,43 @@ describe('accuracyStatus (§4.3)', () => {
   })
 })
 
-describe('subjectRows (§4.1)', () => {
-  it('sem disciplina, uma linha por disciplina, sem os assuntos', () => {
-    const { discipline, rows } = subjectRows(DISCIPLINES, undefined)
-    expect(discipline).toBeNull()
-    expect(rows.map((row) => row.id)).toEqual(['d1', 'd2'])
-    expect(rows[0]).not.toHaveProperty('topics')
+describe('requestedOpenIds (§4.8 e §9)', () => {
+  it('usa as abertas do endereço, e o link antigo só sem elas', () => {
+    expect(requestedOpenIds({ open: ['d1'], disciplineId: 'd2' })).toEqual(['d1'])
+    expect(requestedOpenIds({ open: [], disciplineId: 'd2' })).toEqual([])
+    expect(requestedOpenIds({ disciplineId: 'd2' })).toEqual(['d2'])
+    expect(requestedOpenIds({})).toBeUndefined()
+  })
+})
+
+describe('subjectLinks (§4.10)', () => {
+  it('na disciplina, filtra Questões pela disciplina e abre a disciplina no Aprendizado', () => {
+    expect(subjectLinks({ id: 'd1', hasLearn: true }, 'discipline')).toEqual({
+      questions: { disciplineIds: ['d1'] },
+      learn: { open: ['d1'] },
+    })
   })
 
-  it('com disciplina, os assuntos dela; desconhecida, volta a todas', () => {
-    expect(subjectRows(DISCIPLINES, 'd1').rows.map((row) => row.id)).toEqual(['t1'])
-    expect(subjectRows(DISCIPLINES, 'x').discipline).toBeNull()
+  it('no assunto, filtra pelo assunto e abre o assunto', () => {
+    expect(subjectLinks({ id: 't1', hasLearn: true }, 'topic')).toEqual({
+      questions: { topicIds: ['t1'] },
+      learn: { topicId: 't1' },
+    })
+  })
+
+  it('sem conteúdo no Aprendizado, não há "Estudar assunto"', () => {
+    expect(subjectLinks({ id: 't1', hasLearn: false }, 'topic').learn).toBeNull()
+    expect(subjectLinks({ id: 'd1', hasLearn: false }, 'discipline').learn).toBeNull()
+  })
+})
+
+describe('donutParts (§4.7)', () => {
+  it('separa acertos e erros, com a taxa', () => {
+    expect(donutParts({ answered: 8, correct: 6 })).toEqual({ correct: 6, wrong: 2, percent: 75 })
+  })
+
+  it('sem resposta, a taxa é nula', () => {
+    expect(donutParts({ answered: 0, correct: 0 })).toEqual({ correct: 0, wrong: 0, percent: null })
   })
 })
 

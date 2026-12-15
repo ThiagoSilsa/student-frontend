@@ -1,0 +1,60 @@
+// Types
+import type { CustomPeriod } from '#/shared/components/period-filter'
+import type {
+  PerformanceDiscipline,
+  PerformanceSubjects,
+  PerformanceTopic,
+  SubjectPeriod,
+} from './performance.types'
+
+/** Props da rosca do período (regras de Desempenho, §4.7). */
+export type AccuracyDonutProps = {
+  totals: PerformanceSubjects['totals']
+}
+
+/** Props da barra do período e da turma (§4.6 e §4.9). */
+export type SubjectsToolbarProps = {
+  period: SubjectPeriod
+  customPeriod: CustomPeriod
+  onPeriodChange: (period: SubjectPeriod) => void
+  onCustomPeriodChange: (range: CustomPeriod | undefined) => void
+  /** O período em uso, quando já chegou do servidor. */
+  range: Pick<PerformanceSubjects, 'period' | 'from' | 'to'> | null
+  /** O nome do curso da turma, e quantos colegas ela tem. */
+  classInfo: { course: string; size: number } | null
+}
+
+/** Props da aba por disciplina e assunto (§4). */
+export type SubjectsPanelProps = {
+  /** O curso ativo, a turma (§4.9). */
+  courseId: string | null
+  courseName: string | null
+}
+
+/** Props da tabela (§4.2, §4.8 a §4.10). */
+export type SubjectsTableProps = {
+  disciplines: readonly PerformanceDiscipline[]
+  openIds: readonly string[]
+  onToggle: (disciplineId: string) => void
+}
+
+/** Props de uma linha da tabela, disciplina ou assunto. */
+export type SubjectRowProps = {
+  row: PerformanceDiscipline | PerformanceTopic
+  level: 'discipline' | 'topic'
+  /** Só na disciplina: se está aberta, e o que abre e fecha. */
+  disclosure?: { open: boolean; controls: string | undefined; onToggle: () => void }
+  /** O id da linha, para a disciplina apontar os assuntos dela (`aria-controls`). */
+  id?: string
+}
+
+/** Props da célula da turma (§4.9). */
+export type ClassPercentileCellProps = {
+  row: Pick<PerformanceTopic, 'percentile' | 'answered'>
+}
+
+/** Props dos atalhos de uma linha (§4.10). */
+export type SubjectActionsProps = {
+  row: Pick<PerformanceTopic, 'id' | 'name' | 'questionCount' | 'hasLearn'>
+  level: 'discipline' | 'topic'
+}

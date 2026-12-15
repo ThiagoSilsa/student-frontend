@@ -1,43 +1,35 @@
+// React
+import { useId } from 'react'
+
 // i18n
 import { useTranslation } from 'react-i18next'
 
 // Components
-import { AccuracyStatusBadge } from './accuracy-status-badge'
-
-// Lib
-import { accuracyPercent, accuracyStatus } from '../lib/performance.lib'
+import { SubjectRow } from './subject-row'
 
 // Types
-import type { SubjectRow } from '../lib/performance.lib'
-import type { PerformanceDiscipline } from '../types/performance.types'
-
-type SubjectsTableProps = {
-  rows: readonly SubjectRow[]
-  /** A disciplina aberta; nula na vista de todas. */
-  discipline: PerformanceDiscipline | null
-  /** Na vista de todas, abre os assuntos de uma disciplina (§4.1). */
-  onOpenDiscipline: (disciplineId: string) => void
-}
+import type { SubjectsTableProps } from '../types/performance-components.types'
 
 const TH = 'px-3 py-2 font-medium'
-const TD = 'px-3 py-2 tabular-nums'
 
-/** Os números de cada linha, a alternativa ao gráfico (regras de Desempenho, §4.2 e §4.4). */
-export function SubjectsTable({ rows, discipline, onOpenDiscipline }: SubjectsTableProps) {
+/**
+ * Os números de cada disciplina, que se expande nos assuntos (regras de
+ * Desempenho, §4.2, §4.8 a §4.10). Cada disciplina é um `<tbody>`: a linha
+ * dela e, aberta, as linhas dos assuntos. A tabela é a alternativa aos
+ * gráficos (§4.4).
+ */
+export function SubjectsTable({ disciplines, openIds, onToggle }: SubjectsTableProps) {
   const { t } = useTranslation('performance')
+  const baseId = useId()
 
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
-        <caption className="sr-only">
-          {discipline
-            ? t('subjects.table-caption-topics', { discipline: discipline.name })
-            : t('subjects.table-caption-all')}
-        </caption>
+        <caption className="sr-only">{t('subjects.table-caption')}</caption>
         <thead className="bg-muted/50 text-muted-foreground text-xs">
           <tr>
             <th scope="col" className={`${TH} text-left`}>
-              {discipline ? t('subjects.column-name-topics') : t('subjects.column-name-all')}
+              {t('subjects.column-name')}
             </th>
             <th scope="col" className={`${TH} text-right`}>
               {t('subjects.column-answered')}
@@ -57,41 +49,39 @@ export function SubjectsTable({ rows, discipline, onOpenDiscipline }: SubjectsTa
             <th scope="col" className={`${TH} text-left`}>
               {t('subjects.column-status')}
             </th>
+            <th scope="col" className={`${TH} text-left`} title={t('subjects.column-class-hint')}>
+              {t('subjects.column-class')}
+            </th>
+            <th scope="col" className={`${TH} text-right`}>
+              {t('subjects.column-actions')}
+            </th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row) => {
-            const percent = accuracyPercent(row.correct, row.answered)
-            return (
-              <tr key={row.id} className="border-t">
-                <th scope="row" className="px-3 py-2 text-left font-normal">
-                  {discipline ? (
-                    row.name
-                  ) : (
-                    <button
-                      type="button"
-                      className="text-primary text-left underline-offset-4 hover:underline"
-                      title={t('subjects.open-topics', { discipline: row.name })}
-                      onClick={() => onOpenDiscipline(row.id)}
-                    >
-                      {row.name}
-                    </button>
-                  )}
-                </th>
-                <td className={`${TD} text-right`}>{row.answered}</td>
-                <td className={`${TD} text-right`}>{row.correct}</td>
-                <td className={`${TD} text-right font-medium`}>
-                  {percent === null ? t('dash') : t('percent', { value: percent })}
-                </td>
-                <td className={`${TD} text-right`}>{row.questions}</td>
-                <td className={`${TD} text-right`}>{row.pendingErrors}</td>
-                <td className="px-3 py-2 whitespace-nowrap">
-                  <AccuracyStatusBadge status={accuracyStatus(row)} />
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
+        {disciplines.map((discipline) => {
+          const open = openIds.includes(discipline.id)
+          const topicRowId = (topicId: string) => `${baseId}-${discipline.id}-${topicId}`
+          return (
+            <tbody key={discipline.id}>
+              <SubjectRow
+                row={discipline}
+                level="discipline"
+                disclosure={{
+                  open,
+                  // Aberta, aponta as linhas dos assuntos, que só existem abertas.
+                  controls:
+                    open && discipline.topics.length > 0
+                      ? discipline.topics.map((topic) => topicRowId(topic.id)).join(' ')
+                      : undefined,
+                  onToggle: () => onToggle(discipline.id),
+                }}
+              />
+              {open &&
+                discipline.topics.map((topic) => (
+                  <SubjectRow key={topic.id} id={topicRowId(topic.id)} row={topic} level="topic" />
+                ))}
+            </tbody>
+          )
+        })}
       </table>
     </div>
   )

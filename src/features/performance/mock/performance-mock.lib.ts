@@ -2,6 +2,7 @@
 import { addCivilDays, brasiliaCivilDate, brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
 import { richTextToPlain } from '#/shared/components/rich-text/lib/rich-text.lib'
 import { indexTopics, mainTopicId, questionDisciplineIds } from '#/shared/lib/question-topics.lib'
+import { classPercentile } from '../lib/class-percentile.lib'
 
 // Constants
 import {
@@ -21,15 +22,24 @@ import type {
   SummaryReview,
 } from '#/shared/types/student-activity.types'
 import type { MockExam, Question, StudyCatalog } from '#/shared/types/study-catalog.types'
+import type { CrowdLine, CrowdTopicLines } from '#/shared/mocks/demo-world'
+import type { ResolvedSubjectPeriod } from '../lib/subject-period.lib'
 import type {
   MockExamHistoryItem,
   MostMissedQuestion,
   Performance,
   PerformanceDiscipline,
   PerformancePeriod,
+  PerformanceSubjects,
   QuizHistoryItem,
   RateLine,
 } from '../types/performance.types'
+
+/** Uma linha de assunto só com os números (§4.2). */
+export type TopicLine = RateLine & { id: string; name: string }
+
+/** Uma linha de disciplina só com os números, com os assuntos dentro (§4.1). */
+export type DisciplineLine = TopicLine & { topics: TopicLine[] }
 
 /*
   O Desempenho, agregado no servidor (regras de Desempenho; ADR 0002, adendo
@@ -90,7 +100,7 @@ function addQuestion(line: RateLine, answers: readonly QuestionAnswer[]): void {
 export function buildDisciplineLines(
   catalog: StudyCatalog,
   answers: readonly QuestionAnswer[],
-): PerformanceDiscipline[] {
+): DisciplineLine[] {
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
   const topics = indexTopics(catalog.topics)
   const disciplineLines = new Map<string, RateLine>()
@@ -363,10 +373,139 @@ export function buildPerformance(input: PerformanceInput): Performance {
       flashcardReviews: activity.flashcardReviews.length,
       summariesReviewed: countReviewedSummaries(activity.summaryReviews),
     },
-    disciplines: buildDisciplineLines(catalog, answers),
     evolution: buildEvolution(answers, now),
     mostMissed: buildMostMissed(catalog, answers),
     mockExams,
     quizzes: buildQuizHistory(catalog, activity.quizAnswers),
+  }
+}
+
+/**
+ * As respostas de um período de dias de Brasília (§4.6): do primeiro ao
+ * último dia, os dois incluídos, e nada depois de agora.
+ *
+ * @param answers - As respostas do aluno.
+ * @param period - O período resolvido.
+ * @param now - O relógio real (§2.3).
+ * @returns As respostas do período.
+ */
+export function answersInPeriod(
+  answers: readonly QuestionAnswer[],
+  period: Pick<ResolvedSubjectPeriod, 'from' | 'to'>,
+  now: Date,
+): QuestionAnswer[] {
+  const until = now.getTime()
+  return answers.filter((answer) => {
+    const at = new Date(answer.answeredAt)
+    if (at.getTime() > until) return false
+    const day = brasiliaCivilDate(at)
+    return day >= period.from && day <= period.to
+  })
+}
+
+/**
+ * Os números de cada colega numa disciplina: a soma dos assuntos dela.
+ *
+ * @param crowd - Os colegas, por assunto.
+ * @param topicDiscipline - A disciplina de cada assunto.
+ * @returns Os colegas, por disciplina.
+ */
+function crowdByDiscipline(
+  crowd: readonly CrowdTopicLines[],
+  topicDiscipline: ReadonlyMap<string, string>,
+): Map<string, CrowdLine>[] {
+  return crowd.map((student) => {
+    const lines = new Map<string, CrowdLine>()
+    for (const [topicId, line] of student.topics) {
+      const disciplineId = topicDiscipline.get(topicId)
+      if (!disciplineId) continue
+      const sum = lines.get(disciplineId) ?? { answered: 0, correct: 0 }
+      lines.set(disciplineId, {
+        answered: sum.answered + line.answered,
+        correct: sum.correct + line.correct,
+      })
+    }
+    return lines
+  })
+}
+
+/** O que a aba por disciplina e assunto precisa (§4.6 a §4.10). */
+export interface PerformanceSubjectsInput {
+  catalog: StudyCatalog
+  activity: Pick<StudentActivity, 'questionAnswers'>
+  /** O curso da turma e dos atalhos (§4.9 e §4.10). */
+  courseId: string
+  period: ResolvedSubjectPeriod
+  /** Os colegas do curso, por assunto, no mesmo período (§4.9). */
+  crowd: readonly CrowdTopicLines[]
+  /** O relógio real (§2.3). */
+  now: Date
+}
+
+/**
+ * A aba por disciplina e assunto num período (§4.6 a §4.10): a rosca, as
+ * linhas com os números, a posição na turma do curso e o que os atalhos
+ * precisam. Só a posição e os atalhos dependem do curso (adendo do percentil).
+ *
+ * @param input - Catálogo, respostas, curso, período, colegas e instante.
+ * @returns A aba.
+ */
+export function buildPerformanceSubjects(input: PerformanceSubjectsInput): PerformanceSubjects {
+  const { catalog, courseId, period, crowd, now } = input
+  const answers = answersInPeriod(input.activity.questionAnswers, period, now)
+  const topics = indexTopics(catalog.topics)
+  const topicDiscipline = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
+  const classmatesByDiscipline = crowdByDiscipline(crowd, topicDiscipline)
+  const courseQuestions = catalog.questions.filter((question) =>
+    question.courseIds.includes(courseId),
+  )
+  const learnTopicIds = new Set(
+    [...catalog.summaries, ...catalog.mindMaps]
+      .filter((item) => item.courseIds.includes(courseId))
+      .map((item) => item.topicId),
+  )
+  const learnDisciplineIds = new Set(
+    [...learnTopicIds].flatMap((topicId) => {
+      const disciplineId = topicDiscipline.get(topicId)
+      return disciplineId ? [disciplineId] : []
+    }),
+  )
+
+  const disciplines: PerformanceDiscipline[] = buildDisciplineLines(catalog, answers).map(
+    ({ topics: topicLines, ...line }) => ({
+      ...line,
+      ...classPercentile(
+        line,
+        classmatesByDiscipline.map((lines) => lines.get(line.id) ?? { answered: 0, correct: 0 }),
+      ),
+      // §4.10: as questões do curso que têm a disciplina entre as suas (§4.5).
+      questionCount: courseQuestions.filter((question) =>
+        questionDisciplineIds(question, topics).includes(line.id),
+      ).length,
+      hasLearn: learnDisciplineIds.has(line.id),
+      topics: topicLines.map((topic) => ({
+        ...topic,
+        ...classPercentile(
+          topic,
+          crowd.map((student) => student.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
+        ),
+        questionCount: courseQuestions.filter((question) => question.topicIds.includes(topic.id))
+          .length,
+        hasLearn: learnTopicIds.has(topic.id),
+      })),
+    }),
+  )
+
+  return {
+    courseId,
+    classSize: crowd.length,
+    period: period.period,
+    from: period.from,
+    to: period.to,
+    totals: {
+      answered: answers.length,
+      correct: answers.filter((answer) => answer.correct).length,
+    },
+    disciplines,
   }
 }

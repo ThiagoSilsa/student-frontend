@@ -2,6 +2,7 @@
 import { useTranslation } from 'react-i18next'
 
 // Hooks
+import { useStudentCourse } from '#/app/providers/student-course-provider'
 import { usePerformance } from '../hooks/use-performance'
 import { usePerformanceSearch } from '../hooks/use-performance-search'
 
@@ -38,6 +39,7 @@ export function PerformancePage() {
   const { t } = useTranslation('performance')
   const performance = usePerformance()
   const search = usePerformanceSearch()
+  const { activeCourse } = useStudentCourse()
   const data = performance.data
 
   return (
@@ -68,9 +70,8 @@ export function PerformancePage() {
                 <PerformanceEmpty />
               ) : (
                 <SubjectsPanel
-                  disciplines={data.disciplines}
-                  disciplineId={search.disciplineId}
-                  onDisciplineChange={search.setDisciplineId}
+                  courseId={activeCourse?.id ?? null}
+                  courseName={activeCourse?.name ?? null}
                 />
               )}
             </TabsContent>
@@ -80,8 +81,8 @@ export function PerformancePage() {
               ) : (
                 <EvolutionPanel
                   evolution={data.evolution}
-                  period={search.period}
-                  onPeriodChange={search.setPeriod}
+                  period={search.groupBy}
+                  onPeriodChange={search.setGroupBy}
                 />
               )}
             </TabsContent>
