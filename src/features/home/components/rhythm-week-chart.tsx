@@ -1,11 +1,11 @@
+// React
+import { useState } from 'react'
+
 // i18n
 import { useTranslation } from 'react-i18next'
 
 // Icons
 import { CircleCheck, CircleX } from 'lucide-react'
-
-// Components
-import { Tooltip, TooltipContent, TooltipTrigger } from '#/shared/components/ui/tooltip'
 
 // Lib
 import { formatCivilDate } from '#/shared/lib/civil-date.lib'
@@ -36,12 +36,18 @@ const LONG_DATE = { weekday: 'long', day: 'numeric', month: 'long' } as const
  * (vermelho, em cima), com o total escrito no topo, hoje em destaque e os dias
  * que ainda não chegaram vazios. Desenhada em HTML, com as cores validadas do
  * Desempenho (§4.13 das regras de Desempenho) e uma borda de 2 px da cor do
- * cartão entre as partes. Cada coluna é uma parada do teclado com o texto
- * inteiro do dia, que o tooltip também mostra.
+ * cartão entre as partes. Cada coluna é uma imagem com o texto inteiro do
+ * dia e uma parada do teclado. Sem tooltip, que fecha no toque: a linha abaixo
+ * do gráfico diz o dia sob o mouse, em foco ou tocado, e hoje por padrão,
+ * como o centro da rosca do Desempenho (§4.14 das regras de Desempenho).
  */
 export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
   const { t, i18n } = useTranslation('home')
   const locale = languageTag(i18n.language)
+  // O dia que a linha de leitura mostra; sem escolha, hoje.
+  const [activeDate, setActiveDate] = useState<string | null>(null)
+  const readout =
+    days.find((day) => day.date === activeDate) ?? days.find((day) => day.state === 'today')
 
   const describe = (day: RhythmDayView) => {
     const date = formatCivilDate(day.date, locale, LONG_DATE)
@@ -64,97 +70,108 @@ export function RhythmWeekChart({ days }: RhythmWeekChartProps) {
           const label = describe(day)
           return (
             <li key={day.date} className="min-w-0">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div
-                    tabIndex={0}
-                    aria-label={label}
-                    className={cn(
-                      'focus-visible:ring-ring/50 flex h-40 flex-col items-center rounded-md px-0.5 pt-1 pb-1.5 outline-none focus-visible:ring-[3px]',
-                      isToday && 'bg-primary/10',
-                    )}
-                  >
-                    {/*
-                      A área do gráfico: o total no topo da barra, a barra na base.
-                      O alto da área fica reservado para o total da barra mais alta.
-                    */}
-                    <div aria-hidden="true" className="relative w-full flex-1">
-                      <div className="absolute inset-x-0 top-5 bottom-0 flex flex-col justify-end">
-                        {!isFuture ? (
-                          <span
-                            className={cn(
-                              'shrink-0 text-center text-xs leading-4 tabular-nums',
-                              isToday ? 'text-foreground font-semibold' : 'text-muted-foreground',
-                            )}
-                          >
-                            {day.answered}
-                          </span>
-                        ) : null}
-                        {day.answered > 0 ? (
-                          <div
-                            className="mx-auto mt-1 flex w-full max-w-8 shrink-0 flex-col gap-[2px]"
-                            style={{ height: `${day.heightPercent}%` }}
-                          >
-                            {day.wrong > 0 ? (
-                              <span
-                                className={cn(
-                                  'block min-h-[3px] basis-0 rounded-t-[4px]',
-                                  WRONG_FILL_CLASS,
-                                )}
-                                style={{ flexGrow: day.wrong }}
-                              />
-                            ) : null}
-                            {day.correct > 0 ? (
-                              <span
-                                className={cn(
-                                  'block min-h-[3px] basis-0',
-                                  CORRECT_FILL_CLASS,
-                                  day.wrong === 0 && 'rounded-t-[4px]',
-                                )}
-                                style={{ flexGrow: day.correct }}
-                              />
-                            ) : null}
-                          </div>
-                        ) : (
-                          <span
-                            className={cn(
-                              'mx-auto mt-1 block h-0.5 w-full max-w-8 shrink-0 rounded-full',
-                              isFuture ? 'bg-border/60' : 'bg-border',
-                            )}
-                          />
+              <div
+                role="img"
+                tabIndex={0}
+                aria-label={label}
+                // Só o mouse: o toque escolhe pelo clique e não deve sair ao soltar.
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setActiveDate(day.date)
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === 'mouse') setActiveDate(null)
+                }}
+                onFocus={() => setActiveDate(day.date)}
+                onBlur={() => setActiveDate(null)}
+                onClick={() => setActiveDate(day.date)}
+                className={cn(
+                  'focus-visible:ring-ring/50 hover:bg-muted flex h-40 cursor-default flex-col items-center rounded-md px-0.5 pt-1 pb-1.5 outline-none focus-visible:ring-[3px]',
+                  isToday && 'bg-primary/10 hover:bg-primary/15',
+                  day.date === activeDate && !isToday && 'bg-muted',
+                )}
+              >
+                {/*
+                  A área do gráfico: o total no topo da barra, a barra na base.
+                  O alto da área fica reservado para o total da barra mais alta.
+                */}
+                <div aria-hidden="true" className="relative w-full flex-1">
+                  <div className="absolute inset-x-0 top-5 bottom-0 flex flex-col justify-end">
+                    {!isFuture ? (
+                      <span
+                        className={cn(
+                          'shrink-0 text-center text-xs leading-4 tabular-nums',
+                          isToday ? 'text-foreground font-semibold' : 'text-muted-foreground',
                         )}
+                      >
+                        {day.answered}
+                      </span>
+                    ) : null}
+                    {day.answered > 0 ? (
+                      <div
+                        className="mx-auto mt-1 flex w-full max-w-8 shrink-0 flex-col gap-[2px]"
+                        style={{ height: `${day.heightPercent}%` }}
+                      >
+                        {day.wrong > 0 ? (
+                          <span
+                            className={cn(
+                              'block min-h-[3px] basis-0 rounded-t-[4px]',
+                              WRONG_FILL_CLASS,
+                            )}
+                            style={{ flexGrow: day.wrong }}
+                          />
+                        ) : null}
+                        {day.correct > 0 ? (
+                          <span
+                            className={cn(
+                              'block min-h-[3px] basis-0',
+                              CORRECT_FILL_CLASS,
+                              day.wrong === 0 && 'rounded-t-[4px]',
+                            )}
+                            style={{ flexGrow: day.correct }}
+                          />
+                        ) : null}
                       </div>
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'mt-1.5 text-[11px] leading-none capitalize',
-                        isToday ? 'text-primary font-semibold' : 'text-muted-foreground',
-                        isFuture && 'opacity-60',
-                      )}
-                    >
-                      {formatCivilDate(day.date, locale, { weekday: 'short' }).replace('.', '')}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'mt-0.5 text-[10px] leading-none tabular-nums',
-                        isToday ? 'text-primary font-semibold' : 'text-muted-foreground',
-                        isFuture && 'opacity-60',
-                      )}
-                    >
-                      {isToday
-                        ? t('rhythm.week.today')
-                        : formatCivilDate(day.date, locale, { day: '2-digit', month: '2-digit' })}
-                    </span>
+                    ) : (
+                      <span
+                        className={cn(
+                          'mx-auto mt-1 block h-0.5 w-full max-w-8 shrink-0 rounded-full',
+                          isFuture ? 'bg-border/60' : 'bg-border',
+                        )}
+                      />
+                    )}
                   </div>
-                </TooltipTrigger>
-                <TooltipContent side="top">{label}</TooltipContent>
-              </Tooltip>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-1.5 text-[11px] leading-none capitalize',
+                    isToday ? 'text-primary font-semibold' : 'text-muted-foreground',
+                    isFuture && 'opacity-60',
+                  )}
+                >
+                  {formatCivilDate(day.date, locale, { weekday: 'short' }).replace('.', '')}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'mt-0.5 text-[10px] leading-none tabular-nums',
+                    isToday ? 'text-primary font-semibold' : 'text-muted-foreground',
+                    isFuture && 'opacity-60',
+                  )}
+                >
+                  {isToday
+                    ? t('rhythm.week.today')
+                    : formatCivilDate(day.date, locale, { day: '2-digit', month: '2-digit' })}
+                </span>
+              </div>
             </li>
           )
         })}
       </ol>
+      {/* A leitura do dia (§3.5); o leitor de tela já tem o texto em cada coluna. */}
+      <p aria-hidden="true" className="text-muted-foreground min-h-4 text-center text-xs">
+        {readout ? describe(readout) : null}
+      </p>
       {/* A legenda com ícone e texto, para a cor não ser a única pista (§4.13 de Desempenho). */}
       <div aria-hidden="true" className="flex flex-wrap items-center justify-center gap-4 text-xs">
         <span className="flex items-center gap-1.5">

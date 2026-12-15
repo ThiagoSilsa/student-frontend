@@ -92,9 +92,9 @@ export function CourseCard({ course, last, today, wide = false, className }: Cou
           <Badge
             variant="outline"
             className={cn('gap-1.5 px-2.5 py-1', NOTICE_STATUS_CLASS[status])}
-            aria-label={t('course.status-label', { status: t(`course.status.${status}`) })}
           >
             <StatusIcon aria-hidden="true" />
+            <span className="sr-only">{t('course.status-prefix')}</span>
             {t(`course.status.${status}`)}
           </Badge>
         ) : (

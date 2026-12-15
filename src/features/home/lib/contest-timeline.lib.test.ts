@@ -148,6 +148,15 @@ describe('contestTimeline', () => {
     expect(contestTimeline(ANGRA, '2027-01-24')[3].started).toBe(true)
   })
 
+  it('mantém as inscrições sem último dia como atuais, como a situação do edital', () => {
+    const openEnded = { ...ANGRA, schedule: { ...ANGRA.schedule, registrationEnd: null } }
+
+    expect(noticeStatus(openEnded, '2026-12-30')).toBe('registration-open')
+    expect(states(openEnded, '2026-12-30')).toEqual(['done', 'done', 'current', 'upcoming'])
+    // A prova começa e conclui as inscrições.
+    expect(states(openEnded, '2027-01-24')).toEqual(['done', 'done', 'done', 'current'])
+  })
+
   it('depois da prova, conclui todas e não destaca nenhuma', () => {
     expect(states(ANGRA, '2027-01-25')).toEqual(['done', 'done', 'done', 'done'])
   })

@@ -138,6 +138,8 @@ export function contestTimeline(course: ContestDates, today: string): TimelineSt
   ]
   const hasStarted = (step: StepDates) => step.start !== null && step.start <= today
   const lastDayPassed = (step: StepDates) => {
+    // Inscrições sem o último dia ficam abertas, como na situação do edital (§2.4).
+    if (step.key === 'registration' && step.end === null) return false
     const last = step.end ?? step.start
     return last !== null && last < today
   }

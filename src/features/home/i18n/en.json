@@ -80,7 +80,7 @@
     "topics_zero": "no topics",
     "topics_one": "{{count}} topic",
     "topics_other": "{{count}} topics",
-    "status-label": "Notice status: {{status}}",
+    "status-prefix": "Notice status:",
     "status": {
       "exam-postponed": "Exam postponed",
       "exam-done": "Exam taken place",

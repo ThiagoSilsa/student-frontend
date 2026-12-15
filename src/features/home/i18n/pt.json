@@ -80,7 +80,7 @@
     "topics_zero": "nenhum assunto",
     "topics_one": "{{count}} assunto",
     "topics_other": "{{count}} assuntos",
-    "status-label": "Situação do edital: {{status}}",
+    "status-prefix": "Situação do edital:",
     "status": {
       "exam-postponed": "Prova adiada",
       "exam-done": "Prova realizada",

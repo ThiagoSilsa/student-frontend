@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import i18n from '#/i18n'
 import { TooltipProvider } from '#/shared/components/ui/tooltip'
@@ -176,7 +176,9 @@ describe('card do curso ativo (§2.3 e §2.4)', () => {
         'Guarda Civil Municipal de Angra dos Reis · Prefeitura Municipal de Angra dos Reis',
       ),
     ).toBeTruthy()
-    expect(screen.getByLabelText('Situação do edital: Inscrições abertas')).toBeTruthy()
+    expect(screen.getByText('Situação do edital:').parentElement?.textContent).toBe(
+      'Situação do edital:Inscrições abertas',
+    )
     expect(screen.getByText('IDIB')).toBeTruthy()
     expect(screen.getByText('200 + 250 em cadastro de reserva')).toBeTruthy()
     expect(screen.getByText(/R\$\s3\.872,27/)).toBeTruthy()
@@ -267,7 +269,7 @@ describe('seu ritmo (§3.4 a §3.6)', () => {
       screen.getByRole('list', { name: 'Questões por dia nesta semana, de segunda a domingo' }),
     ).getAllByRole('listitem')
     expect(days).toHaveLength(7)
-    const labels = days.map((day) => within(day).getByLabelText(/./).getAttribute('aria-label'))
+    const labels = days.map((day) => within(day).getByRole('img').getAttribute('aria-label'))
     expect(labels[0]).toBe('segunda-feira, 14 de dezembro: nenhuma questão')
     expect(labels[1]).toBe('terça-feira, 15 de dezembro: 12 questões, 9 acertos e 3 erros')
     expect(labels[2]).toBe('quarta-feira, 16 de dezembro: ainda não chegou')
@@ -276,6 +278,24 @@ describe('seu ritmo (§3.4 a §3.6)', () => {
     expect(days[1].textContent).toMatch(/^12ter/)
     expect(days[2].textContent).toMatch(/^qua/)
     expect(screen.getByText('12 questões nesta semana')).toBeTruthy()
+  })
+
+  it('lê hoje abaixo do gráfico, e o dia tocado ou sob o mouse (§3.5)', () => {
+    renderGrid(SUMMARY)
+    const readout = () =>
+      screen.getByText(/^(segunda|terça|quarta)-feira, 1\d de dezembro: /, { selector: 'p' })
+
+    expect(readout().textContent).toBe(
+      'terça-feira, 15 de dezembro: 12 questões, 9 acertos e 3 erros',
+    )
+
+    fireEvent.click(screen.getByRole('img', { name: /^segunda-feira/ }))
+    expect(readout().textContent).toBe('segunda-feira, 14 de dezembro: nenhuma questão')
+
+    fireEvent.pointerEnter(screen.getByRole('img', { name: /^quarta-feira/ }), {
+      pointerType: 'mouse',
+    })
+    expect(readout().textContent).toBe('quarta-feira, 16 de dezembro: ainda não chegou')
   })
 
   it('mostra "—" nas taxas sem resposta hoje', () => {

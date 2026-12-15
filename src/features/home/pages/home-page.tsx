@@ -25,13 +25,20 @@ import { Skeleton } from '#/shared/components/ui/skeleton'
 export function HomePage() {
   const { t } = useTranslation('home')
   const { me, activeCourse } = useStudentCourse()
-  const summary = useHomeSummary(activeCourse?.id ?? null, me !== null)
+  // O curso vem de `/me`, e não da lista de cursos: logo depois de escolher
+  // cursos, a lista pode chegar depois, e o Início não pode passar por "sem
+  // curso" nesse meio-tempo (§2.6).
+  const activeCourseId = me?.activeCourseId ?? null
+  const summary = useHomeSummary(activeCourseId, me !== null)
 
   const title = t(`greeting.${greetingPeriod(brasiliaHour(new Date()))}`, {
     name: firstName(me?.name ?? ''),
   })
   // §2.2: o cabeçalho mostra só o nome do curso; a contagem foi para as datas (§2.7).
-  const subtitle = activeCourse?.name ?? t('no-course.subtitle')
+  const subtitle =
+    activeCourseId === null
+      ? t('no-course.subtitle')
+      : (activeCourse?.name ?? summary.data?.course?.name)
 
   return (
     <PageLayout>
