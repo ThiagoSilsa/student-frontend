@@ -166,23 +166,52 @@ describe('GET /questions/filters', () => {
     expect(questionFilterOptionsSchema.parse(body).courseId).toBe(angra)
   })
 
-  it('com disciplinas pedidas, devolve só os assuntos delas, juntos (§3.10)', async () => {
+  it('conta por faceta com os filtros em uso, e a lista de opções é a do curso (§3.14)', async () => {
     const full = questionFilterOptionsSchema.parse(
       (await call(`/questions/filters?courseId=${angra}`)).body,
     )
-    const [first, second] = full.disciplines.map((discipline) => discipline.id)
-    const narrowed = questionFilterOptionsSchema.parse(
+    const [first, second] = full.disciplines
+    const faceted = questionFilterOptionsSchema.parse(
       (
         await call(
-          `/questions/filters?courseId=${angra}&disciplineIds=${first}&disciplineIds=${second}`,
+          `/questions/filters?courseId=${angra}&disciplineIds=${first.id}&difficulties=hard`,
         )
       ).body,
     )
+    const count = async (query: string) =>
+      questionListSchema.parse((await call(`/questions?courseId=${angra}&${query}&limit=1`)).body)
+        .count
 
-    expect(new Set(narrowed.topics.map((topic) => topic.disciplineId))).toEqual(
-      new Set([first, second]),
+    // As opções não mudam; só os números.
+    expect(faceted.topics.map((topic) => topic.id)).toEqual(full.topics.map((topic) => topic.id))
+    expect(faceted.total).toBe(full.total)
+    // A disciplina ignora a disciplina escolhida: conta as difíceis de cada uma.
+    expect(faceted.disciplines.find((item) => item.id === second.id)?.count).toBe(
+      await count(`disciplineIds=${second.id}&difficulties=hard`),
     )
-    expect(narrowed.topics.length).toBeLessThan(full.topics.length)
+    // A dificuldade ignora a dificuldade escolhida.
+    expect(faceted.difficulties.find((item) => item.id === 'easy')?.count).toBe(
+      await count(`disciplineIds=${first.id}&difficulties=easy`),
+    )
+    // Os assuntos de outra disciplina contam 0, e continuam na lista.
+    const outside = faceted.topics.filter((topic) => topic.disciplineId === second.id)
+    expect(outside.length).toBeGreaterThan(0)
+    expect(outside.every((topic) => topic.count === 0)).toBe(true)
+  })
+
+  it('conta a situação no instante pedido (§3.3 e §3.14)', async () => {
+    const { body } = await call(
+      `/questions/filters?courseId=${angra}&statusAt=${encodeURIComponent('2000-01-01T00:00:00.000Z')}`,
+    )
+    const options = questionFilterOptionsSchema.parse(body)
+    const status = (id: string) => options.statuses.find((item) => item.id === id)?.count
+
+    expect(status('unanswered')).toBe(options.total)
+    expect(status('answered')).toBe(0)
+  })
+
+  it('recusa um filtro com valor inválido, como a lista (§3.11)', async () => {
+    expect((await call(`/questions/filters?courseId=${angra}&statuses=talvez`)).status).toBe(400)
   })
 
   it('recusa sem curso', async () => {

@@ -50,6 +50,7 @@ const OPTIONS: QuestionFilterOptions = {
     { id: 'hard', count: 4 },
   ],
   formats: [{ id: 'caso', count: 10 }],
+  statuses: [],
 }
 
 describe('listActiveQuestionFilters', () => {

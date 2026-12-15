@@ -104,6 +104,12 @@ export const questionFilterOptionsSchema = z.object({
   years: z.array(z.object({ id: z.string().regex(/^\d{4}$/), ...countedSchema })),
   difficulties: z.array(z.object({ id: difficultySchema, ...countedSchema })),
   formats: z.array(z.object({ id: z.string().min(1), ...countedSchema })),
+  /**
+   * As situações com a contagem de faceta (regras de Questões, §3.14; D48).
+   * A resposta de antes da D48 não tinha: lista vazia, e a tela mostra a
+   * situação sem número.
+   */
+  statuses: z.array(z.object({ id: questionStatusSchema, ...countedSchema })).default([]),
 })
 
 /**

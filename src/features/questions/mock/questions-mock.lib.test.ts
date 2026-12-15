@@ -384,7 +384,7 @@ describe('toQuestionToSolve', () => {
 
 describe('buildFilterOptions', () => {
   it('lista as opções do curso com as contagens, dentro do contrato (§3.1)', () => {
-    const options = buildFilterOptions(catalog, angra)
+    const options = buildFilterOptions({ catalog, courseId: angra })
     const sum = (list: { count: number }[]) => list.reduce((total, item) => total + item.count, 0)
 
     expect(questionFilterOptionsSchema.parse(options)).toEqual(options)
@@ -405,46 +405,86 @@ describe('buildFilterOptions', () => {
         options.topics.some((topic) => topic.id === subtopic.topicId),
       ),
     ).toBe(true)
+    // Sem resposta, todas não respondidas (§3.14).
+    expect(options.statuses).toEqual([
+      { id: 'unanswered', count: options.total },
+      { id: 'answered', count: 0 },
+      { id: 'correct', count: 0 },
+      { id: 'wrong', count: 0 },
+    ])
   })
 
-  it('com disciplinas e assuntos pedidos, junta os assuntos e subassuntos deles (§3.10)', () => {
-    const full = buildFilterOptions(catalog, angra)
-    const [first, second] = full.disciplines.map((discipline) => discipline.id)
-    const narrowed = buildFilterOptions(catalog, angra, { disciplineIds: [first, second] })
-    const [topic] = narrowed.topics
+  it('cada opção conta com os outros filtros, ignorando o dela (§3.14)', () => {
+    const full = buildFilterOptions({ catalog, courseId: angra })
+    const [first, second] = full.disciplines
+    const filters = { disciplineIds: [first.id], difficulties: ['hard' as const] }
+    const options = buildFilterOptions({ catalog, courseId: angra, filters })
+    const count = (extra: Parameters<typeof filterQuestions>[0]['filters']) =>
+      filterQuestions({ catalog, courseId: angra, filters: extra, answers: new Map() }).length
 
-    expect(narrowed.topics.every((item) => [first, second].includes(item.disciplineId))).toBe(true)
-    expect(new Set(narrowed.topics.map((item) => item.disciplineId)).size).toBe(2)
-    expect(
-      narrowed.subtopics.every((item) => narrowed.topics.some((t) => t.id === item.topicId)),
-    ).toBe(true)
-    expect(
-      buildFilterOptions(catalog, angra, { topicIds: [topic.id] }).subtopics.every(
-        (item) => item.topicId === topic.id,
-      ),
-    ).toBe(true)
-    expect(narrowed.total).toBe(full.total)
-    expect(narrowed.disciplines).toEqual(full.disciplines)
+    expect(options.disciplines.find((item) => item.id === second.id)?.count).toBe(
+      count({ disciplineIds: [second.id], difficulties: ['hard'] }),
+    )
+    expect(options.difficulties.find((item) => item.id === 'easy')?.count).toBe(
+      count({ disciplineIds: [first.id], difficulties: ['easy'] }),
+    )
+    for (const year of options.years) {
+      expect(year.count).toBe(count({ ...filters, years: [year.id] }))
+    }
+    // A lista de opções é a do curso, com zeros.
+    expect(options.topics.map((topic) => topic.id)).toEqual(full.topics.map((topic) => topic.id))
+    expect(options.topics.some((topic) => topic.count === 0)).toBe(true)
   })
 
-  it('um assunto pedido fora das disciplinas pedidas não traz subassuntos (§3.10)', () => {
-    const full = buildFilterOptions(catalog, angra)
-    const [first, second] = full.disciplines.map((discipline) => discipline.id)
-    const outside = full.topics.find((topic) => topic.disciplineId === second)
+  it('a questão em dois assuntos conta uma vez em cada um com o filtro de assunto (§3.14)', () => {
+    const double = catalog.questions.find(
+      (question) => question.courseIds.includes(angra) && question.topicIds.length > 1,
+    )!
+    const [main, other] = double.topicIds
+    const options = buildFilterOptions({
+      catalog,
+      courseId: angra,
+      filters: { topicIds: [main] },
+    })
+    const without = buildFilterOptions({ catalog, courseId: angra })
 
-    expect(outside).toBeDefined()
-    expect(
-      buildFilterOptions(catalog, angra, { disciplineIds: [first], topicIds: [outside!.id] })
-        .subtopics,
-    ).toEqual([])
+    // O filtro de assunto não muda a contagem dos assuntos.
+    expect(options.topics.find((topic) => topic.id === other)?.count).toBe(
+      without.topics.find((topic) => topic.id === other)?.count,
+    )
+    // E a disciplina conta a questão uma vez.
+    const total = filterQuestions({
+      catalog,
+      courseId: angra,
+      filters: { topicIds: [main] },
+      answers: new Map(),
+    }).length
+    expect(options.disciplines.reduce((sum, item) => sum + item.count, 0)).toBe(total)
+  })
+
+  it('conta a situação pelas respostas do instante (§3.3 e §3.14)', () => {
+    const [first, second] = catalog.questions.filter((question) =>
+      question.courseIds.includes(angra),
+    )
+    const answers = groupAnswersByQuestion([
+      answer(first, '2026-12-10T10:00:00.000Z', true),
+      answer(second, '2026-12-10T10:00:00.000Z', false),
+    ])
+    const options = buildFilterOptions({ catalog, courseId: angra, answers })
+    const status = (id: string) => options.statuses.find((item) => item.id === id)?.count
+
+    expect(status('answered')).toBe(2)
+    expect(status('correct')).toBe(1)
+    expect(status('wrong')).toBe(1)
+    expect(status('unanswered')).toBe(options.total - 2)
   })
 
   it('o curso livre não tem as disciplinas de Direito', () => {
-    const options = buildFilterOptions(catalog, free)
+    const options = buildFilterOptions({ catalog, courseId: free })
 
     expect(options.total).toBeGreaterThan(0)
     expect(options.disciplines.length).toBeLessThan(
-      buildFilterOptions(catalog, angra).disciplines.length,
+      buildFilterOptions({ catalog, courseId: angra }).disciplines.length,
     )
   })
 })

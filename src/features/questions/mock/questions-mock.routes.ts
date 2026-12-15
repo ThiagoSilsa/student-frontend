@@ -18,7 +18,6 @@ import {
 } from '#/shared/mocks/demo-world'
 
 // Lib
-import { readQuestionFilterQuery } from '#/shared/lib/question-filter-lists.lib'
 import { randomUuid } from '#/shared/lib/uuid'
 import { questionSummaryRefs } from '#/shared/lib/question-summaries.lib'
 
@@ -180,14 +179,22 @@ export function registerQuestionsMockRoutes(): void {
       }
     }),
 
-    // §3.1: as opções dos filtros no curso; com `disciplineIds` ou
-    // `topicIds`, só os assuntos e subassuntos deles (§3.10).
+    // §3.1 e §3.14: as opções dos filtros no curso, com a contagem de
+    // faceta de cada uma; os filtros em uso vêm como em `GET /questions`
+    // (§3.11; um valor inválido recusa), e a situação vale no `statusAt`
+    // (§3.3). A lista de opções é sempre a do curso.
     mockRoute('GET', '/questions/filters', ({ query }) => {
       const course = readCourse(query)
       if (course instanceof Response) return course
-      const { disciplineIds, topicIds } = readQuestionFilterQuery(query)
+      const filters = readQuestionFilters(query)
+      if (!filters) return refuse('VALIDATION_ERROR', 400)
       return jsonResponse(
-        buildFilterOptions(getDemoWorld().catalog, course.courseId, { disciplineIds, topicIds }),
+        buildFilterOptions({
+          catalog: getDemoWorld().catalog,
+          courseId: course.courseId,
+          filters,
+          answers: groupAnswersByQuestion(readDemoActivity().questionAnswers, readStatusAt(query)),
+        }),
       )
     }),
 

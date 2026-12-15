@@ -38,6 +38,7 @@ const OPTIONS: QuestionFilterOptions = {
   years: [{ id: '2024', count: 3 }],
   difficulties: [{ id: 'hard', count: 10 }],
   formats: [{ id: 'caso', count: 10 }],
+  statuses: [],
 }
 
 describe('buildFilterSelectOptions', () => {
