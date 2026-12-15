@@ -113,7 +113,8 @@ export function AccuracyBarChart({ rows }: { rows: readonly SubjectRow[] }) {
             tick={<AccuracyAxisTick lineChars={lineChars} />}
           />
           <Tooltip
-            cursor={{ className: 'fill-muted' }}
+            // Um tom diferente do trilho, para o trilho não sumir na linha sob o mouse (§4.16).
+            cursor={{ className: 'fill-primary/5' }}
             isAnimationActive={false}
             // §4.14: preso ao começo das barras, longe da taxa escrita no fim.
             position={{ x: axisWidth + 4 }}
