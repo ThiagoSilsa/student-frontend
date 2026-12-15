@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 // Lib
 import {
   appendQuestionFilterQuery,
+  hasLegacyQuestionFilterNames,
   isQuestionFilterName,
   readQuestionFilterQuery,
   toFilterList,
   toQuestionFilterLists,
+  withoutLegacyQuestionFilterNames,
 } from './question-filter-lists.lib'
 
 describe('toFilterList (regras de Questões, §3.11)', () => {
@@ -56,6 +58,20 @@ describe('isQuestionFilterName', () => {
     expect(isQuestionFilterName('topicId')).toBe(true)
     expect(isQuestionFilterName('courseId')).toBe(false)
     expect(isQuestionFilterName('toString')).toBe(false)
+  })
+})
+
+describe('hasLegacyQuestionFilterNames', () => {
+  it('acha o nome antigo no endereço, e só ele', () => {
+    expect(hasLegacyQuestionFilterNames({ topicId: 'x', page: 2 })).toBe(true)
+    expect(hasLegacyQuestionFilterNames({ topicIds: ['x'], page: 2 })).toBe(false)
+    expect(hasLegacyQuestionFilterNames({})).toBe(false)
+  })
+
+  it('tira os nomes antigos e mantém o resto', () => {
+    expect(
+      withoutLegacyQuestionFilterNames({ topicId: 'x', topicIds: ['x'], year: 2025, page: 2 }),
+    ).toEqual({ topicIds: ['x'], page: 2 })
   })
 })
 

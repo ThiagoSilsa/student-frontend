@@ -41,6 +41,31 @@ export const LEGACY_QUESTION_FILTER_KEYS: Readonly<Record<string, QuestionFilter
   status: 'statuses',
 }
 
+/**
+ * Se o endereço ainda usa o nome antigo de algum filtro (§3.11): o endereço
+ * assim é reescrito no formato novo.
+ *
+ * @param search - O endereço cru, antes da leitura.
+ * @returns Verdadeiro se algum nome é do formato antigo.
+ */
+export function hasLegacyQuestionFilterNames(search: object): boolean {
+  return Object.keys(search).some((name) => Object.hasOwn(LEGACY_QUESTION_FILTER_KEYS, name))
+}
+
+/**
+ * O endereço sem os nomes antigos de filtro (§3.11). O roteador passa adiante
+ * os nomes que a leitura não conhece; sem tirar os antigos, a reescrita não
+ * terminaria.
+ *
+ * @param search - O endereço já lido, com os filtros no formato novo.
+ * @returns O mesmo endereço, sem nenhum nome antigo.
+ */
+export function withoutLegacyQuestionFilterNames<T extends object>(search: T): T {
+  return Object.fromEntries(
+    Object.entries(search).filter(([name]) => !Object.hasOwn(LEGACY_QUESTION_FILTER_KEYS, name)),
+  ) as T
+}
+
 /** Se o nome é de um filtro, no formato novo ou no antigo. */
 export function isQuestionFilterName(name: string): boolean {
   return (

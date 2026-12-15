@@ -1,11 +1,8 @@
 // React
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 // Router
-import { getRouteApi, useRouterState } from '@tanstack/react-router'
-
-// Lib
-import { LEGACY_QUESTION_FILTER_KEYS } from '#/shared/lib/question-filter-lists.lib'
+import { getRouteApi } from '@tanstack/react-router'
 
 // Mappers
 import { toPagingSearch, toQuestionFilters } from '../mappers/questions-query.mapper'
@@ -21,8 +18,7 @@ const route = getRouteApi('/_private/questions')
  * no histórico do navegador; mudar a página troca o endereço sem empilhar.
  * Tirar do endereço um filtro que o curso não tem (`keepPosition`) mantém a
  * página e a posição de um link compartilhado. O endereço com o nome antigo
- * de um filtro (`?topicId=…`, de antes da D36) é reescrito no formato novo,
- * sem entrar no histórico (§3.11).
+ * de um filtro é reescrito pela rota, antes de chegar aqui (§3.11).
  *
  * @returns Os filtros, a chave deles, a página pedida e as trocas.
  */
@@ -60,17 +56,6 @@ export function useQuestionsSearch() {
     },
     [navigate],
   )
-
-  // O endereço cru, antes da leitura: se ainda tem um nome antigo (§3.11).
-  const hasLegacyNames = useRouterState({
-    select: (state) =>
-      Object.keys(state.location.search).some((name) =>
-        Object.hasOwn(LEGACY_QUESTION_FILTER_KEYS, name),
-      ),
-  })
-  useEffect(() => {
-    if (hasLegacyNames) setFilters(filters, { replace: true, keepPosition: true })
-  }, [hasLegacyNames, filters, setFilters])
 
   const paging = useMemo(
     () => ({ page: search.page, pageSize: search.pageSize, position: search.position }),
