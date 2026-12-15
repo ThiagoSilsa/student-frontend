@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 
 // Types
-import type { QuestionSession } from '../hooks/use-question-session'
+import type { QuestionPageState } from '../hooks/use-question-page'
 import type { QuestionSolveState } from '../lib/question-solver.lib'
 import type { NotebookDetail } from '#/shared/types/notebook.types'
 import type {
@@ -48,24 +48,49 @@ export type QuestionAlternativesProps = {
 export type QuestionAnswerBarProps = {
   state: QuestionSolveState
   isSending: boolean
-  hasNext: boolean
   onAnswer: () => void
-  onNext: () => void
 }
 
-/** Props da navegação entre as questões. */
+/** Props da navegação entre as páginas (regras de Questões, §4.12). */
 export type QuestionPagerProps = {
-  position: number
+  page: number
+  pageCount: number
+  pageSize: number
   total: number
-  onGo: (position: number) => void
+  /** A primeira e a última posição da página. */
+  range: { first: number; last: number }
+  onGo: (page: number) => void
+  /** Sem ele, o seletor do tamanho não aparece (a navegação de baixo). */
+  onPageSizeChange?: (pageSize: number) => void
 }
 
-/** Props das abas da questão. */
+/** Props das abas da questão (§4.13). */
 export type QuestionTabsProps = {
   question: QuestionToSolve
   state: QuestionSolveState
-  tab: QuestionTab
-  onTabChange: (tab: QuestionTab) => void
+  /** A aba aberta, ou `null` com as abas fechadas. */
+  tab: QuestionTab | null
+  onTabChange: (tab: QuestionTab | null) => void
+}
+
+/** Props de uma questão da página (§4.10). */
+export type QuestionCardProps = {
+  question: QuestionToSolve
+  state: QuestionSolveState
+  /** A posição no recorte, a partir de 1. */
+  position: number
+  total: number
+  /** Se é a questão ativa, a dos atalhos (§4.11). */
+  active: boolean
+  /** O recorte aberto: o curso com os filtros, ou o caderno. */
+  scope: QuestionListScope | null
+  isSending: boolean
+  tab: QuestionTab | null
+  onActivate: () => void
+  onTabChange: (tab: QuestionTab | null) => void
+  onSelect: (index: number) => void
+  onCut: (index: number) => void
+  onAnswer: () => void
 }
 
 /** As abas da questão. */
@@ -108,7 +133,7 @@ export type CreateNotebookFromFiltersProps = {
 
 /** Props da área de resolução. */
 export type QuestionSolveAreaProps = {
-  session: QuestionSession
+  page: QuestionPageState
   scope: QuestionListScope | null
 }
 

@@ -1,5 +1,8 @@
-/** Quantas questões a tela busca de cada vez; ela mostra uma por vez (ADR 0002, adendo de Questões). */
-export const QUESTION_CHUNK_SIZE = 20
+/** Os tamanhos de página que o aluno escolhe (regras de Questões, §3.8). */
+export const QUESTION_PAGE_SIZES = [5, 10, 20] as const
+
+/** O tamanho de página padrão, fora do endereço (§3.8; D28). */
+export const DEFAULT_QUESTION_PAGE_SIZE = 20
 
 /** A ordem dos filtros no painel e nas fichas (regras de Questões, §3.1). */
 export const QUESTION_FILTER_KEYS = [

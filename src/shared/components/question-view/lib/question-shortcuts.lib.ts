@@ -1,7 +1,7 @@
 /*
   Os atalhos de teclado da resolução (regras de Questões, §4.6), como no
   simulador antigo (`app.js`): letra ou número marca, com Shift corta, Enter
-  responde ou passa adiante, as setas trocam de questão.
+  responde ou passa adiante, as setas trocam de página (§4.11).
 */
 
 /** O que um atalho pede. */

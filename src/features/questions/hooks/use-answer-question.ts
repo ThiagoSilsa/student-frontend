@@ -27,7 +27,10 @@ type AnswerVariables = {
 }
 
 /**
- * Responde a questão (regras de Questões, §4.5 e §10).
+ * Responde a questão (regras de Questões, §4.5 e §10). Com várias questões na
+ * página (§4.10), mais de uma resposta pode estar a caminho: o que a tela faz
+ * com cada uma vem pelos callbacks da mutação, que valem para todas as
+ * chamadas, e não só para a última.
  *
  * As consultas que dependem das respostas (Início e, depois, Desempenho e
  * Cadernos) ficam marcadas como velhas, sem buscar de novo: refazem-se quando
@@ -35,10 +38,12 @@ type AnswerVariables = {
  * hora (ADR 0002, adendo de Questões), e, no caderno, o progresso dele.
  *
  * @param onAnswered - O que a tela faz com a correção.
+ * @param onSettled - O que a tela faz quando a resposta chega ou falha.
  * @returns A mutação.
  */
 export function useAnswerQuestion(
   onAnswered: (variables: AnswerVariables, result: AnswerQuestionResult) => void,
+  onSettled?: (variables: AnswerVariables) => void,
 ) {
   const queryClient = useQueryClient()
   const { t } = useTranslation('common')
@@ -67,6 +72,9 @@ export function useAnswerQuestion(
     },
     onError: (error) => {
       toast.error(t(getAPIErrorTranslationKey(error)))
+    },
+    onSettled: (_data, _error, variables) => {
+      onSettled?.(variables)
     },
   })
 }

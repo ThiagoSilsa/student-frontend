@@ -49,12 +49,14 @@
     "wrong": "Que errei"
   },
   "pager": {
-    "label": "Navegação entre as questões",
-    "position": "Questão {{position}} de {{total}}",
+    "label": "Navegação entre as páginas de questões",
+    "position": "Página {{page}} de {{pages}} · questões {{first}} a {{last}} de {{total}}",
     "previous": "Anterior",
     "next": "Próxima",
-    "go-to": "Ir para a questão {{position}}",
-    "current": "Questão {{position}}, aberta"
+    "go-to": "Ir para a página {{page}}",
+    "current": "Página {{page}}, aberta",
+    "page-size": "Questões por página",
+    "page-size-option": "{{count}} por página"
   },
   "header": {
     "code": "Questão #{{code}}",
@@ -72,7 +74,6 @@
   },
   "answer": {
     "submit": "Responder",
-    "next": "Próxima questão",
     "correct": "Você acertou!",
     "wrong": "Você errou. Gabarito: {{letter}}",
     "pick-one": "Marque uma alternativa para responder."
@@ -162,7 +163,8 @@
     "select": "marca",
     "cut": "corta",
     "enter": "responde ou passa para a próxima",
-    "arrows": "anterior e próxima"
+    "arrows": "página anterior e próxima",
+    "active": "na questão destacada"
   },
   "empty": {
     "course": "Este curso ainda não tem questões.",
@@ -210,5 +212,9 @@
     "error": "Não foi possível abrir o caderno.",
     "empty": "Este caderno está vazio. Em Questões, use \"Salvar no caderno\" para acrescentar questões.",
     "go-to-questions": "Ir para Questões"
+  },
+  "card": {
+    "position": "Questão {{position}} de {{total}}",
+    "active": "questão ativa, a dos atalhos"
   }
 }

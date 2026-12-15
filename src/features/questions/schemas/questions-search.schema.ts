@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { difficultySchema, questionOriginSchema } from '#/shared/schemas/study-catalog.schema'
 
 // Schemas
+import { questionPagingSearchShape } from './question-paging-search.schema'
 import { questionStatusSchema } from './questions.schema'
 
 /** Um valor de filtro que, se vier errado no endereço, só some. */
@@ -24,9 +25,9 @@ function dropSubtopicWithoutTopic<T extends { topicId?: string; subtopicId?: str
 }
 
 /**
- * O que o endereço de Questões carrega: os filtros e a posição (regras de
- * Questões, §3.4). O `topicId` também chega do Início (§4 das regras do
- * Início).
+ * O que o endereço de Questões carrega: os filtros (regras de Questões, §3.4)
+ * e a página, o tamanho dela e a posição de um link (§3.8). O `topicId` também
+ * chega do Início (§4 das regras do Início).
  */
 export const questionsSearchSchema = z
   .object({
@@ -44,7 +45,6 @@ export const questionsSearchSchema = z
     difficulty: difficultySchema.optional().catch(undefined),
     format: optionalId,
     status: questionStatusSchema.optional().catch(undefined),
-    /** A questão aberta, a partir de 1 (§4.1). */
-    position: z.coerce.number().int().min(1).optional().catch(undefined),
+    ...questionPagingSearchShape,
   })
   .transform(dropSubtopicWithoutTopic)

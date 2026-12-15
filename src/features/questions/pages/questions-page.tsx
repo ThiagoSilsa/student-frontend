@@ -10,8 +10,7 @@ import { useStudentCourse } from '#/app/providers/student-course-provider'
 // Hooks
 import { useFilterInstant } from '../hooks/use-filter-instant'
 import { useQuestionFilterOptions } from '../hooks/use-question-filter-options'
-import { useQuestionList } from '../hooks/use-question-list'
-import { useQuestionSession } from '../hooks/use-question-session'
+import { useQuestionPage } from '../hooks/use-question-page'
 import { useQuestionsSearch } from '../hooks/use-questions-search'
 
 // Lib
@@ -20,7 +19,6 @@ import {
   keepFiltersOfCourse,
   listActiveQuestionFilters,
 } from '../lib/question-filters.lib'
-import { clampPosition } from '../lib/question-navigation.lib'
 
 // Components
 import { Header } from '#/shared/components/header'
@@ -35,9 +33,10 @@ import { QuestionsFilterBar } from '../components/questions-filter-bar'
 import type { QuestionFilterKey, QuestionListScope } from '../types/questions.types'
 
 /**
- * A página de Questões (regras de Questões): os filtros do curso ativo, uma
- * questão por vez com a posição no endereço, a resolução com os atalhos de
- * teclado e as abas da questão, e o "Criar caderno" com os filtros (§3.7).
+ * A página de Questões (regras de Questões): os filtros do curso ativo, as
+ * questões em páginas de 5, 10 ou 20 com a página no endereço (§3.8 e §4.10),
+ * cada uma com o responder e as abas dentro do cartão, os atalhos na questão
+ * ativa (§4.11), e o "Criar caderno" com os filtros (§3.7).
  */
 export function QuestionsPage() {
   const { t } = useTranslation('questions')
@@ -51,26 +50,18 @@ export function QuestionsPage() {
     () => (courseId ? { kind: 'course', courseId, filters } : null),
     [courseId, filters],
   )
-  const list = useQuestionList({
-    scope,
-    statusAt,
-    position: clampPosition(search.position, undefined),
-  })
-  const { setFilters, setPosition } = search
-  const session = useQuestionSession({
-    scope,
-    list: list.data,
-    requestedPosition: search.position,
-    setPosition,
-  })
-  const total = session.total
+  const { setFilters, setPaging, paging } = search
+  const page = useQuestionPage({ scope, statusAt, paging, setPaging })
+  const { list, total, pageSize } = page
 
-  // Trocar de curso volta à primeira questão (§3.5).
+  // Trocar de curso volta à primeira página (§3.5).
   const previousCourse = useRef(courseId)
   useEffect(() => {
-    if (previousCourse.current !== null && previousCourse.current !== courseId) setPosition(1)
+    if (previousCourse.current !== null && previousCourse.current !== courseId) {
+      setPaging({ page: 1, pageSize })
+    }
     previousCourse.current = courseId
-  }, [courseId, setPosition])
+  }, [courseId, pageSize, setPaging])
 
   // O filtro cujo valor o curso não tem sai do endereço (§3.5).
   useEffect(() => {
@@ -120,7 +111,7 @@ export function QuestionsPage() {
         ) : total === 0 ? (
           <QuestionsEmptyState filtered={filtered} onClear={clearFilters} />
         ) : (
-          <QuestionSolveArea session={session} scope={scope} />
+          <QuestionSolveArea page={page} scope={scope} />
         )}
       </div>
     </PageLayout>

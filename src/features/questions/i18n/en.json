@@ -49,12 +49,14 @@
     "wrong": "I got wrong"
   },
   "pager": {
-    "label": "Question navigation",
-    "position": "Question {{position}} of {{total}}",
+    "label": "Question pages",
+    "position": "Page {{page}} of {{pages}} · questions {{first}} to {{last}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
-    "go-to": "Go to question {{position}}",
-    "current": "Question {{position}}, open"
+    "go-to": "Go to page {{page}}",
+    "current": "Page {{page}}, open",
+    "page-size": "Questions per page",
+    "page-size-option": "{{count}} per page"
   },
   "header": {
     "code": "Question #{{code}}",
@@ -72,7 +74,6 @@
   },
   "answer": {
     "submit": "Answer",
-    "next": "Next question",
     "correct": "You got it right!",
     "wrong": "You got it wrong. Answer: {{letter}}",
     "pick-one": "Select an option to answer."
@@ -162,7 +163,8 @@
     "select": "selects",
     "cut": "strikes out",
     "enter": "answers or goes to the next one",
-    "arrows": "previous and next"
+    "arrows": "previous and next page",
+    "active": "on the highlighted question"
   },
   "empty": {
     "course": "This course has no questions yet.",
@@ -210,5 +212,9 @@
     "error": "We couldn't open the notebook.",
     "empty": "This notebook is empty. In Questions, use \"Save to notebook\" to add questions.",
     "go-to-questions": "Go to Questions"
+  },
+  "card": {
+    "position": "Question {{position}} of {{total}}",
+    "active": "active question, the one shortcuts act on"
   }
 }

@@ -20,29 +20,35 @@ import type { QuestionTab, QuestionTabsProps } from '../types/questions-componen
 /** As abas que só abrem depois da resposta (regras de Questões, §5.3). */
 const LOCKED_UNTIL_ANSWERED: ReadonlySet<QuestionTab> = new Set(['solution', 'statistics'])
 
-/** Se o valor é uma das abas. */
-function isQuestionTab(value: string): value is QuestionTab {
-  return (QUESTION_TABS as readonly string[]).includes(value)
-}
+/** Sem aba aberta: nenhum gatilho tem este valor (§4.13). */
+const NO_TAB = ''
 
 /**
- * As abas da questão (regras de Questões, §5 a §8): Gabarito, Comentários,
- * Estatística e Histórico. Gabarito e Estatística mostram um cadeado até o
- * aluno responder.
+ * As abas da questão (regras de Questões, §5 a §8), dentro do cartão dela
+ * (§4.13): Gabarito, Comentários, Estatística e Histórico. Começam fechadas;
+ * o clique abre, e o clique na aberta fecha. A ativação é manual, para o foco
+ * passar pelas abas sem abrir nenhuma; quem abre e fecha é o clique (também o
+ * do Enter e do espaço). Gabarito e Estatística mostram um cadeado até o aluno
+ * responder.
  */
 export function QuestionTabs({ question, state, tab, onTabChange }: QuestionTabsProps) {
   const { t } = useTranslation('questions')
   const locked = state.answered === null
 
   return (
-    <Tabs value={tab} onValueChange={(value) => isQuestionTab(value) && onTabChange(value)}>
+    <Tabs value={tab ?? NO_TAB} onValueChange={() => undefined} activationMode="manual">
       <TabsList
         variant="line"
         aria-label={t('tabs.label')}
-        className="w-full justify-start border-b"
+        className="w-full justify-start overflow-x-auto overflow-y-hidden border-b"
       >
         {QUESTION_TABS.map((item) => (
-          <TabsTrigger key={item} value={item} className="flex-none px-3">
+          <TabsTrigger
+            key={item}
+            value={item}
+            className="flex-none px-2 sm:px-3"
+            onClick={() => onTabChange(tab === item ? null : item)}
+          >
             {locked && LOCKED_UNTIL_ANSWERED.has(item) && (
               <Lock aria-hidden="true" className="size-3.5" />
             )}

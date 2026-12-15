@@ -40,8 +40,14 @@ export type ReportQuestionPayload = z.input<typeof reportQuestionPayloadSchema>
 /** O endereço de Questões, já lido (regras de Questões, §3.4). */
 export type QuestionsSearch = z.output<typeof questionsSearchSchema>
 
-/** Os filtros de Questões, sem a posição. */
-export type QuestionFilters = Omit<QuestionsSearch, 'position'>
+/** Os filtros de Questões, sem a página, o tamanho e a posição (§3.8). */
+export type QuestionFilters = Omit<QuestionsSearch, 'position' | 'page' | 'pageSize'>
+
+/** A página no endereço, como chegou (§3.8). */
+export type QuestionPagingSearch = { page?: number; pageSize?: number; position?: number }
+
+/** A página a gravar no endereço: a posição sai (§3.8). */
+export type QuestionPaging = { page: number; pageSize: number }
 
 /** O nome de cada filtro, na ordem do painel (§3.1). */
 export type QuestionFilterKey = keyof QuestionFilters

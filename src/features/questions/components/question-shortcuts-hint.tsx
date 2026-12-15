@@ -10,12 +10,13 @@ function Key({ children }: { children: string }) {
   )
 }
 
-/** A lista dos atalhos, abaixo da questão (regras de Questões, §4.6). */
+/** A lista dos atalhos, acima das questões; valem na questão ativa (regras de Questões, §4.11). */
 export function QuestionShortcutsHint() {
   const { t } = useTranslation('questions')
   return (
     <p className="text-muted-foreground hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs md:flex">
-      <span className="font-medium">{t('shortcuts.title')}:</span>
+      <span className="font-medium">{t('shortcuts.title')}</span>
+      <span>({t('shortcuts.active')}):</span>
       <span>
         <Key>A</Key>–<Key>E</Key> {t('shortcuts.select')}
       </span>

@@ -1,15 +1,32 @@
 // Constants
-import { QUESTION_FILTER_KEYS } from '../constants/questions.constants'
+import { DEFAULT_QUESTION_PAGE_SIZE, QUESTION_FILTER_KEYS } from '../constants/questions.constants'
 
 // Types
 import type {
   QuestionFilters,
   QuestionListRequest,
+  QuestionPaging,
+  QuestionPagingSearch,
   QuestionsSearch,
 } from '../types/questions.types'
 
 /**
- * Os filtros do endereço, sem a posição (regras de Questões, §3.4).
+ * A página para o endereço (regras de Questões, §3.8): a página 1 e o tamanho
+ * padrão ficam de fora, e a posição de um link sai.
+ *
+ * @param paging - A página e o tamanho.
+ * @returns Os campos do endereço.
+ */
+export function toPagingSearch(paging: QuestionPaging): QuestionPagingSearch {
+  return {
+    page: paging.page > 1 ? paging.page : undefined,
+    pageSize: paging.pageSize === DEFAULT_QUESTION_PAGE_SIZE ? undefined : paging.pageSize,
+    position: undefined,
+  }
+}
+
+/**
+ * Os filtros do endereço, sem a página, o tamanho e a posição (regras de Questões, §3.4 e §3.8).
  *
  * @param search - O endereço já lido.
  * @returns Só os filtros, com os vazios de fora.

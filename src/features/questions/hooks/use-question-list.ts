@@ -1,17 +1,13 @@
-// React
-import { useEffect } from 'react'
-
 // TanStack Query
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 
 // Services
 import questionsService from '../services/questions.service'
 
 // Lib
-import { chunkOffsetOf, nextChunkToPrefetch } from '../lib/question-navigation.lib'
+import { pageOffsetOf } from '../lib/question-paging.lib'
 
 // Constants
-import { QUESTION_CHUNK_SIZE } from '../constants/questions.constants'
 import { questionQueryKeys } from '../constants/questions-query-keys.constant'
 
 // Types
@@ -23,49 +19,33 @@ type QuestionListInput = {
   scope: QuestionListScope | null
   /** O instante em que os filtros foram aplicados (regras de Questões, §3.3). */
   statusAt: string
-  /** A posição aberta, a partir de 1. */
-  position: number
+  /** A página aberta, a partir de 1. */
+  page: number
+  /** Quantas questões por página (§3.8). */
+  pageSize: number
 }
 
 /**
- * O bloco de questões que contém a posição aberta (ADR 0002, adendo de
- * Questões), do curso com os filtros ou do caderno (§4.8). A lista não se
+ * As questões da página aberta (regras de Questões, §4.10; ADR 0002, adendo
+ * de Questões), do curso com os filtros ou do caderno (§4.8). A lista não se
  * refaz sozinha enquanto o aluno resolve: só com outra chave (filtro, curso,
- * caderno, bloco) ou ao voltar à página (§3.3). Na última questão do bloco, o
- * seguinte já é buscado.
+ * caderno, página, tamanho) ou ao voltar à página (§3.3).
  *
- * @param input - Recorte, instante da situação e posição.
- * @returns A consulta do bloco.
+ * @param input - Recorte, instante da situação, página e tamanho.
+ * @returns A consulta da página.
  */
-export function useQuestionList({ scope, statusAt, position }: QuestionListInput) {
-  const queryClient = useQueryClient()
-  const offset = chunkOffsetOf(position, QUESTION_CHUNK_SIZE)
+export function useQuestionList({ scope, statusAt, page, pageSize }: QuestionListInput) {
+  const offset = pageOffsetOf(page, pageSize)
   // Um recorte vazio só para a chave, enquanto a consulta espera o curso.
   const keyScope: QuestionListScope = scope ?? { kind: 'course', courseId: '', filters: {} }
 
-  const list = useQuery({
-    queryKey: questionQueryKeys.list(keyScope, statusAt, offset),
-    queryFn: () =>
-      questionsService.list({ scope: keyScope, statusAt, offset, limit: QUESTION_CHUNK_SIZE }),
+  return useQuery({
+    queryKey: questionQueryKeys.list(keyScope, statusAt, offset, pageSize),
+    queryFn: () => questionsService.list({ scope: keyScope, statusAt, offset, limit: pageSize }),
     enabled: scope !== null,
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
-
-  const total = list.data?.count
-  useEffect(() => {
-    if (scope === null || total === undefined) return
-    const next = nextChunkToPrefetch(position, QUESTION_CHUNK_SIZE, total)
-    if (next === null) return
-    void queryClient.prefetchQuery({
-      queryKey: questionQueryKeys.list(scope, statusAt, next),
-      queryFn: () =>
-        questionsService.list({ scope, statusAt, offset: next, limit: QUESTION_CHUNK_SIZE }),
-      staleTime: Number.POSITIVE_INFINITY,
-    })
-  }, [scope, statusAt, position, total, queryClient])
-
-  return list
 }

@@ -1,57 +1,74 @@
+// React
+import { useId } from 'react'
+
+// i18n
+import { useTranslation } from 'react-i18next'
+
 // Components
 import { RichText } from '#/shared/components/rich-text'
 import { Card, CardContent } from '#/shared/components/ui/card'
+import { Separator } from '#/shared/components/ui/separator'
 import { QuestionAlternatives } from './question-alternatives'
 import { QuestionAnswerBar } from './question-answer-bar'
 import { QuestionHeader } from './question-header'
 import { QuestionReportDialog } from './question-report-dialog'
 import { QuestionReportNotice } from './question-report-notice'
-import { QuestionShortcutsHint } from './question-shortcuts-hint'
 import { QuestionTabs } from './question-tabs'
 import { SaveToNotebookDialog } from './save-to-notebook-dialog'
 
-// Types
-import type { QuestionSolveState } from '../lib/question-solver.lib'
-import type { QuestionTab } from '../types/questions-components.types'
-import type { QuestionListScope, QuestionToSolve } from '../types/questions.types'
+// Lib
+import { questionCardDomId } from '../lib/question-dom.lib'
+import { cn } from '#/shared/lib/utils'
 
-/** Props da questão aberta. */
-type QuestionWorkspaceProps = {
-  question: QuestionToSolve
-  state: QuestionSolveState
-  /** O recorte aberto: o curso com os filtros, ou o caderno. */
-  scope: QuestionListScope | null
-  isSending: boolean
-  hasNext: boolean
-  tab: QuestionTab
-  onTabChange: (tab: QuestionTab) => void
-  onSelect: (index: number) => void
-  onCut: (index: number) => void
-  onAnswer: () => void
-  onNext: () => void
-}
+// Types
+import type { QuestionCardProps } from '../types/questions-components.types'
 
 /**
- * A questão aberta (regras de Questões, §4 a §9): o cabeçalho com o "Salvar
- * no caderno" (§4.9) e a denúncia, o enunciado, as alternativas, o responder e, embaixo, as abas.
+ * Uma questão da página (regras de Questões, §4.10): o número no recorte, o
+ * cabeçalho com o "Salvar no caderno" (§4.9) e a denúncia, o enunciado, as
+ * alternativas, o responder e as abas, tudo no cartão. Clicar, tocar ou pôr o
+ * foco no cartão o torna a questão ativa, a dos atalhos (§4.11).
  */
-export function QuestionWorkspace({
+export function QuestionCard({
   question,
   state,
+  position,
+  total,
+  active,
   scope,
   isSending,
-  hasNext,
   tab,
+  onActivate,
   onTabChange,
   onSelect,
   onCut,
   onAnswer,
-  onNext,
-}: QuestionWorkspaceProps) {
+}: QuestionCardProps) {
+  const { t } = useTranslation('questions')
+  const labelId = useId()
+
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="gap-5 py-5">
+    <article
+      id={questionCardDomId(question.id)}
+      tabIndex={-1}
+      aria-labelledby={labelId}
+      aria-current={active ? 'true' : undefined}
+      data-active={active || undefined}
+      className="scroll-mt-24 rounded-xl outline-none"
+      onPointerDown={onActivate}
+      onFocusCapture={onActivate}
+    >
+      <Card
+        className={cn(
+          'gap-5 py-5 transition-shadow',
+          active && 'border-primary/60 ring-primary/30 ring-2',
+        )}
+      >
         <CardContent className="flex flex-col gap-5 px-5">
+          <p id={labelId} className="text-muted-foreground text-xs font-medium tabular-nums">
+            {t('card.position', { position, total })}
+            {active && <span className="sr-only"> · {t('card.active')}</span>}
+          </p>
           <QuestionHeader
             question={question}
             action={
@@ -71,21 +88,11 @@ export function QuestionWorkspace({
             onSelect={onSelect}
             onCut={onCut}
           />
-          <QuestionAnswerBar
-            state={state}
-            isSending={isSending}
-            hasNext={hasNext}
-            onAnswer={onAnswer}
-            onNext={onNext}
-          />
-        </CardContent>
-      </Card>
-      <QuestionShortcutsHint />
-      <Card className="py-3">
-        <CardContent className="px-5">
+          <QuestionAnswerBar state={state} isSending={isSending} onAnswer={onAnswer} />
+          <Separator />
           <QuestionTabs question={question} state={state} tab={tab} onTabChange={onTabChange} />
         </CardContent>
       </Card>
-    </div>
+    </article>
   )
 }

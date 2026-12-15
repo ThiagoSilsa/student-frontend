@@ -13,11 +13,7 @@ import { NotebookPen } from 'lucide-react'
 // Hooks
 import { useFilterInstant } from '../hooks/use-filter-instant'
 import { useNotebookSolve } from '../hooks/use-notebook-solve'
-import { useQuestionList } from '../hooks/use-question-list'
-import { useQuestionSession } from '../hooks/use-question-session'
-
-// Lib
-import { clampPosition } from '../lib/question-navigation.lib'
+import { useQuestionPage } from '../hooks/use-question-page'
 
 // Components
 import { PageLayout } from '#/shared/components/page-layout'
@@ -29,22 +25,18 @@ import { QuestionSolveArea } from '../components/question-solve-area'
 import type { QuestionListScope } from '../types/questions.types'
 
 /**
- * Resolver um caderno (regras de Questões, §4.8; regras de Cadernos, §4): a
- * tela de Questões com as questões do caderno, na ordem dele, sem os filtros.
- * As respostas levam a origem "caderno" e o caderno.
+ * Resolver um caderno (regras de Questões, §4.8; regras de Cadernos, §4 e
+ * §4.7): as páginas de Questões com as questões do caderno, na ordem dele, sem
+ * os filtros. O "Continuar" chega com a posição da primeira não respondida
+ * (§3.8). As respostas levam a origem "caderno" e o caderno.
  */
 export function NotebookQuestionsPage() {
   const { t } = useTranslation('questions')
-  const { notebookId, notebook, position, setPosition } = useNotebookSolve()
+  const { notebookId, notebook, paging, setPaging } = useNotebookSolve()
   const statusAt = useFilterInstant(notebookId)
   const scope = useMemo<QuestionListScope>(() => ({ kind: 'notebook', notebookId }), [notebookId])
-  const list = useQuestionList({ scope, statusAt, position: clampPosition(position, undefined) })
-  const session = useQuestionSession({
-    scope,
-    list: list.data,
-    requestedPosition: position,
-    setPosition,
-  })
+  const page = useQuestionPage({ scope, statusAt, paging, setPaging })
+  const { list } = page
 
   return (
     <PageLayout>
@@ -69,7 +61,7 @@ export function NotebookQuestionsPage() {
               </Button>
             </div>
           </div>
-        ) : session.total === 0 ? (
+        ) : page.total === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <NotebookPen aria-hidden="true" className="text-muted-foreground size-8" />
             <p className="font-medium">{t('notebook-solve.empty')}</p>
@@ -78,7 +70,7 @@ export function NotebookQuestionsPage() {
             </Button>
           </div>
         ) : (
-          <QuestionSolveArea session={session} scope={scope} />
+          <QuestionSolveArea page={page} scope={scope} />
         )}
       </div>
     </PageLayout>

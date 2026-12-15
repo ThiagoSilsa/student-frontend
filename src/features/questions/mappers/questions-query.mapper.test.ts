@@ -1,20 +1,42 @@
 import { describe, expect, it } from 'vitest'
 
-import { toQuestionFilters, toQuestionListQuery } from './questions-query.mapper'
+import { toPagingSearch, toQuestionFilters, toQuestionListQuery } from './questions-query.mapper'
 
 const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
 const TOPIC = '3d29eb96-500f-56e2-b3c8-4c1034971378'
 const NOTEBOOK = '5b0c2d8e-1f3a-4b6c-9d7e-8f9a0b1c2d3e'
 
 describe('toQuestionFilters', () => {
-  it('tira a posição e os filtros vazios', () => {
+  it('tira a página, o tamanho, a posição e os filtros vazios', () => {
     expect(
-      toQuestionFilters({ topicId: TOPIC, status: 'wrong', position: 4, board: undefined }),
+      toQuestionFilters({
+        topicId: TOPIC,
+        status: 'wrong',
+        position: 4,
+        page: 2,
+        pageSize: 5,
+        board: undefined,
+      }),
     ).toEqual({ topicId: TOPIC, status: 'wrong' })
   })
 
   it('sem filtro, fica vazio', () => {
     expect(toQuestionFilters({})).toEqual({})
+  })
+})
+
+describe('toPagingSearch (regras de Questões, §3.8)', () => {
+  it('deixa de fora a página 1 e o tamanho padrão, e tira a posição', () => {
+    expect(toPagingSearch({ page: 1, pageSize: 20 })).toEqual({
+      page: undefined,
+      pageSize: undefined,
+      position: undefined,
+    })
+    expect(toPagingSearch({ page: 3, pageSize: 5 })).toEqual({
+      page: 3,
+      pageSize: 5,
+      position: undefined,
+    })
   })
 })
 

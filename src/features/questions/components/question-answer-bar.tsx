@@ -2,7 +2,7 @@
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import { ArrowRight, CircleCheck, CircleX, Loader2 } from 'lucide-react'
+import { CircleCheck, CircleX, Loader2 } from 'lucide-react'
 
 // Components
 import { Button } from '#/shared/components/ui/button'
@@ -19,15 +19,10 @@ import type { QuestionAnswerBarProps } from '../types/questions-components.types
 
 /**
  * Abaixo das alternativas: o "Responder", que só fica ativo com uma marcada;
- * depois, o resultado e a próxima questão (regras de Questões, §4.5).
+ * depois, o resultado (regras de Questões, §4.5). A próxima questão está logo
+ * abaixo, na mesma página (§4.10).
  */
-export function QuestionAnswerBar({
-  state,
-  isSending,
-  hasNext,
-  onAnswer,
-  onNext,
-}: QuestionAnswerBarProps) {
+export function QuestionAnswerBar({ state, isSending, onAnswer }: QuestionAnswerBarProps) {
   const { t } = useTranslation('questions')
   const answered = state.answered
 
@@ -47,7 +42,7 @@ export function QuestionAnswerBar({
 
   const letter = ALTERNATIVE_LETTERS[answered.correction.correctIndex]
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <p
         role="status"
         className={cn(
@@ -64,12 +59,6 @@ export function QuestionAnswerBar({
         )}
         {answered.correct ? t('answer.correct') : t('answer.wrong', { letter })}
       </p>
-      {hasNext && (
-        <Button type="button" variant="outline" onClick={onNext}>
-          {t('answer.next')}
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Button>
-      )}
     </div>
   )
 }

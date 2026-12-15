@@ -1,5 +1,5 @@
 // React
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 
 // Router
 import { getRouteApi } from '@tanstack/react-router'
@@ -13,14 +13,20 @@ import questionsService from '../services/questions.service'
 // Constants
 import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
 
+// Mappers
+import { toPagingSearch } from '../mappers/questions-query.mapper'
+
+// Types
+import type { QuestionPaging } from '../types/questions.types'
+
 const route = getRouteApi('/_private/notebooks/$notebookId')
 
 /**
- * O caderno aberto na resolução (regras de Questões, §4.8): o id e a posição
- * do endereço, e o caderno (nome, tipo e progresso). Mudar a posição troca o
- * endereço sem empilhar.
+ * O caderno aberto na resolução (regras de Questões, §4.8; regras de
+ * Cadernos, §4.7): o id e a página do endereço, e o caderno (nome, tipo e
+ * progresso). Mudar a página troca o endereço sem empilhar.
  *
- * @returns O caderno, a posição pedida e a troca da posição.
+ * @returns O caderno, a página pedida e a troca da página.
  */
 export function useNotebookSolve() {
   const { notebookId } = route.useParams()
@@ -32,15 +38,20 @@ export function useNotebookSolve() {
     queryFn: () => questionsService.getNotebook(notebookId),
   })
 
-  const setPosition = useCallback(
-    (position: number) => {
+  const setPaging = useCallback(
+    (paging: QuestionPaging) => {
       void navigate({
-        search: (previous) => ({ ...previous, position: position > 1 ? position : undefined }),
+        search: (previous) => ({ ...previous, ...toPagingSearch(paging) }),
         replace: true,
       })
     },
     [navigate],
   )
 
-  return { notebookId, notebook, position: search.position, setPosition }
+  const paging = useMemo(
+    () => ({ page: search.page, pageSize: search.pageSize, position: search.position }),
+    [search.page, search.pageSize, search.position],
+  )
+
+  return { notebookId, notebook, paging, setPaging }
 }
