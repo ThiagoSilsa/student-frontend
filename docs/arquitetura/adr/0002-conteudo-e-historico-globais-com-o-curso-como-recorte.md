@@ -119,6 +119,50 @@ A F7 traz o Desempenho (`/performance`): taxa de acerto por disciplina e assunto
 
 - **Agregar no navegador a partir do histórico:** a tela baixaria todas as respostas do aluno a cada visita, e a regra ficaria em dois lugares quando o backend existir.
 
+## Adendo (2026-12-15) — a questão tem uma lista de assuntos, com um principal, e as disciplinas saem deles
+
+O responsável pediu que uma questão possa estar em vários assuntos, como interpretação de texto e crase (decisão D35 do plano). Até aqui a questão apontava para um assunto e um subassunto (decisão 2). As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §4.4.
+
+### Decisão
+
+- A questão troca `topicId` e `subtopicId` por `topicIds` (ao menos um) e `subtopicIds` (zero ou mais), sem repetição. O **primeiro assunto é o principal**; o subassunto principal é o primeiro da lista cujo pai é o assunto principal. Todo subassunto da lista tem o pai na lista de assuntos.
+- A questão não guarda disciplina: as disciplinas dela são as dos assuntos, sem repetir. O modelo aceita assuntos de duas disciplinas; a amostra só usa assuntos de uma.
+- O principal vale onde só cabe um: a trilha da questão, o "Continuar de onde parou", a seção do edital no simulado e no histórico fabricado, e as "Questões que mais erra". Todos valem nos filtros e no Desempenho por assunto, onde a questão conta em cada assunto e uma vez só em cada disciplina.
+- `GET /questions` mantém a trilha principal (`discipline`, `topic`, `subtopic`) e acrescenta `otherTopics`, os outros pares assunto e subassunto, com a disciplina de cada um.
+- As regras ficam em `shared/lib/question-topics.lib.ts`, usadas por todas as rotas de mock que leem o assunto da questão. O gerador da amostra marca as questões com mais de um assunto numa lista fixa, e o teste da amostra confere as regras acima.
+
+### Consequências
+
+- O `student-backend` guarda a ligação questão ↔ assunto numa tabela, com a ordem (ou uma marca de principal), e não numa coluna da questão.
+- A soma das linhas de assunto no Desempenho pode passar da linha da disciplina, e a soma das disciplinas pode passar do total, quando houver questão em duas disciplinas.
+- Uma questão nova numa disciplina não exige mudar a lista de cursos: o pertencimento continua explícito (decisão 3).
+
+### Alternativas consideradas
+
+- **Pares assunto e subassunto numa lista só:** descreve melhor um subassunto solto, mas complica o filtro e o contrato sem ganho na amostra.
+- **Disciplina guardada na questão:** abriria a porta a uma disciplina que não é a de nenhum assunto dela.
+
+## Adendo (2026-12-15) — os filtros de Questões levam listas, com o nome no plural
+
+Todos os filtros de Questões passaram a aceitar vários valores (decisão D36 do plano). As regras estão em [Questões](../../produto/regras-negocio-questoes.md), §3.9 a §3.12.
+
+### Decisão
+
+- Os filtros têm o nome no plural e levam listas: `disciplineIds`, `topicIds`, `subtopicIds`, `origins`, `boards`, `years`, `difficulties`, `formats` e `statuses`. Dentro de um filtro vale qualquer valor; entre filtros, todos. A questão entra no filtro de assunto, subassunto ou disciplina quando algum dos dela está na lista.
+- Na consulta, o nome se repete para cada valor: `GET /questions?courseId=…&topicIds=A&topicIds=B&statuses=wrong`. `GET /questions/filters` aceita `disciplineIds` e `topicIds` no mesmo formato, e então devolve só os assuntos das disciplinas e os subassuntos dos assuntos pedidos (a união); sem eles, devolve tudo, e é assim que a tela pede, uma vez por curso, recortando na hora com a mesma regra (`features/questions/lib/question-filters.lib.ts`).
+- No endereço da página, cada filtro é uma lista (o formato do roteador). O endereço antigo, com o nome no singular e um valor (`?topicId=…`), é lido como lista de um, e a página o reescreve no formato novo.
+- O caderno por filtro grava as listas (`filters: Record<string, string[]>`). O caderno gravado antes, com um valor por filtro e o nome no singular, é convertido na leitura do store, sem subir a versão; o envio de `POST /notebooks` aceita os dois formatos. Os nomes, a leitura do formato antigo e a montagem da consulta ficam em `shared/lib/question-filter-lists.lib.ts`, porque Questões e Cadernos os usam.
+
+### Consequências
+
+- O `student-backend` lê os filtros com `getAll` (ou o equivalente do framework), e o índice de assunto da questão passa a ser o da tabela de ligação.
+- Os links que abrem Questões filtrada (Início, Aprendizado) passam a escrever o formato novo; os links guardados pelo aluno continuam abrindo o mesmo recorte.
+
+### Alternativas consideradas
+
+- **Valores separados por vírgula num parâmetro só:** mais curto, mas um formato ou banca com vírgula quebraria a leitura.
+- **Manter o nome no singular com a lista:** dispensaria a conversão, mas deixaria o contrato com nomes que não dizem que são listas.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

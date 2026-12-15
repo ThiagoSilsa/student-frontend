@@ -56,7 +56,7 @@ Alguns pontos e seções trazem uma história curta que mostra a regra na práti
 
 ## 4. Treinar este assunto
 
-"Treinar este assunto" abre Questões filtrada pelo assunto do resumo e, quando o resumo corresponde a um subassunto das questões, também pelo subassunto ([regras de Questões](regras-negocio-questoes.md), §3). O botão mostra quantas questões do curso entram ("Treinar este assunto (5)"). Sem nenhuma questão no curso, o botão fica desabilitado e diz que ainda não há questões do assunto.
+"Treinar este assunto" abre Questões filtrada pelo assunto do resumo e, quando o resumo corresponde a um subassunto das questões, também pelo subassunto ([regras de Questões](regras-negocio-questoes.md), §3). O botão mostra quantas questões do curso entram ("Treinar este assunto (5)"): as que têm o assunto (ou o subassunto) entre os seus, também quando não é o principal ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4), que são as mesmas que a lista de Questões traz com esse filtro. Sem nenhuma questão no curso, o botão fica desabilitado e diz que ainda não há questões do assunto.
 
 ## 5. Marcar como revisado
 

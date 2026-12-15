@@ -36,7 +36,7 @@ Cada dia diz, para quem usa leitor de tela, a data e quantos dias seguidos tinha
 
 ## 4. Continuar de onde parou
 
-Mostra a última questão que o aluno respondeu em Questões ou num caderno, entre as questões do curso ativo: a disciplina, o assunto e quando foi ("hoje às 20:15", "ontem às 19:40", "há 3 dias"). O botão abre Questões filtrada por esse assunto. Respostas de simulado não contam, porque o simulado não se retoma por assunto. Sem resposta no curso, o card convida a começar pelas questões do curso.
+Mostra a última questão que o aluno respondeu em Questões ou num caderno, entre as questões do curso ativo: a disciplina, o assunto e quando foi ("hoje às 20:15", "ontem às 19:40", "há 3 dias"). Com a questão em mais de um assunto, vale o assunto principal ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4). O botão abre Questões filtrada por esse assunto ([regras de Questões](regras-negocio-questoes.md), §3.11). Respostas de simulado não contam, porque o simulado não se retoma por assunto. Sem resposta no curso, o card convida a começar pelas questões do curso.
 
 ## 5. Flashcards do dia
 

@@ -62,6 +62,12 @@ A situação aparece com ícone e texto, nunca só pela cor **(premissa)**.
 
 A aba mostra um gráfico de barras horizontais com a taxa de acerto de cada linha, numa escala de 0% a 100%, e a tabela com os números da §4.2. A tabela é a alternativa ao gráfico: tem tudo o que o gráfico mostra.
 
+### 4.5. Questão em vários assuntos
+
+A questão em mais de um assunto ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4; decisão D35 do plano) conta **em cada um dos assuntos** dela: as respostas, os acertos, a questão e o erro pendente entram na linha de cada assunto. Na disciplina, ela conta **uma vez só**, mesmo com dois assuntos da mesma disciplina: a linha da disciplina nunca soma a mesma resposta duas vezes. Por isso a soma das linhas de assunto pode passar da linha da disciplina. Questão em duas disciplinas conta uma vez em cada uma; os números gerais (§3) contam cada resposta uma vez.
+
+Nas "Questões que mais erra" (§6.2), a disciplina e o assunto mostrados são os principais.
+
 ## 5. Evolução
 
 ### 5.1. Por dia ou por semana

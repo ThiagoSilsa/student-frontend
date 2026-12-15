@@ -23,7 +23,7 @@ Cada simulado mostra o nome, o número de questões, a duração, quantas altern
 Antes de começar, a página do simulado mostra:
 
 - o número de questões, a duração e o número de alternativas;
-- a composição: cada disciplina do edital, com quantas questões tem no simulado, quantas a prova tem e o peso;
+- a composição: cada disciplina do edital, com quantas questões tem no simulado, quantas a prova tem e o peso. A questão em mais de um assunto entra na seção do edital do assunto principal, e conta uma vez só ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4);
 - o corte do edital (§6) e o item do edital que o define;
 - que a correção vem só na entrega, que o tempo corre mesmo fora da página e que, acabado o tempo, a prova é entregue com o que estiver marcado (§4.5);
 - as tentativas anteriores, com a data, a nota e o resultado.

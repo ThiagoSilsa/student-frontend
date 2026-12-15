@@ -20,13 +20,13 @@ As questões aparecem na ordem do código público (`#100001`, `#100002`...). A 
 
 ### 3.1. Os filtros
 
-Cada filtro tem um valor só, ou "Todos":
+Cada filtro aceita **vários valores**, ou "Todos" quando nenhum está escolhido (decisão D36 do plano; antes da D36, um valor só). Como os valores se combinam está no §3.9.
 
 | Filtro      | Valores                                                                                                                                          |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Disciplina  | As disciplinas que têm questões no curso                                                                                                         |
-| Assunto     | Os assuntos com questões no curso, da disciplina escolhida (ou de todas)                                                                         |
-| Subassunto  | Os subassuntos do assunto escolhido                                                                                                              |
+| Assunto     | Os assuntos com questões no curso, das disciplinas escolhidas (ou de todas, §3.10)                                                               |
+| Subassunto  | Os subassuntos dos assuntos escolhidos (§3.10)                                                                                                   |
 | Origem      | Prova anterior ou inédita ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §6.2)                                                         |
 | Banca       | As bancas das provas anteriores do curso                                                                                                         |
 | Ano         | Os anos das provas anteriores do curso, do mais recente ao mais antigo                                                                           |
@@ -34,11 +34,11 @@ Cada filtro tem um valor só, ou "Todos":
 | Formato     | O estilo do enunciado: classificação, palavra da lei, caso prático, correspondência ("respectivamente"), reescrita, troca de termo ou enumeração |
 | Situação    | Não respondidas, respondidas, que acertei ou que errei (§3.3)                                                                                    |
 
-Cada opção mostra quantas questões o curso tem com ela. O painel diz quantas questões o recorte inteiro traz.
+Cada opção mostra quantas questões o curso tem com ela; uma questão em dois assuntos conta nos dois, e uma vez só na disciplina ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4). O painel diz quantas questões o recorte inteiro traz.
 
 ### 3.2. Dependências
 
-O assunto pertence a uma disciplina, e o subassunto a um assunto. Escolher outra disciplina tira o assunto e o subassunto que não são dela; escolher outro assunto tira o subassunto. O subassunto só se escolhe com um assunto escolhido.
+**Substituída pelo §3.10** (decisão D36 do plano). Com um valor por filtro, valia: o assunto pertence a uma disciplina, e o subassunto a um assunto; escolher outra disciplina tirava o assunto e o subassunto que não eram dela, e escolher outro assunto tirava o subassunto. O subassunto só se escolhia com um assunto escolhido.
 
 ### 3.3. Situação
 
@@ -53,11 +53,11 @@ A situação vale no instante em que o aluno aplicou os filtros. Responder duran
 
 ### 3.4. Filtros no endereço
 
-Os filtros ficam no endereço da página: recarregar ou compartilhar o link abre o mesmo recorte. A posição da questão aberta deu lugar à página e ao tamanho da página (§3.8). Mudar qualquer filtro volta à primeira página. Um assunto vindo do Início ("Continuar de onde parou", [regras do Início](regras-negocio-inicio.md), §4) chega pelo endereço como qualquer filtro.
+Os filtros ficam no endereço da página: recarregar ou compartilhar o link abre o mesmo recorte. Com vários valores, o formato do endereço e a leitura dos links antigos estão no §3.11. A posição da questão aberta deu lugar à página e ao tamanho da página (§3.8). Mudar qualquer filtro volta à primeira página. Um assunto vindo do Início ("Continuar de onde parou", [regras do Início](regras-negocio-inicio.md), §4) chega pelo endereço como qualquer filtro.
 
 ### 3.5. Trocar de curso
 
-Ao trocar de curso, a tela volta à primeira página (§3.8). O filtro cujo valor o novo curso não tem (uma disciplina que ele não cobra, um assunto fora dele) sai; os que o novo curso também tem ficam.
+Ao trocar de curso, a tela volta à primeira página (§3.8). O valor que o novo curso não tem (uma disciplina que ele não cobra, um assunto fora dele) sai; os que o novo curso também tem ficam. Com vários valores, sai só o valor que falta: com Constitucional e Informática escolhidas, num curso sem Informática fica Constitucional. O filtro que fica sem valor sai; o subassunto cujo assunto saiu também sai (§3.10).
 
 ### 3.6. Sem resultado
 
@@ -65,7 +65,7 @@ Curso sem questões diz que o curso ainda não tem questões. Filtros sem result
 
 ### 3.7. Criar caderno com os filtros
 
-O botão "Criar caderno" grava num caderno novo as questões que os filtros em uso trazem, no curso ativo ([regras de Cadernos](regras-negocio-cadernos.md), §3.1). A janela pede o nome e diz quantas questões entram; sem questão, ou com mais de 500, o botão não cria. Criado o caderno, o aviso oferece abri-lo.
+O botão "Criar caderno" grava num caderno novo as questões que os filtros em uso trazem, com todos os valores escolhidos (§3.9), no curso ativo ([regras de Cadernos](regras-negocio-cadernos.md), §3.1). A janela pede o nome e diz quantas questões entram; sem questão, ou com mais de 500, o botão não cria. Criado o caderno, o aviso oferece abri-lo.
 
 ### 3.8. Página e tamanho no endereço
 
@@ -74,6 +74,42 @@ A página (`?page=`) e o tamanho dela (`?pageSize=`: 5, 10 ou 20 questões, **20
 - Mudar um filtro volta à primeira página e mantém o tamanho.
 - Mudar o tamanho mantém na tela a primeira questão da página aberta. Ex.: na página 2 com 20 por página (questões 21 a 40), passar a 5 abre a página 5 (questões 21 a 25).
 - Um link com a posição de uma questão (`?position=37`, o formato de antes da Parada 2) abre a página que tem a questão 37, com ela ativa (§4.11) e à vista; a posição sai do endereço em seguida. É assim que o "Continuar" de um caderno abre a primeira questão não respondida ([regras de Cadernos](regras-negocio-cadernos.md), §4.2).
+
+### 3.9. Vários valores em cada filtro
+
+Todos os filtros aceitam vários valores (decisão D36 do plano): disciplina, assunto, subassunto, origem, banca, ano, dificuldade, formato e situação. A regra é uma só:
+
+- **dentro de um filtro, vale qualquer um dos valores (OU):** Constitucional e Administrativo traz as questões das duas disciplinas; "que errei" e "não respondi" traz as duas situações;
+- **entre filtros diferentes, valem todos (E):** Constitucional e Administrativo com "difícil" traz só as difíceis das duas;
+- **a questão em vários assuntos** (regras de cursos e recorte, §4.4) entra no filtro de assunto quando **algum** dos assuntos dela está escolhido, e o mesmo vale para o subassunto e para a disciplina (as disciplinas da questão são as dos assuntos dela).
+
+Assunto e subassunto também são filtros diferentes entre si: com os assuntos Crase e Concordância e o subassunto "Crase obrigatória", a lista traz só as questões de "Crase obrigatória"; as de Concordância saem até o aluno tirar o subassunto **(premissa)**. É o "se eu escolher um assunto, aparece só ele" do pedido, aplicado também ao subassunto.
+
+### 3.10. Assunto e subassunto com vários valores
+
+Substitui o §3.2.
+
+- **Assuntos oferecidos:** os das disciplinas escolhidas, juntos; sem disciplina escolhida, todos os do curso.
+- **Subassuntos oferecidos:** os dos assuntos escolhidos, juntos. O subassunto só se escolhe com algum assunto escolhido; sem assunto, o campo diz que é preciso escolher um assunto antes.
+- **Tirar uma disciplina** tira os assuntos dela que estavam escolhidos e, com eles, os subassuntos desses assuntos. Tirar a última disciplina não tira nada: sem disciplina, todos os assuntos voltam a ser oferecidos.
+- **Tirar um assunto** tira os subassuntos dele. Tirar o último assunto tira todos os subassuntos.
+- **Acrescentar** uma disciplina ou um assunto não tira nada.
+- Um endereço com subassunto e sem assunto perde o subassunto (§3.11).
+
+### 3.11. Filtros no endereço com vários valores
+
+Cada filtro vai no endereço com o nome no plural e a lista de valores: `disciplineIds`, `topicIds`, `subtopicIds`, `origins`, `boards`, `years`, `difficulties`, `formats` e `statuses`. O filtro sem valor fica fora do endereço. Um valor que não vale (uma situação que não existe, um ano com três dígitos) sai sozinho, sem derrubar os outros valores do mesmo filtro; um valor repetido entra uma vez.
+
+Os links de antes da D36, com o nome no singular e um valor só (`?topicId=…`, `?subtopicId=…`, `?year=2025`, como os do Início e do Aprendizado até então), continuam valendo: o valor entra na lista do filtro no plural, e a página reescreve o endereço no formato novo sem criar entrada no histórico do navegador. Um valor sozinho no nome do plural (`?topicIds=…` sem lista) também vale como lista de um.
+
+A consulta ao servidor (`GET /questions`) repete o nome do filtro para cada valor: `?courseId=…&disciplineIds=A&disciplineIds=B&statuses=wrong&statuses=unanswered`. O contrato está no adendo D36 do [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md).
+
+### 3.12. O painel e as fichas com vários valores
+
+- No painel "Filtros", cada filtro é uma lista de escolha múltipla: cada opção com a contagem do curso, as escolhidas como etiquetas que se tiram no X, e busca quando a lista passa de 8 opções. Nada vem escolhido sozinho, nem quando a lista tem uma opção só.
+- Uma ficha por filtro em uso, com os nomes escolhidos: "Disciplina: Constitucional, Administrativo". Com mais de dois valores, a ficha mostra os dois primeiros e quantos faltam ("Ano: 2025, 2024 +2") **(premissa)**. Clicar na ficha abre o painel, onde está a lista com busca e etiquetas; o X da ficha tira o filtro inteiro.
+- O número do botão "Filtros" conta os filtros em uso, e não os valores: Constitucional e Administrativo contam 1.
+- As contagens das opções são as do curso, e não mudam com os outros filtros (§3.1).
 
 ## 4. Resolver
 
@@ -86,7 +122,7 @@ A página (`?page=`) e o tamanho dela (`?pageSize=`: 5, 10 ou 20 questões, **20
 O cabeçalho mostra:
 
 - o código público (`#100234`);
-- a trilha: disciplina › assunto › subassunto;
+- a trilha: disciplina › assunto › subassunto, do assunto principal; e, quando a questão tem mais de um assunto, os outros (§4.14);
 - a prova: banca, ano, órgão e cargo, ou só "Inédita" ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §6.2);
 - a dificuldade;
 - o resultado das vezes anteriores, sem contar as respostas desta visita: "Você acertou da última vez (12/12)" ou "Você errou da última vez (12/12)", com "2 de 3 certas" quando houve mais de uma resposta;
@@ -153,6 +189,10 @@ As exceções do §4.6 continuam: os atalhos não valem enquanto o aluno escreve
 ### 4.13. As abas dentro da questão
 
 Cada questão tem as próprias abas (Gabarito, Comentários, Estatística e Histórico, §5 a §8), dentro do cartão, abaixo do responder. Elas começam fechadas: clicar numa aba a abre, e clicar na aba aberta a fecha. Responder abre o Gabarito daquela questão. Abrir ou fechar uma aba numa questão não muda as abas das outras. O que cada aba mostra, e quando abre (§5.3), não muda.
+
+### 4.14. Questão em vários assuntos
+
+A trilha do cabeçalho (§4.2) é a do assunto principal: disciplina › assunto principal › subassunto principal ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4). Quando a questão tem outros assuntos ou subassuntos, uma linha embaixo diz "Também em:" e os lista, cada um como assunto › subassunto, separados por ponto e vírgula; o assunto de outra disciplina leva a disciplina na frente. Ex. (nomes encurtados): a questão de "à medida que" mostra "Língua Portuguesa › Crase e pronomes átonos › Crase obrigatória" e, embaixo, "Também em: Leitura › Compreensão e interpretação".
 
 ## 5. Gabarito
 

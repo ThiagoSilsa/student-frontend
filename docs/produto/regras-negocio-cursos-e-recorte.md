@@ -84,6 +84,18 @@ A disciplina de um assunto segue o edital que o cobra primeiro (GCM de Angra dos
 - **Direito Penal** e **Direito Processual Penal** são disciplinas separadas, mesmo quando um edital as junta numa seção só;
 - **Legislação da Guarda** reúne a Lei 13.675/2018 (SUSP) e a Lei 13.022/2014 (Estatuto Geral das Guardas Municipais), que os editais cobram em seções diferentes.
 
+### 4.4. Questão em vários assuntos
+
+Uma questão pode cobrar mais de um assunto e mais de um subassunto (decisão D35 do plano): a mesma questão de Português pode cobrar interpretação de texto e crase. A questão guarda a **lista de assuntos** e a **lista de subassuntos**:
+
+- o **primeiro assunto da lista é o principal**; o subassunto principal é o primeiro da lista que pertence ao assunto principal (pode não haver);
+- todo subassunto da lista pertence a um assunto da lista, e nenhum se repete;
+- as **disciplinas da questão saem dos assuntos**: a disciplina de cada assunto (§4.1), sem repetir. A questão não guarda disciplina própria **(premissa)**. Uma questão pode, assim, estar em duas disciplinas; na demonstração, as questões com mais de um assunto ficam numa disciplina só (§7.5).
+
+O assunto principal é o que vale onde só cabe um: a trilha do cabeçalho da questão ([regras de Questões](regras-negocio-questoes.md), §4.14), o "Continuar de onde parou" do Início, a seção do edital no simulado ([regras de Simulados](regras-negocio-simulados.md), §3.1) e o assunto das "Questões que mais erra" no Desempenho. Onde cabem todos, valem todos: os filtros de Questões (a questão aparece filtrando por qualquer um dos assuntos dela) e o Desempenho por assunto (a questão conta em cada um dos assuntos, e uma vez só em cada disciplina; [regras de Desempenho](regras-negocio-desempenho.md), §4.5).
+
+O pertencimento ao curso continua explícito (§3.2): é a lista de cursos da questão, que não muda por ela ter mais de um assunto.
+
 ## 5. Cursos do aluno
 
 ### 5.1. Escolher cursos
@@ -170,6 +182,17 @@ O aluno demo já chega com quatro semanas de respostas, com taxa de acerto difer
 ### 7.4. O que a demonstração guarda
 
 O que o aluno faz na demonstração (respostas, cadernos, comentários, cursos escolhidos e curso ativo) fica guardado no navegador e sobrevive ao recarregar a página. Em Minha conta, o botão "Restaurar dados da demonstração" apaga o que foi feito e volta ao estado inicial. Os dados de uma versão antiga do protótipo são descartados.
+
+### 7.5. Questões com mais de um assunto
+
+A amostra marca quatro questões reais de Língua Portuguesa com um segundo assunto, escolhidas pelo que a própria questão cobra (o comentário dela trata dos dois). A lista fica no gerador da amostra, e rodar o gerador de novo dá o mesmo resultado:
+
+| Questão                                                | Assunto principal › subassunto                                    | Segundo assunto › subassunto                   |
+| ------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------- |
+| "à medida que" no lugar de "conforme" (`#100032`)      | Crase e pronomes átonos › Crase obrigatória                       | Leitura › Compreensão e interpretação          |
+| "Dadas as condições do mar" (`#100013`)                | Concordância › Concordância nominal                               | Leitura › Compreensão e interpretação          |
+| "mandou-os entrar na viatura" (`#100017`)              | Concordância › Concordância verbal                                | Crase e pronomes átonos › Colocação pronominal |
+| A concordância com o pronome de tratamento (`#100039`) | Manual de Redação › Pronomes de tratamento, signatário e vocativo | Concordância › Concordância verbal             |
 
 ## 8. Referências
 
