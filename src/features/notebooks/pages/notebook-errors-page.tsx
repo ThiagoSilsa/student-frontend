@@ -36,8 +36,12 @@ const route = getRouteApi('/_private/notebooks/$notebookId_/errors')
 export function NotebookErrorsPage() {
   const { t, i18n } = useTranslation('notebooks')
   const { notebookId } = route.useParams()
-  const { activeCourse } = useStudentCourse()
-  const { notebook, errors } = useNotebookErrors(notebookId, activeCourse?.id ?? null)
+  const { activeCourse, isLoading: courseLoading } = useStudentCourse()
+  const { notebook, errors } = useNotebookErrors(
+    notebookId,
+    activeCourse?.id ?? null,
+    courseLoading,
+  )
   const view = notebook.data
   const weekly = view?.kind === 'weekly_errors'
 

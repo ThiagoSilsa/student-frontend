@@ -48,14 +48,15 @@ class NotebooksService {
    * assunto de cada uma contado no curso (§5.7 e §5.9).
    *
    * @param notebookId - O caderno de erros.
-   * @param courseId - O curso ativo, em que "Resolver o assunto" conta as questões.
+   * @param courseId - O curso ativo, em que "Resolver o assunto" conta as questões, ou `null` sem curso.
    * @returns As questões na ordem das mais erradas.
    */
-  async errors(notebookId: string, courseId: string): Promise<NotebookErrors> {
-    const query = new URLSearchParams({ courseId })
+  async errors(notebookId: string, courseId: string | null): Promise<NotebookErrors> {
+    // Sem curso ativo, o caderno (global) vem sem as contas do curso.
+    const query = courseId === null ? '' : `?${new URLSearchParams({ courseId })}`
     return notebookErrorsSchema.parse(
       await baseController.makeRequest({
-        endpoint: `${notebookPath(notebookId)}/errors?${query}`,
+        endpoint: `${notebookPath(notebookId)}/errors${query}`,
         method: 'GET',
       }),
     )

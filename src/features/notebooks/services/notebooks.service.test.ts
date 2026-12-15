@@ -95,6 +95,14 @@ describe('notebooksService', () => {
       method: 'GET',
     })
 
+    // Sem curso ativo, pede o caderno sem o curso.
+    makeRequest.mockResolvedValueOnce({ notebookId: NOTEBOOK, data: [], count: 0 })
+    await notebooksService.errors(NOTEBOOK, null)
+    expect(makeRequest).toHaveBeenLastCalledWith({
+      endpoint: `/notebooks/${NOTEBOOK}/errors`,
+      method: 'GET',
+    })
+
     makeRequest.mockResolvedValueOnce({
       notebookId: NOTEBOOK,
       data: [{ ...item, code: 0 }],

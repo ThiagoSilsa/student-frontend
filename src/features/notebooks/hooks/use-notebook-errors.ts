@@ -14,18 +14,23 @@ import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant
  * assunto".
  *
  * @param notebookId - O caderno.
- * @param courseId - O curso ativo, ou `null` enquanto carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param courseLoading - Se o curso ativo ainda carrega: as questões esperam por ele.
  * @returns O caderno e as questões.
  */
-export function useNotebookErrors(notebookId: string, courseId: string | null) {
+export function useNotebookErrors(
+  notebookId: string,
+  courseId: string | null,
+  courseLoading: boolean,
+) {
   const notebook = useQuery({
     queryKey: studentQueryKeys.notebook(notebookId),
     queryFn: () => notebooksService.get(notebookId),
   })
   const errors = useQuery({
     queryKey: [...studentQueryKeys.notebook(notebookId), 'errors', courseId ?? ''] as const,
-    queryFn: () => notebooksService.errors(notebookId, courseId ?? ''),
-    enabled: courseId !== null && notebook.data?.kind === 'weekly_errors',
+    queryFn: () => notebooksService.errors(notebookId, courseId),
+    enabled: !courseLoading && notebook.data?.kind === 'weekly_errors',
   })
   return { notebook, errors }
 }
