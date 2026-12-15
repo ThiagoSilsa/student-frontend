@@ -113,3 +113,14 @@ describe('AccuracyDonut (regras de Desempenho, §4.14)', () => {
     expect(center().textContent).toBe('999 acertosmais de 99% das respostas')
   })
 })
+
+describe('o cursor da rosca (regras de Desempenho, §4.17)', () => {
+  it('as partes não mostram o cursor de mão; os itens da legenda são botões', () => {
+    const { container } = render(<AccuracyDonut totals={TOTALS} />)
+
+    expect(
+      container.querySelector('.recharts-pie.cursor-pointer, .recharts-pie .cursor-pointer'),
+    ).toBeNull()
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+  })
+})

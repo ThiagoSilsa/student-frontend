@@ -146,7 +146,7 @@ export function AccuracyDonut({ totals }: AccuracyDonutProps) {
               stroke={SEGMENT_GAP.stroke}
               strokeWidth={SEGMENT_GAP.strokeWidth}
               isAnimationActive={false}
-              className="cursor-pointer"
+              // §4.17: sem cursor de mão; no computador o clique não faz nada, o mouse já mostra a parte.
               onMouseEnter={(_, index) => {
                 if (pointerRef.current === 'mouse') setHovered(data[index]?.key ?? null)
               }}

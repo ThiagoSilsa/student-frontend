@@ -79,7 +79,8 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
           aria-busy={subjects.isPlaceholderData}
         >
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <SectionCard icon={ChartPie} title={t('subjects.donut-title')}>
+            {/* §4.17: o cartão da rosca fica com a altura do conteúdo, sem esticar até o vizinho. */}
+            <SectionCard icon={ChartPie} title={t('subjects.donut-title')} className="self-start">
               <AccuracyDonut totals={data.totals} />
             </SectionCard>
             <SectionCard icon={ChartNoAxesColumn} title={t('subjects.chart-title')}>
