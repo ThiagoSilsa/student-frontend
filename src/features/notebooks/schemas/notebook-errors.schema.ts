@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /*
   O contrato das questões mais erradas de um caderno de erros (regras de
-  Cadernos, §5.7 a §5.9; ADR 0004, adendo de 2026-12-15):
+  Cadernos, §5.7 a §5.10; ADR 0004, adendo de 2026-12-15):
   `GET /notebooks/:id/errors?courseId=`.
 */
 
@@ -13,6 +13,11 @@ export const notebookErrorTopicSchema = z.object({
   disciplineName: z.string().min(1),
   /** As questões do curso pedido com o assunto entre os seus; zero desabilita "Resolver o assunto". */
   questionCount: z.int().nonnegative(),
+  /**
+   * O assunto no Aprendizado do curso pedido, para "Estudar assunto" (§5.10):
+   * `null` sem resumo nem mapa; senão, o resumo do subassunto da questão, se houver.
+   */
+  learn: z.object({ summaryId: z.uuid().nullable() }).nullable(),
 })
 
 /** Uma questão do caderno de erros, com os erros do aluno (§5.7). */

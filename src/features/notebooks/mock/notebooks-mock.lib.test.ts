@@ -281,11 +281,32 @@ const TOPIC_A = '55555555-5555-4555-8555-555555555555'
 const TOPIC_B = '66666666-6666-4666-8666-666666666666'
 const OTHER_COURSE = '77777777-7777-4777-8777-777777777777'
 
+const SUBTOPIC = '88888888-8888-4888-8888-888888888888'
+const SUMMARY_1 = '99999999-9999-4999-8999-999999999991'
+const SUMMARY_2 = '99999999-9999-4999-8999-999999999992'
+
+type Catalog = Parameters<typeof rankNotebookErrors>[0]['catalog']
+
 /** Uma questão do catálogo, só com o que a ordem lê. */
-function question(id: string, code: number, topicIds: string[], courseIds: string[]) {
-  return { id, code, topicIds, courseIds } as unknown as Parameters<
-    typeof rankNotebookErrors
-  >[0]['catalog']['questions'][number]
+function question(
+  id: string,
+  code: number,
+  topicIds: string[],
+  courseIds: string[],
+  subtopicIds: string[] = [],
+) {
+  return { id, code, topicIds, courseIds, subtopicIds } as unknown as Catalog['questions'][number]
+}
+
+/** Um resumo do catálogo, só com o que "Estudar assunto" lê. */
+function catalogSummary(id: string, topicId: string, subtopicId: string | null, order: number) {
+  return {
+    id,
+    topicId,
+    subtopicId,
+    order,
+    courseIds: [COURSE],
+  } as unknown as Catalog['summaries'][number]
 }
 
 const CATALOG = {
@@ -295,11 +316,17 @@ const CATALOG = {
     { id: TOPIC_B, disciplineId: DISCIPLINE, parentId: null, name: 'Concordância', order: 2 },
   ],
   questions: [
-    question(Q1, 100001, [TOPIC_A], [COURSE]),
+    question(Q1, 100001, [TOPIC_A], [COURSE], [SUBTOPIC]),
     question(Q2, 100002, [TOPIC_B, TOPIC_A], [COURSE]),
     question(Q3, 100003, [TOPIC_B], [OTHER_COURSE]),
   ],
-}
+  // Crase tem dois resumos, o segundo do subassunto de Q1; Concordância não tem conteúdo.
+  summaries: [
+    catalogSummary(SUMMARY_1, TOPIC_A, null, 1),
+    catalogSummary(SUMMARY_2, TOPIC_A, SUBTOPIC, 2),
+  ],
+  mindMaps: [],
+} satisfies Catalog
 
 describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
   const answers = [
@@ -330,9 +357,39 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
       name: 'Crase',
       disciplineName: 'Português',
       questionCount: 2,
+      learn: { summaryId: SUMMARY_2 },
     })
     // Concordância no curso: só Q2 (Q3 é de outro curso).
     expect(byCode.get(100003)?.questionCount).toBe(1)
+  })
+
+  it('"Estudar assunto" abre o resumo do subassunto, o assunto sem ele, e some sem conteúdo (§5.10)', () => {
+    const items = rankNotebookErrors({ content: WEEK, answers, catalog: CATALOG, courseId: COURSE })
+    const byCode = new Map(items.map((item) => [item.code, item.topic.learn]))
+    expect(byCode.get(100001)).toEqual({ summaryId: SUMMARY_2 })
+    // Q2: principal é Concordância, sem resumo nem mapa no curso.
+    expect(byCode.get(100002)).toBeNull()
+    const withMap = rankNotebookErrors({
+      content: WEEK,
+      answers,
+      catalog: {
+        ...CATALOG,
+        mindMaps: [
+          { topicId: TOPIC_B, courseIds: [COURSE] } as unknown as Catalog['mindMaps'][number],
+        ],
+      },
+      courseId: COURSE,
+    })
+    // Só com o mapa, abre o assunto, sem resumo.
+    expect(withMap.find((item) => item.code === 100002)?.topic.learn).toEqual({ summaryId: null })
+    // Conteúdo de outro curso não conta.
+    const elsewhere = rankNotebookErrors({
+      content: WEEK,
+      answers,
+      catalog: CATALOG,
+      courseId: OTHER_COURSE,
+    })
+    expect(elsewhere.every((item) => item.topic.learn === null)).toBe(true)
   })
 
   it('sem curso, o assunto não conta questão; questão fora do catálogo sai', () => {
@@ -344,5 +401,6 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
     })
     expect(items).toHaveLength(1)
     expect(items[0].topic.questionCount).toBe(0)
+    expect(items[0].topic.learn).toBeNull()
   })
 })

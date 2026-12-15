@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 
 // Icons
-import { CircleCheck, ListChecks, Play } from 'lucide-react'
+import { BookOpen, CircleCheck, ListChecks, Play } from 'lucide-react'
 
 // Components
 import { Badge } from '#/shared/components/ui/badge'
@@ -20,7 +20,8 @@ import type { NotebookErrorItemProps } from '../types/notebooks-components.types
 /**
  * Uma questão do caderno de erros (regras de Cadernos, §5.7): o código, o
  * assunto principal, quantas vezes o aluno errou e se já recuperou, com
- * "Resolver só esta questão" (§5.8) e "Resolver o assunto" (§5.9).
+ * "Resolver só esta questão" (§5.8), "Resolver o assunto" (§5.9) e, quando o
+ * assunto tem conteúdo no Aprendizado do curso ativo, "Estudar assunto" (§5.10).
  */
 export function NotebookErrorItem({ notebookId, item, rank }: NotebookErrorItemProps) {
   const { t, i18n } = useTranslation('notebooks')
@@ -85,6 +86,21 @@ export function NotebookErrorItem({ notebookId, item, rank }: NotebookErrorItemP
         ) : (
           <Button size="sm" variant="outline" disabled>
             {t('errors.solve-topic-none')}
+          </Button>
+        )}
+        {topic.learn && (
+          <Button asChild size="sm" variant="outline">
+            <Link
+              to="/learn"
+              search={{
+                topicId: topic.id,
+                ...(topic.learn.summaryId ? { summaryId: topic.learn.summaryId } : {}),
+              }}
+              aria-label={t('errors.study-topic-label', { topic: topic.name })}
+            >
+              <BookOpen aria-hidden="true" className="size-4" />
+              {t('errors.study-topic')}
+            </Link>
           </Button>
         )}
       </div>

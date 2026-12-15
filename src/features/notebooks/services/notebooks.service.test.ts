@@ -80,7 +80,13 @@ describe('notebooksService', () => {
       errorCount: 3,
       lastErrorAt: NOW,
       recovered: false,
-      topic: { id: COURSE, name: 'Crase', disciplineName: 'Português', questionCount: 12 },
+      topic: {
+        id: COURSE,
+        name: 'Crase',
+        disciplineName: 'Português',
+        questionCount: 12,
+        learn: null,
+      },
     }
     makeRequest.mockResolvedValueOnce({ notebookId: NOTEBOOK, data: [item], count: 1 })
     await expect(notebooksService.errors(NOTEBOOK, COURSE)).resolves.toMatchObject({ count: 1 })

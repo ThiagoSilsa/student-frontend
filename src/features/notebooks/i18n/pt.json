@@ -97,6 +97,8 @@
     "solve-topic-label_one": "Resolver o assunto {{topic}}, {{count}} questão no curso",
     "solve-topic-label_other": "Resolver o assunto {{topic}}, {{count}} questões no curso",
     "solve-topic-none": "Sem questões do assunto neste curso",
+    "study-topic": "Estudar assunto",
+    "study-topic-label": "Estudar o assunto {{topic}} no Aprendizado",
     "solve-notebook": "Resolver o caderno",
     "solve-notebook-hint": "Ou resolva o caderno inteiro, de onde você parou.",
     "not-weekly": "Este não é um caderno de erros.",

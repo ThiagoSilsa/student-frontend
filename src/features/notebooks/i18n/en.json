@@ -97,6 +97,8 @@
     "solve-topic-label_one": "Solve the topic {{topic}}, {{count}} question in the course",
     "solve-topic-label_other": "Solve the topic {{topic}}, {{count}} questions in the course",
     "solve-topic-none": "No questions on this topic in this course",
+    "study-topic": "Study topic",
+    "study-topic-label": "Study the topic {{topic}} in Learn",
     "solve-notebook": "Solve the notebook",
     "solve-notebook-hint": "Or solve the whole notebook, from where you left off.",
     "not-weekly": "This is not an error notebook.",
