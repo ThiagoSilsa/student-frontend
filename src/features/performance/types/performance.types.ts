@@ -1,7 +1,11 @@
 import type { z } from 'zod'
 
 // Constants
-import type { SUBJECT_PERIODS } from '../constants/performance.constants'
+import type {
+  SORT_DIRECTIONS,
+  SUBJECT_PERIODS,
+  SUBJECT_SORT_KEYS,
+} from '../constants/performance.constants'
 
 // Schemas
 import type {
@@ -47,3 +51,12 @@ export type PerformanceTab = 'subjects' | 'evolution' | 'missed' | 'mock-exams' 
 
 /** O agrupamento da evolução (§5.1). */
 export type EvolutionPeriod = 'day' | 'week'
+
+/** A coluna que ordena a tabela (§4.11). */
+export type SubjectSortKey = (typeof SUBJECT_SORT_KEYS)[number]
+
+/** A ordenação da tabela: a coluna e a direção; nula na ordem padrão (§4.11). */
+export type SubjectSort = {
+  key: SubjectSortKey
+  direction: (typeof SORT_DIRECTIONS)[number]
+} | null

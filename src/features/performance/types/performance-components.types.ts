@@ -5,6 +5,7 @@ import type {
   PerformanceSubjects,
   PerformanceTopic,
   SubjectPeriod,
+  SubjectSort,
 } from './performance.types'
 
 /** Props da rosca do período (regras de Desempenho, §4.7). */
@@ -36,6 +37,9 @@ export type SubjectsTableProps = {
   disciplines: readonly PerformanceDiscipline[]
   openIds: readonly string[]
   onToggle: (disciplineId: string) => void
+  /** A ordenação em uso (§4.11), e o que a troca. */
+  sort: SubjectSort
+  onSortChange: (sort: SubjectSort) => void
 }
 
 /** Props de uma linha da tabela, disciplina ou assunto. */

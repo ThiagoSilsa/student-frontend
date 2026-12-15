@@ -41,3 +41,18 @@ export const SUBJECT_PERIOD_DAYS = { today: 1, '7d': 7, '15d': 15, '30d': 30 } a
  * de colegas com a mesma régua.
  */
 export const PERCENTILE_MIN_CLASSMATES = 5
+
+/** As colunas que ordenam a tabela por disciplina e assunto (§4.11), em `?sort=`. */
+export const SUBJECT_SORT_KEYS = [
+  'name',
+  'answered',
+  'correct',
+  'accuracy',
+  'questions',
+  'pending',
+  'status',
+  'class',
+] as const
+
+/** As direções da ordenação (§4.11), em `?dir=`. */
+export const SORT_DIRECTIONS = ['asc', 'desc'] as const

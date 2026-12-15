@@ -15,14 +15,19 @@ import { DEFAULT_SUBJECT_PERIOD } from '../constants/performance.constants'
 
 // Types
 import type { CustomPeriod } from '#/shared/components/period-filter'
-import type { EvolutionPeriod, PerformanceTab, SubjectPeriod } from '../types/performance.types'
+import type {
+  EvolutionPeriod,
+  PerformanceTab,
+  SubjectPeriod,
+  SubjectSort,
+} from '../types/performance.types'
 
 const route = getRouteApi('/_private/performance')
 
 /**
  * A vista do Desempenho no endereço (regras de Desempenho, §9): a aba, o
- * período e as disciplinas abertas da aba por disciplina e assunto (§4.6 e
- * §4.8) e o agrupamento da evolução (§5.1), com o padrão fora do endereço.
+ * período, as disciplinas abertas e a ordenação da aba por disciplina e
+ * assunto (§4.6, §4.8 e §4.11) e o agrupamento da evolução (§5.1), com o padrão fora do endereço.
  *
  * O primeiro clique do calendário do personalizado fica aqui, e não no
  * endereço, como no `usePeriodSearch` de `shared/components/period-filter`:
@@ -109,7 +114,23 @@ export function usePerformanceSearch() {
     [navigate],
   )
 
+  /** A ordenação da tabela (§4.11); nula sai do endereço. */
+  const setSort = useCallback(
+    (sort: SubjectSort) => {
+      void navigate({
+        search: (prev) => ({ ...prev, sort: sort?.key, dir: sort?.direction }),
+        replace: true,
+      })
+    },
+    [navigate],
+  )
+
   const period = search.period ?? DEFAULT_SUBJECT_PERIOD
+  // Sem direção no endereço, a coluna vale do maior para o menor, o primeiro clique (§4.11).
+  const sort = useMemo<SubjectSort>(
+    () => (search.sort ? { key: search.sort, direction: search.dir ?? 'desc' } : null),
+    [search.sort, search.dir],
+  )
   const customPeriod = useMemo<CustomPeriod>(
     () => ({
       from: search.from ? fromCivilDate(search.from) : (pendingStart ?? undefined),
@@ -130,6 +151,8 @@ export function usePerformanceSearch() {
     /** O que a aba pede ao servidor: o personalizado pela metade pede o padrão. */
     request,
     requestedOpen: requestedOpenIds(search),
+    sort,
+    setSort,
     setTab,
     setGroupBy,
     setPeriod,

@@ -1,14 +1,19 @@
 // React
-import { useId } from 'react'
+import { useId, useMemo } from 'react'
 
 // i18n
 import { useTranslation } from 'react-i18next'
 
 // Components
+import { SortableHeader } from '#/shared/components/sortable-header'
 import { SubjectRow } from './subject-row'
+
+// Lib
+import { nextSubjectSort, sortDisciplines } from '../lib/subject-sort.lib'
 
 // Types
 import type { SubjectsTableProps } from '../types/performance-components.types'
+import type { SubjectSortKey } from '../types/performance.types'
 
 const TH = 'px-3 py-2 font-medium'
 
@@ -16,11 +21,24 @@ const TH = 'px-3 py-2 font-medium'
  * Os números de cada disciplina, que se expande nos assuntos (regras de
  * Desempenho, §4.2, §4.8 a §4.10). Cada disciplina é um `<tbody>`: a linha
  * dela e, aberta, as linhas dos assuntos. A tabela é a alternativa aos
- * gráficos (§4.4).
+ * gráficos (§4.4). Os títulos ordenam a tabela, as disciplinas e os assuntos
+ * dentro delas (§4.11), no ciclo das tabelas do produto (`SortableHeader`).
  */
-export function SubjectsTable({ disciplines, openIds, onToggle }: SubjectsTableProps) {
+export function SubjectsTable({
+  disciplines,
+  openIds,
+  onToggle,
+  sort,
+  onSortChange,
+}: SubjectsTableProps) {
   const { t } = useTranslation('performance')
   const baseId = useId()
+  const sorted = useMemo(() => sortDisciplines(disciplines, sort), [disciplines, sort])
+  /** As props de um título que ordena. */
+  const sortable = (key: SubjectSortKey) => ({
+    direction: sort?.key === key ? sort.direction : null,
+    onSort: () => onSortChange(nextSubjectSort(sort, key)),
+  })
 
   return (
     <div className="overflow-x-auto rounded-lg border">
@@ -28,36 +46,36 @@ export function SubjectsTable({ disciplines, openIds, onToggle }: SubjectsTableP
         <caption className="sr-only">{t('subjects.table-caption')}</caption>
         <thead className="bg-muted/50 text-muted-foreground text-xs">
           <tr>
-            <th scope="col" className={`${TH} text-left`}>
+            <SortableHeader {...sortable('name')} className={`${TH} text-left`}>
               {t('subjects.column-name')}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
+            </SortableHeader>
+            <SortableHeader {...sortable('answered')} align="right" className={`${TH} text-right`}>
               {t('subjects.column-answered')}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
+            </SortableHeader>
+            <SortableHeader {...sortable('correct')} align="right" className={`${TH} text-right`}>
               {t('subjects.column-correct')}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
+            </SortableHeader>
+            <SortableHeader {...sortable('accuracy')} align="right" className={`${TH} text-right`}>
               {t('subjects.column-accuracy')}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
+            </SortableHeader>
+            <SortableHeader {...sortable('questions')} align="right" className={`${TH} text-right`}>
               {t('subjects.column-questions')}
-            </th>
-            <th scope="col" className={`${TH} text-right`} title={t('subjects.pending-hint')}>
-              {t('subjects.column-pending')}
-            </th>
-            <th scope="col" className={`${TH} text-left`}>
+            </SortableHeader>
+            <SortableHeader {...sortable('pending')} align="right" className={`${TH} text-right`}>
+              <span title={t('subjects.pending-hint')}>{t('subjects.column-pending')}</span>
+            </SortableHeader>
+            <SortableHeader {...sortable('status')} className={`${TH} text-left`}>
               {t('subjects.column-status')}
-            </th>
-            <th scope="col" className={`${TH} text-left`} title={t('subjects.column-class-hint')}>
-              {t('subjects.column-class')}
-            </th>
+            </SortableHeader>
+            <SortableHeader {...sortable('class')} className={`${TH} text-left`}>
+              <span title={t('subjects.column-class-hint')}>{t('subjects.column-class')}</span>
+            </SortableHeader>
             <th scope="col" className={`${TH} text-right`}>
               {t('subjects.column-actions')}
             </th>
           </tr>
         </thead>
-        {disciplines.map((discipline) => {
+        {sorted.map((discipline) => {
           const open = openIds.includes(discipline.id)
           const topicRowId = (topicId: string) => `${baseId}-${discipline.id}-${topicId}`
           return (

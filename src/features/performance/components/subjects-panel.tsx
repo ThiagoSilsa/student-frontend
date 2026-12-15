@@ -87,6 +87,8 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
               disciplines={data.disciplines}
               openIds={openIds}
               onToggle={(disciplineId) => search.toggleDiscipline(disciplineId, openIds)}
+              sort={search.sort}
+              onSortChange={search.setSort}
             />
           </SectionCard>
         </div>

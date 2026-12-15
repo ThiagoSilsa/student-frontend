@@ -7,7 +7,9 @@ import { openGroupsSearchField } from '#/shared/schemas/open-groups-search.schem
 import {
   EVOLUTION_PERIODS,
   PERFORMANCE_TABS,
+  SORT_DIRECTIONS,
   SUBJECT_PERIODS,
+  SUBJECT_SORT_KEYS,
 } from '../constants/performance.constants'
 
 /** Um dia `AAAA-MM-DD`; o roteador pode ler o valor como outra coisa. */
@@ -31,6 +33,9 @@ export const performanceSearchSchema = z.object({
   to: civilDateField,
   /** As disciplinas abertas na tabela (§4.8). */
   open: openGroupsSearchField,
+  /** A coluna e a direção da ordenação da tabela (§4.11); fora do endereço, a ordem padrão. */
+  sort: z.enum(SUBJECT_SORT_KEYS).optional().catch(undefined),
+  dir: z.enum(SORT_DIRECTIONS).optional().catch(undefined),
   /** O link antigo, de antes da D41: vira a disciplina aberta (§9). */
   disciplineId: z.uuid().optional().catch(undefined),
   /** O agrupamento da evolução (§5.1). */
