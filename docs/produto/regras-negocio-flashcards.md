@@ -60,7 +60,7 @@ A cada revisão, o botão escolhido (§5.6) decide o intervalo novo a partir do 
 | Fácil   | o maior entre o de Bom + 1 e I × F × 1,3       | +0,15 |
 
 - Na primeira revisão do card novo, e na primeira depois de um "Errei" (o card recomeça), os intervalos são fixos: Difícil **2 dias**, Bom **3 dias** e Fácil **5 dias**; Errei continua 1 dia.
-- Os intervalos são arredondados para o dia inteiro mais próximo e vão até **365 dias**.
+- Os intervalos são arredondados para o dia inteiro mais próximo e vão até **365 dias**; no teto, Difícil, Bom e Fácil podem dar o mesmo intervalo (só o fator muda).
 - "Errei" volta o card para amanhã, e não para o mesmo dia: o lote do dia não cresce com os cards errados, e quem quer rever na hora usa "Rever os que errei" no fim da sessão (§5.8).
 - Revisar um card antes do dia em que ele volta (num assunto, §5.1) conta igual: o intervalo novo parte do intervalo atual.
 

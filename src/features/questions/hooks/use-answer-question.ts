@@ -37,13 +37,13 @@ type AnswerVariables = {
  * a tela delas abrir. Só o histórico e a estatística da questão se refazem na
  * hora (ADR 0002, adendo de Questões), e, no caderno, o progresso dele.
  *
- * @param onAnswered - O que a tela faz com a correção.
- * @param onSettled - O que a tela faz quando a resposta chega ou falha.
+ * @param onAnswered - O que a tela faz com a correção, assim que ela chega.
+ * @param onFailed - O que a tela faz quando o envio falha.
  * @returns A mutação.
  */
 export function useAnswerQuestion(
   onAnswered: (variables: AnswerVariables, result: AnswerQuestionResult) => void,
-  onSettled?: (variables: AnswerVariables) => void,
+  onFailed?: (variables: AnswerVariables) => void,
 ) {
   const queryClient = useQueryClient()
   const { t } = useTranslation('common')
@@ -70,11 +70,9 @@ export function useAnswerQuestion(
           : Promise.resolve(),
       ])
     },
-    onError: (error) => {
+    onError: (error, variables) => {
+      onFailed?.(variables)
       toast.error(t(getAPIErrorTranslationKey(error)))
-    },
-    onSettled: (_data, _error, variables) => {
-      onSettled?.(variables)
     },
   })
 }

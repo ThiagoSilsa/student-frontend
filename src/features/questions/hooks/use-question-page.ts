@@ -72,7 +72,9 @@ export function useQuestionPage({ scope, statusAt, paging, setPaging }: Question
   const total = list.data?.count
   const pageCount = total === undefined ? undefined : pageCountOf(total, pageSize)
   const page = clampPage(requestedPage, pageCount)
-  const ready = list.data !== undefined && page === requestedPage
+  // Ao trocar de página, a anterior fica como reserva (o total e a navegação
+  // não somem), mas as questões só aparecem quando a página nova chega.
+  const ready = list.data !== undefined && !list.isPlaceholderData && page === requestedPage
   const questions: QuestionToSolve[] = ready ? (list.data?.data ?? []) : []
   const ids = questions.map((question) => question.id)
   const activeId = resolveActiveQuestion(ids, chosenId)
@@ -100,6 +102,17 @@ export function useQuestionPage({ scope, statusAt, paging, setPaging }: Question
     setTabs((current) => new Map(current).set(questionId, tab))
   }, [])
 
+  // A questão deixa de estar "a caminho" assim que a correção chega ou o
+  // envio falha, sem esperar as consultas que a resposta refaz.
+  const doneSending = useCallback((questionId: string) => {
+    setSending((current) => {
+      if (!current.has(questionId)) return current
+      const next = new Set(current)
+      next.delete(questionId)
+      return next
+    })
+  }, [])
+
   const answer = useAnswerQuestion(
     (variables, result) => {
       solver.answered(variables.questionId, {
@@ -109,14 +122,9 @@ export function useQuestionPage({ scope, statusAt, paging, setPaging }: Question
       })
       // §4.13: responder abre o Gabarito daquela questão.
       setTab(variables.questionId, 'solution')
+      doneSending(variables.questionId)
     },
-    (variables) => {
-      setSending((current) => {
-        const next = new Set(current)
-        next.delete(variables.questionId)
-        return next
-      })
-    },
+    (variables) => doneSending(variables.questionId),
   )
 
   const goPage = (target: number) => {

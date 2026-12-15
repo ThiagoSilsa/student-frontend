@@ -103,7 +103,8 @@ function roundEase(ease: number): number {
 /**
  * Os dias até o card voltar, para cada botão (§3.5): fixos no card novo e no
  * que recomeçou; senão, a partir do intervalo e do fator atuais, cada botão ao
- * menos um dia depois do anterior.
+ * menos um dia depois do anterior, até o teto de 365 dias, onde eles podem
+ * empatar.
  *
  * @param schedule - O agendamento atual, ou `undefined` para o card novo.
  * @returns Os dias de cada botão.

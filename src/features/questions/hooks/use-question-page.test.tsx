@@ -213,6 +213,35 @@ describe('useQuestionPage (regras de Questões, §3.8 e §4.10 a §4.13)', () =>
     })
   })
 
+  it('ao trocar de página, a navegação fica e as questões esperam a página nova (§4.12)', async () => {
+    let release: () => void = () => undefined
+    const { result, rerender } = renderHook(
+      ({ page }: { page: number }) =>
+        useQuestionPage({
+          scope: SCOPE,
+          statusAt: '2026-12-15T12:00:00.000Z',
+          paging: { page, pageSize: 5 },
+          setPaging: vi.fn(),
+        }),
+      { wrapper, initialProps: { page: 1 } },
+    )
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    list.mockImplementation(
+      (request) =>
+        new Promise((resolve) => {
+          release = () => resolve(pageOf(request.offset, request.limit))
+        }),
+    )
+    rerender({ page: 2 })
+    expect(result.current.ready).toBe(false)
+    expect(result.current.questions).toEqual([])
+    expect(result.current.pageCount).toBe(5)
+    expect(result.current.range).toEqual({ first: 6, last: 10 })
+    act(() => release())
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(result.current.questions[0].id).toBe(question(6).id)
+  })
+
   it('a página além da última abre a última (§3.8)', async () => {
     const setPaging = vi.fn()
     renderHook(

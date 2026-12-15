@@ -39,10 +39,20 @@ export function useQuestionList({ scope, statusAt, page, pageSize }: QuestionLis
   // Um recorte vazio só para a chave, enquanto a consulta espera o curso.
   const keyScope: QuestionListScope = scope ?? { kind: 'course', courseId: '', filters: {} }
 
+  const queryKey = questionQueryKeys.list(keyScope, statusAt, offset, pageSize)
+  // O recorte e o instante, sem a página: trocar só a página guarda a anterior.
+  const sliceKey = JSON.stringify(queryKey.slice(0, -2))
+
   return useQuery({
-    queryKey: questionQueryKeys.list(keyScope, statusAt, offset, pageSize),
+    queryKey,
     queryFn: () => questionsService.list({ scope: keyScope, statusAt, offset, limit: pageSize }),
     enabled: scope !== null,
+    // §4.12: ao trocar de página no mesmo recorte, o total e a navegação
+    // ficam na tela enquanto a página nova chega.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery && JSON.stringify(previousQuery.queryKey.slice(0, -2)) === sliceKey
+        ? previous
+        : undefined,
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
