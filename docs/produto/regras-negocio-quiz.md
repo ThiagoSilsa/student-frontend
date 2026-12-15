@@ -86,6 +86,8 @@ A rodada mostra um item por vez, com a posição e os acertos da rodada ("Item 4
 
 ### 5.2. Responder
 
+**Em parte substituída por §5.6** (D64): o clique não responde mais, marca; a resposta sai no "Responder". A correção descrita abaixo continua valendo e aparece na confirmação. Até ali:
+
 Clicar numa lista ou numa opção responde na hora: não há marcar antes. A resposta é gravada no histórico (§6.1), e a correção aparece:
 
 - a lista ou opção certa fica verde e, se o aluno errou, a dele fica vermelha;
@@ -101,11 +103,40 @@ A correção também diz quantas vezes o aluno já respondeu o item e quantas ac
 
 ### 5.4. Atalhos de teclado
 
+**Substituída por §5.7** (D64). Até ali:
+
 Classificar: a letra de cada lista (como `P`, `D` e `O`) ou `1` a `n`. Escolher: `A` a `E` ou `1` a `5`. Depois da correção, `Enter` passa ao próximo. Como em Questões, os atalhos não valem num campo de texto nem com uma janela aberta ([regras de Questões](regras-negocio-questoes.md), §4.6).
 
 ### 5.5. Sair da página
 
 A rodada vive na página: sair, recarregar ou trocar de curso encerra a rodada sem resultado. As respostas já dadas ficam no histórico.
+
+### 5.6. Marcar, cortar e confirmar
+
+Desde a decisão D64 do plano (16/12/2026), o item se responde como uma questão ([regras de Questões](regras-negocio-questoes.md), §4.3 a §4.5), nos dois tipos (§3):
+
+- **Marcar:** clicar numa lista (classificar) ou numa opção (escolher) a marca; clicar de novo desmarca; marcar outra troca a marcada. Marcar não corrige e não vai ao servidor.
+- **Cortar:** a tesoura ao lado de cada resposta a corta (riscada e esmaecida); cortar de novo desfaz. Cortar a marcada a desmarca, e uma resposta cortada não se marca. Antes de confirmar, o aluno marca, troca, corta e descorta quantas vezes quiser.
+- **Confirmar:** "Responder" só fica ativo com uma resposta marcada; ao lado, enquanto nada está marcado, a página diz para marcar uma. Ao confirmar, a resposta vai ao servidor (§6.1) e a correção do §5.2 aparece. Enquanto a resposta está a caminho, nada muda no item. Se a gravação falhar (§8), a marcação e os cortes continuam, para confirmar de novo.
+- **Cortes por item:** no classificar, as listas são as mesmas em todos os itens, mas o corte vale só para o item na tela: o item seguinte começa sem marcação e sem corte. O corte não é guardado nem vai ao servidor **(premissa)**.
+- **Encerrar** (§5.3) conta só os itens confirmados: um item marcado e não confirmado não entra no resultado nem no histórico.
+- **A aparência** é a das alternativas de Questões, com os mesmos efeitos ([regras de Questões](regras-negocio-questoes.md), §4.16): marcar enche a bolinha e põe o ícone; cortar risca e esmaece; na correção, a certa fica verde, com o visto e um pulso, a marcada errada fica vermelha, com o X e um tremor, e as outras esmaecem; um corte continua riscado. Com menos movimento, o estado só troca. Para o leitor de tela, cada botão diz a tecla, o texto e o estado (marcada, cortada, certa ou "marcada, errada").
+- **A tecla na bolinha:** no classificar, a letra da lista (como `P`, `D` e `O`); no escolher, `A` a `E`, na ordem em que as opções aparecem. Uma lista por linha, como as alternativas de Questões, também no classificar.
+
+### 5.7. Atalhos de teclado
+
+Desde a D64, os atalhos seguem os de Questões ([regras de Questões](regras-negocio-questoes.md), §4.6), no item na tela:
+
+| Tecla                                                       | O que faz                                                         |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| Classificar: a letra de cada lista (como `P`), ou `1` a `n` | Marca a lista (de novo, desmarca)                                 |
+| Escolher: `A` a `E`, ou `1` a `5`                           | Marca a opção (de novo, desmarca)                                 |
+| `Shift` + a mesma tecla                                     | Corta, ou desfaz o corte                                          |
+| `Enter`                                                     | Confirma a marcada; com a correção na tela, passa ao próximo item |
+
+- Os números continuam valendo nos dois tipos, como antes da D64. As setas não fazem nada no quiz: a rodada não volta a um item, e "Próximo" é o `Enter` **(premissa)**.
+- As exceções de Questões continuam: os atalhos não valem num campo de texto nem com uma janela aberta; num botão em foco, o `Enter` é do botão, menos na resposta recém-clicada, em que o `Enter` confirma. Com a correção na tela, o foco vai para "Próximo".
+- A apresentação (§4.1) diz as teclas do tipo do quiz.
 
 ## 6. Histórico
 
@@ -135,6 +166,6 @@ Enquanto a lista ou o quiz carregam, a página mostra o contorno do conteúdo. S
 ## 9. Referências
 
 - [Regras de cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §5.8.
-- [Regras de Questões](regras-negocio-questoes.md), §4.6.
+- [Regras de Questões](regras-negocio-questoes.md), §4.3 a §4.6 e §4.16.
 - `old-project/entregas/simulador/js/quiz.js` e os arquivos `quiz-*.js`.
 - `plano/PRODUTO.md`, seções 3 e 4.

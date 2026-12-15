@@ -157,6 +157,22 @@ O responsável decidiu que as revisões feitas antes da D43 também valem pela r
 
 - **Regravar as revisões antigas com `learningSteps: true`:** daria o mesmo resultado, mas mexeria no histórico, e a regra do projeto é calcular na leitura.
 
+## Adendo (2026-12-16) — o quiz marca, corta e confirma, com as alternativas compartilhadas
+
+O responsável pediu que o item do quiz se responda como uma questão: marcar e cortar antes, e a correção só na confirmação (decisão D64 do plano). As regras estão em [Quiz](../../produto/regras-negocio-quiz.md), §5.6 e §5.7.
+
+### Decisão
+
+- A decisão 4 continua: o item chega sem resposta, e o `POST /quizzes/:id/answers` só sai no "Responder", com a resposta marcada. A rota não muda.
+- A rodada (`features/quiz/lib/quiz-run.lib.ts`) ganha o rascunho do item na tela (a marcada e as cortadas), que zera ao passar ao próximo. Fica só na página, como a fila e a ordem das opções.
+- As respostas do quiz passam a ser a lista de alternativas de `shared/components/question-view`, com os efeitos da D63. A lista ganha a tecla de cada resposta (`letters`, no classificar as letras das listas), e o "Responder" com o aviso de marcar uma sobe para `shared` (`AnswerSubmitBar`), usado por Questões e pelo Quiz.
+- Os leitores de teclas do quiz devolvem também o corte (`Shift`), no formato dos atalhos de Questões; o hook compartilhado mantém as exceções de campo de texto e de janela aberta.
+
+### Consequências
+
+- Questões, cadernos, simulados e o Quiz têm o mesmo visual e o mesmo comportamento de alternativa; um ajuste no componente vale para todos.
+- O botão próprio do quiz (`QuizOptions`) sai; a lista compartilhada empilha as respostas uma por linha, também as listas do classificar.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

@@ -236,7 +236,7 @@ A resolução do caderno abre também com uma questão sozinha, vinda do caderno
 
 ### 4.16. Os estados visuais das alternativas
 
-Desde a decisão D63 do plano (16/12/2026), marcar, cortar e corrigir uma alternativa têm efeito visual próprio, no tema do produto, nos dois temas. Vale para as alternativas de Questões, dos cadernos e dos simulados (a prova e a revisão; [Simulados](regras-negocio-simulados.md), §4.2 e §7.2):
+Desde a decisão D63 do plano (16/12/2026), marcar, cortar e corrigir uma alternativa têm efeito visual próprio, no tema do produto, nos dois temas. Vale para as alternativas de Questões, dos cadernos e dos simulados (a prova e a revisão; [Simulados](regras-negocio-simulados.md), §4.2 e §7.2) e, desde a D64, para as respostas do Quiz ([Quiz](regras-negocio-quiz.md), §5.6):
 
 - **Passar o mouse ou focar:** a borda e o fundo realçam de leve, e a bolinha da letra ganha a cor primária, com transição curta (cerca de 200 ms).
 - **Marcar** (§4.3): a borda e o fundo na cor primária suave, a bolinha da letra cheia na cor primária com a letra branca e um ícone de marcado à direita, que entra com uma pequena escala; o clique dá um leve aperto. Trocar de alternativa devolve a anterior ao normal com a mesma transição.
