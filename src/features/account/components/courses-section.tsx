@@ -76,6 +76,13 @@ export function CoursesSection() {
     >
       {isLoading ? (
         <AccountSectionSkeleton />
+      ) : courses.length === 0 ? (
+        // Sem curso, a frase fica no lugar da lista, e não ao lado de uma lista vazia.
+        me?.courseIds.length === 0 && (
+          <p className="text-muted-foreground text-sm" role="status">
+            {t('courses.empty')}
+          </p>
+        )
       ) : (
         <ul className="flex flex-col gap-3">
           {courses.map((course) => {
@@ -137,11 +144,6 @@ export function CoursesSection() {
             )
           })}
         </ul>
-      )}
-      {courses.length === 0 && !isLoading && me?.courseIds.length === 0 && (
-        <p className="text-muted-foreground text-sm" role="status">
-          {t('courses.empty')}
-        </p>
       )}
       <ConfirmDialog
         open={removing !== null}
