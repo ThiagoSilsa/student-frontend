@@ -35,6 +35,7 @@ import { Route as PrivateNotebooksNotebookIdRouteImport } from './routes/_privat
 import { Route as PrivateQuizIndexRouteImport } from './routes/_private/quiz.index'
 import { Route as PrivateQuizQuizIdRouteImport } from './routes/_private/quiz.$quizId'
 import { Route as PrivateMockExamsAttemptsAttemptIdRouteImport } from './routes/_private/mock-exams.attempts.$attemptId'
+import { Route as PrivateNotebooksNotebookIdErrorsRouteImport } from './routes/_private/notebooks.$notebookId_.errors'
 
 const PrivateRoute = PrivateRouteImport.update({
   id: '/_private',
@@ -168,6 +169,12 @@ const PrivateMockExamsAttemptsAttemptIdRoute =
     path: '/mock-exams/attempts/$attemptId',
     getParentRoute: () => PrivateRoute,
   } as any)
+const PrivateNotebooksNotebookIdErrorsRoute =
+  PrivateNotebooksNotebookIdErrorsRouteImport.update({
+    id: '/notebooks/$notebookId_/errors',
+    path: '/notebooks/$notebookId/errors',
+    getParentRoute: () => PrivateRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
@@ -195,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/notebooks/': typeof PrivateNotebooksIndexRoute
   '/quiz/': typeof PrivateQuizIndexRoute
   '/mock-exams/attempts/$attemptId': typeof PrivateMockExamsAttemptsAttemptIdRoute
+  '/notebooks/$notebookId/errors': typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
@@ -221,6 +229,7 @@ export interface FileRoutesByTo {
   '/notebooks': typeof PrivateNotebooksIndexRoute
   '/quiz': typeof PrivateQuizIndexRoute
   '/mock-exams/attempts/$attemptId': typeof PrivateMockExamsAttemptsAttemptIdRoute
+  '/notebooks/$notebookId/errors': typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -250,6 +259,7 @@ export interface FileRoutesById {
   '/_private/notebooks/': typeof PrivateNotebooksIndexRoute
   '/_private/quiz/': typeof PrivateQuizIndexRoute
   '/_private/mock-exams/attempts/$attemptId': typeof PrivateMockExamsAttemptsAttemptIdRoute
+  '/_private/notebooks/$notebookId_/errors': typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/notebooks/'
     | '/quiz/'
     | '/mock-exams/attempts/$attemptId'
+    | '/notebooks/$notebookId/errors'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/notebooks'
     | '/quiz'
     | '/mock-exams/attempts/$attemptId'
+    | '/notebooks/$notebookId/errors'
   id:
     | '__root__'
     | '/_private'
@@ -333,6 +345,7 @@ export interface FileRouteTypes {
     | '/_private/notebooks/'
     | '/_private/quiz/'
     | '/_private/mock-exams/attempts/$attemptId'
+    | '/_private/notebooks/$notebookId_/errors'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -526,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateMockExamsAttemptsAttemptIdRouteImport
       parentRoute: typeof PrivateRoute
     }
+    '/_private/notebooks/$notebookId_/errors': {
+      id: '/_private/notebooks/$notebookId_/errors'
+      path: '/notebooks/$notebookId/errors'
+      fullPath: '/notebooks/$notebookId/errors'
+      preLoaderRoute: typeof PrivateNotebooksNotebookIdErrorsRouteImport
+      parentRoute: typeof PrivateRoute
+    }
   }
 }
 
@@ -544,6 +564,7 @@ interface PrivateRouteChildren {
   PrivateNotebooksIndexRoute: typeof PrivateNotebooksIndexRoute
   PrivateQuizIndexRoute: typeof PrivateQuizIndexRoute
   PrivateMockExamsAttemptsAttemptIdRoute: typeof PrivateMockExamsAttemptsAttemptIdRoute
+  PrivateNotebooksNotebookIdErrorsRoute: typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 
 const PrivateRouteChildren: PrivateRouteChildren = {
@@ -562,6 +583,7 @@ const PrivateRouteChildren: PrivateRouteChildren = {
   PrivateQuizIndexRoute: PrivateQuizIndexRoute,
   PrivateMockExamsAttemptsAttemptIdRoute:
     PrivateMockExamsAttemptsAttemptIdRoute,
+  PrivateNotebooksNotebookIdErrorsRoute: PrivateNotebooksNotebookIdErrorsRoute,
 }
 
 const PrivateRouteWithChildren =

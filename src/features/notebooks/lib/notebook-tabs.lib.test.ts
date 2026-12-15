@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  accuracyPercent,
   answeredPercent,
   notebookPermissions,
+  recoveredPercent,
   resolveNotebookTab,
   splitNotebooksByTab,
 } from './notebook-tabs.lib'
@@ -56,6 +58,30 @@ describe('answeredPercent', () => {
     expect(
       answeredPercent({ questionCount: 0, progress: { answered: 0, correct: 0, wrong: 0 } }),
     ).toBe(0)
+  })
+})
+
+describe('accuracyPercent (regras de Cadernos, §6.4)', () => {
+  it('as certas sobre as respondidas, arredondado', () => {
+    expect(accuracyPercent({ progress: { answered: 3, correct: 2, wrong: 1 } })).toBe(67)
+    expect(accuracyPercent({ progress: { answered: 4, correct: 4, wrong: 0 } })).toBe(100)
+    expect(accuracyPercent({ progress: { answered: 2, correct: 0, wrong: 2 } })).toBe(0)
+  })
+
+  it('sem resposta não é 0%: é nulo', () => {
+    expect(accuracyPercent({ progress: { answered: 0, correct: 0, wrong: 0 } })).toBeNull()
+  })
+})
+
+describe('recoveredPercent (regras de Cadernos, §6.5)', () => {
+  it('as recuperadas sobre as questões do caderno de erros', () => {
+    expect(recoveredPercent({ questionCount: 8, recoveredCount: 3 })).toBe(38)
+    expect(recoveredPercent({ questionCount: 8, recoveredCount: 0 })).toBe(0)
+  })
+
+  it('o caderno do aluno e o vazio não têm percentual', () => {
+    expect(recoveredPercent({ questionCount: 8, recoveredCount: null })).toBeNull()
+    expect(recoveredPercent({ questionCount: 0, recoveredCount: 0 })).toBeNull()
   })
 })
 

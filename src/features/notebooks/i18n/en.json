@@ -24,7 +24,11 @@
     "actions": "Notebook actions",
     "rename": "Rename",
     "reset": "Restart",
-    "delete": "Delete"
+    "delete": "Delete",
+    "accuracy": "{{percent}}% correct in the notebook",
+    "accuracy-none": "Accuracy in the notebook: —",
+    "recovered_one": "{{recovered}} of {{count}} question recovered · {{percent}}%",
+    "recovered_other": "{{recovered}} of {{count}} questions recovered · {{percent}}%"
   },
   "empty": {
     "mine": "You haven't created a notebook yet. Create an empty one here, or one from Questions with the filters you want.",
@@ -75,5 +79,30 @@
   "error": {
     "title": "We couldn't load the notebooks.",
     "retry": "Try again"
+  },
+  "errors": {
+    "back": "Back to notebooks",
+    "subtitle_one": "{{count}} question",
+    "subtitle_other": "{{count}} questions",
+    "intro": "The questions in this notebook, from the ones you missed most to the ones you missed least (counting all your mistakes, not just this week's).",
+    "code": "#{{code}}",
+    "recovered-badge": "Recovered",
+    "count_one": "Missed {{count}} time",
+    "count_other": "Missed {{count}} times",
+    "last": "last missed on {{date}}",
+    "solve-question": "Solve only this question",
+    "solve-question-label": "Solve only question #{{code}}",
+    "solve-topic_one": "Solve the topic ({{count}})",
+    "solve-topic_other": "Solve the topic ({{count}})",
+    "solve-topic-label_one": "Solve the topic {{topic}}, {{count}} question in the course",
+    "solve-topic-label_other": "Solve the topic {{topic}}, {{count}} questions in the course",
+    "solve-topic-none": "No questions on this topic in this course",
+    "solve-notebook": "Solve the notebook",
+    "solve-notebook-hint": "Or solve the whole notebook, from where you left off.",
+    "not-weekly": "This is not an error notebook.",
+    "error": "Could not load the error notebook.",
+    "recovered_zero": "none recovered yet",
+    "recovered_one": "{{count}} recovered ({{percent}}%)",
+    "recovered_other": "{{count}} recovered ({{percent}}%)"
   }
 }

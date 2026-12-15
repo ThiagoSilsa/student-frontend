@@ -1,6 +1,6 @@
 // Types
 import type { NotebookView } from '#/shared/types/notebook.types'
-import type { NotebookTab } from './notebooks.types'
+import type { NotebookErrorItem, NotebookTab } from './notebooks.types'
 
 /** Props do cartão do caderno. */
 export type NotebookCardProps = {
@@ -29,4 +29,12 @@ export type CreateNotebookDialogProps = {
 export type RenameNotebookDialogProps = {
   notebook: NotebookView | null
   onClose: () => void
+}
+
+/** Props de uma questão do caderno de erros (regras de Cadernos, §5.7). */
+export type NotebookErrorItemProps = {
+  notebookId: string
+  item: NotebookErrorItem
+  /** A posição na ordem das mais erradas, a partir de 1. */
+  rank: number
 }

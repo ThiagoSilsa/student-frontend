@@ -17,14 +17,16 @@ import { NotebookActionsMenu } from './notebook-actions-menu'
 // Lib
 import { formatCivilDayMonth } from '#/shared/lib/format-date.lib'
 import { weekEndOf } from '#/shared/lib/weekly-error-notebook.lib'
-import { answeredPercent } from '../lib/notebook-tabs.lib'
+import { accuracyPercent, answeredPercent, recoveredPercent } from '../lib/notebook-tabs.lib'
 
 // Types
 import type { NotebookCardProps } from '../types/notebooks-components.types'
 
 /**
  * O cartão do caderno (regras de Cadernos, §6.2): o nome (ou a semana), de
- * onde veio, o número de questões, o progresso e as ações.
+ * onde veio, o número de questões, o progresso, o percentual de acerto (§6.4)
+ * e, no caderno de erros, o de recuperadas (§6.5), e as ações. O caderno de
+ * erros abre nas questões mais erradas (§5.7).
  */
 export function NotebookCard({ notebook, onRename, onReset, onDelete }: NotebookCardProps) {
   const { t, i18n } = useTranslation('notebooks')
@@ -46,11 +48,10 @@ export function NotebookCard({ notebook, onRename, onReset, onDelete }: Notebook
         : t('card.origin-filters')
       : t('card.origin-manual')
   const OriginIcon = weekly ? CalendarX2 : notebook.source === 'filters' ? Filter : ListPlus
-  const action = notebook.solved
-    ? 'card.open'
-    : progress.answered > 0
-      ? 'card.continue'
-      : 'card.start'
+  const action =
+    notebook.solved || weekly ? 'card.open' : progress.answered > 0 ? 'card.continue' : 'card.start'
+  const accuracy = accuracyPercent(notebook)
+  const recovered = recoveredPercent(notebook)
 
   return (
     <Card className="gap-4 py-5">
@@ -89,12 +90,33 @@ export function NotebookCard({ notebook, onRename, onReset, onDelete }: Notebook
             <p className="text-muted-foreground text-xs tabular-nums">
               {t('card.score', { correct: progress.correct, wrong: progress.wrong })}
             </p>
+            <p className="text-sm tabular-nums">
+              {accuracy === null
+                ? t('card.accuracy-none')
+                : t('card.accuracy', { percent: accuracy })}
+            </p>
+            {recovered !== null && (
+              <p className="text-sm tabular-nums">
+                {t('card.recovered', {
+                  recovered: notebook.recoveredCount ?? 0,
+                  count: notebook.questionCount,
+                  percent: recovered,
+                })}
+              </p>
+            )}
           </>
         )}
       </CardContent>
 
       <CardFooter className="px-5">
-        {notebook.questionCount > 0 && (
+        {notebook.questionCount > 0 && weekly && (
+          <Button asChild size="sm" variant={notebook.solved ? 'outline' : 'default'}>
+            <Link to="/notebooks/$notebookId/errors" params={{ notebookId: notebook.id }}>
+              {t(action)}
+            </Link>
+          </Button>
+        )}
+        {notebook.questionCount > 0 && !weekly && (
           <Button asChild size="sm" variant={notebook.solved ? 'outline' : 'default'}>
             <Link
               to="/notebooks/$notebookId"

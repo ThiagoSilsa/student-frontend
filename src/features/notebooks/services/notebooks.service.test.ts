@@ -25,6 +25,7 @@ const VIEW = {
   nextPosition: 1,
   solved: false,
   createdAt: NOW,
+  recoveredCount: null,
   resetAt: null,
 }
 
@@ -65,5 +66,34 @@ describe('notebooksService', () => {
       { endpoint: `/notebooks/${NOTEBOOK}/reset`, method: 'POST' },
       { endpoint: `/notebooks/${NOTEBOOK}`, method: 'DELETE' },
     ])
+  })
+
+  it('lê o caderno e as questões mais erradas, no curso (regras de Cadernos, §5.7)', async () => {
+    const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
+    makeRequest.mockResolvedValueOnce({ ...VIEW, questionIds: [] })
+    await expect(notebooksService.get(NOTEBOOK)).resolves.toMatchObject({ questionIds: [] })
+
+    const item = {
+      questionId: NOTEBOOK,
+      code: 100013,
+      position: 2,
+      errorCount: 3,
+      lastErrorAt: NOW,
+      recovered: false,
+      topic: { id: COURSE, name: 'Crase', disciplineName: 'Português', questionCount: 12 },
+    }
+    makeRequest.mockResolvedValueOnce({ notebookId: NOTEBOOK, data: [item], count: 1 })
+    await expect(notebooksService.errors(NOTEBOOK, COURSE)).resolves.toMatchObject({ count: 1 })
+    expect(makeRequest).toHaveBeenLastCalledWith({
+      endpoint: `/notebooks/${NOTEBOOK}/errors?courseId=${COURSE}`,
+      method: 'GET',
+    })
+
+    makeRequest.mockResolvedValueOnce({
+      notebookId: NOTEBOOK,
+      data: [{ ...item, code: 0 }],
+      count: 1,
+    })
+    await expect(notebooksService.errors(NOTEBOOK, COURSE)).rejects.toThrow()
   })
 })

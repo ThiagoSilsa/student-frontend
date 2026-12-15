@@ -2,10 +2,18 @@
 import baseController from '#/shared/controller/base.controller'
 
 // Shared schemas
-import { notebookListSchema, notebookViewSchema } from '#/shared/schemas/notebook.schema'
+import {
+  notebookDetailSchema,
+  notebookListSchema,
+  notebookViewSchema,
+} from '#/shared/schemas/notebook.schema'
+
+// Schemas
+import { notebookErrorsSchema } from '../schemas/notebook-errors.schema'
 
 // Types
-import type { NotebookList, NotebookView } from '#/shared/types/notebook.types'
+import type { NotebookDetail, NotebookList, NotebookView } from '#/shared/types/notebook.types'
+import type { NotebookErrors } from '../types/notebooks.types'
 
 /** O caminho de um caderno, com o id escapado. */
 const notebookPath = (notebookId: string) => `/notebooks/${encodeURIComponent(notebookId)}`
@@ -20,6 +28,36 @@ class NotebooksService {
   async list(): Promise<NotebookList> {
     return notebookListSchema.parse(
       await baseController.makeRequest({ endpoint: '/notebooks', method: 'GET' }),
+    )
+  }
+
+  /**
+   * Um caderno, com as questões na ordem dele (§4).
+   *
+   * @param notebookId - O caderno.
+   * @returns O caderno.
+   */
+  async get(notebookId: string): Promise<NotebookDetail> {
+    return notebookDetailSchema.parse(
+      await baseController.makeRequest({ endpoint: notebookPath(notebookId), method: 'GET' }),
+    )
+  }
+
+  /**
+   * As questões do caderno de erros, da mais errada à menos errada, com o
+   * assunto de cada uma contado no curso (§5.7 e §5.9).
+   *
+   * @param notebookId - O caderno de erros.
+   * @param courseId - O curso ativo, em que "Resolver o assunto" conta as questões.
+   * @returns As questões na ordem das mais erradas.
+   */
+  async errors(notebookId: string, courseId: string): Promise<NotebookErrors> {
+    const query = new URLSearchParams({ courseId })
+    return notebookErrorsSchema.parse(
+      await baseController.makeRequest({
+        endpoint: `${notebookPath(notebookId)}/errors?${query}`,
+        method: 'GET',
+      }),
     )
   }
 

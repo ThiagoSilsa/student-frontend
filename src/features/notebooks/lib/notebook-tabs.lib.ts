@@ -40,6 +40,33 @@ export function answeredPercent(
 }
 
 /**
+ * O percentual de acerto do caderno (§6.4; D37): as certas sobre as
+ * respondidas no caderno, pela última resposta a cada questão, arredondado.
+ *
+ * @param notebook - O caderno.
+ * @returns De 0 a 100, ou `null` sem resposta (a tela mostra "—").
+ */
+export function accuracyPercent(notebook: Pick<NotebookView, 'progress'>): number | null {
+  const { answered, correct } = notebook.progress
+  if (answered === 0) return null
+  return Math.round((correct / answered) * 100)
+}
+
+/**
+ * O percentual de recuperadas do caderno de erros (§6.5; D37): as questões
+ * acertadas depois do erro sobre as questões do caderno.
+ *
+ * @param notebook - O caderno.
+ * @returns De 0 a 100, ou `null` no caderno do aluno e no caderno vazio.
+ */
+export function recoveredPercent(
+  notebook: Pick<NotebookView, 'questionCount' | 'recoveredCount'>,
+): number | null {
+  if (notebook.recoveredCount === null || notebook.questionCount === 0) return null
+  return Math.round((notebook.recoveredCount / notebook.questionCount) * 100)
+}
+
+/**
  * O que o caderno permite (§2.2): o de erros só se resolve e se reinicia.
  *
  * @param notebook - O caderno.
