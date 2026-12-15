@@ -41,12 +41,12 @@
   },
   "courses": {
     "title": "Your courses",
-    "description": "The active course decides what shows in Questions, Mock exams, Flashcards, Learn, Quiz and Ranking. Your history is one and the same.",
+    "description": "The active course decides what shows in Questions, Mock exams, Flashcards, Learn, Quiz and Ranking. Your history is one and the same. A course is optional.",
     "active": "Active course",
     "make-active": "Make active",
     "remove": "Remove",
     "remove-label": "Remove {{course}}",
-    "last": "You need at least one course.",
+    "empty": "No course chosen. Without a course, Questions, Notebooks, Learn, Flashcards, Quiz and Performance show the whole catalog; Mock exams and Ranking need a course.",
     "add": "Add course",
     "kind": {
       "contest": "Exam",
@@ -55,8 +55,10 @@
     "board": "Board: {{board}}",
     "exam-date": "Exam on {{date}}",
     "no-date": "No date set",
+    "postponed": "Exam postponed",
     "confirm-title": "Remove {{course}}?",
     "confirm-text": "The course leaves your list. Your answers, notebooks and performance stay: you can add the course again whenever you want.",
+    "confirm-text-last": "This is your last course. Without a course, Questions, Notebooks, Learn, Flashcards, Quiz and Performance keep the whole catalog, and Mock exams and Ranking need a course. Your answers, notebooks and performance stay.",
     "confirm": "Remove course",
     "cancel": "Keep",
     "removed": "Course removed."

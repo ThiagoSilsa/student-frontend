@@ -27,18 +27,23 @@ import { Button } from '#/shared/components/ui/button'
 import { AccountSectionSkeleton } from './account-section-state'
 
 // Lib
+import { courseExamDateStatus } from '#/shared/lib/course-exam-date.lib'
 import { formatDayMonthYear } from '#/shared/lib/format-date.lib'
 
 // Types
 import type { StudentCourse } from '#/shared/types/student-profile.types'
 
-/** Seus cursos (regras de conta e privacidade, §5): o ativo, trocar, remover e adicionar. */
+/**
+ * Seus cursos (regras de conta e privacidade, §5): o ativo, trocar, remover e
+ * adicionar. Todo curso tem "Remover", também o último (§5.5; D57).
+ */
 export function CoursesSection() {
   const { t, i18n } = useTranslation('account')
-  const { me, courses, activeCourse, switchCourse, isSwitching, isLoading } = useStudentCourse()
+  const { me, courses, activeCourseId, switchCourse, isSwitching, isLoading } = useStudentCourse()
   const save = useSaveMyCourses()
   const [removing, setRemoving] = useState<StudentCourse | null>(null)
-  const onlyOne = courses.length <= 1
+  // §5.5: a confirmação do último curso diz o que muda sem curso.
+  const removingLast = removing !== null && courses.length <= 1
 
   const confirmRemove = () => {
     if (!me || !removing) return
@@ -74,8 +79,8 @@ export function CoursesSection() {
       ) : (
         <ul className="flex flex-col gap-3">
           {courses.map((course) => {
-            const isActive = course.id === activeCourse?.id
-            const examDate = formatDayMonthYear(course.examDate, i18n.language)
+            const isActive = course.id === activeCourseId
+            const exam = courseExamDateStatus(course)
             return (
               <li
                 key={course.id}
@@ -96,7 +101,11 @@ export function CoursesSection() {
                     {[
                       t(`courses.kind.${course.kind}`),
                       course.board ? t('courses.board', { board: course.board }) : null,
-                      examDate ? t('courses.exam-date', { date: examDate }) : t('courses.no-date'),
+                      exam.kind === 'scheduled'
+                        ? t('courses.exam-date', {
+                            date: formatDayMonthYear(exam.date, i18n.language),
+                          })
+                        : t(exam.kind === 'postponed' ? 'courses.postponed' : 'courses.no-date'),
                     ]
                       .filter(Boolean)
                       .join(' · ')}
@@ -113,26 +122,26 @@ export function CoursesSection() {
                       {t('courses.make-active')}
                     </Button>
                   )}
-                  {!onlyOne && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive"
-                      aria-label={t('courses.remove-label', { course: course.shortName })}
-                      disabled={save.isPending}
-                      onClick={() => setRemoving(course)}
-                    >
-                      {t('courses.remove')}
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    aria-label={t('courses.remove-label', { course: course.shortName })}
+                    disabled={save.isPending}
+                    onClick={() => setRemoving(course)}
+                  >
+                    {t('courses.remove')}
+                  </Button>
                 </div>
               </li>
             )
           })}
         </ul>
       )}
-      {onlyOne && !isLoading && (
-        <p className="text-muted-foreground mt-3 text-sm">{t('courses.last')}</p>
+      {courses.length === 0 && !isLoading && me?.courseIds.length === 0 && (
+        <p className="text-muted-foreground text-sm" role="status">
+          {t('courses.empty')}
+        </p>
       )}
       <ConfirmDialog
         open={removing !== null}
@@ -140,7 +149,7 @@ export function CoursesSection() {
           if (!open && !save.isPending) setRemoving(null)
         }}
         title={t('courses.confirm-title', { course: removing?.shortName ?? '' })}
-        description={t('courses.confirm-text')}
+        description={t(removingLast ? 'courses.confirm-text-last' : 'courses.confirm-text')}
         confirmLabel={t('courses.confirm')}
         cancelLabel={t('courses.cancel')}
         onConfirm={confirmRemove}

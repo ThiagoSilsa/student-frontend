@@ -41,12 +41,12 @@
   },
   "courses": {
     "title": "Seus cursos",
-    "description": "O curso ativo decide o que aparece em Questões, Simulados, Flashcards, Aprendizado, Quiz e Ranking. O seu histórico é um só.",
+    "description": "O curso ativo decide o que aparece em Questões, Simulados, Flashcards, Aprendizado, Quiz e Ranking. O seu histórico é um só. O curso é opcional.",
     "active": "Curso ativo",
     "make-active": "Tornar ativo",
     "remove": "Remover",
     "remove-label": "Remover {{course}}",
-    "last": "Você precisa ter ao menos um curso.",
+    "empty": "Nenhum curso escolhido. Sem curso, Questões, Cadernos, Aprendizado, Flashcards, Quiz e Desempenho mostram todo o catálogo; Simulados e Ranking pedem um curso.",
     "add": "Adicionar curso",
     "kind": {
       "contest": "Concurso",
@@ -55,8 +55,10 @@
     "board": "Banca: {{board}}",
     "exam-date": "Prova em {{date}}",
     "no-date": "Sem data marcada",
+    "postponed": "Prova adiada",
     "confirm-title": "Remover {{course}}?",
     "confirm-text": "O curso sai da sua lista. Suas respostas, cadernos e o desempenho continuam: dá para adicionar o curso de novo quando quiser.",
+    "confirm-text-last": "É o seu último curso. Sem curso, Questões, Cadernos, Aprendizado, Flashcards, Quiz e Desempenho continuam com todo o catálogo, e Simulados e Ranking pedem um curso. Suas respostas, cadernos e o desempenho continuam.",
     "confirm": "Remover curso",
     "cancel": "Manter",
     "removed": "Curso removido."
