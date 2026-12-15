@@ -110,6 +110,29 @@ describe('AlternativeList (regras de Questões, §4.16)', () => {
     expect(choice('B').textContent).toContain(', marcada, errada')
   })
 
+  it('cada troca toca o efeito de novo, comparando com a vista anterior', () => {
+    const view = (selected: number) => (
+      <AlternativeList
+        alternatives={ALTERNATIVES}
+        appearanceOf={(index) => (index === selected ? 'selected' : 'idle')}
+        cut={[]}
+        locked={false}
+        onSelect={vi.fn()}
+        onCut={vi.fn()}
+      />
+    )
+    const icon = (letter: string) =>
+      choice(letter).querySelector('[data-testid="alternative-state-icon"]')?.getAttribute('class')
+    // Retomada com A marcada: sem efeito ao abrir.
+    const { rerender } = render(view(0))
+    expect(icon('A')).not.toContain('alternative-pop')
+
+    rerender(view(1))
+    expect(icon('B')).toContain('alternative-pop')
+    rerender(view(0))
+    expect(icon('A')).toContain('alternative-pop')
+  })
+
   it('aberta já corrigida (a revisão), não toca os efeitos de entrada', () => {
     renderList(['correct', 'wrong', 'idle'], [], true)
 

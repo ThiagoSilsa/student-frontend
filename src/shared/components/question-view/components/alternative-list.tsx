@@ -94,10 +94,23 @@ export function AlternativeList({
 
   // §4.16: os efeitos tocam na troca de estado, e não ao abrir a questão já
   // corrigida (a revisão do simulado, a volta a uma página).
-  const [firstSeen, setFirstSeen] = useState({ alternatives, appearances })
-  if (firstSeen.alternatives !== alternatives) setFirstSeen({ alternatives, appearances })
+  // A última troca: cada alternativa que mudou de aparência desde a vista
+  // anterior toca o efeito. Outra questão (outras alternativas) começa sem
+  // efeito, e a troca seguinte substitui a anterior.
+  const key = appearances.join()
+  const [seen, setSeen] = useState({ alternatives, key, appearances, moved: [] as boolean[] })
+  if (seen.alternatives !== alternatives) {
+    setSeen({ alternatives, key, appearances, moved: [] })
+  } else if (seen.key !== key) {
+    setSeen({
+      alternatives,
+      key,
+      appearances,
+      moved: appearances.map((item, index) => item !== seen.appearances[index]),
+    })
+  }
   const changed = (index: number) =>
-    firstSeen.alternatives === alternatives && firstSeen.appearances[index] !== appearances[index]
+    seen.alternatives === alternatives && seen.moved[index] === true
 
   return (
     <ol aria-label={t('alternatives.label')} className="flex flex-col gap-2">
