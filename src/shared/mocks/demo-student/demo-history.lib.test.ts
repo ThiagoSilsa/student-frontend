@@ -141,8 +141,16 @@ describe('buildDemoStudentHistory', () => {
     expect(flashcardReviews.every((review) => review.knew === (review.grade !== 'again'))).toBe(
       true,
     )
-    // O passado fabricado fica na regra em dias, de antes da D43 (§3.11).
-    expect(flashcardReviews.every((review) => !review.learningSteps)).toBe(true)
+    // O passado fabricado segue a regra dos minutos (§3.12): o card errado volta na mesma noite.
+    expect(flashcardReviews.every((review) => review.learningSteps)).toBe(true)
+    const byCardAndDay = new Map<string, number>()
+    for (const review of flashcardReviews) {
+      const key = `${review.flashcardId}:${brasiliaCivilDate(new Date(review.reviewedAt))}`
+      byCardAndDay.set(key, (byCardAndDay.get(key) ?? 0) + 1)
+    }
+    expect([...byCardAndDay.values()].some((count) => count > 1)).toBe(true)
+    expect(Math.max(...byCardAndDay.values())).toBeLessThanOrEqual(4)
+    expect(new Set(flashcardReviews.map((review) => review.id)).size).toBe(flashcardReviews.length)
     expect(
       flashcardReviews.every((review) => brasiliaCivilDate(new Date(review.reviewedAt)) < today),
     ).toBe(true)

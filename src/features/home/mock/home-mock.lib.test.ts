@@ -267,14 +267,15 @@ describe('buildHomeSummary', () => {
     }
     const input = { catalog, mockExams, crowdScores: [], courseId: angra, now: NOW }
 
-    // Regras de Flashcards, §4.5: 19 novos vistos hoje, de 20; nenhum vencido.
+    // Regras de Flashcards, §4.5: 19 novos vistos hoje, de 20; nenhum vencido. Os 9 "não
+    // sabia" voltam em 15 minutos (§3.12) e ainda não venceram.
     expect(buildHomeSummary({ ...input, activity }).flashcards).toEqual({
       dueToday: 1,
       reviewToday: 0,
       newToday: 1,
       reviewedToday: 19,
-      returningCount: 0,
-      nextReturnAt: null,
+      returningCount: 9,
+      nextReturnAt: '2026-12-17T15:15:00.000Z',
       deckSize: 143,
     })
     const done = {

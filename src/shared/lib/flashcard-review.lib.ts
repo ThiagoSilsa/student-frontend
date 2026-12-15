@@ -11,9 +11,10 @@ import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-act
   A revisão espaçada dos flashcards (regras de Flashcards, §3 e §4; ADR 0005,
   decisão 1 e adendo de 2026-12-15): o estado de cada card sai do histórico
   global de revisões, num SM-2 simplificado com quatro botões, e o lote do dia
-  junta os vencidos e os novos até o limite. Desde a D43 (§3.9 a §3.11 e
+  junta os vencidos e os novos até o limite. Desde a D43 (§3.9 e §3.10;
   adendo de 2026-12-15 ao ADR 0005), o Errei e o Difícil do card em
-  aprendizado voltam em minutos; as revisões de antes seguem a regra em dias.
+  aprendizado voltam em minutos; desde a D50 (§3.12; adendo de 2026-12-16),
+  todas as revisões, mesmo as de antes da D43, valem por essa regra.
   É a especificação do cálculo no `student-backend`; o Início e Flashcards
   usam a mesma conta.
 */
@@ -127,7 +128,7 @@ export function isLearning(schedule: FlashcardSchedule | undefined): boolean {
 }
 
 /**
- * Os dias até o card voltar, para cada botão, pela regra de antes da D43
+ * Os dias até o card voltar, para cada botão, na parte em dias do SM-2
  * (§3.5): fixos no card novo e no que recomeçou; senão, a partir do
  * intervalo e do fator atuais, cada botão ao menos um dia depois do anterior,
  * até o teto de 365 dias, onde eles podem empatar.
@@ -175,10 +176,10 @@ export function nextIntervals(schedule: FlashcardSchedule | undefined): NextInte
 }
 
 /**
- * O agendamento depois de um botão, pela regra de antes da D43 (§3.5 e
- * §3.11): o intervalo do botão em dias, o fator ajustado (nunca abaixo de
- * 1,3) e os acertos seguidos (Errei zera). Vale para as revisões gravadas sem
- * `learningSteps`.
+ * O agendamento depois de um botão, só em dias (§3.5): o intervalo do botão,
+ * o fator ajustado (nunca abaixo de 1,3) e os acertos seguidos (Errei zera).
+ * Era a regra das revisões de antes da D43 (§3.11); desde a D50 (§3.12) é só
+ * a parte em dias de `applyGrade`.
  *
  * @param schedule - O agendamento atual, ou `undefined` para o card novo.
  * @param grade - O botão.
@@ -228,10 +229,11 @@ export function applyGrade(
 }
 
 /**
- * O agendamento depois de uma revisão gravada antes dos quatro botões (§3.8):
- * "não sabia" vale Errei sem mexer no fator; "sabia" leva ao intervalo da
- * caixa seguinte da regra antiga (o primeiro maior que o atual, até 30 dias).
- * Assim, o card que só tem revisões antigas volta no mesmo dia de antes.
+ * O agendamento depois de uma revisão gravada antes dos quatro botões (§3.8
+ * e §3.12): "não sabia" vale o Errei da regra nova (o card volta em 15
+ * minutos e fica em aprendizado), sem mexer no fator; "sabia" leva ao
+ * intervalo da caixa seguinte da regra antiga (o primeiro maior que o atual,
+ * até 30 dias).
  *
  * @param schedule - O agendamento atual, ou `undefined` para o card novo.
  * @param knew - Se o aluno sabia.
@@ -243,7 +245,8 @@ export function applyLegacyReview(
 ): FlashcardSchedule {
   const ease = schedule?.ease ?? FLASHCARD_START_EASE
   if (!knew) {
-    return { intervalDays: LEGACY_BOX_INTERVAL_DAYS[0], ease, streak: 0, stepMinutes: null }
+    // §3.12 (D50): o Errei da regra nova, sem mexer no fator (premissa).
+    return { intervalDays: 0, ease, streak: 0, stepMinutes: FLASHCARD_LEARNING_STEP_MINUTES.again }
   }
   const current = schedule?.intervalDays ?? 0
   const next =
@@ -253,10 +256,11 @@ export function applyLegacyReview(
 }
 
 /**
- * O agendamento depois de uma revisão do histórico, pela regra em que ela
- * foi feita: sem botão, a das caixas (§3.8); com botão e sem
- * `learningSteps`, a de antes da D43 (§3.11); com `learningSteps`, a dos
- * passos em minutos (§3.9).
+ * O agendamento depois de uma revisão do histórico (§3.12; D50): com botão,
+ * sempre a regra dos passos em minutos (§3.9), tenha sido feita antes ou
+ * depois da D43; sem botão, a conversão das revisões de antes dos quatro
+ * botões (§3.8). O `learningSteps` da revisão continua no registro, mas não
+ * muda mais a conta. Determinístico: a mesma sequência dá o mesmo estado.
  *
  * @param schedule - O agendamento atual, ou `undefined` para o card novo.
  * @param review - A revisão.
@@ -264,12 +268,10 @@ export function applyLegacyReview(
  */
 export function applyReview(
   schedule: FlashcardSchedule | undefined,
-  review: Pick<FlashcardReview, 'grade' | 'knew' | 'learningSteps'>,
+  review: Pick<FlashcardReview, 'grade' | 'knew'>,
 ): FlashcardSchedule {
   if (!review.grade) return applyLegacyReview(schedule, review.knew)
-  return review.learningSteps
-    ? applyGrade(schedule, review.grade)
-    : applyDayGrade(schedule, review.grade)
+  return applyGrade(schedule, review.grade)
 }
 
 /**
@@ -294,7 +296,7 @@ export function dueOf(
 
 /**
  * O estado de cada card revisado, a partir do histórico, na ordem do tempo
- * (§3.5, §3.6, §3.8 e §3.9 a §3.11). O card que não aparece é novo.
+ * (§3.5, §3.6, §3.8, §3.9, §3.10 e §3.12). O card que não aparece é novo.
  *
  * @param reviews - As revisões do aluno, em qualquer ordem.
  * @returns O estado por id de card.

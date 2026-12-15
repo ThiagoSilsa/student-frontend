@@ -4,7 +4,7 @@ import {
   brasiliaInstant,
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
-import { applyDayGrade } from '#/shared/lib/flashcard-review.lib'
+import { applyGrade } from '#/shared/lib/flashcard-review.lib'
 import { mainTopicId } from '#/shared/lib/question-topics.lib'
 import type { FlashcardSchedule } from '#/shared/lib/flashcard-review.lib'
 import type {
@@ -76,6 +76,13 @@ const FLASHCARD_GRADE_CHANCES: ReadonlyArray<readonly [FlashcardGrade, number]> 
   ['good', 0.85],
   ['easy', 1],
 ]
+
+/**
+ * Quantos passos em minutos seguidos o card faz numa noite (regras de
+ * Flashcards, §3.12): depois disso, o aluno para, e o card fica vencido no
+ * dia seguinte.
+ */
+const FLASHCARD_STEPS_PER_EVENING = 4
 
 /** Em quantos dias, do começo do histórico, o aluno viu os cards pela primeira vez. */
 const FLASHCARD_FIRST_DAYS = 10
@@ -304,8 +311,12 @@ function buildSummaryReviews(
 /**
  * Revisões de flashcards (regras de Flashcards, §7): os primeiros cards do
  * baralho do curso ativo, vistos pela primeira vez nos primeiros dias do
- * histórico e revistos no dia em que voltam (§3.6), com os quatro botões
- * (§3.5) na regra em dias de antes da D43 (§3.11), até ontem. Hoje fica sem revisão: o lote do dia começa inteiro.
+ * histórico e revistos no dia em que voltam (§3.6), com os quatro botões na
+ * regra dos passos em minutos (§3.9 e §3.12; D50): o card errado volta 15
+ * minutos depois na mesma noite, e o Difícil em aprendizado, 25, até sair do
+ * aprendizado ou até o quarto passo seguido; o card que fica em aprendizado é
+ * revisto no dia seguinte. Até ontem: hoje fica sem revisão, e o lote do dia
+ * começa inteiro.
  */
 function buildFlashcardReviews(
   catalog: StudyCatalog,
@@ -322,19 +333,26 @@ function buildFlashcardReviews(
     let day = days[Math.floor((index / deck.length) * FLASHCARD_FIRST_DAYS)] ?? today
     let schedule: FlashcardSchedule | undefined
     while (day < today) {
-      const roll = random()
-      const grade = FLASHCARD_GRADE_CHANCES.find(([, upTo]) => roll < upTo)?.[0] ?? 'good'
-      reviews.push({
-        id: demoUuid(`flashcard:${card.id}:${day}`),
-        flashcardId: card.id,
-        knew: grade !== 'again',
-        grade,
-        // §3.11: o passado fabricado é de antes da D43, na regra em dias.
-        learningSteps: false,
-        reviewedAt: brasiliaInstant(day, 20 * 60 + (index % 60)).toISOString(),
-      })
-      schedule = applyDayGrade(schedule, grade)
-      day = addCivilDays(day, schedule.intervalDays)
+      let at = brasiliaInstant(day, 20 * 60 + (index % 60))
+      for (let step = 0; ; step += 1) {
+        const roll = random()
+        const grade = FLASHCARD_GRADE_CHANCES.find(([, upTo]) => roll < upTo)?.[0] ?? 'good'
+        reviews.push({
+          id: demoUuid(
+            step === 0 ? `flashcard:${card.id}:${day}` : `flashcard:${card.id}:${day}:${step}`,
+          ),
+          flashcardId: card.id,
+          knew: grade !== 'again',
+          grade,
+          learningSteps: true,
+          reviewedAt: at.toISOString(),
+        })
+        schedule = applyGrade(schedule, grade)
+        if (schedule.stepMinutes === null || step + 1 >= FLASHCARD_STEPS_PER_EVENING) break
+        at = new Date(at.getTime() + schedule.stepMinutes * 60_000)
+      }
+      // O card que ainda volta em minutos é revisto no dia seguinte.
+      day = addCivilDays(day, schedule.stepMinutes === null ? schedule.intervalDays : 1)
     }
   })
   return reviews.sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))

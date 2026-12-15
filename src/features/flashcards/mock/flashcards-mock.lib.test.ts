@@ -173,15 +173,15 @@ describe('reviewResult (§3.5, §3.6, §3.9 e §5.8)', () => {
     })
   })
 
-  it('o Errei de antes da D43 segue a regra antiga, de um dia (§3.11)', () => {
+  it('o Errei gravado sem learningSteps também volta em 15 minutos (§3.12)', () => {
     const first = review('a0000000-0000-4000-8000-000000000001', true, '2026-12-10T12:00:00.000Z')
     const second = graded(first.flashcardId, 'good', '2026-12-11T12:00:00.000Z')
     const miss = graded(first.flashcardId, 'again', NOW.toISOString())
     expect(reviewResult([first, second, miss], miss)).toMatchObject({
       knew: false,
-      interval: { unit: 'days', value: 1 },
+      interval: { unit: 'minutes', value: 15 },
       ease: 2.3,
-      dueOn: '2026-12-15',
+      dueAt: new Date(NOW.getTime() + 15 * 60_000).toISOString(),
       nextIntervals: {
         again: { unit: 'minutes', value: 15 },
         hard: { unit: 'minutes', value: 25 },
