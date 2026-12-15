@@ -18,7 +18,8 @@ export function toggleCourseSelection(selected: readonly string[], courseId: str
 }
 
 /**
- * A escolha pode ser confirmada? Só com ao menos um curso (§5.3).
+ * A escolha pode ser confirmada? Só com ao menos um curso: a tela é para
+ * escolher, e remover todos os cursos é em Minha conta (§5.11, premissa).
  *
  * @param selected - Os cursos marcados.
  * @returns `true` com ao menos um curso.

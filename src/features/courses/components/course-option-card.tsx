@@ -11,6 +11,7 @@ import { Check } from 'lucide-react'
 import { Badge } from '#/shared/components/ui/badge'
 
 // Lib
+import { courseExamDateStatus } from '#/shared/lib/course-exam-date.lib'
 import { formatDayMonthYear } from '#/shared/lib/format-date.lib'
 import { cn } from '#/shared/lib/utils'
 
@@ -26,8 +27,8 @@ interface CourseOptionCardProps {
 
 /**
  * Um curso na tela de escolha (regras de cursos e recorte, §5.5): tipo,
- * banca, data da prova, tamanho da prova e do conteúdo. O cartão inteiro é a
- * caixa de marcar.
+ * banca, data da prova (ou "Prova adiada", §5.11), tamanho da prova e do
+ * conteúdo. O cartão inteiro é a caixa de marcar.
  */
 function CourseOptionCardComponent({
   course,
@@ -36,7 +37,11 @@ function CourseOptionCardComponent({
   onToggle,
 }: CourseOptionCardProps) {
   const { t, i18n } = useTranslation('courses')
-  const examDate = formatDayMonthYear(course.examDate, i18n.language)
+  const exam = courseExamDateStatus(course)
+  const examDate =
+    exam.kind === 'scheduled'
+      ? [formatDayMonthYear(exam.date, i18n.language), course.examPeriod].filter(Boolean).join(', ')
+      : t(exam.kind === 'postponed' ? 'card.postponed' : 'card.no-date')
   const subtitle = [course.board, course.position].filter(Boolean).join(' · ')
   const { questions, summaries, flashcards } = course.contentCounts
 
@@ -76,11 +81,7 @@ function CourseOptionCardComponent({
       {course.kind === 'contest' && (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{t('card.exam-date')}</dt>
-          <dd className="text-right font-medium">
-            {examDate
-              ? [examDate, course.examPeriod].filter(Boolean).join(', ')
-              : t('card.no-date')}
-          </dd>
+          <dd className="text-right font-medium">{examDate}</dd>
           <dt className="text-muted-foreground">{t('card.exam-questions')}</dt>
           <dd className="text-right font-medium">{course.totalQuestions}</dd>
         </dl>

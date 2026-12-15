@@ -5,6 +5,7 @@
   },
   "card": {
     "exam-date": "Exam",
+    "postponed": "Exam postponed",
     "no-date": "No date set",
     "exam-questions": "Questions in the exam",
     "content": "{{questions}} questions · {{summaries}} summaries · {{flashcards}} flashcards"
@@ -18,7 +19,7 @@
     "none-selected": "Choose at least one course",
     "confirm": "Continue",
     "back": "Back to Home",
-    "logout": "Log out",
+    "optional": "A course is optional: without one, you answer questions and study with all the material, and choose one whenever you want. Mock exams and the ranking need a course.",
     "load-error": "We couldn't load the courses.",
     "retry": "Try again"
   },

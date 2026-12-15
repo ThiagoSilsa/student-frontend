@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next'
 import { Loader2, Search, X } from 'lucide-react'
 
 // Providers
-import { useAuth } from '#/app/providers/auth-provider'
 import { useStudentCourse } from '#/app/providers/student-course-provider'
 
 // Hooks
@@ -48,15 +47,15 @@ const HOME_PATH = '/home'
 const SEARCH_DELAY_MS = 300
 
 /**
- * A escolha de cursos (regras de cursos e recorte, §5.4, §5.5 e §5.9): no
- * primeiro acesso, o aluno escolhe um ou mais cursos; depois, volta aqui por
- * "Adicionar curso" para marcar e desmarcar. O catálogo tem um curso por
- * edital, então a tela começa pela busca.
+ * A escolha de cursos (regras de cursos e recorte, §5.5, §5.9 e §5.11): um
+ * convite, e não uma etapa obrigatória (D57). O aluno chega pelo Início, pela
+ * barra lateral, por Minha conta ou pelas páginas que dependem de um curso,
+ * marca e desmarca, e sempre pode voltar ao Início sem mudar nada. O
+ * catálogo tem um curso por edital, então a tela começa pela busca.
  */
 export function OnboardingPage() {
   const { t } = useTranslation('courses')
   const navigate = useNavigate()
-  const { logout } = useAuth()
   const { me, courses: myCourses, isLoading: isLoadingMe } = useStudentCourse()
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search, SEARCH_DELAY_MS)
@@ -122,6 +121,11 @@ export function OnboardingPage() {
           <p className="text-muted-foreground mx-auto max-w-2xl text-sm">
             {t('onboarding.description')}
           </p>
+          {hasCourses ? null : (
+            <p className="text-muted-foreground mx-auto max-w-2xl text-sm">
+              {t('onboarding.optional')}
+            </p>
+          )}
         </header>
 
         <div className="relative mx-auto w-full max-w-xl">
@@ -213,15 +217,10 @@ export function OnboardingPage() {
               : t('onboarding.none-selected')}
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            {hasCourses ? (
-              <Button variant="ghost" onClick={goHome} disabled={save.isPending}>
-                {t('onboarding.back')}
-              </Button>
-            ) : (
-              <Button variant="ghost" onClick={logout} disabled={save.isPending}>
-                {t('onboarding.logout')}
-              </Button>
-            )}
+            {/* §5.11: o curso não é obrigatório; voltar não muda nada. */}
+            <Button variant="ghost" onClick={goHome} disabled={save.isPending}>
+              {t('onboarding.back')}
+            </Button>
             <Button
               onClick={confirm}
               disabled={isLoadingMe || !canConfirmSelection(chosen) || save.isPending}
