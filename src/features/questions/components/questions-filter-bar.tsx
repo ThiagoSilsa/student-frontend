@@ -95,6 +95,8 @@ export function QuestionsFilterBar({
           options={(selectOptions?.[key] ?? []).map((option) => ({
             id: option.id,
             label: option.name,
+            // §3.14: 0 com os outros filtros, esmaecida e escolhível.
+            muted: option.muted,
           }))}
           value={values}
           onChange={(next) => onChange(key, next)}

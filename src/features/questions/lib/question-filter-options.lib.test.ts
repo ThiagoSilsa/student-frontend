@@ -46,7 +46,7 @@ describe('buildFilterSelectOptions', () => {
     const options = buildFilterSelectOptions(OPTIONS, {}, t)
 
     expect(options.disciplineIds).toEqual([
-      { id: D1, name: 'filters.option{"name":"Português","count":6}' },
+      { id: D1, name: 'filters.option{"name":"Português","count":6}', muted: false },
     ])
     expect(options.difficulties[0].name).toBe('filters.option{"name":"difficulty.hard","count":10}')
     expect(options.origins[0].name).toBe('filters.option{"name":"origin.past_exam","count":3}')
@@ -70,6 +70,52 @@ describe('buildFilterSelectOptions', () => {
     expect(
       buildFilterSelectOptions(OPTIONS, { topicIds: [T1, T2] }, t).subtopicIds.map((o) => o.id),
     ).toEqual([S1])
+  })
+})
+
+describe('buildFilterSelectOptions com contagens de faceta (§3.14)', () => {
+  it('esmaece a opção com 0, que continua na lista', () => {
+    const options = buildFilterSelectOptions(
+      { ...OPTIONS, boards: [...OPTIONS.boards, { id: 'IDIB', count: 0 }] },
+      {},
+      t,
+    )
+
+    expect(options.boards).toEqual([
+      { id: 'Selecon', name: 'filters.option{"name":"Selecon","count":3}', muted: false },
+      { id: 'IDIB', name: 'filters.option{"name":"IDIB","count":0}', muted: true },
+    ])
+  })
+
+  it('conta a situação quando a resposta traz os números', () => {
+    const options = buildFilterSelectOptions(
+      {
+        ...OPTIONS,
+        statuses: [
+          { id: 'unanswered', count: 7 },
+          { id: 'answered', count: 3 },
+          { id: 'correct', count: 3 },
+          { id: 'wrong', count: 0 },
+        ],
+      },
+      {},
+      t,
+    )
+
+    expect(options.statuses[0]).toEqual({
+      id: 'unanswered',
+      name: 'filters.option{"name":"status.unanswered","count":7}',
+      muted: false,
+    })
+    expect(options.statuses[3].muted).toBe(true)
+  })
+
+  it('sem os números da situação, mostra só o nome', () => {
+    expect(buildFilterSelectOptions(OPTIONS, {}, t).statuses[0]).toEqual({
+      id: 'unanswered',
+      name: 'status.unanswered',
+      muted: false,
+    })
   })
 })
 

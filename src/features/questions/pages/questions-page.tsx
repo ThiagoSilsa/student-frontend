@@ -45,7 +45,7 @@ export function QuestionsPage() {
   const search = useQuestionsSearch()
   const { filters } = search
   const statusAt = useFilterInstant(`${courseId ?? ''}|${search.filtersKey}`)
-  const options = useQuestionFilterOptions(courseId)
+  const options = useQuestionFilterOptions({ courseId, filters, statusAt })
   const scope = useMemo<QuestionListScope | null>(
     () => (courseId ? { kind: 'course', courseId, filters } : null),
     [courseId, filters],

@@ -3,7 +3,7 @@ import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant
 import { QUESTION_QUERY_ROOT } from './questions.constants'
 
 // Types
-import type { QuestionListScope } from '../types/questions.types'
+import type { QuestionFilters, QuestionListScope } from '../types/questions.types'
 
 /**
  * As chaves de consulta de Questões. A lista e as opções dos filtros são do
@@ -24,9 +24,9 @@ export const questionQueryKeys = {
     scope.kind === 'course'
       ? ([...questionQueryKeys.lists(scope), scope.filters, statusAt, offset, limit] as const)
       : ([...questionQueryKeys.lists(scope), scope.questionId, statusAt, offset, limit] as const),
-  /** As opções dos filtros do curso. */
-  filterOptions: (courseId: string) =>
-    [...studentQueryKeys.courseScope(courseId), 'questions', 'filters'] as const,
+  /** As opções dos filtros do curso, contadas com os filtros em uso (regras de Questões, §3.14). */
+  filterOptions: (courseId: string, filters: QuestionFilters, statusAt: string) =>
+    [...studentQueryKeys.courseScope(courseId), 'questions', 'filters', filters, statusAt] as const,
   /** A estatística da questão. */
   statistics: (questionId: string) => [QUESTION_QUERY_ROOT, questionId, 'statistics'] as const,
   /** O histórico do aluno na questão. */

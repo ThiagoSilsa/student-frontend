@@ -66,6 +66,15 @@ export type QuestionListScope =
     }
 
 /** O que a consulta da lista leva (ADR 0002, adendo de Questões). */
+/** O pedido das opções dos filtros (regras de Questões, §3.14). */
+export type QuestionFilterOptionsRequest = {
+  courseId: string
+  /** Os filtros em uso: cada opção conta com os outros. */
+  filters: QuestionFilters
+  /** O instante em que os filtros foram aplicados, para a situação (§3.3). */
+  statusAt: string
+}
+
 export type QuestionListRequest = {
   scope: QuestionListScope
   /** O instante em que os filtros foram aplicados (§3.3). */

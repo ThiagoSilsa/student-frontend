@@ -12,8 +12,12 @@ import type {
   QuestionFilters,
 } from '../types/questions.types'
 
-/** Uma opção pronta para o seletor e para a ficha. */
-export type FilterSelectOption = { id: string; name: string }
+/**
+ * Uma opção pronta para o seletor e para a ficha. `muted` é a opção com 0
+ * questões com os outros filtros: esmaecida, e escolhível (regras de
+ * Questões, §3.14).
+ */
+export type FilterSelectOption = { id: string; name: string; muted: boolean }
 
 /** Quantos nomes a ficha escreve antes do "+N" (regras de Questões, §3.12). */
 export const CHIP_NAMES_SHOWN = 2
@@ -32,10 +36,12 @@ function fixedValueName(key: QuestionFilterKey, value: string, t: Translate): st
 }
 
 /**
- * As opções de cada filtro, com o nome e quantas questões do curso têm cada
- * uma (regras de Questões, §3.1). Os assuntos são os das disciplinas
+ * As opções de cada filtro, com o nome e a contagem de faceta de cada uma:
+ * as questões com os outros filtros em uso (regras de Questões, §3.1 e
+ * §3.14). Com 0, a opção fica esmaecida. Os assuntos são os das disciplinas
  * escolhidas, e os subassuntos, os dos assuntos escolhidos (§3.10). A
- * situação não tem contagem: depende do aluno.
+ * situação conta quando a resposta traz os números; a de antes da D48 não
+ * trazia, e a situação aparece sem número.
  *
  * @param options - As opções do curso.
  * @param filters - Os filtros em vigor.
@@ -54,7 +60,9 @@ export function buildFilterSelectOptions(
         name: item.name ?? fixedValueName(key, item.id, t),
         count: item.count,
       }),
+      muted: item.count === 0,
     }))
+  const statusCounts = new Map(options.statuses.map((item) => [item.id, item.count]))
 
   return {
     disciplineIds: counted('disciplineIds', options.disciplines),
@@ -65,7 +73,12 @@ export function buildFilterSelectOptions(
     years: counted('years', options.years),
     difficulties: counted('difficulties', options.difficulties),
     formats: counted('formats', options.formats),
-    statuses: QUESTION_STATUSES.map((id) => ({ id, name: t(`status.${id}`) })),
+    statuses: QUESTION_STATUSES.map((id) => {
+      const count = statusCounts.get(id)
+      return count === undefined
+        ? { id, name: t(`status.${id}`), muted: false }
+        : { id, name: t('filters.option', { name: t(`status.${id}`), count }), muted: count === 0 }
+    }),
   }
 }
 

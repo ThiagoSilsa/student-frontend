@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  toFilterOptionsQuery,
   toNotebookFilters,
   toPagingSearch,
   toQuestionFilters,
@@ -121,5 +122,27 @@ describe('toQuestionListQuery', () => {
     )
 
     expect([...query.keys()]).toEqual(['notebookId', 'questionId', 'statusAt', 'limit', 'offset'])
+  })
+})
+
+describe('toFilterOptionsQuery (regras de Questões, §3.14)', () => {
+  it('leva o curso, os filtros no formato da lista e o instante', () => {
+    const query = new URLSearchParams(
+      toFilterOptionsQuery({
+        courseId: COURSE,
+        filters: { statuses: ['wrong'], topicIds: [TOPIC, TOPIC.replace('3d', '4d')] },
+        statusAt: '2026-12-14T12:00:00.000Z',
+      }),
+    )
+
+    expect([...query.keys()]).toEqual(['courseId', 'topicIds', 'topicIds', 'statuses', 'statusAt'])
+    expect(query.getAll('topicIds')).toEqual([TOPIC, TOPIC.replace('3d', '4d')])
+    expect(query.get('statusAt')).toBe('2026-12-14T12:00:00.000Z')
+  })
+
+  it('sem filtro, leva só o curso e o instante', () => {
+    expect(
+      toFilterOptionsQuery({ courseId: COURSE, filters: {}, statusAt: '2026-12-14T12:00:00.000Z' }),
+    ).toBe(`courseId=${COURSE}&statusAt=2026-12-14T12%3A00%3A00.000Z`)
   })
 })

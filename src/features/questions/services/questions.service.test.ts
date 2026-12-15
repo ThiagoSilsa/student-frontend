@@ -66,12 +66,19 @@ describe('questionsService', () => {
     })
   })
 
-  it('pede as opções dos filtros do curso', async () => {
+  it('pede as opções dos filtros do curso com os filtros em uso e o instante (§3.14)', async () => {
     makeRequest.mockResolvedValue({})
 
-    await expect(questionsService.getFilterOptions('curso 1')).rejects.toThrow()
+    await expect(
+      questionsService.getFilterOptions({
+        courseId: 'curso 1',
+        filters: { difficulties: ['hard'], statuses: ['wrong', 'unanswered'] },
+        statusAt: '2026-12-16T10:00:00.000Z',
+      }),
+    ).rejects.toThrow()
     expect(makeRequest).toHaveBeenCalledWith({
-      endpoint: '/questions/filters?courseId=curso%201',
+      endpoint:
+        '/questions/filters?courseId=curso+1&difficulties=hard&statuses=wrong&statuses=unanswered&statusAt=2026-12-16T10%3A00%3A00.000Z',
       method: 'GET',
     })
   })

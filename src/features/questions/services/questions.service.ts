@@ -23,7 +23,7 @@ import {
 } from '../schemas/questions.schema'
 
 // Mappers
-import { toQuestionListQuery } from '../mappers/questions-query.mapper'
+import { toFilterOptionsQuery, toQuestionListQuery } from '../mappers/questions-query.mapper'
 
 // Types
 import type { QuestionStatistics } from '#/shared/types/community.types'
@@ -42,6 +42,7 @@ import type {
   QuestionCommentList,
   QuestionCommentView,
   QuestionFilterOptions,
+  QuestionFilterOptionsRequest,
   QuestionHistory,
   QuestionList,
   QuestionListRequest,
@@ -79,15 +80,17 @@ class QuestionsService {
   }
 
   /**
-   * As opções dos filtros no curso, com quantas questões cada uma tem (§3.1).
+   * As opções dos filtros no curso, com a contagem de faceta de cada uma
+   * (§3.1 e §3.14): os filtros em uso e o instante da situação vão como em
+   * `GET /questions`.
    *
-   * @param courseId - O curso ativo.
+   * @param request - O curso, os filtros em uso e o instante da situação.
    * @returns As opções.
    */
-  async getFilterOptions(courseId: string): Promise<QuestionFilterOptions> {
+  async getFilterOptions(request: QuestionFilterOptionsRequest): Promise<QuestionFilterOptions> {
     return questionFilterOptionsSchema.parse(
       await baseController.makeRequest({
-        endpoint: `/questions/filters?courseId=${encodeURIComponent(courseId)}`,
+        endpoint: `/questions/filters?${toFilterOptionsQuery(request)}`,
         method: 'GET',
       }),
     )

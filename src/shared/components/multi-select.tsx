@@ -42,6 +42,11 @@ export type MultiSelectOption = {
   label: string
   /** Selo depois do rótulo, na lista e na etiqueta. Sem ele, só o rótulo. */
   badge?: MultiSelectOptionBadge
+  /**
+   * Esmaece a linha na lista, sem desabilitá-la: a opção que não traria nada
+   * com o resto da escolha (uma contagem 0), que continua escolhível.
+   */
+  muted?: boolean
 }
 
 /**
@@ -499,9 +504,11 @@ export function MultiSelect({
                 key={option.id}
                 type="button"
                 onClick={() => toggle(option.id)}
+                data-muted={option.muted ? 'true' : undefined}
                 className={cn(
                   'hover:bg-accent flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm',
                   checked && 'bg-accent/50',
+                  option.muted && 'text-muted-foreground',
                 )}
               >
                 <Check className={cn('h-4 w-4 shrink-0', checked ? 'opacity-100' : 'opacity-0')} />

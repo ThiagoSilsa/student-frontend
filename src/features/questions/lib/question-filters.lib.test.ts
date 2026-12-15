@@ -77,7 +77,7 @@ describe('topicsOf / subtopicsOf (§3.10)', () => {
   })
 })
 
-describe('changeQuestionFilter (§3.10)', () => {
+describe('changeQuestionFilter (§3.10 e §3.13)', () => {
   it('acrescentar uma disciplina não tira nada', () => {
     expect(
       changeQuestionFilter(
@@ -111,7 +111,8 @@ describe('changeQuestionFilter (§3.10)', () => {
     ).toEqual({ topicIds: [T1], subtopicIds: [S1] })
   })
 
-  it('escolher a primeira disciplina tira os assuntos escolhidos que não são dela', () => {
+  it('escolher a primeira disciplina não tira assuntos: a disciplina deles entra (§3.13)', () => {
+    // Crase (T1, de D1) escolhida sem disciplina; escolher D2 deixa D2 e D1, e T1 fica.
     expect(
       changeQuestionFilter(
         { topicIds: [T1, T3], subtopicIds: [S1] },
@@ -119,7 +120,29 @@ describe('changeQuestionFilter (§3.10)', () => {
         [D2],
         OPTIONS,
       ),
-    ).toEqual({ disciplineIds: [D2], topicIds: [T3] })
+    ).toEqual({ disciplineIds: [D2, D1], topicIds: [T1, T3], subtopicIds: [S1] })
+  })
+
+  it('depois disso, tirar a disciplina do assunto tira o assunto (§3.13)', () => {
+    expect(
+      changeQuestionFilter(
+        { disciplineIds: [D2, D1], topicIds: [T1], subtopicIds: [S1] },
+        'disciplineIds',
+        [D2],
+        OPTIONS,
+      ),
+    ).toEqual({ disciplineIds: [D2] })
+  })
+
+  it('tirar duas disciplinas de uma vez tira os assuntos das duas', () => {
+    expect(
+      changeQuestionFilter(
+        { disciplineIds: [D1, D2, '10000000-0000-4000-8000-000000000003'], topicIds: [T1, T3] },
+        'disciplineIds',
+        ['10000000-0000-4000-8000-000000000003'],
+        OPTIONS,
+      ),
+    ).toEqual({ disciplineIds: ['10000000-0000-4000-8000-000000000003'] })
   })
 
   it('tirar um assunto tira os subassuntos dele; tirar o último tira todos', () => {
@@ -182,6 +205,19 @@ describe('keepFiltersOfCourse (§3.5)', () => {
         OPTIONS,
       ),
     ).toEqual({})
+  })
+
+  it('com disciplina, o assunto de outra disciplina traz a disciplina dele (§3.13)', () => {
+    expect(
+      keepFiltersOfCourse({ disciplineIds: [D2], topicIds: [T1], subtopicIds: [S1] }, OPTIONS),
+    ).toEqual({ disciplineIds: [D2, D1], topicIds: [T1], subtopicIds: [S1] })
+  })
+
+  it('tira o subassunto sem o assunto dele escolhido (§3.10)', () => {
+    expect(keepFiltersOfCourse({ topicIds: [T2], subtopicIds: [S1, S2] }, OPTIONS)).toEqual({
+      topicIds: [T2],
+      subtopicIds: [S2],
+    })
   })
 
   it('devolve o mesmo objeto quando nada sai', () => {

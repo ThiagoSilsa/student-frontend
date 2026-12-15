@@ -6,6 +6,7 @@ import { DEFAULT_QUESTION_PAGE_SIZE, QUESTION_FILTER_KEYS } from '../constants/q
 
 // Types
 import type {
+  QuestionFilterOptionsRequest,
   QuestionFilters,
   QuestionListRequest,
   QuestionPaging,
@@ -82,5 +83,21 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
   query.set('statusAt', request.statusAt)
   query.set('limit', String(request.limit))
   query.set('offset', String(request.offset))
+  return query.toString()
+}
+
+/**
+ * A consulta de `GET /questions/filters` (regras de Questões, §3.14; ADR
+ * 0002, adendo de 2026-12-16): o curso, os filtros em uso no formato de
+ * `GET /questions` e o instante da situação.
+ *
+ * @param request - Curso, filtros e instante.
+ * @returns A consulta, sem o `?`.
+ */
+export function toFilterOptionsQuery(request: QuestionFilterOptionsRequest): string {
+  const query = new URLSearchParams()
+  query.set('courseId', request.courseId)
+  appendQuestionFilterQuery(query, request.filters)
+  query.set('statusAt', request.statusAt)
   return query.toString()
 }
