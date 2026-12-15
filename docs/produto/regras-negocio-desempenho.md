@@ -10,7 +10,7 @@ Definir o que o aluno vê em Desempenho (`/performance`): os números gerais, a 
 
 ### 2.1. Global
 
-O Desempenho é do aluno, e não do curso: conta as respostas de todos os cursos e de todas as origens (Questões, caderno, simulado). Trocar de curso não muda nada nesta página. Uma questão que está em dois cursos conta uma vez só, com o mesmo histórico.
+O Desempenho é do aluno, e não do curso: conta as respostas de todos os cursos e de todas as origens (Questões, caderno, simulado). Trocar de curso não muda os números desta página; só muda a coluna da turma (§4.9) e os atalhos de cada linha (§4.10), que dependem do curso ativo. Uma questão que está em dois cursos conta uma vez só, com o mesmo histórico.
 
 ### 2.2. Taxonomia
 
@@ -37,7 +37,7 @@ O topo da página mostra quatro números:
 
 ### 4.1. Uma linha por disciplina ou por assunto
 
-A aba começa com uma linha por disciplina em que o aluno respondeu alguma questão, na ordem da classificação. O seletor "Disciplina" troca a vista para os assuntos de uma disciplina, também na ordem da classificação. Disciplina ou assunto sem resposta não aparece.
+A aba começa com uma linha por disciplina em que o aluno respondeu alguma questão no período (§4.6), na ordem da classificação. Cada disciplina se expande nos assuntos dela, também na ordem da classificação (§4.8); o seletor "Disciplina", que trocava a vista, saiu (decisão D41 do plano). Disciplina ou assunto sem resposta no período não aparece.
 
 ### 4.2. O que cada linha mostra
 
@@ -60,13 +60,41 @@ A situação aparece com ícone e texto, nunca só pela cor **(premissa)**.
 
 ### 4.4. Gráfico e tabela
 
-A aba mostra um gráfico de barras horizontais com a taxa de acerto de cada linha, numa escala de 0% a 100%, e a tabela com os números da §4.2. A tabela é a alternativa ao gráfico: tem tudo o que o gráfico mostra.
+A aba mostra a rosca do período (§4.7), um gráfico de barras horizontais com a taxa de acerto de cada disciplina, numa escala de 0% a 100%, e a tabela com os números da §4.2. A tabela é a alternativa aos gráficos: tem tudo o que eles mostram.
 
 ### 4.5. Questão em vários assuntos
 
 A questão em mais de um assunto ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4; decisão D35 do plano) conta **em cada um dos assuntos** dela: as respostas, os acertos, a questão e o erro pendente entram na linha de cada assunto. Na disciplina, ela conta **uma vez só**, mesmo com dois assuntos da mesma disciplina: a linha da disciplina nunca soma a mesma resposta duas vezes. Por isso a soma das linhas de assunto pode passar da linha da disciplina. Questão em duas disciplinas conta uma vez em cada uma; os números gerais (§3) contam cada resposta uma vez.
 
 Nas "Questões que mais erra" (§6.2), a disciplina e o assunto mostrados são os principais.
+
+### 4.6. Período
+
+A aba inteira (a rosca, o gráfico e a tabela) conta só as respostas do período escolhido (decisão D40 do plano): **Hoje**, **7 dias**, **15 dias**, **30 dias** ou **Personalizado**. "N dias" são hoje e os N − 1 dias antes, inteiros; os dias são os de Brasília, no relógio real (§2.3). O padrão é **30 dias**. No personalizado, o aluno escolhe no calendário o primeiro e o último dia (os dois entram); o calendário não oferece dia depois de hoje. Enquanto o intervalo não está completo, a aba segue mostrando o padrão. A aba diz o intervalo em uso ("De 16/11/2026 a 15/12/2026"). Os números gerais (§3) e as outras abas não mudam com o período.
+
+### 4.7. Rosca de acertos e erros
+
+No alto da aba, uma rosca mostra as respostas do período: os **acertos em verde** e os **erros em vermelho**, com a **taxa de acerto no centro** (decisão D39 do plano). Para não depender só da cor, a legenda ao lado escreve cada parte com ícone, número e texto ("Acertos: 120", "Erros: 64"), e o centro escreve a taxa e "de acerto". Os dois tons diferem também na luminosidade, para quem não distingue vermelho de verde. Cada resposta conta uma vez, mesmo a da questão em vários assuntos (§4.5). Sem resposta no período, a rosca dá lugar a "Nenhuma resposta no período", com o convite para mudar o período.
+
+### 4.8. Disciplina que se expande
+
+Clicar no nome da disciplina **expande a linha** e mostra os assuntos dela logo abaixo, sem trocar de página (decisão D41 do plano); clicar de novo fecha. Várias podem ficar abertas, e as abertas ficam no endereço. A disciplina é um botão que diz se está aberta, e abre com clique, `Enter` ou espaço. As linhas de assunto têm os mesmos números da §4.2, recuadas sob a disciplina.
+
+### 4.9. Posição na turma
+
+Uma coluna mostra a posição do aluno na turma em **percentil**: "Melhor que 72% da turma", por disciplina e por assunto, no mesmo período (decisão D41 do plano).
+
+- **A turma** são os outros alunos do **curso ativo**. A página diz qual ("Turma: GCM de Angra"). É a única parte do Desempenho que depende do curso: trocar de curso muda essa coluna e mais nada nos números.
+- **A comparação** é a taxa de acerto na mesma disciplina ou no mesmo assunto, no mesmo período. A taxa de cada colega é a do Desempenho dele, global como a do aluno (§2.1).
+- **A conta:** entre os colegas com 10 respostas ou mais naquela linha e período, o percentil é a porcentagem dos que têm taxa **menor** que a do aluno, com os de taxa **igual** contando metade, arredondada ao inteiro: `(menores + iguais ÷ 2) ÷ colegas × 100`.
+- **Sem comparação, um traço:** quando o aluno tem menos de 10 respostas na linha (a mesma régua de "Poucas respostas", §4.3), ou quando menos de 5 colegas têm 10 respostas ou mais nela. O traço explica o motivo ao passar o mouse e para o leitor de tela.
+
+### 4.10. Resolver questões e Estudar assunto
+
+Cada linha tem dois atalhos (decisão D42 do plano):
+
+- **Resolver questões** abre Questões no curso ativo, filtrada pela disciplina da linha (`?disciplineIds=[…]`) ou pelo assunto (`?topicIds=[…]`) ([regras de Questões](regras-negocio-questoes.md), §3.11). Quando o curso ativo não tem questão da disciplina ou do assunto, o botão fica desabilitado e diz isso.
+- **Estudar assunto** abre o Aprendizado: na linha de assunto, o assunto aberto (`?topicId=…`); na linha da disciplina, a lista com a disciplina aberta (`?open=[…]`) ([regras de Aprendizado](regras-negocio-aprendizado.md), §2.5). Só aparece quando o curso ativo tem resumo ou mapa do assunto (na disciplina, de algum assunto dela), o mesmo critério do caderno de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5.10).
 
 ## 5. Evolução
 
@@ -106,11 +134,11 @@ Um quiz por linha, dos que o aluno já respondeu, do respondido por último ao m
 
 ## 9. Navegação
 
-A aba aberta, a disciplina escolhida (§4.1) e o período da evolução (§5.1) ficam no endereço: recarregar ou compartilhar o link abre a mesma vista. Um valor desconhecido no endereço é ignorado e a página abre no padrão.
+A aba aberta, a disciplina escolhida (§4.1) e o período da evolução (§5.1) ficam no endereço: recarregar ou compartilhar o link abre a mesma vista. Um valor desconhecido no endereço é ignorado e a página abre no padrão. Desde a rodada 2 de ajustes: o período da aba por disciplina e assunto (§4.6) vai em `?period=` (`today`, `7d`, `15d`, `30d` ou `custom`; o padrão, 30 dias, fica fora do endereço), com `?from=` e `?to=` (`AAAA-MM-DD`) no personalizado; as disciplinas abertas (§4.8), em `?open=[…]`; o agrupamento da evolução (§5.1), que usava `?period=`, passou a `?groupBy=` (`day` ou `week`). O link antigo com `?disciplineId=` abre aquela disciplina expandida; o antigo `?period=week` volta ao padrão.
 
 ## 10. Sem resposta, carregamento e erro
 
-Quem ainda não respondeu nenhuma questão vê os números zerados e, em cada aba, o convite para começar por Questões. Enquanto carrega, a página mostra o contorno do conteúdo. Se a carga falhar, mostra o erro e "Tentar de novo".
+Quem ainda não respondeu nenhuma questão vê os números zerados e, em cada aba, o convite para começar por Questões. Quem já respondeu, mas não no período escolhido, vê na aba por disciplina e assunto "Nenhuma resposta no período" (§4.7). Enquanto carrega, a página mostra o contorno do conteúdo. Se a carga falhar, mostra o erro e "Tentar de novo".
 
 ## 11. Referências
 
@@ -118,4 +146,5 @@ Quem ainda não respondeu nenhuma questão vê os números zerados e, em cada ab
 - [Regras de Questões](regras-negocio-questoes.md), §7 (Histórico).
 - [Regras de Simulados](regras-negocio-simulados.md), §4.5, §6 e §8.
 - [Regras de Quiz](regras-negocio-quiz.md), §4.
+- [Regras de Aprendizado](regras-negocio-aprendizado.md), §2.5; [regras de Cadernos](regras-negocio-cadernos.md), §5.10.
 - `old-project/entregas/simulador/js/desempenho.js`: tabelas por tema, "Questões que você mais erra", gráfico de evolução com a tabela.

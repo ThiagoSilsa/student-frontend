@@ -163,6 +163,29 @@ Todos os filtros de Questões passaram a aceitar vários valores (decisão D36 d
 - **Valores separados por vírgula num parâmetro só:** mais curto, mas um formato ou banca com vírgula quebraria a leitura.
 - **Manter o nome no singular com a lista:** dispensaria a conversão, mas deixaria o contrato com nomes que não dizem que são listas.
 
+## Adendo (2026-12-15) — a aba por disciplina tem período e o percentil da turma é o único número por curso
+
+O responsável pediu, no Desempenho, o filtro de período, a rosca de acertos e erros, a disciplina que se expande nos assuntos, a posição na turma em percentil e os atalhos para Questões e Aprendizado (decisões D39 a D42 do plano). As regras estão em [Desempenho](../../produto/regras-negocio-desempenho.md), §4.6 a §4.10.
+
+### Decisão
+
+- A aba por disciplina e assunto ganha rota própria: `GET /me/performance/subjects?courseId=…&period=…` (`today`, `7d`, `15d` ou `30d`; ou `custom` com `from` e `to`, `AAAA-MM-DD`). O servidor resolve o período nos dias de Brasília, no relógio real, e devolve o intervalo resolvido, o total de respostas e acertos (a rosca) e as disciplinas com os assuntos, como antes, mais o percentil, as questões do curso e se há conteúdo no Aprendizado em cada linha. `GET /me/performance` deixa de trazer as disciplinas.
+- **O percentil é o único número que depende do curso**: a turma são os alunos do curso pedido; a taxa de cada um continua global, como a do aluno. O curso é obrigatório na rota (sem ele, 400), e a chave da consulta leva o curso e o período: trocar de curso busca de novo só essa aba.
+- A conta do percentil fica em `features/performance/lib/class-percentile.lib.ts`, pura e com teste, e é a especificação do backend: com 10 respostas ou mais do aluno e ao menos 5 colegas com 10 ou mais na linha, `(menores + iguais ÷ 2) ÷ colegas`, arredondado; senão, nulo.
+- Na demonstração, os 30 alunos fictícios ganham números por assunto e período, determinísticos (`buildCrowdTopicLines`, em `shared/mocks/demo-student/demo-crowd.lib.ts`): cada um estuda os assuntos dos seus cursos num ritmo diário e com uma taxa próprios. Não há histórico questão a questão para eles, como já não havia.
+
+### Consequências
+
+- O `student-backend` precisa das taxas por aluno, assunto e dia de todos os alunos do curso; uma visão materializada por dia evita ler as respostas de todo mundo a cada consulta.
+- Um mesmo aluno pode estar "melhor que 80%" em Angra e "melhor que 60%" em São Gonçalo com os mesmos números, porque as turmas são outras; a tela diz qual turma.
+- Os links antigos com `?period=week` (a evolução) perdem o agrupamento, que passou a `?groupBy=`; o `?disciplineId=` antigo vira a disciplina aberta.
+
+### Alternativas consideradas
+
+- **Turma de todos os alunos do produto:** simples, mas compara o aluno de Angra com quem estuda para outra prova.
+- **Percentil global como o resto da página:** o pedido foi "comparação com o restante da turma dele"; a turma só existe dentro de um curso.
+- **Mandar o período em `GET /me/performance`:** refaria a página inteira a cada troca de período, e a chave global (adendo do Desempenho) passaria a depender do curso.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

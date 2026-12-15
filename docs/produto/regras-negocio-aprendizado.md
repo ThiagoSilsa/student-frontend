@@ -65,6 +65,10 @@ O ponto que é posição da doutrina, e não texto de lei, leva o selo "Doutrina
 
 Alguns pontos e seções trazem uma história curta que mostra a regra na prática. Ela fica fechada, com o rótulo "Na prática", e abre com um clique. A página avisa que essas histórias são exemplos inventados para entender: o que cai na prova é o texto da lei. O botão "Abrir todos os exemplos" abre ou fecha todas as histórias do assunto aberto.
 
+### 3.6. O mesmo resumo fora do Aprendizado
+
+O gabarito das questões abre o resumo do assunto numa janela ([regras de Questões](regras-negocio-questoes.md), §5.4; decisão D44 do plano). A janela mostra o mesmo resumo desta seção (§3.2 a §3.5), com o mesmo desenho, sem a sanfona e sem as ações: "Treinar este assunto" e "Marcar como revisado" só existem aqui. As histórias "Na prática" começam fechadas. O resumo aberto pela janela não conta como revisado.
+
 ## 4. Treinar este assunto
 
 "Treinar este assunto" abre Questões filtrada pelo assunto do resumo e, quando o resumo corresponde a um subassunto das questões, também pelo subassunto ([regras de Questões](regras-negocio-questoes.md), §3). O botão mostra quantas questões do curso entram ("Treinar este assunto (5)"): as que têm o assunto (ou o subassunto) entre os seus, também quando não é o principal ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4.4), que são as mesmas que a lista de Questões traz com esse filtro. Sem nenhuma questão no curso, o botão fica desabilitado e diz que ainda não há questões do assunto.

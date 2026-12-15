@@ -77,6 +77,10 @@ Tirar uma questão do caderno tira também a resposta dela do progresso, que con
 
 O caderno se resolve em páginas, como Questões ([regras de Questões](regras-negocio-questoes.md), §3.8 e §4.10 a §4.13): 5, 10 ou 20 questões por página, 20 por padrão, com a página e o tamanho no endereço, a questão ativa para os atalhos e as abas dentro de cada questão. Abrir o caderno (§4.2) abre a página que tem a primeira questão não respondida nele, com ela ativa e à vista.
 
+### 4.8. Revisar o assunto no resumo
+
+O gabarito da questão no caderno tem o botão que abre o resumo do assunto numa janela, como em Questões ([regras de Questões](regras-negocio-questoes.md), §5.4; decisão D44 do plano).
+
 ## 5. Caderno de erros semanal
 
 ### 5.1. Quando

@@ -212,6 +212,17 @@ O enunciado, as alternativas, o comentário e os trechos respeitam os parágrafo
 
 O gabarito e a estatística entregam a resposta, por isso só abrem depois que o aluno responde. Antes, as abas dizem que é preciso responder para ver. Comentários e Histórico abrem sempre.
 
+### 5.4. Revisar o assunto no resumo
+
+Como no simulador antigo, o gabarito tem o botão **"Revisar o assunto no resumo"**, que abre numa janela o resumo do assunto da questão, o mesmo do Aprendizado ([regras de Aprendizado](regras-negocio-aprendizado.md), §3.2 a §3.6), sem sair da resolução (decisão D44 do plano).
+
+- **Qual resumo:** o do subassunto da questão; quando nenhum resumo do assunto corresponde a um subassunto dela, os resumos do assunto. Só entram resumos dos cursos do aluno.
+- **Questão em vários assuntos** (§4.14): um botão por resumo que exista, os do assunto principal primeiro. Com mais de um, cada botão leva o título do resumo.
+- **Sem resumo, sem botão.**
+- **A janela** tem o título do resumo, a disciplina e o assunto, os artigos e o corpo do resumo, com o trecho da lei que o artigo abre. Ela prende o foco, fecha com `Esc`, no botão "Fechar" ou clicando fora, e devolve o foco ao botão que a abriu. Com ela aberta, os atalhos de teclado da questão (§4.11) não valem. Ela é só leitura: "Treinar este assunto" e "Marcar como revisado" ficam no Aprendizado.
+
+Vale também na resolução de cadernos ([regras de Cadernos](regras-negocio-cadernos.md), §4.8) e na revisão do simulado ([regras de Simulados](regras-negocio-simulados.md), §7.4).
+
 ## 6. Comentários
 
 ### 6.1. Lista

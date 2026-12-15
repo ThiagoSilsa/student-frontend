@@ -118,6 +118,26 @@ Depois da Parada 2, o responsável decidiu que o "Errei" faz o card voltar em 15
 - **Ler as revisões antigas pela regra nova:** dispensa o campo, mas mudaria o dia de volta de cards já agendados (o Difícil de ontem num card novo, que voltaria amanhã, já estaria vencido).
 - **Guardar o estado do card no servidor:** dispensa o cálculo, mas é a alternativa já recusada na decisão 1.
 
+## Adendo (2026-12-15) — o resumo sobe para shared e abre numa janela a partir da correção
+
+O responsável pediu que a correção da questão tenha o botão que abre o resumo do assunto numa janela, como o "Revisar o assunto no resumo" do simulador antigo (decisão D44 do plano). Questões e Simulados não podem importar o Aprendizado. As regras estão em [Questões](../../produto/regras-negocio-questoes.md), §5.4, [Simulados](../../produto/regras-negocio-simulados.md), §7.4, e [Aprendizado](../../produto/regras-negocio-aprendizado.md), §3.6.
+
+### Decisão
+
+- O desenho do corpo do resumo (ideia, seções com pontos e tabelas, trecho da lei, doutrina, "Na prática", pegadinhas e "Para lembrar") sobe para `shared/components/summary-content`, com o namespace de tradução `summaryContent`. O Aprendizado passa a usá-lo; o cabeçalho da sanfona e as ações ("Treinar", "Marcar como revisado") continuam no Aprendizado.
+- A correção leva a lista leve dos resumos da questão: `summaries: [{ id, title, topicName }]` na resposta de `POST /questions/:id/answers` e em cada correção de `GET /mock-exam-attempts/:id`. A escolha fica em `shared/lib/question-summaries.lib.ts`, com teste: para cada assunto da questão, o principal primeiro, os resumos do assunto que correspondem a um subassunto da questão, ou, sem correspondência, os resumos do assunto; só os de cursos do aluno; sem repetir.
+- O corpo do resumo vem de `GET /learn/summaries/:id`, sem curso (o conteúdo é global, decisão 1 do ADR 0002), recusado com 404 para resumo fora dos cursos do aluno. Ele não traz revisado nem "Treinar": a janela é só leitura. A janela só busca ao abrir.
+
+### Consequências
+
+- A correção de Questões e a de Simulados mudam de contrato juntas; o caderno resolve pela tela de Questões e ganha o botão sem mudança própria.
+- Os atalhos de teclado de Questões já esperam uma janela aberta (`[role="dialog"]`): com o resumo aberto, as letras e o Enter não marcam nem respondem.
+
+### Alternativas consideradas
+
+- **Mandar o resumo inteiro na correção:** dispensa a segunda consulta, mas pesa em cada resposta, também quando o aluno não abre a janela.
+- **Abrir o Aprendizado em outra aba:** tira o aluno da sessão, que é o que o simulador antigo evitava.
+
 ## Referências
 
 - [ADR 0002](0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md), decisões 1 e 6 e o adendo de Questões.

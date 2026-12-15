@@ -111,6 +111,10 @@ Abaixo, a grade das questões, certa em verde, errada em vermelho, em branco em 
 
 "Refazer" começa uma tentativa nova do mesmo simulado. As anteriores continuam no histórico.
 
+### 7.4. Revisar o assunto no resumo
+
+A correção de cada questão na revisão tem o botão "Revisar o assunto no resumo", que abre o resumo do assunto numa janela, como no gabarito de Questões ([regras de Questões](regras-negocio-questoes.md), §5.4; decisão D44 do plano). A prova em andamento não tem o botão: a correção só existe depois da entrega.
+
 ## 8. Histórico de tentativas
 
 O aluno vê as tentativas de cada simulado na página dele, da mais recente à mais antiga, com a data, a nota, a porcentagem e o resultado; cada uma abre o resultado e a revisão. A partir da F7, o Desempenho mostra o histórico de simulados.
