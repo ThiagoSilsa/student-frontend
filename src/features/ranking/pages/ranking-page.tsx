@@ -12,6 +12,7 @@ import { useRanking } from '../hooks/use-ranking'
 import { useRankingSearch } from '../hooks/use-ranking-search'
 
 // Components
+import { CourseRequiredState } from '#/shared/components/course-required'
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { SelectFilter } from '#/shared/components/select-filter'
@@ -25,13 +26,14 @@ import { weekForSearch } from '../lib/ranking-view.lib'
 
 /**
  * Ranking (regras de Ranking): semanal e do curso ativo. Trocar de curso
- * troca o ranking e mantém a semana escolhida (§6).
+ * troca o ranking e mantém a semana escolhida (§6). Sem curso, o estado de
+ * escolher curso: o ranking é de um curso (§2.3).
  */
 export function RankingPage() {
   const { t, i18n } = useTranslation('ranking')
-  const { activeCourse } = useStudentCourse()
+  const { activeCourseId, activeCourse } = useStudentCourse()
   const { week, setWeek } = useRankingSearch()
-  const ranking = useRanking(activeCourse?.id ?? null, week)
+  const ranking = useRanking(activeCourseId, week)
   const data = ranking.data
   const day = (date: string) => formatCivilDayMonth(date, i18n.language)
 
@@ -41,7 +43,9 @@ export function RankingPage() {
         title={t('title')}
         subtitle={activeCourse ? t('subtitle', { course: activeCourse.name }) : undefined}
       />
-      {ranking.isError && !data ? (
+      {activeCourseId === null ? (
+        <CourseRequiredState part="ranking" />
+      ) : ranking.isError && !data ? (
         <RankingError onRetry={() => void ranking.refetch()} />
       ) : !data ? (
         <RankingSkeleton />

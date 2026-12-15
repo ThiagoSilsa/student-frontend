@@ -11,7 +11,7 @@ import { rankingQueryKeys } from '../constants/ranking-query-keys.constant'
  * O ranking de uma semana no curso ativo (regras de Ranking). Ao trocar de
  * semana, o ranking anterior fica na tela até o novo chegar.
  *
- * @param courseId - O curso ativo, ou `null` enquanto carrega.
+ * @param courseId - O curso ativo, ou `null` sem curso: a consulta não roda (§2.3).
  * @param week - A semana escolhida, ou nada para a em andamento.
  * @returns A consulta.
  */
