@@ -27,6 +27,8 @@
   },
   "dash": "—",
   "percent": "{{value}}%",
+  "percent-below": "menos de {{value}}%",
+  "percent-above": "mais de {{value}}%",
   "subjects": {
     "chart-label": "Gráfico de barras: taxa de acerto de 0% a 100% por linha. Os números estão na tabela abaixo.",
     "column-name-all": "Disciplina",

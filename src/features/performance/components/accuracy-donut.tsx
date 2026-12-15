@@ -18,7 +18,8 @@ import { useChartTheme } from '../hooks/use-chart-theme'
 
 // Lib
 import { cn } from '#/shared/lib/utils'
-import { donutParts } from '../lib/performance.lib'
+import { donutParts, donutShare } from '../lib/performance.lib'
+import type { DonutShare } from '../lib/performance.lib'
 
 // Constants
 import {
@@ -86,9 +87,20 @@ export function AccuracyDonut({ totals }: AccuracyDonutProps) {
     [t, colors.correct, colors.wrong],
   )
   const count: Record<DonutPart, number> = { correct: parts.correct, wrong: parts.wrong }
+  const shareText = (value: DonutShare | null) =>
+    value === null
+      ? t('dash')
+      : t(
+          value.bound === 'below'
+            ? 'percent-below'
+            : value.bound === 'above'
+              ? 'percent-above'
+              : 'percent',
+          { value: value.value },
+        )
   const share: Record<DonutPart, string> = {
-    correct: parts.percent === null ? t('dash') : t('percent', { value: parts.percent }),
-    wrong: parts.wrongPercent === null ? t('dash') : t('percent', { value: parts.wrongPercent }),
+    correct: shareText(donutShare(parts.percent, parts.correct, totals.answered)),
+    wrong: shareText(donutShare(parts.wrongPercent, parts.wrong, totals.answered)),
   }
   const partLabel = (part: DonutPart) =>
     t(part === 'correct' ? 'subjects.donut-center-correct' : 'subjects.donut-center-wrong', {

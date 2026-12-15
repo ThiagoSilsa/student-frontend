@@ -8,6 +8,7 @@ import {
   isCurrentPeriod,
   accuracyBarParts,
   donutParts,
+  donutShare,
   requestedOpenIds,
   subjectLinks,
 } from './performance.lib'
@@ -139,5 +140,22 @@ describe('accuracyBarParts (§4.4 e §4.13)', () => {
       wrongPercent: 0,
       accuracy: null,
     })
+  })
+})
+
+describe('donutShare (§4.14)', () => {
+  it('escreve a fatia arredondada', () => {
+    expect(donutShare(68, 261, 386)).toEqual({ value: 68, bound: null })
+    expect(donutShare(100, 10, 10)).toEqual({ value: 100, bound: null })
+    expect(donutShare(0, 0, 10)).toEqual({ value: 0, bound: null })
+  })
+
+  it('a parte com resposta nunca é 0%, e a que não tem todas nunca é 100%', () => {
+    expect(donutShare(0, 1, 1000)).toEqual({ value: 1, bound: 'below' })
+    expect(donutShare(100, 999, 1000)).toEqual({ value: 99, bound: 'above' })
+  })
+
+  it('sem resposta, nula', () => {
+    expect(donutShare(null, 0, 0)).toBeNull()
   })
 })

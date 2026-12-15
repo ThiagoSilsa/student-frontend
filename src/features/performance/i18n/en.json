@@ -27,6 +27,8 @@
   },
   "dash": "—",
   "percent": "{{value}}%",
+  "percent-below": "less than {{value}}%",
+  "percent-above": "more than {{value}}%",
   "subjects": {
     "chart-label": "Bar chart: accuracy from 0% to 100% per row. The numbers are in the table below.",
     "column-name-all": "Subject",

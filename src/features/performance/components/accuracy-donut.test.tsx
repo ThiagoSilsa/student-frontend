@@ -103,4 +103,13 @@ describe('AccuracyDonut (regras de Desempenho, §4.14)', () => {
     fireEvent.click(wrong, { detail: 1 })
     expect(center().textContent).toBe('68%de acerto')
   })
+
+  it('a parte pequena não aparece com 0% nem a grande com 100% (1 erro em 1000)', () => {
+    render(<AccuracyDonut totals={{ answered: 1000, correct: 999 }} />)
+
+    act(() => screen.getByRole('button', { name: /Erros: 1/ }).focus())
+    expect(center().textContent).toBe('1 erromenos de 1% das respostas')
+    act(() => screen.getByRole('button', { name: /Acertos: 999/ }).focus())
+    expect(center().textContent).toBe('999 acertosmais de 99% das respostas')
+  })
 })

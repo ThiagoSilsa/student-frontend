@@ -114,6 +114,31 @@ export function donutParts(totals: { answered: number; correct: number }): {
   }
 }
 
+/** A fatia lida no centro da rosca (§4.14), com o limite quando o arredondamento engana. */
+export type DonutShare = { value: number; bound: 'below' | 'above' | null }
+
+/**
+ * A fatia de uma parte da rosca, como o centro a escreve (§4.14): a fatia
+ * arredondada de `donutParts`, mas a parte com resposta nunca aparece com 0%
+ * ("menos de 1%"), e a que não tem todas nunca aparece com 100% ("mais de
+ * 99%"). Ex.: 1 erro em 1000 respostas.
+ *
+ * @param rounded - A fatia arredondada da parte (`percent` ou `wrongPercent`).
+ * @param count - As respostas da parte.
+ * @param answered - Todas as respostas do período.
+ * @returns A fatia e o limite, ou nula sem resposta.
+ */
+export function donutShare(
+  rounded: number | null,
+  count: number,
+  answered: number,
+): DonutShare | null {
+  if (rounded === null || answered === 0) return null
+  if (count > 0 && rounded === 0) return { value: 1, bound: 'below' }
+  if (count < answered && rounded === 100) return { value: 99, bound: 'above' }
+  return { value: rounded, bound: null }
+}
+
 /** Uma barra do gráfico por disciplina (§4.4 e §4.13): a taxa em verde e o resto em vermelho. */
 export type AccuracyBarParts = {
   /** A taxa de acerto, de 0 a 100; 0 sem resposta. */
