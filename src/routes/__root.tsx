@@ -1,7 +1,7 @@
 import { createRootRouteWithContext } from '@tanstack/react-router'
 
 import appCss from '#/styles/globals.css?url'
-// Depois da globals.css: o cursor de mão em todo clicável (ADR 0001, adendo de 2026-12-16).
+// Depois da globals.css: o cursor de mão (ADR 0001, adendo de 2026-12-16) e os efeitos das alternativas (regras de Questões, §4.16).
 import interactionCss from '#/styles/interaction.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'

@@ -1,5 +1,5 @@
 /*
-  Interação: o cursor de mão.
+  Interação: o cursor de mão e os efeitos das alternativas.
 
   Fica fora da `globals.css`, que não se edita (AGENTS.MD), e é carregada
   depois dela (`src/routes/__root.tsx`). As camadas têm o nome das do
@@ -40,5 +40,89 @@
 
   :where(:disabled, [aria-disabled='true'], [data-disabled]) {
     cursor: not-allowed;
+  }
+}
+
+/*
+  Os estados das alternativas (regras de Questões, §4.16; D63): o risco do
+  corte, o ícone que entra ao marcar e na correção, o brilho da certa e o
+  tremor da errada. Com menos movimento, nada se move: o estado só troca.
+*/
+@layer components {
+  /* O risco do corte: uma linha que cresce da esquerda para a direita, em cada linha do texto. */
+  .alternative-strike {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 calc(50% + 1px);
+    background-repeat: no-repeat;
+    background-size: 0% 1.5px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 280ms ease-out;
+  }
+
+  .alternative-strike[data-cut='true'] {
+    background-size: 100% 1.5px;
+  }
+
+  /* O ícone de marcado, de certa ou de errada, entrando com uma pequena escala. */
+  .alternative-pop {
+    animation: alternative-pop 200ms ease-out both;
+  }
+
+  /* O brilho curto da certa. */
+  .alternative-glow {
+    animation: alternative-glow 700ms ease-out 1;
+  }
+
+  /* O tremor curto da errada marcada. */
+  .alternative-shake {
+    animation: alternative-shake 320ms ease-in-out 1;
+  }
+
+  @keyframes alternative-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes alternative-glow {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-emerald-600) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 8px color-mix(in oklab, var(--color-emerald-600) 0%, transparent);
+    }
+  }
+
+  @keyframes alternative-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .alternative-strike {
+      transition: none;
+    }
+
+    .alternative-pop,
+    .alternative-glow,
+    .alternative-shake {
+      animation: none;
+    }
   }
 }

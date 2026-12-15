@@ -1,8 +1,11 @@
+// React
+import { useState } from 'react'
+
 // i18n
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import { Scissors } from 'lucide-react'
+import { Check, CircleCheck, CircleX, Scissors } from 'lucide-react'
 
 // Components
 import { RichText } from '#/shared/components/rich-text'
@@ -16,27 +19,50 @@ import {
   ALTERNATIVE_DATA_ATTRIBUTE,
   ALTERNATIVE_LETTERS,
 } from '../constants/question-view.constants'
+import { CORRECT_ICON_CLASS, WRONG_ICON_CLASS } from '#/shared/constants/answer-colors.constant'
 
 // Types
 import type { AlternativeAppearance, AlternativeListProps } from '../types/question-view.types'
 
-/** O visual de cada aparência (regras de Questões, §4.3 a §4.5). */
+/**
+ * O visual de cada aparência (regras de Questões, §4.3 a §4.5 e §4.16). O
+ * verde e o vermelho são os validados para daltonismo (regras de Desempenho,
+ * §4.13), com ícone ao lado.
+ */
 const APPEARANCE_CLASSES: Record<AlternativeAppearance, string> = {
-  idle: 'border-border hover:bg-accent/60',
+  idle: 'border-border enabled:hover:border-primary/50 enabled:hover:bg-accent/60 focus-visible:border-primary/50',
   selected: 'border-primary bg-primary/10 ring-1 ring-primary',
-  cut: 'border-border text-muted-foreground line-through decoration-1 opacity-60',
-  correct: 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500',
-  wrong: 'border-red-500 bg-red-500/10 ring-1 ring-red-500',
+  cut: 'border-border text-muted-foreground opacity-45 grayscale',
+  correct: 'border-emerald-600 bg-emerald-600/10 ring-1 ring-emerald-600',
+  wrong:
+    'border-red-800 bg-red-800/10 ring-1 ring-red-800 dark:border-red-700 dark:bg-red-700/15 dark:ring-red-700',
 }
 
-/** A cor da letra de cada aparência. */
+/** A bolinha da letra de cada aparência: cheia ao marcar e na correção, tracejada no corte. */
 const LETTER_CLASSES: Record<AlternativeAppearance, string> = {
-  idle: 'border-border',
+  idle: 'border-border group-enabled:group-hover:border-primary group-enabled:group-hover:text-primary group-focus-visible:border-primary group-focus-visible:text-primary',
   selected: 'border-primary bg-primary text-primary-foreground',
-  cut: 'border-border',
-  correct: 'border-emerald-500 bg-emerald-500 text-white',
-  wrong: 'border-red-500 bg-red-500 text-white',
+  cut: 'border-dashed border-muted-foreground line-through',
+  correct: 'border-emerald-700 bg-emerald-700 text-white',
+  wrong: 'border-red-800 bg-red-800 text-white dark:border-red-700 dark:bg-red-700',
 }
+
+/** O efeito que toca uma vez quando a alternativa chega à aparência (§4.16). */
+const ENTER_EFFECT: Partial<Record<AlternativeAppearance, string>> = {
+  correct: 'alternative-glow',
+  wrong: 'alternative-shake',
+}
+
+/** O ícone à direita de cada aparência, e a cor dele. */
+const STATE_ICON = {
+  selected: { icon: Check, className: 'text-primary' },
+  correct: { icon: CircleCheck, className: CORRECT_ICON_CLASS },
+  wrong: { icon: CircleX, className: WRONG_ICON_CLASS },
+} as const
+
+/** A transição de todas as trocas de estado; sem ela com menos movimento (§4.16). */
+const TRANSITION =
+  'transition-[color,background-color,border-color,box-shadow,opacity,filter,transform] duration-200 ease-out motion-reduce:transition-none'
 
 /** O que o leitor de tela ouve além da letra, por aparência. */
 const STATE_LABEL: Partial<Record<AlternativeAppearance, string>> = {
@@ -48,8 +74,10 @@ const STATE_LABEL: Partial<Record<AlternativeAppearance, string>> = {
 
 /**
  * As alternativas de uma questão, com a tesoura de cortar (regras de
- * Questões, §4.3 e §4.4; regras de Simulados, §4.2). Quem usa decide a
- * aparência de cada uma: marcada, cortada, certa ou errada.
+ * Questões, §4.3, §4.4 e §4.16; regras de Simulados, §4.2). Quem usa decide a
+ * aparência de cada uma: marcada, cortada, certa ou errada. Cada troca tem um
+ * efeito (o realce, o ícone que entra, o risco, o brilho e o tremor), e nada
+ * se move com a preferência por menos movimento (`src/styles/interaction.css`).
  */
 export function AlternativeList({
   alternatives,
@@ -60,21 +88,37 @@ export function AlternativeList({
   onCut,
 }: AlternativeListProps) {
   const { t } = useTranslation('questionView')
+  const appearances = alternatives.map((_, index) => appearanceOf(index))
+  // Corrigida: a certa e a errada marcada aparecem, e as outras esmaecem um pouco (§4.16).
+  const answered = appearances.some((item) => item === 'correct' || item === 'wrong')
+
+  // §4.16: os efeitos tocam na troca de estado, e não ao abrir a questão já
+  // corrigida (a revisão do simulado, a volta a uma página).
+  const [firstSeen, setFirstSeen] = useState({ alternatives, appearances })
+  if (firstSeen.alternatives !== alternatives) setFirstSeen({ alternatives, appearances })
+  const changed = (index: number) =>
+    firstSeen.alternatives === alternatives && firstSeen.appearances[index] !== appearances[index]
 
   return (
     <ol aria-label={t('alternatives.label')} className="flex flex-col gap-2">
       {alternatives.map((text, index) => {
         const letter = ALTERNATIVE_LETTERS[index]
-        const appearance = appearanceOf(index)
+        const appearance = appearances[index]
         const isCut = cut.includes(index)
         const stateLabel = STATE_LABEL[appearance]
+        const stateIcon =
+          appearance in STATE_ICON ? STATE_ICON[appearance as keyof typeof STATE_ICON] : null
+        const animate = changed(index)
         return (
           <li key={index} className="flex items-start gap-2">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className={cn('mt-1.5 size-8 shrink-0', isCut && 'text-primary')}
+              className={cn(
+                'mt-1.5 size-8 shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 motion-reduce:[&_svg]:transition-none',
+                isCut && 'bg-primary/10 text-primary [&_svg]:-rotate-12',
+              )}
               aria-pressed={isCut}
               aria-label={t(isCut ? 'alternatives.uncut' : 'alternatives.cut', { letter })}
               title={t(isCut ? 'alternatives.uncut' : 'alternatives.cut', { letter })}
@@ -86,26 +130,48 @@ export function AlternativeList({
             <button
               type="button"
               aria-pressed={appearance === 'selected'}
+              data-appearance={appearance}
               {...{ [ALTERNATIVE_DATA_ATTRIBUTE]: true }}
               disabled={locked || isCut}
               onClick={() => onSelect(index)}
               className={cn(
-                'flex flex-1 items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors',
+                'group flex flex-1 items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm',
+                TRANSITION,
                 'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+                'motion-safe:enabled:active:scale-[0.98]',
                 'disabled:cursor-default',
                 APPEARANCE_CLASSES[appearance],
+                answered && appearance === 'idle' && 'opacity-70',
+                animate && ENTER_EFFECT[appearance],
               )}
             >
               <span
                 className={cn(
                   'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
+                  TRANSITION,
                   LETTER_CLASSES[appearance],
                 )}
               >
                 <span className="sr-only">{t('alternatives.choose', { letter })}</span>
                 <span aria-hidden="true">{letter}</span>
               </span>
-              <RichText as="inline" text={text} className="pt-0.5 leading-relaxed" />
+              <span className="min-w-0 flex-1 pt-0.5 leading-relaxed">
+                {/* §4.16: o risco do corte atravessa o texto da esquerda para a direita. */}
+                <span className="alternative-strike" data-cut={isCut}>
+                  <RichText as="inline" text={text} />
+                </span>
+              </span>
+              {stateIcon && (
+                <stateIcon.icon
+                  aria-hidden="true"
+                  data-testid="alternative-state-icon"
+                  className={cn(
+                    'mt-1 size-4 shrink-0',
+                    stateIcon.className,
+                    animate && 'alternative-pop',
+                  )}
+                />
+              )}
               {stateLabel && <span className="sr-only">, {t(stateLabel)}</span>}
             </button>
           </li>
