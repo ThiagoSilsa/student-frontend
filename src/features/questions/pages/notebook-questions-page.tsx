@@ -22,6 +22,9 @@ import { NotebookSolveHeader } from '../components/notebook-solve-header'
 import { SingleQuestionNotice } from '../components/single-question-notice'
 import { QuestionSolveArea } from '../components/question-solve-area'
 
+// Lib
+import { isApiError } from '#/shared/lib/api-error'
+
 // Types
 import type { QuestionListScope } from '../types/questions.types'
 
@@ -54,7 +57,8 @@ export function NotebookQuestionsPage() {
       )}
 
       <div className="flex flex-col gap-4">
-        {list.isError && questionId ? (
+        {/* §4.15: só a recusa da questão fora do caderno diz isso; outra falha tem o "Tentar de novo". */}
+        {questionId && isApiError(list.error) && list.error.code === 'QUESTAO_FORA_DO_CADERNO' ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
             <p className="font-medium">{t('notebook-solve.single-missing')}</p>
             <Button asChild variant="outline">
