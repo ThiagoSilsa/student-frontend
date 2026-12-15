@@ -214,10 +214,12 @@ export function OnboardingPage() {
 
         <footer className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted-foreground text-center text-sm sm:text-left" aria-live="polite">
-            {/* §5.15: confirmar vale também sem curso, e a linha diz o que acontece. */}
-            {note === 'selected'
-              ? t('onboarding.selected', { count: chosen.length })
-              : t(`onboarding.${note}`)}
+            {/* §5.15: confirmar vale também sem curso, e a linha diz o que acontece; antes de saber os cursos do aluno, nada. */}
+            {selected === null
+              ? null
+              : note === 'selected'
+                ? t('onboarding.selected', { count: chosen.length })
+                : t(`onboarding.${note}`)}
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             {/* §5.11: o curso não é obrigatório; voltar não muda nada. */}

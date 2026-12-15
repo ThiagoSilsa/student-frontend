@@ -11,7 +11,7 @@ const navigate = vi.fn()
 const mutate = vi.fn()
 const ANGRA = { id: 'angra', name: 'GCM de Angra dos Reis', shortName: 'GCM Angra' }
 const student = {
-  me: { courseIds: [] as string[] },
+  me: { courseIds: [] as string[] } as { courseIds: string[] } | undefined,
   courses: [] as (typeof ANGRA)[],
   isLoading: false,
 }
@@ -80,5 +80,14 @@ describe('OnboardingPage (regras de cursos e recorte, §5.15)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
     expect(mutate).toHaveBeenCalledWith([], expect.anything())
     expect(navigate).toHaveBeenCalledWith({ to: '/home' })
+  })
+
+  it('antes de saber os cursos do aluno, a linha não diz nada', () => {
+    student.me = undefined
+    student.courses = []
+    render(<OnboardingPage />)
+
+    expect(screen.queryByText(/Nenhum curso marcado/)).toBeNull()
+    expect(screen.queryByText(/curso escolhido/)).toBeNull()
   })
 })
