@@ -46,7 +46,7 @@
     "make-active": "Make active",
     "remove": "Remove",
     "remove-label": "Remove {{course}}",
-    "empty": "No course chosen. Without a course, Questions, Notebooks, Learn, Flashcards, Quiz and Performance show the whole catalog; Mock exams and Ranking need a course.",
+    "empty": "No course chosen. Without a course, Questions, Notebooks and Performance show the whole catalog; Learn, Flashcards, Quiz, Mock exams and Ranking need a course.",
     "add": "Add course",
     "kind": {
       "contest": "Exam",
@@ -58,7 +58,7 @@
     "postponed": "Exam postponed",
     "confirm-title": "Remove {{course}}?",
     "confirm-text": "The course leaves your list. Your answers, notebooks and performance stay: you can add the course again whenever you want.",
-    "confirm-text-last": "This is your last course. Without a course, Questions, Notebooks, Learn, Flashcards, Quiz and Performance keep the whole catalog, and Mock exams and Ranking need a course. Your answers, notebooks and performance stay.",
+    "confirm-text-last": "This is your last course. Without a course, Questions, Notebooks and Performance keep the whole catalog, and Learn, Flashcards, Quiz, Mock exams and Ranking need a course. Your answers, notebooks and performance stay.",
     "confirm": "Remove course",
     "cancel": "Keep",
     "removed": "Course removed."

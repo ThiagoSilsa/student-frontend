@@ -21,7 +21,7 @@
     "leave-all-courses": "Nenhum curso marcado: ao confirmar, você sai dos seus cursos e segue sem curso.",
     "confirm": "Continuar",
     "back": "Voltar ao Início",
-    "optional": "O curso é opcional: sem curso, você resolve questões e estuda com todo o material, e escolhe um quando quiser. Simulados e ranking pedem um curso.",
+    "optional": "O curso é opcional: sem curso, você resolve questões e monta cadernos com todo o catálogo, e escolhe um quando quiser. Aprendizado, flashcards, quiz, simulados e ranking pedem um curso.",
     "load-error": "Não foi possível carregar os cursos.",
     "student-load-error": "Não foi possível carregar os seus cursos.",
     "retry": "Tentar de novo"

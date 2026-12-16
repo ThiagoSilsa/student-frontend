@@ -46,7 +46,7 @@
     "make-active": "Tornar ativo",
     "remove": "Remover",
     "remove-label": "Remover {{course}}",
-    "empty": "Nenhum curso escolhido. Sem curso, Questões, Cadernos, Aprendizado, Flashcards, Quiz e Desempenho mostram todo o catálogo; Simulados e Ranking pedem um curso.",
+    "empty": "Nenhum curso escolhido. Sem curso, Questões, Cadernos e Desempenho mostram todo o catálogo; Aprendizado, Flashcards, Quiz, Simulados e Ranking pedem um curso.",
     "add": "Adicionar curso",
     "kind": {
       "contest": "Concurso",
@@ -58,7 +58,7 @@
     "postponed": "Prova adiada",
     "confirm-title": "Remover {{course}}?",
     "confirm-text": "O curso sai da sua lista. Suas respostas, cadernos e o desempenho continuam: dá para adicionar o curso de novo quando quiser.",
-    "confirm-text-last": "É o seu último curso. Sem curso, Questões, Cadernos, Aprendizado, Flashcards, Quiz e Desempenho continuam com todo o catálogo, e Simulados e Ranking pedem um curso. Suas respostas, cadernos e o desempenho continuam.",
+    "confirm-text-last": "É o seu último curso. Sem curso, Questões, Cadernos e Desempenho continuam com todo o catálogo, e Aprendizado, Flashcards, Quiz, Simulados e Ranking pedem um curso. Suas respostas, cadernos e o desempenho continuam.",
     "confirm": "Remover curso",
     "cancel": "Manter",
     "removed": "Curso removido."
