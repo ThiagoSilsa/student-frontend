@@ -172,11 +172,11 @@ O responsável pediu, no Desempenho, o filtro de período, a rosca de acertos e 
 - A aba por disciplina e assunto ganha rota própria: `GET /me/performance/subjects?courseId=…&period=…` (`today`, `7d`, `15d` ou `30d`; ou `custom` com `from` e `to`, `AAAA-MM-DD`). O servidor resolve o período nos dias de Brasília, no relógio real, e devolve o intervalo resolvido, o total de respostas e acertos (a rosca) e as disciplinas com os assuntos, como antes, mais o percentil, as questões do curso e se há conteúdo no Aprendizado em cada linha. `GET /me/performance` deixa de trazer as disciplinas.
 - **O percentil é o único número que depende do curso**: a turma são os alunos do curso pedido; a taxa de cada um continua global, como a do aluno. O curso é obrigatório na rota (sem ele, 400), e a chave da consulta leva o curso e o período: trocar de curso busca de novo só essa aba.
 - A conta do percentil fica em `features/performance/lib/class-percentile.lib.ts`, pura e com teste, e é a especificação do backend: com 10 respostas ou mais do aluno e ao menos 5 colegas com 10 ou mais na linha, `(menores + iguais ÷ 2) ÷ colegas`, arredondado; senão, nulo.
-- Na demonstração, os 30 alunos fictícios ganham números por assunto e período, determinísticos (`buildCrowdTopicLines`, em `shared/mocks/demo-student/demo-crowd.lib.ts`): cada um estuda os assuntos dos seus cursos num ritmo diário e com uma taxa próprios. Não há histórico questão a questão para eles, como já não havia.
+- Na demonstração, os 30 alunos fictícios ganham números por assunto e período, determinísticos (`buildCrowdTopicLines`, em `shared/mocks/demo-student/demo-crowd.lib.ts`): cada um estuda os assuntos dos seus cursos num ritmo diário e com uma taxa próprios. Não há histórico questão a questão para eles, como já não havia. (**Substituído pelo adendo de 2026-12-16, a turma conta por questão:** os números chegam por questão, com `buildCrowdQuestionLines`.)
 
 ### Consequências
 
-- O `student-backend` precisa das taxas por aluno, assunto e dia de todos os alunos do curso; uma visão materializada por dia evita ler as respostas de todo mundo a cada consulta.
+- O `student-backend` precisa das taxas por aluno, assunto e dia de todos os alunos do curso; uma visão materializada por dia evita ler as respostas de todo mundo a cada consulta. (**Substituído pelo adendo de 2026-12-16, a turma conta por questão:** por aluno, questão e dia.)
 - Um mesmo aluno pode estar "melhor que 80%" em Angra e "melhor que 60%" em São Gonçalo com os mesmos números, porque as turmas são outras; a tela diz qual turma.
 - O agrupamento da evolução passou de `?period=` a `?groupBy=`: o link antigo com `?period=day` ou `?period=week` é lido como `?groupBy=`, e o `?disciplineId=` antigo vira a disciplina aberta.
 

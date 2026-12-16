@@ -7,6 +7,7 @@ import {
   weeklyScoreSchema,
 } from '#/shared/schemas/community.schema'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 
 import { parseStudyCatalog, readRawSeed } from '../demo-catalog/demo-catalog.lib'
 import {
@@ -189,13 +190,24 @@ describe('buildCrowdQuestionLines (regras de Desempenho, §4.9 e §4.19)', () =>
     const month = lines('2026-11-18', '2026-12-17')
     const questions = new Map(catalog.questions.map((question) => [question.id, question]))
     for (const student of month) {
-      const byTopic = new Map<string, number[]>()
+      const byTopic = new Map<string, { answered: number; correct: number }[]>()
       for (const [questionId, line] of student.questions) {
-        const topicId = questions.get(questionId)?.topicIds[0] ?? ''
-        byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), line.answered])
+        const question = questions.get(questionId)
+        if (!question) throw new Error('questão desconhecida')
+        const topicId = mainTopicId(question)
+        byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), line])
       }
-      for (const counts of byTopic.values()) {
+      for (const topicLines of byTopic.values()) {
+        const counts = topicLines.map((line) => line.answered)
         expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1)
+        // Os acertos de cada questão ficam a menos de um da taxa do assunto.
+        const answered = counts.reduce((sum, count) => sum + count, 0)
+        const correct = topicLines.reduce((sum, line) => sum + line.correct, 0)
+        for (const line of topicLines) {
+          expect(Math.abs(line.correct - (line.answered * correct) / answered)).toBeLessThanOrEqual(
+            1,
+          )
+        }
       }
     }
     expect(month.some((student) => student.questions.size > 0)).toBe(true)

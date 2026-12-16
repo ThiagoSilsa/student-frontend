@@ -668,15 +668,16 @@ describe('a turma conta por questão, como o aluno (§4.19, premissa V10)', () =
     if (!course) throw new Error(`a amostra precisa de ${shortName}`)
     return course.id
   }
-  /** A questão com dois assuntos da mesma disciplina, nas duas vistas. */
+  /** A questão com dois assuntos da mesma disciplina, em Angra, em São Gonçalo e sem curso. */
   const twoTopics = () => {
-    const scheme = buildDisciplineScheme(catalog, angra)
+    const schemes = [angra, named('GM São Gonçalo'), null].map((courseId) =>
+      buildDisciplineScheme(catalog, courseId),
+    )
     const found = catalog.questions.find(
       (question) =>
         question.topicIds.length === 2 &&
         question.courseIds.includes(angra) &&
-        scheme.questionDisciplineIds(question).length === 1 &&
-        buildDisciplineScheme(catalog, null).questionDisciplineIds(question).length === 1,
+        schemes.every((scheme) => scheme.questionDisciplineIds(question).length === 1),
     )
     if (!found) throw new Error('a amostra precisa da questão com dois assuntos')
     return found

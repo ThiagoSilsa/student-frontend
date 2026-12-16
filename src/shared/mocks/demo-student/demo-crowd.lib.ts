@@ -266,8 +266,9 @@ function shareOf(total: number, parts: number, index: number): number {
  * 0002, adendos do percentil e da turma por questão). Como o Desempenho, os
  * números de cada um são globais: ele estuda os assuntos de todos os seus
  * cursos, cada um num ritmo diário e com uma taxa próprios, estáveis por
- * aluno e assunto, e as respostas e os acertos do assunto se repartem entre
- * as questões que o têm como principal, numa ordem estável por aluno. Período
+ * aluno e assunto, e as respostas do assunto se repartem entre as questões
+ * que o têm como principal, numa ordem estável por aluno, com os acertos na
+ * mesma proporção. Período
  * mais longo, mais respostas; nada é sorteado por período. Por questão, para
  * a disciplina contar cada questão uma vez, como a do aluno (§4.19).
  *
@@ -315,12 +316,16 @@ export function buildCrowdQuestionLines(input: {
             hashText(`${student.id}:${a.id}`) - hashText(`${student.id}:${b.id}`) ||
             a.id.localeCompare(b.id),
         )
+        // Os acertos acompanham as respostas de cada questão (arredondando o
+        // acumulado): a taxa de cada uma fica perto da do assunto, e a soma é exata.
+        let before = 0
         ordered.forEach((question, index) => {
-          const line = {
-            answered: shareOf(answered, ordered.length, index),
-            correct: shareOf(correct, ordered.length, index),
-          }
-          if (line.answered > 0) questions.set(question.id, line)
+          const share = shareOf(answered, ordered.length, index)
+          if (share === 0) return
+          const correctBefore = Math.round((correct * before) / answered)
+          before += share
+          const correctAfter = Math.round((correct * before) / answered)
+          questions.set(question.id, { answered: share, correct: correctAfter - correctBefore })
         })
       }
       return { studentId: student.id, questions }
