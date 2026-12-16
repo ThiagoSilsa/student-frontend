@@ -1,5 +1,5 @@
 // TanStack Query
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 // Services
 import performanceService from '../services/performance.service'
@@ -8,14 +8,18 @@ import performanceService from '../services/performance.service'
 import { performanceQueryKeys } from '../constants/performance-query-keys.constant'
 
 /**
- * O Desempenho do aluno (regras de Desempenho). A chave fica fora do recorte
- * do curso: trocar de curso não busca de novo (§2.1).
+ * O Desempenho do aluno (regras de Desempenho). Os números são globais
+ * (§2.1), mas os nomes das disciplinas são os do edital do curso ativo
+ * (§4.18): a chave fica no recorte do curso, e a troca de curso mantém os
+ * números na tela enquanto os nomes novos chegam.
  *
+ * @param courseId - O curso ativo, ou `null` sem curso.
  * @returns A consulta.
  */
-export function usePerformance() {
+export function usePerformance(courseId: string | null) {
   return useQuery({
-    queryKey: performanceQueryKeys.all,
-    queryFn: () => performanceService.get(),
+    queryKey: performanceQueryKeys.overview(courseId),
+    queryFn: () => performanceService.get(courseId),
+    placeholderData: keepPreviousData,
   })
 }

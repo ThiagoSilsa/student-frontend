@@ -37,6 +37,22 @@ export function accuracyChartOrder<T extends ChartLine>(rows: readonly T[]): T[]
 }
 
 /**
+ * As barras do gráfico (§4.16 e §4.18): as disciplinas na ordem do gráfico e,
+ * com curso, a barra "Fora do edital" sempre no fim, fora da ordem pela taxa.
+ *
+ * @param rows - As disciplinas, na ordem da tabela.
+ * @param trailing - A linha "Fora do edital", ou nulo sem ela.
+ * @returns Uma lista nova, na ordem das barras.
+ */
+export function accuracyChartRows<T extends ChartLine>(
+  rows: readonly T[],
+  trailing: T | null,
+): T[] {
+  const ordered = accuracyChartOrder(rows)
+  return trailing ? [...ordered, trailing] : ordered
+}
+
+/**
  * O nome no eixo em até `maxLines` linhas inteiras (§4.16): quebra entre as
  * palavras, sem cortar uma palavra que cabe numa linha; o que sobra depois da
  * última linha termina com reticências. O nome inteiro fica no tooltip, no

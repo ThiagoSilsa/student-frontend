@@ -22,6 +22,9 @@ import { SubjectsToolbar } from './subjects-toolbar'
 import { openGroupIds } from '#/shared/lib/open-groups.lib'
 import { cn } from '#/shared/lib/utils'
 
+// Constants
+import { OUT_OF_SYLLABUS_BAR_ID } from '../constants/performance-chart.constants'
+
 // Types
 import type { SubjectsPanelProps } from '../types/performance-components.types'
 
@@ -36,9 +39,25 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
   const search = usePerformanceSearch()
   const subjects = usePerformanceSubjects(courseId, search.request)
   const data = subjects.data
+  // §4.18: as disciplinas fora do edital também abrem e fecham.
   const openIds = data
-    ? openGroupIds({ groups: data.disciplines, open: search.requestedOpen, topicId: undefined })
+    ? openGroupIds({
+        groups: [...data.disciplines, ...(data.outOfSyllabus?.disciplines ?? [])],
+        open: search.requestedOpen,
+        topicId: undefined,
+      })
     : []
+  const outside = data?.outOfSyllabus
+  const outsideBar = outside
+    ? {
+        id: OUT_OF_SYLLABUS_BAR_ID,
+        name: t('subjects.out-of-syllabus'),
+        answered: outside.answered,
+        correct: outside.correct,
+        questions: outside.questions,
+        pendingErrors: outside.pendingErrors,
+      }
+    : null
 
   return (
     <div className="flex flex-col gap-4">
@@ -84,7 +103,7 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
               <AccuracyDonut totals={data.totals} />
             </SectionCard>
             <SectionCard icon={ChartNoAxesColumn} title={t('subjects.chart-title')}>
-              <AccuracyBarChart rows={data.disciplines} />
+              <AccuracyBarChart rows={data.disciplines} trailing={outsideBar} />
             </SectionCard>
           </div>
           <SectionCard
@@ -94,6 +113,7 @@ export function SubjectsPanel({ courseId, courseName }: SubjectsPanelProps) {
           >
             <SubjectsTable
               disciplines={data.disciplines}
+              outOfSyllabus={data.outOfSyllabus}
               openIds={openIds}
               // A troca parte da lista do endereço, e não só das abertas agora: a
               // disciplina aberta que não tem resposta neste período continua aberta

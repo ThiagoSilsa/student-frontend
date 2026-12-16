@@ -17,13 +17,18 @@ import type {
 /** O Desempenho do aluno (regras de Desempenho). Não conhece React. */
 class PerformanceService {
   /**
-   * O Desempenho global, pronto (ADR 0002, adendo do Desempenho).
+   * O Desempenho global, pronto (ADR 0002, adendo do Desempenho; regras de
+   * Desempenho, §2.1).
    *
+   * @param courseId - O curso ativo, só para os nomes das disciplinas do edital (§4.18).
    * @returns O Desempenho.
    */
-  async get(): Promise<Performance> {
+  async get(courseId: string | null = null): Promise<Performance> {
     return performanceSchema.parse(
-      await baseController.makeRequest({ endpoint: '/me/performance', method: 'GET' }),
+      await baseController.makeRequest({
+        endpoint: courseScopedPath('/me/performance', courseId),
+        method: 'GET',
+      }),
     )
   }
 

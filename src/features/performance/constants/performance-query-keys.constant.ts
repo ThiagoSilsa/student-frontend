@@ -9,7 +9,13 @@ import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant
  * curso (`null`), fica no recorte "sem curso" (§4.15).
  */
 export const performanceQueryKeys = {
-  all: ['performance'] as const,
+  /**
+   * `GET /me/performance`: os números são globais, mas os nomes das
+   * disciplinas são os do edital do curso ativo (§4.18), e a chave fica no
+   * recorte dele.
+   */
+  overview: (courseId: string | null) =>
+    [...studentQueryKeys.courseScope(courseId), 'performance', 'overview'] as const,
   subjects: (courseId: string | null, period: string, from: string, to: string) =>
     [
       ...studentQueryKeys.courseScope(courseId),

@@ -8,7 +8,8 @@ import { SUBJECT_PERIODS } from '../constants/performance.constants'
 
 /*
   O Desempenho (regras de Desempenho; ADR 0002, adendo do Desempenho): o
-  contrato de `GET /me/performance`, global, sem curso, e o de
+  contrato de `GET /me/performance`, de números globais e, com curso, com as
+  disciplinas do edital (§4.18), e o de
   `GET /me/performance/subjects`, a aba por disciplina e assunto num período,
   com a posição na turma do curso (adendo do percentil).
 */
@@ -53,7 +54,20 @@ export const performanceDisciplineSchema = z.object({
   topics: z.array(performanceTopicSchema),
 })
 
-/** `GET /me/performance/subjects`: a aba por disciplina e assunto no período (§4.6 a §4.10). */
+/**
+ * O grupo "Fora do edital" (§4.18): o que o aluno respondeu e o edital do
+ * curso ativo não cobre, com os números do grupo (cada questão uma vez) e as
+ * disciplinas do sistema dessas respostas.
+ */
+export const performanceOutOfSyllabusSchema = z.object({
+  ...rateLineShape,
+  disciplines: z.array(performanceDisciplineSchema),
+})
+
+/**
+ * `GET /me/performance/subjects`: a aba por disciplina e assunto no período
+ * (§4.6 a §4.10). Com curso, as disciplinas são as do edital (§4.18).
+ */
 export const performanceSubjectsSchema = z.object({
   /** O curso da turma (§4.9), ou `null` sem curso (§4.15). */
   courseId: z.uuid().nullable(),
@@ -66,6 +80,8 @@ export const performanceSubjectsSchema = z.object({
   /** A rosca: cada resposta do período uma vez (§4.7). */
   totals: z.object({ answered: z.int().nonnegative(), correct: z.int().nonnegative() }),
   disciplines: z.array(performanceDisciplineSchema),
+  /** Nulo sem curso ou sem resposta fora do edital no período (§4.18). */
+  outOfSyllabus: performanceOutOfSyllabusSchema.nullable().default(null),
 })
 
 /** Um dia ou uma semana da evolução (§5): `start` é o dia, ou a segunda da semana. */

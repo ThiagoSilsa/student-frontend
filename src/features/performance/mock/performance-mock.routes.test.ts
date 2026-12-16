@@ -77,6 +77,19 @@ describe('GET /me/performance (regras de Desempenho)', () => {
     expect(after.mostMissed).toEqual(before.mostMissed)
   })
 
+  it('com o curso, os nomes das mais erradas seguem o edital; curso inválido é recusado (§4.18)', async () => {
+    const plain = performanceSchema.parse((await call('/me/performance')).body)
+    const withCourse = performanceSchema.parse(
+      (await call(`/me/performance?courseId=${readDemoStudentCourse(1)}`)).body,
+    )
+    // Os números não mudam; só os nomes podem mudar.
+    expect(withCourse.summary).toEqual(plain.summary)
+    expect(withCourse.mostMissed.map((item) => item.questionId)).toEqual(
+      plain.mostMissed.map((item) => item.questionId),
+    )
+    expect((await call('/me/performance?courseId=x')).status).toBe(400)
+  })
+
   it('entrega o simulado vencido antes de contar (§2.4)', async () => {
     const world = buildDemoWorld(catalog, new Date())
     const exam = world.mockExams[0]
@@ -117,24 +130,25 @@ describe('GET /me/performance/subjects (§4.6 a §4.10)', () => {
     expect(subjects.disciplines.length).toBeGreaterThan(0)
   })
 
-  it('trocar de curso muda só a turma e os atalhos, e não os números (§2.1)', async () => {
+  it('trocar de curso reagrupa pelo edital, e a rosca não muda (§2.1 e §4.18)', async () => {
     const parse = async (courseId: string) =>
       performanceSubjectsSchema.parse(
         (await call(`/me/performance/subjects?courseId=${courseId}&period=30d`)).body,
       )
-    const numbers = (subjects: Awaited<ReturnType<typeof parse>>) =>
-      subjects.disciplines.map(({ id, answered, correct, questions, pendingErrors }) => ({
-        id,
-        answered,
-        correct,
-        questions,
-        pendingErrors,
-      }))
+    const sectionsOf = (index: number) =>
+      new Set(
+        catalog.courses
+          .find((course) => course.id === courseOf(index))
+          ?.syllabus.map((section) => section.id),
+      )
     const first = await parse(courseOf(0))
     const second = await parse(courseOf(1))
-    expect(numbers(second)).toEqual(numbers(first))
     expect(second.totals).toEqual(first.totals)
     expect(second.classSize).toBeLessThan(first.classSize)
+    // As disciplinas são as seções do edital de cada curso.
+    expect(first.disciplines.every((line) => sectionsOf(0).has(line.id))).toBe(true)
+    expect(second.disciplines.every((line) => sectionsOf(1).has(line.id))).toBe(true)
+    expect(second.disciplines.map((line) => line.name)).not.toContain('Direitos Humanos')
   })
 
   it('aceita o personalizado e recusa o período inválido', async () => {

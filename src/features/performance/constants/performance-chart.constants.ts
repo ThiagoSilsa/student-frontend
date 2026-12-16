@@ -48,3 +48,6 @@ export const ACCURACY_TOOLTIP_MAX_WIDTH_MOBILE = 144
 
 /** A largura da coluna da taxa escrita no fim de cada barra, em px (§4.13). */
 export const ACCURACY_LABEL_WIDTH = 44
+
+/** O id da barra "Fora do edital", que não é uma disciplina (§4.18). */
+export const OUT_OF_SYLLABUS_BAR_ID = 'out-of-syllabus'

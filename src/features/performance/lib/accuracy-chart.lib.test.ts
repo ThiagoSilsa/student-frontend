@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { accuracyChartOrder, wrapAxisLabel } from './accuracy-chart.lib'
+import { accuracyChartOrder, accuracyChartRows, wrapAxisLabel } from './accuracy-chart.lib'
 
 const line = (name: string, correct: number, answered: number) => ({ name, correct, answered })
 const names = (rows: readonly { name: string }[]) => rows.map((row) => row.name)
@@ -36,6 +36,23 @@ describe('accuracyChartOrder (regras de Desempenho, §4.16)', () => {
 
   it('lista vazia fica vazia', () => {
     expect(accuracyChartOrder([])).toEqual([])
+  })
+})
+
+describe('accuracyChartRows (§4.16 e §4.18)', () => {
+  it('sem "Fora do edital", é a ordem do gráfico', () => {
+    const rows = [line('Penal', 10, 20), line('Português', 18, 20)]
+    expect(names(accuracyChartRows(rows, null))).toEqual(['Português', 'Penal'])
+  })
+
+  it('"Fora do edital" fica sempre no fim, fora da ordem pela taxa', () => {
+    const rows = [line('Penal', 10, 20), line('Português', 2, 20)]
+    const outside = line('Fora do edital', 20, 20)
+    expect(names(accuracyChartRows(rows, outside))).toEqual([
+      'Penal',
+      'Português',
+      'Fora do edital',
+    ])
   })
 })
 

@@ -19,7 +19,7 @@ import { useIsMobile } from '#/shared/hooks/use-mobile'
 import { useChartTheme } from '../hooks/use-chart-theme'
 
 // Lib
-import { accuracyChartOrder } from '../lib/accuracy-chart.lib'
+import { accuracyChartRows } from '../lib/accuracy-chart.lib'
 import { accuracyBarParts } from '../lib/performance.lib'
 
 // Constants
@@ -52,9 +52,16 @@ const REST_FILL = 'transparent'
  * (regras de Desempenho, §4.4 e §4.16; D61): só a taxa, em verde, sobre um
  * trilho neutro, com a taxa escrita no fim, da maior para a menor, e os nomes
  * do eixo em até duas linhas. O tooltip fica preso ao começo das barras,
- * longe da taxa escrita (§4.14). A tabela abaixo é a alternativa.
+ * longe da taxa escrita (§4.14). A tabela abaixo é a alternativa. Com curso,
+ * a barra "Fora do edital" (`trailing`) fica no fim, fora da ordem (§4.18).
  */
-export function AccuracyBarChart({ rows }: { rows: readonly SubjectRow[] }) {
+export function AccuracyBarChart({
+  rows,
+  trailing = null,
+}: {
+  rows: readonly SubjectRow[]
+  trailing?: SubjectRow | null
+}) {
   const { t } = useTranslation('performance')
   const colors = useChartTheme()
   const isMobile = useIsMobile()
@@ -62,7 +69,7 @@ export function AccuracyBarChart({ rows }: { rows: readonly SubjectRow[] }) {
   const lineChars = isMobile ? ACCURACY_AXIS_LINE_CHARS_MOBILE : ACCURACY_AXIS_LINE_CHARS
   const data = useMemo(
     () =>
-      accuracyChartOrder(rows).map((row) => {
+      accuracyChartRows(rows, trailing).map((row) => {
         const parts = accuracyBarParts(row)
         return {
           ...row,
@@ -71,7 +78,7 @@ export function AccuracyBarChart({ rows }: { rows: readonly SubjectRow[] }) {
           label: parts.accuracy === null ? t('dash') : t('percent', { value: parts.accuracy }),
         }
       }),
-    [rows, t],
+    [rows, trailing, t],
   )
   const config = useMemo<ChartConfig>(
     () => ({

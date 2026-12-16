@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 // Components
 import { SortableHeader } from '#/shared/components/sortable-header'
+import { OutOfSyllabusRow } from './out-of-syllabus-row'
 import { SubjectRow } from './subject-row'
 
 // Lib
@@ -13,7 +14,7 @@ import { nextSubjectSort, sortDisciplines } from '../lib/subject-sort.lib'
 
 // Types
 import type { SubjectsTableProps } from '../types/performance-components.types'
-import type { SubjectSortKey } from '../types/performance.types'
+import type { PerformanceDiscipline, SubjectSortKey } from '../types/performance.types'
 
 const TH = 'px-3 py-2 font-medium'
 
@@ -23,9 +24,12 @@ const TH = 'px-3 py-2 font-medium'
  * dela e, aberta, as linhas dos assuntos. A tabela é a alternativa aos
  * gráficos (§4.4). Os títulos ordenam a tabela, as disciplinas e os assuntos
  * dentro delas (§4.11), no ciclo das tabelas do produto (`SortableHeader`).
+ * Com curso, o grupo "Fora do edital" fica no fim, com as disciplinas dele
+ * ordenadas entre si (§4.18).
  */
 export function SubjectsTable({
   disciplines,
+  outOfSyllabus,
   openIds,
   onToggle,
   sort,
@@ -35,11 +39,49 @@ export function SubjectsTable({
   const { t } = useTranslation('performance')
   const baseId = useId()
   const sorted = useMemo(() => sortDisciplines(disciplines, sort), [disciplines, sort])
+  const sortedOutside = useMemo(
+    () => (outOfSyllabus ? sortDisciplines(outOfSyllabus.disciplines, sort) : []),
+    [outOfSyllabus, sort],
+  )
   /** As props de um título que ordena. */
   const sortable = (key: SubjectSortKey) => ({
     direction: sort?.key === key ? sort.direction : null,
     onSort: () => onSortChange(nextSubjectSort(sort, key)),
   })
+
+  /** A disciplina, num `<tbody>`, com os assuntos quando aberta (§4.8). */
+  const renderDiscipline = (discipline: PerformanceDiscipline) => {
+    const open = openIds.includes(discipline.id)
+    const topicRowId = (topicId: string) => `${baseId}-${discipline.id}-${topicId}`
+    return (
+      <tbody key={discipline.id}>
+        <SubjectRow
+          row={discipline}
+          level="discipline"
+          hasClass={hasClass}
+          disclosure={{
+            open,
+            // Aberta, aponta as linhas dos assuntos, que só existem abertas.
+            controls:
+              open && discipline.topics.length > 0
+                ? discipline.topics.map((topic) => topicRowId(topic.id)).join(' ')
+                : undefined,
+            onToggle: () => onToggle(discipline.id),
+          }}
+        />
+        {open &&
+          discipline.topics.map((topic) => (
+            <SubjectRow
+              key={topic.id}
+              id={topicRowId(topic.id)}
+              row={topic}
+              level="topic"
+              hasClass={hasClass}
+            />
+          ))}
+      </tbody>
+    )
+  }
 
   /*
     `relative` faz da caixa que rola o bloco de contenção dos textos só para
@@ -82,38 +124,13 @@ export function SubjectsTable({
             </th>
           </tr>
         </thead>
-        {sorted.map((discipline) => {
-          const open = openIds.includes(discipline.id)
-          const topicRowId = (topicId: string) => `${baseId}-${discipline.id}-${topicId}`
-          return (
-            <tbody key={discipline.id}>
-              <SubjectRow
-                row={discipline}
-                level="discipline"
-                hasClass={hasClass}
-                disclosure={{
-                  open,
-                  // Aberta, aponta as linhas dos assuntos, que só existem abertas.
-                  controls:
-                    open && discipline.topics.length > 0
-                      ? discipline.topics.map((topic) => topicRowId(topic.id)).join(' ')
-                      : undefined,
-                  onToggle: () => onToggle(discipline.id),
-                }}
-              />
-              {open &&
-                discipline.topics.map((topic) => (
-                  <SubjectRow
-                    key={topic.id}
-                    id={topicRowId(topic.id)}
-                    row={topic}
-                    level="topic"
-                    hasClass={hasClass}
-                  />
-                ))}
-            </tbody>
-          )
-        })}
+        {sorted.map(renderDiscipline)}
+        {outOfSyllabus && (
+          <tbody>
+            <OutOfSyllabusRow group={outOfSyllabus} />
+          </tbody>
+        )}
+        {sortedOutside.map(renderDiscipline)}
       </table>
     </div>
   )

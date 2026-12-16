@@ -21,6 +21,7 @@ import {
   buildPerformance,
   buildPerformanceSubjects,
   buildQuizHistory,
+  buildSubjectLines,
   countReviewedSummaries,
   statementPreview,
 } from './performance-mock.lib'
@@ -345,6 +346,126 @@ describe('answersInPeriod (§4.6)', () => {
         (item) => item.id,
       ),
     ).toEqual([answers[1].id, answers[2].id])
+  })
+})
+
+describe('com curso, pelo edital, e "Fora do edital" (§4.18)', () => {
+  const named = (shortName: string) => {
+    const course = catalog.courses.find((item) => item.shortName === shortName)
+    if (!course) throw new Error(`a amostra precisa de ${shortName}`)
+    return course
+  }
+  const topicNamed = (prefix: string) =>
+    catalog.topics.find((topic) => topic.name.startsWith(prefix))?.id ?? ''
+  /** Uma questão de um curso com o assunto principal. */
+  const questionOf = (courseId: string, topicId: string) => {
+    const found = catalog.questions.find(
+      (item) => item.topicIds[0] === topicId && item.courseIds.includes(courseId),
+    )
+    if (!found) throw new Error('a amostra precisa da questão')
+    return found
+  }
+
+  it('em São Gonçalo, a Tortura conta em Legislação Extravagante, sem Direitos Humanos', () => {
+    const sg = named('GM São Gonçalo')
+    const question = questionOf(sg.id, topicNamed('Lei 9.455'))
+    const lines = buildSubjectLines(
+      catalog,
+      [answer(question, '2026-12-12T10:00:00.000Z', true)],
+      sg.id,
+    )
+
+    expect(lines.disciplines.map((line) => line.name)).toEqual(['Legislação Extravagante'])
+    expect(lines.disciplines[0].id).toBe(
+      sg.syllabus.find((section) => section.name === 'Legislação Extravagante')?.id,
+    )
+    expect(lines.outOfSyllabus).toBeNull()
+    // Em Angra, a mesma resposta conta em Direitos Humanos.
+    const inAngra = buildSubjectLines(
+      catalog,
+      [answer(question, '2026-12-12T10:00:00.000Z', true)],
+      named('GCM Angra').id,
+    )
+    expect(inAngra.disciplines.map((line) => line.name)).toEqual(['Direitos Humanos'])
+  })
+
+  it('o que o edital não cobre vai para "Fora do edital", pela disciplina do sistema', () => {
+    const sg = named('GM São Gonçalo')
+    const angraCourse = named('GCM Angra')
+    // O uso da força está só no edital de Angra.
+    const outside = questionOf(angraCourse.id, topicNamed('Uso da força'))
+    const inside = questionOf(sg.id, topicNamed('Lei 9.455'))
+    const answers = [
+      answer(outside, '2026-12-12T10:00:00.000Z', false),
+      answer(outside, '2026-12-12T11:00:00.000Z', true),
+      answer(inside, '2026-12-12T12:00:00.000Z', true),
+    ]
+    const lines = buildSubjectLines(catalog, answers, sg.id)
+
+    expect(lines.disciplines.map((line) => line.name)).toEqual(['Legislação Extravagante'])
+    expect(lines.outOfSyllabus).toMatchObject({
+      answered: 2,
+      correct: 1,
+      questions: 1,
+      pendingErrors: 0,
+    })
+    expect(lines.outOfSyllabus?.disciplines.map((line) => line.name)).toEqual(['Direitos Humanos'])
+    expect(lines.outOfSyllabus?.disciplines[0].topics.map((topic) => topic.id)).toEqual([
+      topicNamed('Uso da força'),
+    ])
+    // Sem curso, não há grupo: a classificação do sistema.
+    const plain = buildSubjectLines(catalog, answers, null)
+    expect(plain.outOfSyllabus).toBeNull()
+    expect(plain.disciplines.map((line) => line.name)).toEqual(['Direitos Humanos'])
+  })
+
+  it('a aba leva o grupo com a turma e os atalhos nas disciplinas de dentro, e a rosca conta tudo', () => {
+    const sg = named('GM São Gonçalo')
+    const outside = questionOf(named('GCM Angra').id, topicNamed('Uso da força'))
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: [answer(outside, '2026-12-12T10:00:00.000Z', false)] },
+      courseId: sg.id,
+      period: { period: '7d' as const, from: '2026-12-10', to: '2026-12-16' },
+      crowd: [],
+      now: NOW,
+    })
+
+    expect(performanceSubjectsSchema.parse(result)).toEqual(result)
+    expect(result.totals).toEqual({ answered: 1, correct: 0 })
+    expect(result.disciplines).toEqual([])
+    expect(result.outOfSyllabus?.disciplines[0]).toMatchObject({
+      name: 'Direitos Humanos',
+      percentile: null,
+      // São Gonçalo não tem questão do uso da força.
+      questionCount: 0,
+      hasLearn: false,
+    })
+  })
+
+  it('as mais erradas e o histórico de quizzes dizem a disciplina do edital', () => {
+    const sg = named('GM São Gonçalo')
+    const question = questionOf(sg.id, topicNamed('Lei 9.455'))
+    const wrong = [answer(question, '2026-12-12T10:00:00.000Z', false)]
+    expect(buildMostMissed(catalog, wrong, sg.id)[0].disciplineName).toBe('Legislação Extravagante')
+    expect(buildMostMissed(catalog, wrong)[0].disciplineName).toBe('Direitos Humanos')
+
+    const susp = catalog.quizzes.find((quiz) => quiz.name.startsWith('SUSP'))
+    if (!susp) throw new Error('a amostra precisa do quiz do SUSP')
+    const quizAnswers: QuizAnswer[] = [
+      {
+        id: '50000000-0000-4000-8000-000000000001',
+        quizId: susp.id,
+        itemId: susp.items[0].id,
+        answer: 'x',
+        correct: true,
+        answeredAt: '2026-12-12T10:00:00.000Z',
+      },
+    ]
+    expect(buildQuizHistory(catalog, quizAnswers, sg.id)[0].disciplineName).toBe(
+      'Conhecimentos Específicos',
+    )
+    expect(buildQuizHistory(catalog, quizAnswers)[0].disciplineName).toBe('Legislação da Guarda')
   })
 })
 

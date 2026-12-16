@@ -13,6 +13,7 @@ import type {
   mostMissedQuestionSchema,
   performanceAttemptSchema,
   performanceDisciplineSchema,
+  performanceOutOfSyllabusSchema,
   performancePeriodSchema,
   performanceSchema,
   performanceSubjectsSchema,
@@ -23,6 +24,7 @@ import type {
 export type Performance = z.infer<typeof performanceSchema>
 export type PerformanceSubjects = z.infer<typeof performanceSubjectsSchema>
 export type PerformanceDiscipline = z.infer<typeof performanceDisciplineSchema>
+export type PerformanceOutOfSyllabus = z.infer<typeof performanceOutOfSyllabusSchema>
 export type PerformanceTopic = z.infer<typeof performanceTopicSchema>
 export type PerformancePeriod = z.infer<typeof performancePeriodSchema>
 export type PerformanceAttempt = z.infer<typeof performanceAttemptSchema>

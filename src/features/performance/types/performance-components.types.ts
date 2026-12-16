@@ -2,6 +2,7 @@
 import type { CustomPeriod } from '#/shared/components/period-filter'
 import type {
   PerformanceDiscipline,
+  PerformanceOutOfSyllabus,
   PerformanceSubjects,
   PerformanceTopic,
   SubjectPeriod,
@@ -38,6 +39,8 @@ export type SubjectsPanelProps = {
 /** Props da tabela (§4.2, §4.8 a §4.10). */
 export type SubjectsTableProps = {
   disciplines: readonly PerformanceDiscipline[]
+  /** O grupo "Fora do edital", no fim; nulo sem ele (§4.18). */
+  outOfSyllabus: PerformanceOutOfSyllabus | null
   openIds: readonly string[]
   onToggle: (disciplineId: string) => void
   /** A ordenação em uso (§4.11), e o que a troca. */
@@ -45,6 +48,11 @@ export type SubjectsTableProps = {
   onSortChange: (sort: SubjectSort) => void
   /** Se há turma: sem curso, a coluna Turma diz por que está vazia (§4.15). */
   hasClass: boolean
+}
+
+/** Props da linha do grupo "Fora do edital" (§4.18). */
+export type OutOfSyllabusRowProps = {
+  group: Pick<PerformanceOutOfSyllabus, 'answered' | 'correct' | 'questions' | 'pendingErrors'>
 }
 
 /** Props de uma linha da tabela, disciplina ou assunto. */

@@ -1,7 +1,8 @@
 // Lib
 import { addCivilDays, brasiliaCivilDate, brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
 import { richTextToPlain } from '#/shared/components/rich-text/lib/rich-text.lib'
-import { indexTopics, mainTopicId, questionDisciplineIds } from '#/shared/lib/question-topics.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
+import { buildDisciplineScheme, itemDisciplineOf } from '#/shared/lib/course-syllabus.lib'
 import { classPercentile } from '../lib/class-percentile.lib'
 import { isInScope } from '#/shared/mocks/demo-world'
 
@@ -41,6 +42,13 @@ export type TopicLine = RateLine & { id: string; name: string }
 
 /** Uma linha de disciplina só com os números, com os assuntos dentro (§4.1). */
 export type DisciplineLine = TopicLine & { topics: TopicLine[] }
+
+/** As linhas da aba: as disciplinas e, com curso, o grupo "Fora do edital" (§4.18). */
+export type SubjectLines = {
+  disciplines: DisciplineLine[]
+  /** Nulo sem curso, ou sem resposta fora do edital. */
+  outOfSyllabus: (RateLine & { disciplines: DisciplineLine[] }) | null
+}
 
 /*
   O Desempenho, agregado no servidor (regras de Desempenho; ADR 0002, adendo
@@ -88,24 +96,33 @@ function addQuestion(line: RateLine, answers: readonly QuestionAnswer[]): void {
 }
 
 /**
- * Por disciplina e assunto (§4.1 e §4.2): só o que tem resposta, na ordem da
- * classificação global (§2.2). Resposta a questão que saiu do catálogo não
- * entra. A questão em vários assuntos conta em cada um deles, e uma vez só em
- * cada disciplina (§4.5): a linha da disciplina nunca soma a mesma resposta
- * duas vezes.
+ * Por disciplina e assunto (§4.1 e §4.2): só o que tem resposta. Resposta a
+ * questão que saiu do catálogo não entra. A questão em vários assuntos conta
+ * em cada um deles, e uma vez só em cada disciplina (§4.5): a linha da
+ * disciplina nunca soma a mesma resposta duas vezes.
+ *
+ * Com curso, as disciplinas são as seções do edital, na ordem dele, e os
+ * assuntos seguem a ordem do edital; o que o edital não cobre vai para o
+ * grupo "Fora do edital", pelas disciplinas do sistema, contando cada
+ * questão uma vez no grupo (§4.18). Sem curso, a classificação do sistema
+ * (§2.2), sem grupo.
  *
  * @param catalog - O catálogo.
  * @param answers - As respostas do aluno.
- * @returns As disciplinas, com os assuntos dentro.
+ * @param courseId - O curso ativo, ou `null` sem curso.
+ * @returns As disciplinas e o grupo de fora do edital.
  */
-export function buildDisciplineLines(
+export function buildSubjectLines(
   catalog: StudyCatalog,
   answers: readonly QuestionAnswer[],
-): DisciplineLine[] {
+  courseId: string | null,
+): SubjectLines {
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
-  const topics = indexTopics(catalog.topics)
+  const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+  const scheme = buildDisciplineScheme(catalog, courseId)
   const disciplineLines = new Map<string, RateLine>()
   const topicLines = new Map<string, RateLine>()
+  const outLine = emptyLine()
   /** Soma a questão na linha da chave, criando a linha. */
   const add = (lines: Map<string, RateLine>, key: string, list: readonly QuestionAnswer[]) => {
     const line = lines.get(key) ?? emptyLine()
@@ -120,26 +137,54 @@ export function buildDisciplineLines(
       if (topics.has(topicId)) add(topicLines, topicId, list)
     }
     // As disciplinas já vêm sem repetição: dois assuntos de Português, uma linha só.
-    for (const disciplineId of questionDisciplineIds(question, topics)) {
-      add(disciplineLines, disciplineId, list)
+    const disciplineIds = scheme.questionDisciplineIds(question)
+    for (const disciplineId of disciplineIds) add(disciplineLines, disciplineId, list)
+    // §4.18: a questão com algum assunto fora do edital conta uma vez no grupo.
+    if (question.topicIds.some((topicId) => topics.has(topicId) && !scheme.isInSyllabus(topicId))) {
+      addQuestion(outLine, list)
     }
   }
 
-  return [...catalog.disciplines]
-    .sort((a, b) => a.order - b.order)
-    .flatMap((discipline) => {
-      const line = disciplineLines.get(discipline.id)
-      if (!line) return []
-      const disciplineTopics = catalog.topics
-        .filter((topic) => topic.disciplineId === discipline.id && topicLines.has(topic.id))
-        .sort((a, b) => a.order - b.order)
-        .map((topic) => ({
-          id: topic.id,
-          name: topic.name,
-          ...(topicLines.get(topic.id) ?? emptyLine()),
-        }))
-      return [{ id: discipline.id, name: discipline.name, ...line, topics: disciplineTopics }]
+  // Cada assunto respondido na disciplina dele, na ordem da tela.
+  const grouped = new Map<string, { order: number; outOfSyllabus: boolean; line: DisciplineLine }>()
+  for (const topicId of [...topicLines.keys()].sort(scheme.compareTopics)) {
+    const discipline = scheme.disciplineOf(topicId)
+    const line = discipline ? disciplineLines.get(discipline.id) : undefined
+    if (!discipline || !line) continue
+    const entry = grouped.get(discipline.id) ?? {
+      order: discipline.order,
+      outOfSyllabus: discipline.outOfSyllabus,
+      line: { id: discipline.id, name: discipline.name, ...line, topics: [] },
+    }
+    entry.line.topics.push({
+      id: topicId,
+      name: topics.get(topicId)?.name ?? '',
+      ...(topicLines.get(topicId) ?? emptyLine()),
     })
+    grouped.set(discipline.id, entry)
+  }
+  const ordered = [...grouped.values()].sort((a, b) => a.order - b.order)
+  const outside = ordered.filter((entry) => entry.outOfSyllabus).map((entry) => entry.line)
+
+  return {
+    disciplines: ordered.filter((entry) => !entry.outOfSyllabus).map((entry) => entry.line),
+    outOfSyllabus: outside.length > 0 ? { ...outLine, disciplines: outside } : null,
+  }
+}
+
+/**
+ * Por disciplina e assunto, sem curso: a classificação do sistema (§2.2 e
+ * §4.1), na ordem dela.
+ *
+ * @param catalog - O catálogo.
+ * @param answers - As respostas do aluno.
+ * @returns As disciplinas, com os assuntos dentro.
+ */
+export function buildDisciplineLines(
+  catalog: StudyCatalog,
+  answers: readonly QuestionAnswer[],
+): DisciplineLine[] {
+  return buildSubjectLines(catalog, answers, null).disciplines
 }
 
 /**
@@ -187,19 +232,22 @@ export function statementPreview(statement: string): string {
 
 /**
  * As questões que o aluno mais erra (§6.1 e §6.2): mais erros primeiro;
- * no empate, a errada por último. Questão nunca errada não entra.
+ * no empate, a errada por último. Questão nunca errada não entra. Com curso,
+ * a disciplina é a do edital; fora dele, a do sistema (§4.18).
  *
  * @param catalog - O catálogo.
  * @param answers - As respostas do aluno.
+ * @param courseId - O curso ativo, só para o nome da disciplina; `null`, a do sistema.
  * @returns Até 10 questões, com as tentativas da mais recente à mais antiga.
  */
 export function buildMostMissed(
   catalog: StudyCatalog,
   answers: readonly QuestionAnswer[],
+  courseId: string | null = null,
 ): MostMissedQuestion[] {
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
   const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
-  const disciplines = new Map(catalog.disciplines.map((discipline) => [discipline.id, discipline]))
+  const scheme = buildDisciplineScheme(catalog, courseId)
 
   const candidates = [...answersByQuestion(answers)].flatMap(([questionId, list]) => {
     const question = questions.get(questionId)
@@ -213,7 +261,9 @@ export function buildMostMissed(
   return candidates
     .sort((a, b) => b.wrong - a.wrong || b.lastWrongAt.localeCompare(a.lastWrongAt))
     .slice(0, MOST_MISSED_LIMIT)
-    .map(({ question, list, wrong }) => toMostMissed(question, list, wrong, topics, disciplines))
+    .map(({ question, list, wrong }) =>
+      toMostMissed(question, list, wrong, topics, (topicId) => scheme.disciplineOf(topicId)?.name),
+    )
 }
 
 function toMostMissed(
@@ -221,14 +271,14 @@ function toMostMissed(
   list: readonly QuestionAnswer[],
   wrong: number,
   topics: ReadonlyMap<string, StudyCatalog['topics'][number]>,
-  disciplines: ReadonlyMap<string, StudyCatalog['disciplines'][number]>,
+  disciplineName: (topicId: string) => string | undefined,
 ): MostMissedQuestion {
   // O assunto mostrado é o principal (§4.5).
   const topic = topics.get(mainTopicId(question))
   return {
     questionId: question.id,
     code: question.code,
-    disciplineName: disciplines.get(topic?.disciplineId ?? '')?.name ?? '—',
+    disciplineName: (topic && disciplineName(topic.id)) ?? '—',
     topicName: topic?.name ?? '—',
     statementPreview: statementPreview(question.statement),
     wrong,
@@ -285,17 +335,20 @@ export function buildMockExamHistory(
 /**
  * Um resumo por quiz respondido (§8), do respondido por último ao mais
  * antigo. Domínio: a última resposta ao item foi certa (regras de Quiz, §4).
- * Respostas a itens que saíram do quiz não contam.
+ * Respostas a itens que saíram do quiz não contam. Com curso, a disciplina é
+ * a do edital, como na lista de quizzes (§4.18; regras de Quiz, §2.8).
  *
  * @param catalog - O catálogo.
  * @param answers - As respostas do aluno aos quizzes.
+ * @param courseId - O curso ativo, só para o nome da disciplina; `null`, a do sistema.
  * @returns O histórico.
  */
 export function buildQuizHistory(
   catalog: StudyCatalog,
   answers: readonly QuizAnswer[],
+  courseId: string | null = null,
 ): QuizHistoryItem[] {
-  const disciplines = new Map(catalog.disciplines.map((discipline) => [discipline.id, discipline]))
+  const scheme = buildDisciplineScheme(catalog, courseId)
   return catalog.quizzes
     .flatMap((quiz) => {
       const itemIds = new Set<string>(quiz.items.map((item) => item.id))
@@ -308,7 +361,7 @@ export function buildQuizHistory(
         {
           quizId: quiz.id,
           name: quiz.name,
-          disciplineName: disciplines.get(quiz.disciplineId)?.name ?? '—',
+          disciplineName: itemDisciplineOf(scheme, quiz)?.name ?? '—',
           itemCount: quiz.items.length,
           seen: lastByItem.size,
           mastered: [...lastByItem.values()].filter(Boolean).length,
@@ -344,6 +397,8 @@ export interface PerformanceInput {
   activity: StudentActivity
   /** O relógio real (§2.3). */
   now: Date
+  /** O curso ativo, só para os nomes das disciplinas (§4.18); `null` sem curso. */
+  courseId?: string | null
 }
 
 /**
@@ -375,9 +430,9 @@ export function buildPerformance(input: PerformanceInput): Performance {
       summariesReviewed: countReviewedSummaries(activity.summaryReviews),
     },
     evolution: buildEvolution(answers, now),
-    mostMissed: buildMostMissed(catalog, answers),
+    mostMissed: buildMostMissed(catalog, answers, input.courseId ?? null),
     mockExams,
-    quizzes: buildQuizHistory(catalog, activity.quizAnswers),
+    quizzes: buildQuizHistory(catalog, activity.quizAnswers, input.courseId ?? null),
   }
 }
 
@@ -446,7 +501,8 @@ export interface PerformanceSubjectsInput {
 /**
  * A aba por disciplina e assunto num período (§4.6 a §4.10): a rosca, as
  * linhas com os números, a posição na turma do curso e o que os atalhos
- * precisam. Só a posição e os atalhos dependem do curso (adendo do percentil).
+ * precisam. Com curso, as disciplinas são as do edital, e o que ele não cobre
+ * fica em "Fora do edital" (§4.18); a rosca conta tudo.
  *
  * @param input - Catálogo, respostas, curso, período, colegas e instante.
  * @returns A aba.
@@ -454,8 +510,14 @@ export interface PerformanceSubjectsInput {
 export function buildPerformanceSubjects(input: PerformanceSubjectsInput): PerformanceSubjects {
   const { catalog, courseId, period, crowd, now } = input
   const answers = answersInPeriod(input.activity.questionAnswers, period, now)
-  const topics = indexTopics(catalog.topics)
-  const topicDiscipline = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
+  const scheme = buildDisciplineScheme(catalog, courseId)
+  // Cada assunto na disciplina da tela: a do edital, ou a do sistema fora dele.
+  const topicDiscipline = new Map(
+    catalog.topics.flatMap((topic) => {
+      const discipline = scheme.disciplineOf(topic.id)
+      return discipline ? [[topic.id, discipline.id] as const] : []
+    }),
+  )
   const classmatesByDiscipline = crowdByDiscipline(crowd, topicDiscipline)
   // §4.15: sem curso, os atalhos contam no catálogo inteiro.
   const courseQuestions = catalog.questions.filter((question) => isInScope(question, courseId))
@@ -471,31 +533,31 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
     }),
   )
 
-  const disciplines: PerformanceDiscipline[] = buildDisciplineLines(catalog, answers).map(
-    ({ topics: topicLines, ...line }) => ({
-      ...line,
+  /** A linha da disciplina com a turma e os atalhos (§4.9 e §4.10). */
+  const withExtras = ({ topics: topicLines, ...line }: DisciplineLine): PerformanceDiscipline => ({
+    ...line,
+    ...classPercentile(
+      line,
+      classmatesByDiscipline.map((lines) => lines.get(line.id) ?? { answered: 0, correct: 0 }),
+    ),
+    // §4.10 e §4.18: as questões do curso que têm a disciplina da tela entre as suas (§4.5).
+    questionCount: courseQuestions.filter((question) =>
+      scheme.questionDisciplineIds(question).includes(line.id),
+    ).length,
+    hasLearn: learnDisciplineIds.has(line.id),
+    topics: topicLines.map((topic) => ({
+      ...topic,
       ...classPercentile(
-        line,
-        classmatesByDiscipline.map((lines) => lines.get(line.id) ?? { answered: 0, correct: 0 }),
+        topic,
+        crowd.map((student) => student.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
       ),
-      // §4.10: as questões do curso que têm a disciplina entre as suas (§4.5).
-      questionCount: courseQuestions.filter((question) =>
-        questionDisciplineIds(question, topics).includes(line.id),
-      ).length,
-      hasLearn: learnDisciplineIds.has(line.id),
-      topics: topicLines.map((topic) => ({
-        ...topic,
-        ...classPercentile(
-          topic,
-          crowd.map((student) => student.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
-        ),
-        questionCount: courseQuestions.filter((question) => question.topicIds.includes(topic.id))
-          .length,
-        hasLearn: learnTopicIds.has(topic.id),
-      })),
-    }),
-  )
+      questionCount: courseQuestions.filter((question) => question.topicIds.includes(topic.id))
+        .length,
+      hasLearn: learnTopicIds.has(topic.id),
+    })),
+  })
 
+  const lines = buildSubjectLines(catalog, answers, courseId)
   return {
     courseId,
     classSize: crowd.length,
@@ -506,6 +568,13 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
       answered: answers.length,
       correct: answers.filter((answer) => answer.correct).length,
     },
-    disciplines,
+    disciplines: lines.disciplines.map(withExtras),
+    outOfSyllabus: lines.outOfSyllabus && {
+      answered: lines.outOfSyllabus.answered,
+      correct: lines.outOfSyllabus.correct,
+      questions: lines.outOfSyllabus.questions,
+      pendingErrors: lines.outOfSyllabus.pendingErrors,
+      disciplines: lines.outOfSyllabus.disciplines.map(withExtras),
+    },
   }
 }

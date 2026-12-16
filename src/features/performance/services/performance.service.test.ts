@@ -37,6 +37,15 @@ describe('performanceService', () => {
     expect(makeRequest).toHaveBeenCalledWith({ endpoint: '/me/performance', method: 'GET' })
   })
 
+  it('com curso, leva o curso só para os nomes do edital (§4.18)', async () => {
+    makeRequest.mockResolvedValue(EMPTY)
+    await performanceService.get('curso-1')
+    expect(makeRequest).toHaveBeenCalledWith({
+      endpoint: '/me/performance?courseId=curso-1',
+      method: 'GET',
+    })
+  })
+
   it('recusa uma resposta fora do contrato', async () => {
     makeRequest.mockResolvedValue({ ...EMPTY, summary: null })
     await expect(performanceService.get()).rejects.toThrow()
@@ -51,6 +60,7 @@ const SUBJECTS = {
   to: '2026-12-16',
   totals: { answered: 0, correct: 0 },
   disciplines: [],
+  outOfSyllabus: null,
 }
 
 describe('performanceService.subjects (§4.6)', () => {

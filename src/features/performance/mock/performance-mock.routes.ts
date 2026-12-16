@@ -31,7 +31,10 @@ function refuse(code: string, status: number): Response {
 /** Registra as rotas de mock do Desempenho. */
 export function registerPerformanceMockRoutes(): void {
   registerMockRoutes([
-    mockRoute('GET', '/me/performance', () => {
+    // §4.18: o `courseId` opcional só dá os nomes das disciplinas do edital.
+    mockRoute('GET', '/me/performance', ({ query }) => {
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
       // §2.3 e §2.4: o relógio real, com os simulados vencidos já entregues no prazo.
       const now = new Date(realNowIso())
       settleExpiredMockExamDrafts(now)
@@ -42,6 +45,7 @@ export function registerPerformanceMockRoutes(): void {
           mockExams: world.mockExams,
           activity: readDemoActivity(),
           now,
+          courseId: course.courseId,
         }),
       )
     }),
