@@ -3,9 +3,9 @@ import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant
 
 /**
  * As chaves de consulta do Aprendizado, todas no recorte do curso: o índice,
- * o assunto e a busca mostram o material do curso, ou de todo o catálogo sem
- * curso (`null`; regras de Aprendizado, §2.1 e §2.6). O revisado é global e
- * chega dentro delas.
+ * o assunto e a busca mostram o material do curso (regras de Aprendizado,
+ * §2.1); sem curso, a página não pede (§2.7). O revisado é global e chega
+ * dentro delas.
  */
 export const learnQueryKeys = {
   /** O começo de todas as chaves do Aprendizado num curso, ou sem curso. */

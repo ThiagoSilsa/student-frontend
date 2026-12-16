@@ -41,19 +41,6 @@ describe('learnService', () => {
     expect(topic.mindMap).toBeNull()
   })
 
-  it('sem curso, pede sem courseId (regras de Aprendizado, §2.6)', async () => {
-    makeRequest.mockResolvedValue({ courseId: null, disciplines: [] })
-    const index = await learnService.index(null)
-    expect(index.courseId).toBeNull()
-    expect(makeRequest).toHaveBeenLastCalledWith({ endpoint: '/learn', method: 'GET' })
-    makeRequest.mockResolvedValue({ query: 'crase', total: 0, truncated: false, groups: [] })
-    await learnService.search(null, 'crase')
-    expect(makeRequest).toHaveBeenLastCalledWith({
-      endpoint: '/learn/search?q=crase',
-      method: 'GET',
-    })
-  })
-
   it('busca com o termo escapado', async () => {
     makeRequest.mockResolvedValue({ query: 'licença', total: 0, truncated: false, groups: [] })
     await learnService.search(COURSE, 'licença & 30')

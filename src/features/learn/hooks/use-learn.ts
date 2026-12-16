@@ -16,13 +16,13 @@ import { LEARN_SEARCH_MIN_LENGTH } from '../constants/learn.constants'
 import { getAPIErrorTranslationKey } from '#/shared/lib/api-error'
 
 /**
- * O índice do curso ativo, ou de todo o catálogo sem curso (regras de
- * Aprendizado, §2 e §2.6).
+ * O índice do curso ativo (regras de Aprendizado, §2). Sem curso, a página
+ * mostra o estado de escolher curso e nem pede (§2.7).
  *
- * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param courseId - O curso ativo.
  * @returns A consulta.
  */
-export function useLearnIndex(courseId: string | null) {
+export function useLearnIndex(courseId: string) {
   return useQuery({
     queryKey: learnQueryKeys.index(courseId),
     queryFn: () => learnService.index(courseId),
@@ -32,11 +32,11 @@ export function useLearnIndex(courseId: string | null) {
 /**
  * O assunto aberto, com os resumos e o mapa (§2.3, §3 e §6).
  *
- * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param courseId - O curso ativo.
  * @param topicId - O assunto, ou `null` enquanto o índice carrega.
  * @returns A consulta.
  */
-export function useLearnTopic(courseId: string | null, topicId: string | null) {
+export function useLearnTopic(courseId: string, topicId: string | null) {
   return useQuery({
     queryKey: learnQueryKeys.topic(courseId, topicId ?? ''),
     queryFn: () => learnService.topic(courseId, topicId ?? ''),
@@ -48,11 +48,11 @@ export function useLearnTopic(courseId: string | null, topicId: string | null) {
  * A busca nos resumos do curso, com 2 letras ou mais (§7.1). Enquanto o
  * termo muda, o resultado anterior fica na tela.
  *
- * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param courseId - O curso ativo.
  * @param query - O termo, já sem espaços nas bordas.
  * @returns A consulta.
  */
-export function useLearnSearch(courseId: string | null, query: string) {
+export function useLearnSearch(courseId: string, query: string) {
   return useQuery({
     queryKey: learnQueryKeys.search(courseId, query),
     queryFn: () => learnService.search(courseId, query),

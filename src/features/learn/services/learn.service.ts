@@ -23,12 +23,13 @@ import type {
 /** Aprendizado: índice, assunto, busca e revisado (regras de Aprendizado). Não conhece React. */
 class LearnService {
   /**
-   * O índice do curso (§2), ou de todo o catálogo sem curso (§2.6).
+   * O índice do curso (§2). Sem curso, a página não pede: o Aprendizado é
+   * de um curso (§2.7).
    *
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @returns As disciplinas e os assuntos.
    */
-  async index(courseId: string | null): Promise<LearnIndex> {
+  async index(courseId: string): Promise<LearnIndex> {
     return learnIndexSchema.parse(
       await baseController.makeRequest({
         endpoint: courseScopedPath('/learn', courseId),
@@ -40,11 +41,11 @@ class LearnService {
   /**
    * O assunto, com os resumos e o mapa (§2.3, §3 e §6).
    *
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @param topicId - O assunto.
    * @returns O assunto.
    */
-  async topic(courseId: string | null, topicId: string): Promise<LearnTopicView> {
+  async topic(courseId: string, topicId: string): Promise<LearnTopicView> {
     return learnTopicViewSchema.parse(
       await baseController.makeRequest({
         endpoint: courseScopedPath(`/learn/topics/${encodeURIComponent(topicId)}`, courseId),
@@ -56,11 +57,11 @@ class LearnService {
   /**
    * A busca nos resumos do curso (§7).
    *
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @param query - O termo, com 2 letras ou mais.
    * @returns Os pontos encontrados.
    */
-  async search(courseId: string | null, query: string): Promise<LearnSearchResult> {
+  async search(courseId: string, query: string): Promise<LearnSearchResult> {
     return learnSearchResultSchema.parse(
       await baseController.makeRequest({
         endpoint: courseScopedPath('/learn/search', courseId, { q: query }),

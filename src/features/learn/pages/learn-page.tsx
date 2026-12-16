@@ -12,6 +12,7 @@ import { useLearnIndex, useLearnSearch, useLearnTopic } from '../hooks/use-learn
 import { useLearnSearchParams } from '../hooks/use-learn-search-params'
 
 // Components
+import { CourseRequiredState } from '#/shared/components/course-required'
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { LearnSearchBox } from '../components/learn-search-box'
@@ -35,15 +36,34 @@ import { LEARN_SEARCH_DEBOUNCE_MS, LEARN_SEARCH_MIN_LENGTH } from '../constants/
 import type { LearnView } from '../types/learn.types'
 
 /**
- * O Aprendizado do curso ativo, ou de todo o catálogo sem curso (regras de
- * Aprendizado, §2.6): o índice de assuntos,
- * com as disciplinas fechadas, o assunto aberto com os resumos ou o mapa e a
- * busca. O assunto, as disciplinas abertas, o modo, o resumo a abrir e a busca
- * ficam no endereço (§2.3, §2.5, §6.1 e §7.3).
+ * O Aprendizado. Sem curso, o estado de escolher curso, em qualquer endereço
+ * (assunto, resumo, mapa ou busca): o Aprendizado é de um curso (regras de
+ * Aprendizado, §2.7; D65).
  */
 export function LearnPage() {
   const { t } = useTranslation('learn')
   const { activeCourseId: courseId, activeCourse } = useStudentCourse()
+
+  return (
+    <PageLayout>
+      <Header title={t('title')} subtitle={activeCourse?.name} />
+      {courseId === null ? (
+        <CourseRequiredState part="learn" />
+      ) : (
+        <CourseLearn courseId={courseId} />
+      )}
+    </PageLayout>
+  )
+}
+
+/**
+ * O Aprendizado do curso ativo (regras de Aprendizado, §2): o índice de
+ * assuntos, com as disciplinas fechadas, o assunto aberto com os resumos ou o
+ * mapa e a busca. O assunto, as disciplinas abertas, o modo, o resumo a abrir
+ * e a busca ficam no endereço (§2.3, §2.5, §6.1 e §7.3).
+ */
+function CourseLearn({ courseId }: { courseId: string }) {
+  const { t } = useTranslation('learn')
   const { search, update } = useLearnSearchParams()
 
   const index = useLearnIndex(courseId)
@@ -125,51 +145,43 @@ export function LearnPage() {
     <LearnTopicSkeleton />
   )
 
-  return (
-    <PageLayout>
-      <Header
-        title={t('title')}
-        subtitle={courseId === null ? t('all-courses') : activeCourse?.name}
-      />
-      {index.isError ? (
-        <LearnError onRetry={() => void index.refetch()} />
-      ) : !index.data ? (
-        <LearnSkeleton />
-      ) : topics.length === 0 ? (
-        <LearnEmptyCourse />
-      ) : (
-        <div className="flex flex-col gap-5">
-          <LearnSearchBox value={text} onChange={setText} />
-          <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-            <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-              <details className="group lg:hidden">
-                <summary className="bg-card cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium">
-                  {t('nav.toggle')}
-                </summary>
-                <div className="mt-3">
-                  <LearnTopicNav
-                    disciplines={index.data.disciplines}
-                    activeTopicId={searching ? null : topicId}
-                    openIds={openIds}
-                    onToggle={toggle}
-                    onSelect={selectTopic}
-                  />
-                </div>
-              </details>
-              <div className="hidden lg:block">
-                <LearnTopicNav
-                  disciplines={index.data.disciplines}
-                  activeTopicId={searching ? null : topicId}
-                  openIds={openIds}
-                  onToggle={toggle}
-                  onSelect={selectTopic}
-                />
-              </div>
-            </aside>
-            {content}
+  return index.isError ? (
+    <LearnError onRetry={() => void index.refetch()} />
+  ) : !index.data ? (
+    <LearnSkeleton />
+  ) : topics.length === 0 ? (
+    <LearnEmptyCourse />
+  ) : (
+    <div className="flex flex-col gap-5">
+      <LearnSearchBox value={text} onChange={setText} />
+      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+          <details className="group lg:hidden">
+            <summary className="bg-card cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium">
+              {t('nav.toggle')}
+            </summary>
+            <div className="mt-3">
+              <LearnTopicNav
+                disciplines={index.data.disciplines}
+                activeTopicId={searching ? null : topicId}
+                openIds={openIds}
+                onToggle={toggle}
+                onSelect={selectTopic}
+              />
+            </div>
+          </details>
+          <div className="hidden lg:block">
+            <LearnTopicNav
+              disciplines={index.data.disciplines}
+              activeTopicId={searching ? null : topicId}
+              openIds={openIds}
+              onToggle={toggle}
+              onSelect={selectTopic}
+            />
           </div>
-        </div>
-      )}
-    </PageLayout>
+        </aside>
+        {content}
+      </div>
+    </div>
   )
 }
