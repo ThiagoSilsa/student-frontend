@@ -38,6 +38,16 @@ describe('summaryContentService', () => {
     })
   })
 
+  it('leva o curso ativo, só para a disciplina do edital (regras de Questões, §4.17)', async () => {
+    makeRequest.mockResolvedValue(SUMMARY)
+
+    await summaryContentService.get(SUMMARY.id, 'curso-1')
+    expect(makeRequest).toHaveBeenCalledWith({
+      endpoint: `/learn/summaries/${SUMMARY.id}?courseId=curso-1`,
+      method: 'GET',
+    })
+  })
+
   it('recusa uma resposta fora do contrato', async () => {
     makeRequest.mockResolvedValue({ ...SUMMARY, idea: '' })
 

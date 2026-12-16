@@ -1,6 +1,9 @@
 // Controller
 import baseController from '#/shared/controller/base.controller'
 
+// Lib
+import { courseScopedPath } from '#/shared/lib/course-scoped-path.lib'
+
 // Schemas
 import { summaryViewSchema } from '#/shared/schemas/summary-content.schema'
 
@@ -18,12 +21,14 @@ class SummaryContentService {
    * Um resumo, sem revisado e sem "Treinar": a janela é só leitura.
    *
    * @param summaryId - O resumo que a correção da questão indicou.
+   * @param courseId - O curso ativo, só para a disciplina do edital (regras de
+   *   Questões, §4.17); `null`, a disciplina do sistema.
    * @returns O título, a disciplina, o assunto, os artigos e o corpo do resumo.
    */
-  async get(summaryId: string): Promise<SummaryView> {
+  async get(summaryId: string, courseId: string | null = null): Promise<SummaryView> {
     return summaryViewSchema.parse(
       await baseController.makeRequest({
-        endpoint: `/learn/summaries/${encodeURIComponent(summaryId)}`,
+        endpoint: courseScopedPath(`/learn/summaries/${encodeURIComponent(summaryId)}`, courseId),
         method: 'GET',
       }),
     )

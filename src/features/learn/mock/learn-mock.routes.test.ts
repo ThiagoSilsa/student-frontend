@@ -210,4 +210,17 @@ describe('GET /learn/summaries/:id (§3.6)', () => {
     expect((await call(`/learn/summaries/${summary.id}`)).status).toBe(404)
     expect((await call('/learn/summaries/00000000-0000-4000-8000-000000000000')).status).toBe(404)
   })
+
+  it('com o curso na consulta, a disciplina do edital; curso inválido é recusado (§4.17 de Questões)', async () => {
+    const tortura = catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))
+    const summary = catalog.summaries.find(
+      (item) => item.topicId === tortura?.id && item.courseIds.includes(saoGoncalo),
+    )
+    if (!summary) throw new Error('a amostra precisa de um resumo da Tortura em São Gonçalo')
+    const inSg = await call(`/learn/summaries/${summary.id}?courseId=${saoGoncalo}`)
+    expect(summaryViewSchema.parse(inSg.body).disciplineName).toBe('Legislação Extravagante')
+    const inAngra = await call(`/learn/summaries/${summary.id}?courseId=${angra}`)
+    expect(summaryViewSchema.parse(inAngra.body).disciplineName).toBe('Direitos Humanos')
+    expect((await call(`/learn/summaries/${summary.id}?courseId=x`)).status).toBe(400)
+  })
 })

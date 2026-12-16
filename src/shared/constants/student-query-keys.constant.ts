@@ -39,8 +39,10 @@ export const studentQueryKeys = {
   notebook: (notebookId: string) => ['notebooks', notebookId] as const,
   /**
    * `GET /learn/summaries/:id`: o resumo que a correção da questão abre numa
-   * janela. O conteúdo é global, fora do recorte do curso (ADR 0005, adendo
-   * do resumo em shared).
+   * janela (ADR 0005, adendo do resumo em shared). O conteúdo é global, mas o
+   * nome da disciplina é o do edital do curso ativo (ADR 0002, adendo D66):
+   * a chave fica no recorte do curso.
    */
-  summary: (summaryId: string) => ['summaries', summaryId] as const,
+  summary: (courseId: string | null, summaryId: string) =>
+    [...studentQueryKeys.courseScope(courseId), 'summaries', summaryId] as const,
 }

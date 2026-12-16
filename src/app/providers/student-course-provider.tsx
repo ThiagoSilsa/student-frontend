@@ -155,3 +155,14 @@ export function useStudentCourse(): StudentCourseContextValue {
   if (!context) throw new Error('useStudentCourse precisa do StudentCourseProvider.')
   return context
 }
+
+/**
+ * O id do curso ativo para o que vive em `shared` e só precisa dele para os
+ * nomes (a disciplina do edital, regras de cursos e recorte, §5.18): fora do
+ * `StudentCourseProvider`, ou sem curso, `null`.
+ *
+ * @returns O id do curso ativo, ou `null`.
+ */
+export function useActiveCourseIdOrNull(): string | null {
+  return useContext(StudentCourseContext)?.activeCourseId ?? null
+}

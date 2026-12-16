@@ -4,6 +4,9 @@ import { foldForComparison } from '#/shared/utils/normalize'
 // Mocks
 import { isInScope, isInStudentCourses } from '#/shared/mocks/demo-world'
 
+// Lib
+import { buildDisciplineScheme, groupTopicsByDiscipline } from '#/shared/lib/course-syllabus.lib'
+
 // Types
 import type { SummaryReview } from '#/shared/types/student-activity.types'
 import type { SummaryView } from '#/shared/types/summary-content.types'
@@ -73,8 +76,10 @@ export function courseMaterial(
 }
 
 /**
- * O índice do curso: disciplinas e assuntos com resumo ou mapa, na ordem da
- * classificação, com os revisados (§2.2).
+ * O índice do curso: disciplinas e assuntos com resumo ou mapa, com os
+ * revisados (§2.2). As disciplinas são as do edital do curso, com o nome e
+ * a ordem dele, e os assuntos seguem a ordem do edital (§2.8; cursos e
+ * recorte, §5.18).
  *
  * @param catalog - Catálogo.
  * @param courseId - Curso.
@@ -88,35 +93,30 @@ export function buildLearnIndex(
 ): LearnIndex {
   const { summaries, mindMaps } = courseMaterial(catalog, courseId)
   const latest = latestSummaryReviews(reviews)
-  const topics = catalog.topics
-    .filter(
-      (topic) =>
-        summaries.some((summary) => summary.topicId === topic.id) ||
-        mindMaps.some((map) => map.topicId === topic.id),
-    )
-    .sort((a, b) => a.order - b.order)
+  const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+  const withMaterial = [...summaries, ...mindMaps]
+    .map((item) => item.topicId)
+    .filter((topicId) => topics.has(topicId))
 
   return {
     courseId,
-    disciplines: catalog.disciplines
-      .filter((discipline) => topics.some((topic) => topic.disciplineId === discipline.id))
-      .sort((a, b) => a.order - b.order)
-      .map((discipline) => ({
-        id: discipline.id,
-        name: discipline.name,
-        topics: topics
-          .filter((topic) => topic.disciplineId === discipline.id)
-          .map((topic) => {
-            const own = summaries.filter((summary) => summary.topicId === topic.id)
-            return {
-              id: topic.id,
-              name: topic.name,
-              summaryCount: own.length,
-              reviewedCount: own.filter((summary) => isReviewed(latest, summary.id)).length,
-              hasMindMap: mindMaps.some((map) => map.topicId === topic.id),
-            }
-          }),
-      })),
+    disciplines: groupTopicsByDiscipline(
+      buildDisciplineScheme(catalog, courseId),
+      withMaterial,
+    ).map(({ discipline, topicIds }) => ({
+      id: discipline.id,
+      name: discipline.name,
+      topics: topicIds.map((topicId) => {
+        const own = summaries.filter((summary) => summary.topicId === topicId)
+        return {
+          id: topicId,
+          name: topics.get(topicId)?.name ?? '',
+          summaryCount: own.length,
+          reviewedCount: own.filter((summary) => isReviewed(latest, summary.id)).length,
+          hasMindMap: mindMaps.some((map) => map.topicId === topicId),
+        }
+      }),
+    })),
   }
 }
 
@@ -179,7 +179,8 @@ export function buildTopicView(
   reviews: readonly SummaryReview[],
 ): LearnTopicView | null {
   const topic = catalog.topics.find((item) => item.id === topicId)
-  const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
+  // §2.8: a disciplina do edital do curso.
+  const discipline = buildDisciplineScheme(catalog, courseId).disciplineOf(topicId)
   if (!topic || !discipline) return null
   const material = courseMaterial(catalog, courseId)
   const summaries = material.summaries.filter((summary) => summary.topicId === topicId)
@@ -257,7 +258,8 @@ function searchablePoints(summary: Summary): { point: SearchPoint; haystack: str
 
 /**
  * A busca nos resumos do curso (§7): sem acento nem caixa, com o limite de
- * pontos. O negrito do texto não atrapalha a busca.
+ * pontos. O negrito do texto não atrapalha a busca. Os resumos vêm na ordem
+ * da lista: a das disciplinas e dos assuntos do edital (§2.8).
  *
  * @param catalog - Catálogo.
  * @param courseId - Curso.
@@ -271,9 +273,9 @@ export function searchSummaries(
 ): LearnSearchResult {
   const needle = foldForComparison(query)
   const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
-  const order = new Map(catalog.topics.map((topic) => [topic.id, topic.order]))
+  const scheme = buildDisciplineScheme(catalog, courseId)
   const summaries = courseMaterial(catalog, courseId).summaries.sort(
-    (a, b) => (order.get(a.topicId) ?? 0) - (order.get(b.topicId) ?? 0) || a.order - b.order,
+    (a, b) => scheme.compareTopics(a.topicId, b.topicId) || a.order - b.order,
   )
 
   let total = 0
@@ -302,22 +304,25 @@ export function searchSummaries(
  * Um resumo para ler fora do Aprendizado, na janela do gabarito (§3.6;
  * regras de Questões, §5.4): o corpo, o título, o assunto e a disciplina, sem
  * revisado e sem "Treinar". Só um resumo de um dos cursos do aluno; sem
- * curso, nenhum (§2.7, D65).
+ * curso, nenhum (§2.7, D65). Com o curso ativo, a disciplina é a do edital
+ * dele (regras de Questões, §4.17; cursos e recorte, §5.18).
  *
  * @param catalog - O catálogo.
  * @param summaryId - O resumo.
  * @param courseIds - Os cursos do aluno, talvez nenhum.
+ * @param courseId - O curso ativo, só para o nome da disciplina; `null`, a do sistema.
  * @returns O resumo, ou nulo fora dos cursos do aluno.
  */
 export function buildSummaryView(
   catalog: StudyCatalog,
   summaryId: string,
   courseIds: readonly string[],
+  courseId: string | null = null,
 ): SummaryView | null {
   const summary = catalog.summaries.find((item) => item.id === summaryId)
   if (!summary || !isInStudentCourses(summary, courseIds)) return null
   const topic = catalog.topics.find((item) => item.id === summary.topicId)
-  const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
+  const discipline = buildDisciplineScheme(catalog, courseId).disciplineOf(summary.topicId)
   return {
     id: summary.id,
     title: summary.title,

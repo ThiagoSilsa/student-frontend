@@ -11,6 +11,7 @@ import {
   isInStudentCourses,
   readDemoActivity,
   readDemoStudent,
+  readOptionalCourseId,
   readRequiredCourseId,
   refuseStudentWithoutCourse,
   updateDemoStudent,
@@ -78,11 +79,19 @@ export function registerLearnMockRoutes(): void {
     }),
 
     // §3.6: o resumo para ler na janela do gabarito, de um dos cursos do
-    // aluno, sem curso na consulta; o aluno sem curso não tem a janela (§2.7).
-    mockRoute('GET', '/learn/summaries/:id', ({ params }) => {
+    // aluno; o aluno sem curso não tem a janela (§2.7). O `courseId`
+    // opcional só dá o nome da disciplina do edital (regras de Questões, §4.17).
+    mockRoute('GET', '/learn/summaries/:id', ({ params, query }) => {
       const withoutCourse = refuseStudentWithoutCourse()
       if (withoutCourse) return withoutCourse
-      const view = buildSummaryView(getDemoWorld().catalog, params.id, readDemoStudent().courseIds)
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
+      const view = buildSummaryView(
+        getDemoWorld().catalog,
+        params.id,
+        readDemoStudent().courseIds,
+        course.courseId,
+      )
       return view ? jsonResponse(view) : refuse('RESUMO_NAO_ENCONTRADO', 404)
     }),
 

@@ -76,6 +76,74 @@ describe('buildLearnIndex (§2.2)', () => {
   })
 })
 
+describe('as disciplinas do edital (§2.8; cursos e recorte, §5.18)', () => {
+  const courseNamed = (shortName: string) =>
+    catalog.courses.find((course) => course.shortName === shortName)?.id ?? ''
+  const tortura = () => catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))?.id ?? ''
+  const disciplineWith = (index: ReturnType<typeof buildLearnIndex>, topicId: string) =>
+    index.disciplines.find((discipline) => discipline.topics.some((topic) => topic.id === topicId))
+
+  it('em São Gonçalo, não há Direitos Humanos, e a Tortura fica em Legislação Extravagante', () => {
+    const sg = courseNamed('GM São Gonçalo')
+    const index = buildLearnIndex(catalog, sg, [])
+    const names = index.disciplines.map((discipline) => discipline.name)
+    expect(names).not.toContain('Direitos Humanos')
+    expect(names).toContain('Conhecimentos Específicos')
+    expect(names).toContain('Informática')
+    expect(disciplineWith(index, tortura())?.name).toBe('Legislação Extravagante')
+  })
+
+  it('em Angra, a Tortura fica em Direitos Humanos', () => {
+    const index = buildLearnIndex(catalog, angra, [])
+    expect(disciplineWith(index, tortura())?.name).toBe('Direitos Humanos')
+  })
+
+  it('as disciplinas são as seções do edital, na ordem dele, e os assuntos também', () => {
+    const sg = catalog.courses.find((course) => course.shortName === 'GM São Gonçalo')
+    if (!sg) throw new Error('a amostra precisa de São Gonçalo')
+    const index = buildLearnIndex(catalog, sg.id, [])
+    const sections = new Map(sg.syllabus.map((section) => [section.id, section]))
+    expect(index.disciplines.every((discipline) => sections.has(discipline.id))).toBe(true)
+    const orders = index.disciplines.map((discipline) => sections.get(discipline.id)?.order ?? 0)
+    expect(orders).toEqual([...orders].sort((a, b) => a - b))
+    for (const discipline of index.disciplines) {
+      const listed = sections.get(discipline.id)?.topics.map((topic) => topic.topicId) ?? []
+      const positions = discipline.topics.map((topic) => listed.indexOf(topic.id))
+      expect(positions.every((position) => position >= 0)).toBe(true)
+      expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    }
+  })
+
+  it('o assunto aberto, a busca e a janela do resumo dizem a disciplina do edital', () => {
+    const sg = courseNamed('GM São Gonçalo')
+    const summary = catalog.summaries.find(
+      (item) => item.topicId === tortura() && item.courseIds.includes(sg),
+    )
+    if (!summary) throw new Error('a amostra precisa de um resumo da Tortura em São Gonçalo')
+    expect(buildTopicView(catalog, sg, tortura(), [])?.disciplineName).toBe(
+      'Legislação Extravagante',
+    )
+    expect(buildTopicView(catalog, angra, tortura(), [])?.disciplineName).toBe('Direitos Humanos')
+    expect(buildSummaryView(catalog, summary.id, [sg], sg)?.disciplineName).toBe(
+      'Legislação Extravagante',
+    )
+    // Sem o curso na consulta, a disciplina do sistema.
+    expect(buildSummaryView(catalog, summary.id, [sg])?.disciplineName).toBe('Direitos Humanos')
+  })
+
+  it('a busca traz os resumos na ordem da lista do edital', () => {
+    const sg = courseNamed('GM São Gonçalo')
+    const index = buildLearnIndex(catalog, sg, [])
+    const listOrder = index.disciplines.flatMap((discipline) =>
+      discipline.topics.map((topic) => topic.id),
+    )
+    const result = searchSummaries(catalog, sg, 'art')
+    const positions = result.groups.map((group) => listOrder.indexOf(group.topicId))
+    expect(positions.length).toBeGreaterThan(1)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+  })
+})
+
 describe('buildTopicView (§3, §4 e §6)', () => {
   it('traz os resumos inteiros, o revisado, o treino e o mapa com os resumos dos ramos', () => {
     const view = buildTopicView(catalog, angra, first.topicId, [
