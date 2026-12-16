@@ -210,6 +210,16 @@ describe('SubjectsTable, cabe na tela (regras de Desempenho, §4.10 e §4.22)', 
     })
     expect((await screen.findByRole('tooltip')).textContent).toBe('Sem questões no curso')
   })
+
+  it('sem questões fora do curso, o motivo é o catálogo inteiro, não o curso (§4.21)', async () => {
+    renderTable({ ...OUTSIDE, disciplines: [{ ...OUTSIDE.disciplines[0], questionCount: 0 }] })
+    const none = screen.getByRole('button', { name: 'Não há questões de Direitos Humanos' })
+    expect(none.getAttribute('aria-disabled')).toBe('true')
+    await act(async () => {
+      fireEvent.focus(none)
+    })
+    expect((await screen.findByRole('tooltip')).textContent).toBe('Sem questões')
+  })
 })
 
 describe('SubjectsTable, ordenação pelos títulos (regras de Desempenho, §4.11)', () => {

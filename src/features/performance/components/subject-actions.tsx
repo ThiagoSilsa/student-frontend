@@ -17,8 +17,9 @@ import { subjectLinks } from '../lib/performance.lib'
 // Types
 import type { SubjectActionsProps } from '../types/performance-components.types'
 
-/** O botão de ícone; no toque (`pointer-coarse`), ele se alarga para o texto (§4.22). */
-const SHORTCUT_BUTTON = 'size-7 text-xs pointer-coarse:w-auto pointer-coarse:px-2'
+/** O botão de ícone; no toque (`pointer-coarse`), ele cresce para o texto e para o dedo (§4.22). */
+const SHORTCUT_BUTTON =
+  'size-7 text-xs pointer-coarse:h-9 pointer-coarse:w-auto pointer-coarse:px-2.5'
 /** O texto ao lado do ícone, só no toque, onde não há tooltip (§4.22). */
 const SHORTCUT_TOUCH_TEXT = 'hidden pointer-coarse:inline'
 /** O desabilitado não reage ao mouse nem leva o cursor de mão (D62). */
@@ -36,9 +37,20 @@ const SHORTCUT_DISABLED =
 export function SubjectActions({ row, level }: SubjectActionsProps) {
   const { t } = useTranslation('performance')
   const links = subjectLinks(row, level)
+  // Sem questões: "no curso" só quando a conta foi a do curso (§4.10); senão, o catálogo inteiro (§4.21).
+  const none =
+    row.questionsScope === 'course'
+      ? {
+          text: t('subjects.solve-none'),
+          label: t('subjects.solve-none-label', { name: row.name }),
+        }
+      : {
+          text: t('subjects.solve-none-all'),
+          label: t('subjects.solve-none-all-label', { name: row.name }),
+        }
 
   return (
-    <div className="flex justify-end gap-1 whitespace-nowrap">
+    <div className="flex justify-end gap-1 whitespace-nowrap pointer-coarse:gap-2">
       {row.questionCount > 0 ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -71,16 +83,16 @@ export function SubjectActions({ row, level }: SubjectActionsProps) {
               size="icon-sm"
               variant="outline"
               aria-disabled="true"
-              aria-label={t('subjects.solve-none-label', { name: row.name })}
+              aria-label={none.label}
               className={`${SHORTCUT_BUTTON} ${SHORTCUT_DISABLED}`}
             >
               <Dumbbell aria-hidden="true" className="size-3.5" />
               <span aria-hidden="true" className={SHORTCUT_TOUCH_TEXT}>
-                {t('subjects.solve-none')}
+                {none.text}
               </span>
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{t('subjects.solve-none')}</TooltipContent>
+          <TooltipContent>{none.text}</TooltipContent>
         </Tooltip>
       )}
       {links.learn && (

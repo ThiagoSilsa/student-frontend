@@ -62,6 +62,8 @@
     "solve-all-label": "Solve questions on {{name}} in All questions",
     "solve-none": "No questions in the course",
     "solve-none-label": "The active course has no questions on {{name}}",
+    "solve-none-all": "No questions",
+    "solve-none-all-label": "There are no questions on {{name}}",
     "study": "Study topic",
     "study-label": "Study {{name}} in Learning",
     "period": "Period",
