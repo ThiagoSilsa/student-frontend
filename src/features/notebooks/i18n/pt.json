@@ -96,6 +96,8 @@
     "solve-topic_other": "Resolver o assunto ({{count}})",
     "solve-topic-label_one": "Resolver o assunto {{topic}}, {{count}} questão",
     "solve-topic-label_other": "Resolver o assunto {{topic}}, {{count}} questões",
+    "solve-topic-all-label_one": "Resolver o assunto {{topic}} em Todas as questões, {{count}} questão",
+    "solve-topic-all-label_other": "Resolver o assunto {{topic}} em Todas as questões, {{count}} questões",
     "solve-topic-none": "Sem questões do assunto para resolver",
     "study-topic": "Estudar assunto",
     "study-topic-label": "Estudar o assunto {{topic}} no Aprendizado",

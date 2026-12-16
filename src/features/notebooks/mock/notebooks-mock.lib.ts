@@ -186,11 +186,39 @@ function learnTarget(
 }
 
 /**
+ * Onde "Resolver o assunto" abre Questões e quantas questões entram (§5.9 e
+ * §5.14, D70): as que têm o assunto entre os seus, principal ou não. Com
+ * curso, as do curso; sem nenhuma, as de "Todas as questões" (o catálogo
+ * inteiro). Sem curso, o catálogo inteiro, sem escopo.
+ *
+ * @param catalog - O catálogo.
+ * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param topicId - O assunto principal da questão.
+ * @returns O escopo e a contagem.
+ */
+export function solveTopicTarget(
+  catalog: Pick<StudyCatalog, 'questions'>,
+  courseId: string | null,
+  topicId: string,
+): Pick<NotebookErrorItem['topic'], 'questionsScope' | 'questionCount'> {
+  const count = (scopeCourseId: string | null) =>
+    catalog.questions.filter(
+      (item) => item.topicIds.includes(topicId) && isInScope(item, scopeCourseId),
+    ).length
+  if (courseId === null) return { questionsScope: null, questionCount: count(null) }
+  const inCourse = count(courseId)
+  return inCourse > 0
+    ? { questionsScope: 'course', questionCount: inCourse }
+    : { questionsScope: 'all', questionCount: count(null) }
+}
+
+/**
  * As questões do caderno de erros da mais errada à menos errada (§5.7; D38):
  * pelo total de erros no histórico inteiro, de qualquer origem; no empate, a
  * errada mais recentemente primeiro, e depois a ordem do caderno. Cada uma
- * leva o assunto principal, com quantas questões do curso o têm entre os seus
- * (§5.9), e se está recuperada (§6.5). Questão que saiu do catálogo não entra.
+ * leva o assunto principal, com onde "Resolver o assunto" abre e quantas
+ * questões o têm entre os seus (§5.9 e §5.14), e se está recuperada (§6.5).
+ * Questão que saiu do catálogo não entra.
  *
  * @param input - O caderno, as respostas, o catálogo e o curso.
  * @returns As questões na ordem das mais erradas.
@@ -230,10 +258,7 @@ export function rankNotebookErrors(input: NotebookErrorsInput): NotebookErrorIte
           id: topic.id,
           name: topic.name,
           disciplineName: discipline.name,
-          // §5.9: com o assunto entre os seus, principal ou não.
-          questionCount: catalog.questions.filter(
-            (item) => item.topicIds.includes(topic.id) && isInScope(item, courseId),
-          ).length,
+          ...solveTopicTarget(catalog, courseId, topic.id),
           // §5.10: o assunto principal no Aprendizado do curso, se tiver conteúdo.
           learn: learnTarget(catalog, courseId, topic.id, question.subtopicIds),
         },

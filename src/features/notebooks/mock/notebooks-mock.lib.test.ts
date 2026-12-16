@@ -8,6 +8,7 @@ import {
   notebookProgress,
   rankNotebookErrors,
   recoveredQuestionIds,
+  solveTopicTarget,
   toNotebookDetail,
   toNotebookView,
   weeklyNotebookId,
@@ -372,11 +373,13 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
       name: 'Crase',
       // §5.12: a disciplina do edital do curso.
       disciplineName: 'Língua Portuguesa',
+      questionsScope: 'course',
       questionCount: 2,
       learn: { summaryId: SUMMARY_2 },
     })
-    // Concordância no curso: só Q2 (Q3 é de outro curso).
+    // Concordância no curso: só Q2 (Q3 é de outro curso); fora do edital, mas com questão no curso.
     expect(byCode.get(100003)?.questionCount).toBe(1)
+    expect(byCode.get(100003)?.questionsScope).toBe('course')
     // §5.12: fora do edital do curso, a disciplina do sistema.
     expect(byCode.get(100003)?.disciplineName).toBe('Português')
   })
@@ -421,8 +424,24 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
     expect(items[0].topic.disciplineName).toBe('Português')
     // Q1 e Q2 têm Crase, no curso; sem curso também, e Q3 é de outro curso e não tem Crase.
     expect(items[0].topic.questionCount).toBe(2)
+    // §5.14 (D70): sem curso, Questões já é o catálogo inteiro, e o link vai sem escopo.
+    expect(items[0].topic.questionsScope).toBeNull()
     // §5.13 (D68): o Aprendizado pede um curso, e o servidor manda a ausência.
     expect(items[0].topic.learn).toBeNull()
+  })
+
+  it('com curso sem questão do assunto, "Resolver o assunto" vai a "Todas", com o catálogo inteiro (§5.14)', () => {
+    const items = rankNotebookErrors({
+      content: WEEK,
+      answers,
+      catalog: CATALOG,
+      courseId: OTHER_COURSE,
+    })
+    const byCode = new Map(items.map((item) => [item.code, item.topic]))
+    // Crase não tem questão no outro curso: Q1 e Q2, do catálogo inteiro.
+    expect(byCode.get(100001)).toMatchObject({ questionsScope: 'all', questionCount: 2 })
+    // Concordância tem Q3 no outro curso: continua em "Meu curso".
+    expect(byCode.get(100003)).toMatchObject({ questionsScope: 'course', questionCount: 1 })
   })
 
   it('sem curso, a questão de qualquer curso conta, e a que não está em curso nenhum não', () => {
@@ -441,5 +460,36 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
       courseId: null,
     })
     expect(item.topic.questionCount).toBe(3)
+  })
+})
+
+describe('solveTopicTarget (regras de Cadernos, §5.9 e §5.14)', () => {
+  it('com questão no curso, "Meu curso" com a conta do curso', () => {
+    expect(solveTopicTarget(CATALOG, COURSE, TOPIC_B)).toEqual({
+      questionsScope: 'course',
+      questionCount: 1,
+    })
+  })
+
+  it('sem questão no curso, "Todas as questões" com a conta do catálogo inteiro', () => {
+    expect(solveTopicTarget(CATALOG, OTHER_COURSE, TOPIC_A)).toEqual({
+      questionsScope: 'all',
+      questionCount: 2,
+    })
+  })
+
+  it('sem questão em curso nenhum, "Todas" com zero, e o botão fica desabilitado', () => {
+    const catalog = { questions: [question(Q1, 100001, [TOPIC_A], [])] }
+    expect(solveTopicTarget(catalog, COURSE, TOPIC_A)).toEqual({
+      questionsScope: 'all',
+      questionCount: 0,
+    })
+  })
+
+  it('sem curso, o catálogo inteiro, sem escopo', () => {
+    expect(solveTopicTarget(CATALOG, null, TOPIC_B)).toEqual({
+      questionsScope: null,
+      questionCount: 2,
+    })
   })
 })

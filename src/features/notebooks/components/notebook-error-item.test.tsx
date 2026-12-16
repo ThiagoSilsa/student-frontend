@@ -51,6 +51,7 @@ const ITEM: Item = {
     id: TOPIC,
     name: 'Crase',
     disciplineName: 'Português',
+    questionsScope: 'course',
     questionCount: 12,
     learn: { summaryId: SUMMARY },
   },
@@ -96,5 +97,45 @@ describe('NotebookErrorItem (regras de Cadernos, §5.7 a §5.10)', () => {
     expect(screen.queryByRole('link', { name: /Estudar o assunto/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Resolver só a questão #100013' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Resolver o assunto Crase/ })).toBeTruthy()
+  })
+
+  it('"Resolver o assunto" no curso abre "Meu curso", sem escopo (§5.9)', () => {
+    render(<NotebookErrorItem notebookId={NOTEBOOK} item={ITEM} rank={1} />)
+    const link = screen.getByRole('link', { name: 'Resolver o assunto Crase, 12 questões' })
+    const url = new URL(link.getAttribute('href') ?? '', 'http://x')
+    expect(url.pathname).toBe('/questions')
+    expect(url.searchParams.has('scope')).toBe(false)
+    expect(JSON.parse(url.searchParams.get('topicIds') ?? '')).toEqual([TOPIC])
+  })
+
+  it('fora do curso, "Resolver o assunto" abre "Todas as questões" no assunto (§5.14)', () => {
+    render(
+      <NotebookErrorItem
+        notebookId={NOTEBOOK}
+        item={{ ...ITEM, topic: { ...ITEM.topic, questionsScope: 'all', questionCount: 3 } }}
+        rank={1}
+      />,
+    )
+    const link = screen.getByRole('link', {
+      name: 'Resolver o assunto Crase em Todas as questões, 3 questões',
+    })
+    const url = new URL(link.getAttribute('href') ?? '', 'http://x')
+    expect(url.pathname).toBe('/questions')
+    expect(JSON.parse(url.searchParams.get('scope') ?? '')).toBe('all')
+    expect(JSON.parse(url.searchParams.get('topicIds') ?? '')).toEqual([TOPIC])
+    expect(link.textContent).toBe('Resolver o assunto (3)')
+  })
+
+  it('sem questão do assunto para resolver, o botão fica desabilitado', () => {
+    render(
+      <NotebookErrorItem
+        notebookId={NOTEBOOK}
+        item={{ ...ITEM, topic: { ...ITEM.topic, questionsScope: 'all', questionCount: 0 } }}
+        rank={1}
+      />,
+    )
+    expect(screen.queryByRole('link', { name: /Resolver o assunto/ })).toBeNull()
+    const button = screen.getByRole('button', { name: 'Sem questões do assunto para resolver' })
+    expect((button as HTMLButtonElement).disabled).toBe(true)
   })
 })

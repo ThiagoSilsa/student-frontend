@@ -1,17 +1,30 @@
 import { z } from 'zod'
 
+// Shared schemas
+import { questionsShortcutScopeSchema } from '#/shared/schemas/questions-shortcut.schema'
+
 /*
   O contrato das questões mais erradas de um caderno de erros (regras de
   Cadernos, §5.7 a §5.10; ADR 0004, adendo de 2026-12-15):
   `GET /notebooks/:id/errors?courseId=`.
 */
 
-/** O assunto principal da questão, com quantas questões do curso o têm (§5.9). */
+/** O assunto principal da questão, com quantas questões o têm (§5.9 e §5.14). */
 export const notebookErrorTopicSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1),
   disciplineName: z.string().min(1),
-  /** As questões do curso pedido com o assunto entre os seus; zero desabilita "Resolver o assunto". */
+  /**
+   * Onde "Resolver o assunto" abre Questões (§5.14, D70): `course` quando o
+   * curso pedido tem questão do assunto; `all` ("Todas as questões") quando
+   * não tem; `null` sem curso.
+   */
+  questionsScope: questionsShortcutScopeSchema,
+  /**
+   * As questões com o assunto entre os seus, no recorte de `questionsScope`
+   * (o curso; o catálogo inteiro com `all` ou sem curso); zero desabilita
+   * "Resolver o assunto".
+   */
   questionCount: z.int().nonnegative(),
   /**
    * O assunto no Aprendizado do curso pedido, para "Estudar assunto" (§5.10):

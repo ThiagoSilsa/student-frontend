@@ -96,6 +96,8 @@
     "solve-topic_other": "Solve the topic ({{count}})",
     "solve-topic-label_one": "Solve the topic {{topic}}, {{count}} question",
     "solve-topic-label_other": "Solve the topic {{topic}}, {{count}} questions",
+    "solve-topic-all-label_one": "Solve the topic {{topic}} in All questions, {{count}} question",
+    "solve-topic-all-label_other": "Solve the topic {{topic}} in All questions, {{count}} questions",
     "solve-topic-none": "No questions on this topic to solve",
     "study-topic": "Study topic",
     "study-topic-label": "Study the topic {{topic}} in Learn",

@@ -84,6 +84,7 @@ describe('notebooksService', () => {
         id: COURSE,
         name: 'Crase',
         disciplineName: 'Português',
+        questionsScope: 'all',
         questionCount: 12,
         learn: null,
       },
@@ -106,6 +107,14 @@ describe('notebooksService', () => {
     makeRequest.mockResolvedValueOnce({
       notebookId: NOTEBOOK,
       data: [{ ...item, code: 0 }],
+      count: 1,
+    })
+    await expect(notebooksService.errors(NOTEBOOK, COURSE)).rejects.toThrow()
+
+    // §5.14 (D70): o escopo do "Resolver o assunto" é do contrato.
+    makeRequest.mockResolvedValueOnce({
+      notebookId: NOTEBOOK,
+      data: [{ ...item, topic: { ...item.topic, questionsScope: 'x' } }],
       count: 1,
     })
     await expect(notebooksService.errors(NOTEBOOK, COURSE)).rejects.toThrow()

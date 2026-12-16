@@ -13,6 +13,7 @@ import { Button } from '#/shared/components/ui/button'
 
 // Lib
 import { formatDayMonthYear } from '#/shared/lib/format-date.lib'
+import { questionsShortcutSearch } from '#/shared/lib/questions-shortcut.lib'
 
 // Types
 import type { NotebookErrorItemProps } from '../types/notebooks-components.types'
@@ -20,8 +21,9 @@ import type { NotebookErrorItemProps } from '../types/notebooks-components.types
 /**
  * Uma questão do caderno de erros (regras de Cadernos, §5.7): o código, o
  * assunto principal, quantas vezes o aluno errou e se já recuperou, com
- * "Resolver só esta questão" (§5.8), "Resolver o assunto" (§5.9) e, quando o
- * assunto tem conteúdo no Aprendizado do curso ativo, "Estudar assunto" (§5.10).
+ * "Resolver só esta questão" (§5.8), "Resolver o assunto" (§5.9; em "Todas as
+ * questões" quando o servidor diz, §5.14) e, quando o assunto tem conteúdo no
+ * Aprendizado do curso ativo, "Estudar assunto" (§5.10).
  */
 export function NotebookErrorItem({ notebookId, item, rank }: NotebookErrorItemProps) {
   const { t, i18n } = useTranslation('notebooks')
@@ -73,11 +75,13 @@ export function NotebookErrorItem({ notebookId, item, rank }: NotebookErrorItemP
           <Button asChild size="sm" variant="outline">
             <Link
               to="/questions"
-              search={{ topicIds: [topic.id] }}
-              aria-label={t('errors.solve-topic-label', {
-                topic: topic.name,
-                count: topic.questionCount,
-              })}
+              search={questionsShortcutSearch({ topicIds: [topic.id] }, topic.questionsScope)}
+              aria-label={t(
+                topic.questionsScope === 'all'
+                  ? 'errors.solve-topic-all-label'
+                  : 'errors.solve-topic-label',
+                { topic: topic.name, count: topic.questionCount },
+              )}
             >
               <ListChecks aria-hidden="true" className="size-4" />
               {t('errors.solve-topic', { count: topic.questionCount })}
