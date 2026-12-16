@@ -101,6 +101,8 @@ Uma coluna mostra a posição do aluno na turma em **percentil**: "Melhor que 72
 
 ### 4.10. Resolver questões e Estudar assunto
 
+**Em parte substituída pelo §4.20** (D68): sem curso, "Estudar assunto" não aparece.
+
 Cada linha tem dois atalhos (decisão D42 do plano):
 
 - **Resolver questões** abre Questões no curso ativo, filtrada pela disciplina da linha (`?disciplineIds=[…]`) ou pelo assunto (`?topicIds=[…]`) ([regras de Questões](regras-negocio-questoes.md), §3.11). Quando o curso ativo não tem questão da disciplina ou do assunto, o botão fica desabilitado e diz isso.
@@ -143,6 +145,8 @@ Pedido do aluno de 16/12/2026: o tooltip flutuante da rosca cobria a taxa do cen
 
 ### 4.15. Sem curso
 
+**Em parte substituída pelo §4.20** (D68): sem curso, "Estudar assunto" e o link do histórico de quizzes vazio não aparecem.
+
 O Desempenho já era global (§2.1) e funciona igual sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Só o que dependia do curso ativo muda:
 
 - **A coluna "Turma"** (§4.9) mostra o traço em todas as linhas, com o motivo "Escolha um curso para se comparar com a turma" ao passar o mouse e para o leitor de tela; no lugar da linha "Turma: …" acima da tabela, uma linha curta diz que a turma são os colegas de um curso, com o link "Escolher curso" ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14) **(premissa)**.
@@ -175,7 +179,7 @@ Pedido de 16/12/2026: a rosca mostrava o cursor de mão sobre as partes, mas o c
 Desde a decisão D66 do plano (16/12/2026), que substitui o §2.2 e muda o §4.1, a aba por disciplina e assunto segue o **edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18). Sem curso (§4.15), nada muda: a classificação do sistema.
 
 - **As disciplinas** são as seções do edital, com o nome e na ordem do edital (a ordem padrão da tabela, §4.11), e os assuntos de cada uma são os que a seção cobra, na ordem do edital. A questão conta em cada disciplina do edital dos assuntos dela, uma vez só em cada uma (§4.5). Em São Gonçalo, a Lei de Tortura conta em "Legislação Extravagante".
-- **"Fora do edital".** O que o aluno respondeu e o edital do curso ativo não cobre (o assunto não está em nenhuma seção, como uma questão de um caderno de outro curso) conta na rosca (§4.7) e aparece num grupo próprio, **"Fora do edital"**, no fim da tabela: uma linha do grupo, com os números da §4.2 somados (cada questão uma vez) e a situação (§4.3), seguida das disciplinas do sistema dessas respostas, cada uma com os assuntos dela, como qualquer disciplina (abre e fecha, §4.8). A ordenação da tabela (§4.11) vale dentro de cada parte: as disciplinas do edital entre si, e as de fora entre si; o grupo fica sempre no fim **(premissa)**. A linha do grupo não tem posição na turma nem atalhos; as disciplinas e os assuntos dentro dele têm, como as outras linhas.
+- **"Fora do edital".** O que o aluno respondeu e o edital do curso ativo não cobre (o assunto não está em nenhuma seção, como uma questão de um caderno de outro curso ou, desde a D69, uma respondida em "Todas as questões", [regras de Questões](regras-negocio-questoes.md), §2.4) conta na rosca (§4.7) e aparece num grupo próprio, **"Fora do edital"**, no fim da tabela: uma linha do grupo, com os números da §4.2 somados (cada questão uma vez) e a situação (§4.3), seguida das disciplinas do sistema dessas respostas, cada uma com os assuntos dela, como qualquer disciplina (abre e fecha, §4.8). A ordenação da tabela (§4.11) vale dentro de cada parte: as disciplinas do edital entre si, e as de fora entre si; o grupo fica sempre no fim **(premissa)**. A linha do grupo não tem posição na turma nem atalhos; as disciplinas e os assuntos dentro dele têm, como as outras linhas.
 - **No gráfico por disciplina** (§4.16), "Fora do edital" é **uma barra só, no fim**, com a taxa do grupo, fora da ordem pela taxa **(premissa)**: é o resto do que o aluno respondeu, e não uma disciplina do curso.
 - **Sem resposta fora do edital no período**, o grupo e a barra não aparecem.
 - **Posição na turma** (§4.9): por disciplina do edital, somando os assuntos dela (**substituído pelo §4.19**: cada questão do colega conta uma vez na disciplina, como a do aluno); os colegas são os do curso ativo, como antes.
@@ -192,6 +196,15 @@ Premissa V10 da rodada 10, corrigida a pedido do usuário (16/12/2026). Na posi�
 - **Na disciplina,** cada questão do colega **uma vez só**, mesmo com dois assuntos da mesma disciplina. Vale para a disciplina do edital (§4.18), para a do sistema sem curso (que hoje não tem turma, §4.15) e para as disciplinas dentro de "Fora do edital". A linha do grupo "Fora do edital" continua sem posição na turma.
 - **A conta do percentil** (§4.9) não muda: só os números de cada colega, que entram nela.
 - **API:** a resposta de `GET /me/performance/subjects` não muda. O servidor junta as respostas de cada colega por questão, como as do aluno, antes de somar por assunto e por disciplina; somar uma tabela por assunto não dá a linha da disciplina.
+
+### 4.20. Sem curso, sem "Estudar assunto" nem o link para os quizzes
+
+Desde a decisão D68 do plano (16/12/2026), que muda o §4.10, o §4.15 e a premissa U1: o Aprendizado e o Quiz pedem um curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.17). Sem curso ativo:
+
+- **"Estudar assunto" não aparece** em nenhuma linha da tabela por disciplina e assunto (§4.10). "Resolver questões" continua, no catálogo inteiro (§4.15).
+- **O histórico de quizzes vazio** (§8) mostra só "Nenhum quiz respondido ainda.", **sem o link "Ver quizzes"**.
+- Com curso, nada muda: os dois aparecem como antes (o link só quando o curso ativo tem quiz) **(premissa)**.
+- **API:** `GET /me/performance/subjects` sem `courseId` traz `hasLearn: false` em todas as linhas (disciplinas e assuntos, também dentro de `outOfSyllabus`). `GET /me/performance` ganha **`hasQuizzes`**: verdadeiro quando o curso pedido (`courseId`) tem algum quiz; sem `courseId`, falso. A tela não decide: mostra o que vem.
 
 ## 5. Evolução
 
@@ -229,7 +242,7 @@ Todas as tentativas entregues, de todos os cursos, da mais recente à mais antig
 
 ## 8. Histórico de quizzes
 
-**Em parte substituída pelo §4.18** (D66): com curso, a disciplina é a do edital.
+**Em parte substituída pelo §4.18** (D66): com curso, a disciplina é a do edital. **Em parte substituída pelo §4.20** (D68): sem curso, o histórico vazio não leva aos quizzes.
 
 Um quiz por linha, dos que o aluno já respondeu, do respondido por último ao mais antigo: o nome, a disciplina, os itens vistos e os dominados sobre o total de itens, as respostas e os acertos, e a última vez. O domínio é o do Quiz: a última resposta ao item foi certa ([regras de Quiz](regras-negocio-quiz.md), §4).
 

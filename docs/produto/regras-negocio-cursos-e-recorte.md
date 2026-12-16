@@ -231,6 +231,8 @@ Desde 16/12/2026 (rodada 8), a escolha de cursos (§5.5) só deixa marcar, desma
 
 ### 5.17. Aprendizado, Flashcards e Quiz pedem um curso
 
+**Complementada pelo §5.19** (D68): sem curso, os atalhos para o Aprendizado e o Quiz em Cadernos e no Desempenho também somem.
+
 Desde 16/12/2026 (decisão D65 do plano, pedido do aluno: "Pq quando eu fico sem cursos eu ainda tenho matéria na sessão de aprendizado? Não faz sentido"), que muda a D57 nessas partes, o §3.4 e as premissas Q6 e Q7:
 
 | Funciona sem curso, sobre o catálogo inteiro                  | Existe só com um curso: pede para escolher um (§5.14)                  |
@@ -249,6 +251,8 @@ Desde 16/12/2026 (decisão D65 do plano, pedido do aluno: "Pq quando eu fico sem
 
 ### 5.18. Com curso, as telas seguem o edital
 
+**Em parte substituída pelo §5.20** (D69): em Questões, o aluno com curso pode passar a todas as questões, e o id de uma disciplina do sistema no endereço abre essa vista em vez de sair do filtro.
+
 Desde 16/12/2026 (decisão D66 do plano, pedido do aluno: "O curso de GCM São Gonçalo não era para ter Direitos Humanos como matéria a ser aprendida, uma vez que não faz parte do edital de verdade"), que muda o §2.2 e o §4.2 nas telas:
 
 - **A classificação continua uma só** (§4.1 e §4.3): cada assunto tem uma disciplina do sistema, que o backoffice edita e que vale sem curso. O que muda é **como a tela agrupa** com um curso ativo.
@@ -259,6 +263,20 @@ Desde 16/12/2026 (decisão D66 do plano, pedido do aluno: "O curso de GCM São G
 - **Desempenho: "Fora do edital".** Com curso, o que o aluno respondeu e o edital do curso ativo não cobre (uma questão de um caderno de outro curso, por exemplo) conta nos totais e aparece num grupo próprio, **"Fora do edital"**, no fim, com as disciplinas do sistema dentro ([regras de Desempenho](regras-negocio-desempenho.md), §4.18). O histórico continua global (§3.1): trocar de curso só reagrupa.
 - **O id da disciplina** na tela, no endereço e na API é, com curso, o **id da seção do edital**; sem curso, o da disciplina do sistema. Um id que não é do recorte atual (um link de antes da D66, ou de outro curso) é tratado como uma disciplina que o recorte não tem: sai do filtro de Questões (§3.5 de lá), não abre nada nas listas que se abrem e dá lugar a "Todos" no Quiz. Trocar de curso, por isso, tira a disciplina escolhida no filtro de Questões, e os assuntos escolhidos ficam **(premissa)**.
 - **API.** As rotas que já levavam o curso respondem com as disciplinas do edital nos campos de sempre (`disciplines[].id` e `name`, `disciplineId`, `disciplineName`, `discipline` da trilha): `GET /learn`, `GET /learn/topics/:id`, `GET /learn/search` (a ordem), `GET /flashcards`, `GET /flashcards/session`, `GET /quizzes`, `GET /quizzes/:id`, `GET /questions`, `GET /questions/filters`, `GET /notebooks/:id/errors`, `GET /me/home` e `GET /me/performance/subjects`, que ganha o campo `outOfSyllabus`. Passam a aceitar o `courseId` opcional, só para os nomes: `GET /questions?notebookId=`, `GET /learn/summaries/:id` e `GET /me/performance`. O formato de cada resposta está no adendo D66 do [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md). A conta (assunto → disciplina do edital) está em `shared/lib/course-syllabus.lib.ts`, a especificação do backend.
+
+### 5.19. Sem curso, os atalhos para o Aprendizado e o Quiz somem
+
+Desde 16/12/2026 (decisão D68 do plano, que muda a premissa U1), o que o §5.17 fez no Início vale também em Cadernos e no Desempenho: sem curso, **não aparecem** o "Estudar assunto" das mais erradas do caderno de erros ([regras de Cadernos](regras-negocio-cadernos.md), §5.13) e da tabela por disciplina e assunto ([regras de Desempenho](regras-negocio-desempenho.md), §4.20), nem o link "Ver quizzes" do histórico de quizzes vazio (o mesmo §4.20). O servidor manda a ausência, no formato que cada resposta já tinha (`learn: null` no caderno de erros, `hasLearn: false` no Desempenho, como no Início) e um campo novo para o quiz (`hasQuizzes: false` em `GET /me/performance`), e a tela só mostra o que vem. Com curso, nada muda.
+
+### 5.20. Questões: "Meu curso" ou "Todas as questões"
+
+Desde 16/12/2026 (decisão D69 do plano, que muda a premissa V3): o curso recorta o que a página de Questões **mostra primeiro**, mas não o que o aluno pode resolver. Com curso, a página tem a chave "Meu curso / Todas as questões" ([regras de Questões](regras-negocio-questoes.md), §2.4 e §3.16):
+
+- **"Meu curso"**, o padrão, é o recorte do §3.1, com as disciplinas do edital (§5.18).
+- **"Todas as questões"** é o catálogo inteiro, como sem curso (§3.4), com as disciplinas do sistema nos filtros. A trilha da questão usa a vista do curso ativo: a seção do edital quando o edital cobre o assunto, a disciplina do sistema quando não cobre ([regras de Questões](regras-negocio-questoes.md), §4.18).
+- **O id da disciplina no endereço** (§5.18) ganha um caso: com curso, o id de uma disciplina do sistema abre "Todas as questões" com o filtro. O id de seção do curso fica em "Meu curso"; o resto sai, como antes.
+- **O histórico continua global** (§3.1): a resposta dada em "Todas" conta no Desempenho (no grupo "Fora do edital" quando o edital do curso ativo não cobre o assunto), na meta e na sequência; o ranking de cada curso conta só as questões do curso, como sempre.
+- Sem curso, nada muda: só existe o catálogo inteiro, e a chave não aparece.
 
 ## 6. Questão
 

@@ -31,6 +31,8 @@ O nome tem de 1 a 80 caracteres (os espaços nas pontas não contam). Um caderno
 
 ### 3.1. Por filtro
 
+**Complementada pelo §3.5** (D69): em "Todas as questões", o caderno é do catálogo inteiro.
+
 Na página de Questões, o botão **"Criar caderno"** usa os filtros em uso ([regras de Questões](regras-negocio-questoes.md), §3.7): o aluno dá o nome e vê quantas questões entram. O caderno recebe as questões que a lista mostra, no curso ativo, na ordem do código: o status (respondida, errada) vale no instante em que o aluno aplicou os filtros, o mesmo da lista ([regras de Questões](regras-negocio-questoes.md), §3.3), e o número da janela é o que entra. Filtro sem questão, ou com mais de 500, não cria caderno. O caderno guarda o curso e os filtros, para mostrar de onde veio; cada filtro com a lista de valores escolhidos ([regras de Questões](regras-negocio-questoes.md), §3.9). O caderno criado antes da D36, com um valor por filtro, é lido como uma lista de um valor.
 
 ### 3.2. Questão a questão
@@ -44,6 +46,12 @@ O aluno renomeia um caderno dele a qualquer momento. Apagar pede confirmação. 
 ### 3.4. Salvar no caderno
 
 Na questão aberta, em Questões ou num caderno, **"Salvar no caderno"** mostra os cadernos do aluno, cada um marcado quando já tem a questão. Marcar acrescenta a questão no fim do caderno; desmarcar a tira. Ali mesmo o aluno cria um caderno novo, que já nasce com a questão. O caderno cheio (500) não aceita mais questões. O caderno de erros não aparece nessa lista.
+
+### 3.5. Por filtro em "Todas as questões"
+
+Desde a decisão D69 do plano (16/12/2026). Em Questões, com curso, o aluno pode passar de "Meu curso" a "Todas as questões" ([regras de Questões](regras-negocio-questoes.md), §2.4 e §3.16). O "Criar caderno" em "Todas" usa o catálogo inteiro, como sem curso (§5.11): o caderno recebe as questões que a lista mostra, guarda o curso vazio e os filtros (com as disciplinas do sistema), e o cartão diz só "Criado por filtro" (§6.2) **(premissa)**. Em "Meu curso", nada muda (§3.1).
+
+- **API:** a tela manda `courseId: null` em `POST /notebooks` com `source: "filters"` quando está em "Todas"; o contrato não muda.
 
 ## 4. Resolver
 
@@ -128,15 +136,25 @@ No fim da lista, **"Resolver o caderno"** abre a resolução do caderno inteiro,
 
 ### 5.10. Estudar o assunto
 
+**Em parte substituída pelo §5.13** (D68): sem curso, "Estudar assunto" não aparece.
+
 Acréscimo à D38: cada questão tem também **"Estudar assunto"**, que abre o assunto da questão no [Aprendizado](regras-negocio-aprendizado.md), com a disciplina dele já aberta na lista (§2.5 de lá). O assunto é o **principal** da questão, o mesmo de "Resolver o assunto" (§5.9) **(premissa)**. Quando um dos subassuntos da questão tem resumo nesse assunto, o link abre esse resumo; com mais de um, o primeiro na ordem do assunto **(premissa)**. O Aprendizado é do curso ativo: quando o assunto não tem resumo nem mapa mental no curso ativo, "Estudar assunto" não aparece.
 
 ### 5.11. Sem curso
+
+**Em parte substituída pelo §5.13** (D68): sem curso, "Estudar assunto" não aparece.
 
 Os cadernos e o caderno de erros semanal são do aluno (§2.3), e funcionam igual sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, o que o §5.9 e o §5.10 contavam "no curso ativo" conta no catálogo inteiro: "Resolver o assunto" mostra quantas questões do catálogo têm o assunto, e "Estudar assunto" aparece quando algum curso tem resumo ou mapa do assunto. O caderno criado por filtro sem curso (§3.1) recebe as questões que a lista de Questões traz sem curso, e o cartão diz só "Criado por filtro" (§6.2).
 
 ### 5.12. A disciplina do edital
 
 Desde a decisão D66 do plano (16/12/2026) ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18), com curso, a disciplina de cada questão das mais erradas (§5.7) e a da trilha na resolução de um caderno ([regras de Questões](regras-negocio-questoes.md), §4.17) são as do **edital do curso ativo**; sem curso, as do sistema. O caderno continua global (§2.3): trocar de curso só troca os nomes. Uma questão de outro curso, que o edital do ativo não cobre, mostra a disciplina do sistema **(premissa)**.
+
+### 5.13. Sem curso, sem "Estudar assunto"
+
+Desde a decisão D68 do plano (16/12/2026), que muda o §5.10, o §5.11 e a premissa U1: o Aprendizado é o conteúdo de um curso e pede um ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.17). Sem curso ativo, as mais erradas do caderno de erros (§5.7) **não mostram "Estudar assunto"**, como o "Estudar" do Início ([regras do Início](regras-negocio-inicio.md), §2.11). "Resolver só esta questão" e "Resolver o assunto" continuam, no catálogo inteiro (§5.11). Com curso, nada muda (§5.10).
+
+- **API:** `GET /notebooks/:id/errors` sem `courseId` traz `topic.learn: null` em todas as questões. A tela não decide: mostra "Estudar assunto" só quando `learn` vem preenchido.
 
 ## 6. A página de Cadernos
 

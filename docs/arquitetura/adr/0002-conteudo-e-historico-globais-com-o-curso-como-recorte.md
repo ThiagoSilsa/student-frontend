@@ -321,6 +321,31 @@ A premissa V10 da rodada 10 mostrou que a posição na turma por disciplina soma
 - **Guardar os colegas por assunto e por disciplina:** a disciplina depende do curso (as seções do edital, D66), e seria uma tabela por curso que repete a regra da §4.5.
 - **Dividir a questão entre os assuntos dela:** daria frações, e o aluno não é contado assim.
 
+## Adendo (2026-12-16) — com curso, Questões pode sair do recorte; sem curso, as respostas dizem quando não há aprendizado nem quiz
+
+O responsável decidiu (decisões D68 e D69 do plano) duas mudanças pequenas sobre o recorte. Na D69, o aluno com curso pode resolver questões fora do edital (ex.: Direitos Humanos em São Gonçalo): o recorte do curso passa a ser a **vista padrão** de Questões, e não um limite. Na D68, sem curso, os atalhos para o Aprendizado e o Quiz que ainda apareciam em Cadernos e no Desempenho somem, como o "Estudar" do Início. As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §5.19 e §5.20, e nas regras de cada página.
+
+### Decisão
+
+- **Questões tem um parâmetro de escopo.** `GET /questions` e `GET /questions/filters` aceitam `scope` (`course`, o padrão, ou `all`; outro valor responde 400). Com `courseId` e `scope=all`, a lista e as opções são as do catálogo inteiro, com as disciplinas do sistema (a mesma conta de sem curso, `buildDisciplineScheme(catalog, null)`); a trilha de cada questão usa a vista do curso ativo (`buildDisciplineScheme(catalog, courseId)`: a seção do edital quando ela cobre o assunto, a disciplina do sistema quando não). Sem `courseId`, `scope` não muda nada. `GET /questions/filters` devolve o `scope` que respondeu (`all` sem curso), para a tela não confundir as opções de um escopo com as do outro.
+- **O escopo é estado da tela.** Vai no endereço (`?scope=all`; "Meu curso" fica fora) e nas chaves de consulta da lista e das opções. A lista guarda o escopo depois do prefixo `lists` do curso, para a atualização da denúncia (que usa o prefixo) continuar valendo nos dois escopos.
+- **O endereço antigo com uma disciplina do sistema** se resolve na tela, com o que a API já dá: com curso, em "Meu curso", um id de `disciplineIds` que não é seção do curso faz a tela pedir as opções de `scope=all`; se o id é uma disciplina do sistema, a tela passa a "Todas" com os filtros; senão, tira o id, como antes (regras de Questões, §3.16).
+- **Criar caderno por filtro em "Todas"** manda `courseId: null`, como sem curso: o contrato de `POST /notebooks` não muda.
+- **A ausência vem do servidor, no formato de cada resposta.** `GET /notebooks/:id/errors` sem `courseId` traz `topic.learn: null`; `GET /me/performance/subjects` sem `courseId`, `hasLearn: false` em todas as linhas; `GET /me/performance` ganha `hasQuizzes` (o curso pedido tem quiz; sem `courseId`, falso), como `continueStudying.hasLearn` no Início.
+- **Responder, ranking e resumo não mudam.** `POST /questions/:id/answers` aceita qualquer questão do catálogo, como antes; o ranking de um curso conta só as questões do curso; os resumos da correção continuam os dos cursos do aluno (o adendo D65).
+
+### Consequências
+
+- O curso deixa de limitar o que se resolve em Questões; continua limitando Aprendizado, Flashcards, Quiz, Simulados e Ranking.
+- O que o aluno responde em "Todas" e o edital do curso ativo não cobre aparece no Desempenho em "Fora do edital" (adendo D66), sem mudança no Desempenho.
+- No `student-backend`, `scope` é um parâmetro do controlador de Questões; o serviço já tem as duas consultas (com curso e sem curso), e a trilha usa a vista do curso ativo nos dois escopos.
+
+### Alternativas consideradas
+
+- **Traduzir a disciplina do sistema para as seções do edital que a cobram** (a alternativa da premissa V3): resolve o link antigo, mas não deixa o aluno chegar às questões que o edital não cobre, que é o pedido.
+- **Um campo na resposta de "Meu curso" com as disciplinas do sistema conhecidas**, para resolver o link antigo sem a segunda consulta: mistura os dois escopos numa resposta; a segunda consulta só sai quando o endereço tem um id que o curso não conhece.
+- **Esconder os atalhos sem curso só na tela:** a tela teria de saber que o Aprendizado e o Quiz pedem curso; com a ausência na resposta, a regra fica num lugar só, como no Início.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

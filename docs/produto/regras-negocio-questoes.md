@@ -10,6 +10,8 @@ Definir a página de Questões (`/questions`): o que ela mostra, como o aluno fi
 
 ### 2.1. Questões do curso ativo
 
+**Em parte substituída pelo §2.4** (D69): com curso, a página abre nas questões do curso ativo ("Meu curso"), e o aluno pode passar a todas as questões.
+
 A página mostra as questões do curso ativo ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.1 e §3.2). Trocar de curso troca as questões, mas nunca o histórico: uma questão que está nos dois cursos tem as mesmas respostas nos dois.
 
 ### 2.2. Ordem
@@ -27,6 +29,20 @@ Desde a D57 (16/12/2026), o aluno sem curso também resolve questões ([cursos e
 - escolher o primeiro curso, ou remover o último, segue o §3.5: os valores que o recorte novo não tem saem, e a lista volta à primeira página ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.13).
 
 A consulta sem curso não leva `courseId` (§3.11); o resto do contrato é o mesmo.
+
+### 2.4. "Meu curso" ou "Todas as questões"
+
+Desde a decisão D69 do plano (16/12/2026), que muda o §2.1 e a premissa V3, **o aluno com curso pode resolver questões fora do edital do curso** (ex.: Direitos Humanos em São Gonçalo, que o edital não cobra). No topo da página, acima dos filtros, uma chave com duas opções:
+
+- **"Meu curso"** (o padrão, com que a página abre): as questões do curso ativo, com as disciplinas do edital nos filtros e na trilha, como antes (§2.1, §3.15 e §4.17).
+- **"Todas as questões"**: o catálogo inteiro (as questões que estão em algum curso), como sem curso (§2.3): os filtros oferecem as disciplinas do sistema, com as contagens de faceta do §3.14 sobre o catálogo inteiro, e o subtítulo diz "Todas as questões" com o total. Uma linha curta abaixo da chave diz que entram também as questões fora do edital do curso.
+
+Regras da chave:
+
+- **Ela é uma escolha só entre as duas**, com o foco pelo `Tab` e a troca pelas setas (o grupo de botões do produto, o mesmo do Quiz e da Evolução no Desempenho); a opção em uso fica marcada, e o cursor de mão vale nas duas.
+- **Sem curso, a chave não aparece:** só existe o catálogo inteiro (§2.3).
+- **Responder em "Todas"** é como em "Meu curso" (§4.5 e §10): a resposta entra no histórico global. O que o edital do curso ativo não cobre aparece no Desempenho em "Fora do edital" ([regras de Desempenho](regras-negocio-desempenho.md), §4.18). O ranking da semana continua contando só as questões de cada curso (a questão que não está no curso não conta no ranking dele, [regras de Ranking](regras-negocio-ranking.md), §3.1). O resumo do gabarito segue o §5.4: os resumos dos cursos do aluno, também os de um curso que não é o ativo.
+- **Os filtros, o endereço e a troca** estão no §3.16; a trilha de uma questão vista em "Todas", no §4.18.
 
 ## 3. Filtros
 
@@ -151,6 +167,8 @@ Desde a decisão D48 do plano (16/12/2026), substitui o último item do §3.12 e
 
 ### 3.15. O filtro "Disciplina" segue o edital
 
+**Em parte substituída pelo §3.16** (D69): com curso, o endereço com uma disciplina do sistema abre "Todas as questões" com o filtro, em vez de perdê-lo.
+
 Desde a decisão D66 do plano (16/12/2026), que muda o §3.1 e o §3.5, **com curso, as disciplinas do filtro são as seções do edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18), e sem curso, as do sistema, como antes (§2.3).
 
 - **As opções** são as disciplinas do edital com questão no curso, com o nome e na ordem do edital, cada uma com a contagem de faceta do §3.14. Em São Gonçalo não há "Direitos Humanos": as questões da Lei de Tortura contam em "Legislação Extravagante".
@@ -159,6 +177,19 @@ Desde a decisão D66 do plano (16/12/2026), que muda o §3.1 e o §3.5, **com cu
 - **O endereço** (§3.11) leva, com curso, o id da disciplina do edital em `disciplineIds`. Um id que não é disciplina do recorte (um link de antes da D66, a disciplina do sistema, a de outro curso) é um valor que o curso não tem: a consulta não falha e não traz questão por ele, e a página o tira do endereço, como no §3.5, sem criar entrada no histórico.
 - **Trocar de curso** (§3.5) tira a disciplina escolhida, porque cada edital tem as suas, e mantém os assuntos e subassuntos que o novo curso tem **(premissa)**. O mesmo vale para escolher o primeiro curso ou remover o último.
 - **Criar caderno** (§3.7) grava as questões que o filtro traz no edital do curso, como antes.
+
+### 3.16. Os filtros com "Meu curso" e "Todas as questões"
+
+Desde a decisão D69 do plano (16/12/2026), com a chave do §2.4:
+
+- **Em "Meu curso"**, os filtros são os do §3.15: as disciplinas do edital, as opções e contagens no curso ativo.
+- **Em "Todas as questões"**, os filtros são os de sem curso (§2.3): as disciplinas do sistema, e as opções e contagens de faceta (§3.14) no catálogo inteiro.
+- **O endereço** leva a escolha em `?scope=all`; "Meu curso", o padrão, fica fora do endereço. Um valor que não vale (`?scope=x`) é ignorado e vale "Meu curso". Sem curso, `scope` é ignorado (só há o catálogo inteiro).
+- **Trocar de "Meu curso" para "Todas", ou de volta,** tira o filtro de disciplina, porque os ids mudam (a seção do edital num lado, a disciplina do sistema no outro), e mantém os outros: assuntos e subassuntos, origem, banca, ano, dificuldade, formato e situação. O valor que o recorte novo não tem sai, como no §3.5 (um assunto fora do curso, ao voltar a "Meu curso"). A lista volta à primeira página e mantém o tamanho (§3.8); a troca entra no histórico do navegador, como mudar um filtro, e não mexe na rolagem.
+- **Endereço com uma disciplina do sistema e curso ativo** (um link de antes da D66, ou de "Todas" sem o `scope`): a página **abre em "Todas as questões" já filtrada por ela**, em vez de tirar o filtro (substitui, nesse caso, o §3.15 e a premissa V3). A troca reescreve o endereço sem criar entrada no histórico e mantém a página do link. Um id de seção do edital do curso continua em "Meu curso"; um id que não é nem seção do curso nem disciplina do sistema (de outro curso, ou desconhecido) continua saindo do endereço (§3.15).
+- **Trocar de curso** (§3.5) mantém a escolha: em "Meu curso", o novo curso, com a disciplina tirada como no §3.15; em "Todas", o mesmo catálogo, com os filtros como estão **(premissa)**.
+- **Criar caderno** (§3.7) em "Todas" grava as questões do catálogo inteiro que os filtros trazem, como sem curso: o caderno guarda o curso vazio, e o cartão diz só "Criado por filtro" ([regras de Cadernos](regras-negocio-cadernos.md), §3.5) **(premissa)**.
+- **API:** `GET /questions` e `GET /questions/filters` aceitam `scope` (`course`, o padrão, ou `all`); outro valor responde 400. Com `courseId` e `scope=all`, as questões e as opções são as do catálogo inteiro, com as disciplinas do sistema em `disciplineIds` e em `disciplines`; sem `courseId`, `scope` não muda nada. `GET /questions/filters` devolve `scope` (o recorte que respondeu: `all` sem curso), ao lado de `courseId`. O contrato está no adendo D69 do [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md).
 
 ## 4. Resolver
 
@@ -262,9 +293,17 @@ Desde a decisão D63 do plano (16/12/2026), marcar, cortar e corrigir uma altern
 
 ### 4.17. A trilha com a disciplina do edital
 
+**Em parte substituída pelo §4.18** (D69): em "Todas as questões", a disciplina da trilha é a do edital só quando o edital do curso ativo cobre o assunto.
+
 Desde a decisão D66 do plano (16/12/2026), que muda o §4.2, a trilha do cabeçalho (disciplina › assunto › subassunto, do assunto principal, e os outros assuntos do §4.14) mostra, com curso, a **disciplina do edital** do curso ativo; sem curso, a do sistema. Vale também na resolução de cadernos, com o curso ativo ([regras de Cadernos](regras-negocio-cadernos.md), §5.12). A janela do resumo no gabarito (§5.4) diz a disciplina do edital do curso ativo.
 
 - **API:** `GET /questions?courseId=` traz `discipline` (e a de cada item de `otherTopics`) com o id e o nome da disciplina do edital. `GET /questions?notebookId=` aceita `courseId` opcional, só para os nomes da trilha; sem ele, a disciplina do sistema. `GET /learn/summaries/:id` aceita `courseId` opcional, só para o `disciplineName`.
+
+### 4.18. A trilha em "Todas as questões"
+
+Desde a decisão D69 do plano (16/12/2026). Em "Todas as questões" (§2.4), com curso, a disciplina da trilha (e a de cada assunto de "Também em:", §4.14) é **a do edital do curso ativo quando o edital cobre o assunto**, e a do sistema quando não cobre **(premissa)**. É a mesma conta da resolução de um caderno (§4.17) e do grupo "Fora do edital" do Desempenho: em São Gonçalo, a questão da Lei de Tortura diz "Legislação Extravagante", e a de Direitos Humanos que o edital não cobre diz "Direitos Humanos". Os filtros de "Todas" continuam nas disciplinas do sistema (§3.16): a trilha diz onde o assunto fica no curso do aluno.
+
+- **API:** `GET /questions?courseId=&scope=all` traz `discipline` (e a de `otherTopics`) pela vista do curso ativo: a seção do edital para o assunto que ela cobre, a disciplina do sistema para o resto.
 
 ## 5. Gabarito
 
