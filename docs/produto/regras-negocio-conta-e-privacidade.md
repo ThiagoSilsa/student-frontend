@@ -68,6 +68,8 @@ Os cursos do aluno, na ordem em que ele entrou neles, com o tipo (concurso ou cu
 
 Desde a D57 (16/12/2026), o aluno não é obrigado a ter curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.10): todo curso tem "Remover", também o último. A confirmação do último curso diz o que muda: sem curso, Questões, Cadernos, Aprendizado, Flashcards, Quiz e Desempenho continuam sobre todo o catálogo, e Simulados e Ranking pedem para escolher um curso. Removido o último, o curso ativo fica vazio e a seção diz que não há curso, com "Adicionar curso". A data da prova de cada curso diz "Prova adiada" quando a prova foi adiada ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.11).
 
+Desde a D65 (16/12/2026), Aprendizado, Flashcards e Quiz também pedem um curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.17): a confirmação e a seção sem curso dizem que, sem curso, Questões, Cadernos e Desempenho continuam sobre todo o catálogo, e Aprendizado, Flashcards, Quiz, Simulados e Ranking pedem um curso. A escolha de cursos diz o mesmo na linha de que o curso é opcional.
+
 ## 6. Assinatura
 
 ### 6.1. Plano único
