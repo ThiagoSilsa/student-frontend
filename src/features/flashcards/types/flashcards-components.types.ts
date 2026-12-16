@@ -30,8 +30,8 @@ export type DeckTopicsProps = {
 
 /** Props da sessão de estudo. */
 export type FlashcardSessionProps = {
-  /** O curso ativo, ou `null` sem curso: todo o catálogo (regras de Flashcards, §2.5). */
-  courseId: string | null
+  /** O curso ativo: sem curso, não há sessão (regras de Flashcards, §2.6). */
+  courseId: string
   mode: FlashcardSessionMode
   topicId: string | null
 }

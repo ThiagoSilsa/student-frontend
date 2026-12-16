@@ -23,13 +23,13 @@ import { courseScopedPath } from '#/shared/lib/course-scoped-path.lib'
 /** Flashcards: o baralho, a sessão e a revisão (regras de Flashcards). Não conhece React. */
 class FlashcardsService {
   /**
-   * O baralho do curso, ou de todo o catálogo sem curso, com o lote do dia
-   * (§2, §2.5 e §4).
+   * O baralho do curso, com o lote do dia (§2 e §4). Sem curso, a página não
+   * pede: o baralho é de um curso (§2.6).
    *
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @returns O baralho.
    */
-  async deck(courseId: string | null): Promise<FlashcardDeck> {
+  async deck(courseId: string): Promise<FlashcardDeck> {
     return flashcardDeckSchema.parse(
       await baseController.makeRequest({
         endpoint: courseScopedPath('/flashcards', courseId),
@@ -41,13 +41,13 @@ class FlashcardsService {
   /**
    * A fila de uma sessão: o lote do dia ou um assunto (§5.1).
    *
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @param mode - O lote do dia ou o assunto.
    * @param topicId - O assunto, no modo `topic`.
    * @returns A sessão.
    */
   async session(
-    courseId: string | null,
+    courseId: string,
     mode: FlashcardSessionMode,
     topicId?: string,
   ): Promise<FlashcardSession> {

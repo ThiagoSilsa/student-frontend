@@ -9,6 +9,7 @@ import { useFlashcardDeck } from '../hooks/use-flashcards'
 import { useFlashcardsSearch } from '../hooks/use-flashcards-search'
 
 // Components
+import { CourseRequiredState } from '#/shared/components/course-required'
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { DeckBatchCard } from '../components/deck-batch-card'
@@ -25,11 +26,10 @@ import {
 import { openGroupIds, toggleOpenGroup } from '#/shared/lib/open-groups.lib'
 
 /**
- * O baralho do curso ativo, ou de todo o catálogo sem curso (regras de
- * Flashcards, §2, §2.5 e §4), com as
+ * O baralho do curso ativo (regras de Flashcards, §2 e §4), com as
  * disciplinas abertas do endereço; sem elas, a do assunto do endereço (§2.4).
  */
-function DeckOverview({ courseId }: { courseId: string | null }) {
+function DeckOverview({ courseId }: { courseId: string }) {
   const deck = useFlashcardDeck(courseId)
   const { topicId, open, setOpen } = useFlashcardsSearch()
   const openIds = openGroupIds({
@@ -59,7 +59,8 @@ function DeckOverview({ courseId }: { courseId: string | null }) {
 /**
  * Flashcards: o baralho do curso com o lote do dia, ou a sessão de estudo
  * quando o endereço a pede (regras de Flashcards, §5.1). Trocar de curso
- * recomeça a sessão no baralho novo.
+ * recomeça a sessão no baralho novo. Sem curso, o estado de escolher curso,
+ * também no endereço da sessão: o baralho é de um curso (§2.6; D65).
  */
 export function FlashcardsPage() {
   const { t } = useTranslation('flashcards')
@@ -68,13 +69,12 @@ export function FlashcardsPage() {
 
   return (
     <PageLayout>
-      <Header
-        title={t('title')}
-        subtitle={courseId === null ? t('all-courses') : activeCourse?.name}
-      />
-      {study ? (
+      <Header title={t('title')} subtitle={activeCourse?.name} />
+      {courseId === null ? (
+        <CourseRequiredState part="flashcards" />
+      ) : study ? (
         <FlashcardSessionView
-          key={`${courseId ?? 'none'}-${study}-${topicId ?? ''}`}
+          key={`${courseId}-${study}-${topicId ?? ''}`}
           courseId={courseId}
           mode={study}
           topicId={topicId}
