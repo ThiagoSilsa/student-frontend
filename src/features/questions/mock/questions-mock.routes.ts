@@ -225,7 +225,7 @@ export function registerQuestionsMockRoutes(): void {
             comment: question.comment,
             article: question.article,
             excerpts: question.excerpts,
-            // §5.4: os resumos da questão nos cursos do aluno (sem curso, em qualquer um).
+            // §5.4: os resumos da questão nos cursos do aluno; sem curso, nenhum (§5.5, D65).
             summaries: questionSummaryRefs(
               question,
               getDemoWorld().catalog,

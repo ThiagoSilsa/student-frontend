@@ -8,12 +8,12 @@ import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant
  * dentro delas.
  */
 export const learnQueryKeys = {
-  /** O começo de todas as chaves do Aprendizado num curso, ou sem curso. */
-  scope: (courseId: string | null) => [...studentQueryKeys.courseScope(courseId), 'learn'] as const,
-  index: (courseId: string | null) => [...learnQueryKeys.scope(courseId), 'index'] as const,
-  topic: (courseId: string | null, topicId: string) =>
+  /** O começo de todas as chaves do Aprendizado num curso. */
+  scope: (courseId: string) => [...studentQueryKeys.courseScope(courseId), 'learn'] as const,
+  index: (courseId: string) => [...learnQueryKeys.scope(courseId), 'index'] as const,
+  topic: (courseId: string, topicId: string) =>
     [...learnQueryKeys.scope(courseId), 'topic', topicId] as const,
-  search: (courseId: string | null, query: string) =>
+  search: (courseId: string, query: string) =>
     [...learnQueryKeys.scope(courseId), 'search', query] as const,
 }
 
