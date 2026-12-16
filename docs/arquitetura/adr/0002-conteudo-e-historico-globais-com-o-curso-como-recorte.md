@@ -278,6 +278,30 @@ O responsável decidiu (decisão D65 do plano) que não faz sentido ter matéria
 - **Esconder do menu as três páginas sem curso:** o aluno não saberia que elas existem nem por que sumiram; o estado de escolher curso explica e leva à escolha.
 - **Esconder o botão do resumo só na tela:** o backend seguiria mandando resumos que o aluno não pode abrir; a lista vazia na correção mantém a regra num lugar só.
 
+## Adendo (2026-12-16) — com curso, as telas agrupam pelas seções do edital, numa conta só no servidor
+
+O responsável decidiu (decisão D66 do plano) que, com curso, as telas seguem o edital: em São Gonçalo, "Direitos Humanos" aparecia porque as rotas agrupavam pela disciplina do sistema (`topics[].disciplineId`), e o edital põe a Lei de Tortura em "Legislação Extravagante". Só o Simulado já usava o `syllabus`. As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §5.18, e nas regras de cada página.
+
+### Decisão
+
+- **A classificação não muda.** O assunto continua com uma disciplina do sistema, que vale sem curso; o curso não copia nem reclassifica conteúdo. A seção do edital é uma **vista** que o servidor aplica ao responder com curso.
+- **Uma conta só:** `shared/lib/course-syllabus.lib.ts` (`buildDisciplineScheme`) resolve, para um curso ou nenhum, assunto → disciplina da tela (id, nome, nome curto, ordem) e a ordem dos assuntos. Com curso, a disciplina é a seção que cobra o assunto (o subassunto vai pelo pai); o assunto que nenhuma seção cobre cai na disciplina do sistema, depois das seções, marcado `outOfSyllabus`. Toda rota de mock que agrupa ou nomeia disciplina passa por ela; é a especificação do `student-backend`.
+- **O contrato fica com os mesmos campos.** Com curso, `disciplines[].id`, `disciplineId`, `disciplineName` e a `discipline` da trilha trazem a seção do edital; sem curso, a disciplina do sistema. O filtro `disciplineIds` de Questões recebe, com curso, ids de seção e casa pelos assuntos da seção. Um id que o recorte não tem não falha a consulta: não casa com nada, e a tela o descarta (regras de Questões, §3.5 e §3.15).
+- **Desempenho:** `GET /me/performance/subjects` ganha `outOfSyllabus` (nulo, ou os números do grupo e as disciplinas do sistema do que o edital não cobre); a rosca continua contando tudo.
+- **Nomes que dependem do curso em rotas globais:** `GET /questions?notebookId=`, `GET /learn/summaries/:id` e `GET /me/performance` aceitam `courseId` opcional, só para os nomes. As chaves dessas consultas passam a levar o curso (`courseScope`, ou o curso na chave do caderno), para a troca de curso buscar os nomes novos.
+
+### Consequências
+
+- Os ids de disciplina deixam de ser estáveis entre cursos: trocar de curso tira a disciplina escolhida no filtro de Questões, e a lembrança da disciplina no Quiz feita antes da D66 é esquecida pela regra de sempre (disciplina sem quiz no curso).
+- O Início conta as disciplinas do curso pelas seções do edital.
+- No `student-backend`, a vista do edital é uma consulta sobre `syllabus_topics` (seção, assunto, posição), aplicada no serviço de cada leitura com curso; o histórico continua sem curso.
+
+### Alternativas consideradas
+
+- **Mudar a disciplina do assunto na amostra:** a classificação é uma só (decisão 2), e Angra e São Gonçalo põem a Tortura em disciplinas diferentes; o seed está certo.
+- **Mapear na tela:** cada feature repetiria a conta, e o backend não teria uma especificação; a conta no servidor mantém as telas iguais.
+- **Guardar a seção do edital no histórico:** o histórico é global (decisão 1); a vista se calcula na leitura.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.

@@ -10,9 +10,13 @@ Definir o que o aluno vê em Desempenho (`/performance`): os números gerais, a 
 
 ### 2.1. Global
 
+**Em parte substituída pelo §4.18** (D66): com curso, trocar de curso também reagrupa as disciplinas pelo edital do novo curso; os números não mudam.
+
 O Desempenho é do aluno, e não do curso: conta as respostas de todos os cursos e de todas as origens (Questões, caderno, simulado). Trocar de curso não muda os números desta página; só muda a coluna da turma (§4.9) e os atalhos de cada linha (§4.10), que dependem do curso ativo. Uma questão que está em dois cursos conta uma vez só, com o mesmo histórico.
 
 ### 2.2. Taxonomia
+
+**Substituída pelo §4.18** (D66): com curso, o Desempenho agrupa pelas seções do edital do curso ativo, com o que o edital não cobre em "Fora do edital"; sem curso, pela classificação do sistema.
 
 O Desempenho agrupa pela classificação global do conteúdo (disciplina e assunto; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §4), e nunca pelas seções do edital. O art. 5º da Constituição conta em Direito Constitucional mesmo quando o edital o cobra em Direito Penal.
 
@@ -36,6 +40,8 @@ O topo da página mostra quatro números:
 ## 4. Por disciplina e assunto
 
 ### 4.1. Uma linha por disciplina ou por assunto
+
+**Em parte substituída pelo §4.18** (D66): com curso, as disciplinas e a ordem padrão são as do edital.
 
 A aba começa com uma linha por disciplina em que o aluno respondeu alguma questão no período (§4.6), na ordem da classificação. Cada disciplina se expande nos assuntos dela, também na ordem da classificação (§4.8); o seletor "Disciplina", que trocava a vista, saiu (decisão D41 do plano). Disciplina ou assunto sem resposta no período não aparece.
 
@@ -142,6 +148,8 @@ O Desempenho já era global (§2.1) e funciona igual sem curso (D57; [cursos e r
 
 ### 4.16. As barras por disciplina: só a taxa, sobre um trilho
 
+**Complementada pelo §4.18** (D66): com curso, a barra "Fora do edital" fica no fim, fora da ordem.
+
 Desde a decisão D61 do plano (16/12/2026), que muda a premissa N6 nas barras por disciplina, o gráfico "Taxa de acerto por disciplina" (§4.4) deixa o vermelho, que pesava demais na leitura:
 
 - **Cada barra é só a taxa de acerto, em verde** (o mesmo verde do §4.13), **sobre um trilho neutro** de 0% a 100%, no cinza claro do tema, sem vermelho. A taxa fica escrita no fim de cada linha, na cor do texto. Disciplina com 0% mostra o trilho vazio e "0%"; disciplina sem resposta no período mostra o trilho vazio e "—".
@@ -159,6 +167,20 @@ Pedido de 16/12/2026: a rosca mostrava o cursor de mão sobre as partes, mas o c
 - **Barras por disciplina e evolução:** cursor comum em todo o gráfico; o mouse mostra o tooltip, e o clique não faz nada.
 - **Semana do Início:** cursor comum nas colunas ([regras do Início](regras-negocio-inicio.md), §3.7).
 - O cartão da rosca fica com a altura do conteúdo dele, com a rosca e a legenda no alto, em vez de esticar até a altura do cartão das barras ao lado com um vazio embaixo.
+
+### 4.18. Com curso, pelo edital, e "Fora do edital"
+
+Desde a decisão D66 do plano (16/12/2026), que substitui o §2.2 e muda o §4.1, a aba por disciplina e assunto segue o **edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18). Sem curso (§4.15), nada muda: a classificação do sistema.
+
+- **As disciplinas** são as seções do edital, com o nome e na ordem do edital (a ordem padrão da tabela, §4.11), e os assuntos de cada uma são os que a seção cobra, na ordem do edital. A questão conta em cada disciplina do edital dos assuntos dela, uma vez só em cada uma (§4.5). Em São Gonçalo, a Lei de Tortura conta em "Legislação Extravagante".
+- **"Fora do edital".** O que o aluno respondeu e o edital do curso ativo não cobre (o assunto não está em nenhuma seção, como uma questão de um caderno de outro curso) conta na rosca (§4.7) e aparece num grupo próprio, **"Fora do edital"**, no fim da tabela: uma linha do grupo, com os números da §4.2 somados (cada questão uma vez) e a situação (§4.3), seguida das disciplinas do sistema dessas respostas, cada uma com os assuntos dela, como qualquer disciplina (abre e fecha, §4.8). A ordenação da tabela (§4.11) vale dentro de cada parte: as disciplinas do edital entre si, e as de fora entre si; o grupo fica sempre no fim **(premissa)**. A linha do grupo não tem posição na turma nem atalhos; as disciplinas e os assuntos dentro dele têm, como as outras linhas.
+- **No gráfico por disciplina** (§4.16), "Fora do edital" é **uma barra só, no fim**, com a taxa do grupo, fora da ordem pela taxa **(premissa)**: é o resto do que o aluno respondeu, e não uma disciplina do curso.
+- **Sem resposta fora do edital no período**, o grupo e a barra não aparecem.
+- **Posição na turma** (§4.9): por disciplina do edital, somando os assuntos dela; os colegas são os do curso ativo, como antes.
+- **Atalhos** (§4.10): "Resolver questões" na disciplina abre Questões com a disciplina do edital (`?disciplineIds=[…]`, [regras de Questões](regras-negocio-questoes.md), §3.15), e conta as questões do curso que a têm; "Estudar assunto" abre o Aprendizado com a disciplina do edital aberta.
+- **As disciplinas abertas no endereço** (§4.8 e §9) são as do edital; uma de antes da D66 não abre nada.
+- **"Questões que mais erra"** (§6.2) e o **histórico de quizzes** (§8) mostram, com curso, a disciplina do edital; a questão ou o quiz fora do edital mostra a disciplina do sistema **(premissa)**.
+- **API:** `GET /me/performance/subjects` com `courseId` traz em `disciplines` as disciplinas do edital (ids das seções) e o campo novo **`outOfSyllabus`**: nulo sem curso ou sem resposta fora do edital no período; senão, os números do grupo (`answered`, `correct`, `questions`, `pendingErrors`) e `disciplines`, as disciplinas do sistema, no formato de sempre. `GET /me/performance` aceita `courseId` opcional, só para os nomes das "Questões que mais erra" e do histórico de quizzes.
 
 ## 5. Evolução
 
@@ -182,6 +204,8 @@ As 10 questões com mais respostas erradas, de qualquer curso. Empate: a que foi
 
 ### 6.2. O que cada uma mostra
 
+**Em parte substituída pelo §4.18** (D66): com curso, a disciplina é a do edital.
+
 O código público (`#100001`), a disciplina e o assunto, o começo do enunciado, os erros sobre as tentativas ("3 erros em 4 tentativas") e se a última resposta foi certa ou errada, com ícone e texto.
 
 ### 6.3. Ver suas respostas
@@ -193,6 +217,8 @@ O código público (`#100001`), a disciplina e o assunto, o começo do enunciado
 Todas as tentativas entregues, de todos os cursos, da mais recente à mais antiga: o nome do simulado, o curso, o dia da entrega, os acertos sobre as questões, a taxa e o aviso "Entregue no fim do tempo" quando foi o caso. "Ver resultado" abre o resultado da tentativa ([regras de Simulados](regras-negocio-simulados.md), §6 e §8), onde estão a nota no critério do edital e o veredito.
 
 ## 8. Histórico de quizzes
+
+**Em parte substituída pelo §4.18** (D66): com curso, a disciplina é a do edital.
 
 Um quiz por linha, dos que o aluno já respondeu, do respondido por último ao mais antigo: o nome, a disciplina, os itens vistos e os dominados sobre o total de itens, as respostas e os acertos, e a última vez. O domínio é o do Quiz: a última resposta ao item foi certa ([regras de Quiz](regras-negocio-quiz.md), §4).
 

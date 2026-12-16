@@ -14,7 +14,7 @@ Aparecem os quizzes que listam o curso ativo. Um quiz pode estar em vários curs
 
 ### 2.2. Por disciplina
 
-Complementada por §2.4 (D34): o aluno escolhe a disciplina, ou "Todos".
+Complementada por §2.4 (D34): o aluno escolhe a disciplina, ou "Todos". **Em parte substituída pelo §2.8** (D66): as disciplinas e a ordem são as do edital do curso ativo.
 
 A lista agrupa os quizzes por disciplina, na ordem da classificação. Cada quiz mostra o nome, a pergunta que ele faz ("Princípio, diretriz ou objetivo?"), o tema, o número de itens e quantos o aluno domina (§6.2).
 
@@ -54,6 +54,13 @@ A lembrança da disciplina (§2.5) do aluno sem curso fica numa chave própria, 
 Desde a decisão D65 do plano (16/12/2026), que substitui o §2.6, os quizzes são os de um curso: sem curso ativo, a lista e o quiz aberto pelo link mostram o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14 e §5.17), com o título "O quiz é de um curso", o motivo (os quizzes seguem as disciplinas de um curso) e "Escolher curso". O menu continua mostrando o Quiz sem curso, e a página mostra o estado ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.12). Remover o último curso no meio de uma rodada a encerra sem resultado, como a troca de curso (§5.5). A lembrança da disciplina (§2.5) continua por curso; a de "sem curso" deixa de ser usada.
 
 - **API:** sem `courseId`, `GET /quizzes` e `GET /quizzes/:id` respondem 400 `CURSO_OBRIGATORIO`; `POST /quizzes/:id/answers`, para o aluno sem curso, também.
+
+### 2.8. As disciplinas do edital
+
+Desde a decisão D66 do plano (16/12/2026), que muda o §2.2 e o §2.4, a disciplina de cada quiz é a **seção do edital do curso ativo** que cobra o assunto principal do quiz (o primeiro dos assuntos dele; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18). A lista agrupa e o seletor oferece as disciplinas do edital, com o nome e na ordem do edital. O quiz aberto diz a disciplina do edital. Ex.: o quiz da Lei 13.675/2018 (SUSP) fica em "Direito Constitucional" em Angra e em "Conhecimentos Específicos" em São Gonçalo.
+
+- **O endereço** (`?disciplineId=`) passa a levar o id da disciplina do edital. Um id de antes da D66, ou de outro curso, não tem quiz no curso ativo e segue o §2.4: sai do endereço e dá lugar à lembrança e, sem ela, a "Todos".
+- **A lembrança** (§2.5) continua por conta e por curso, na mesma chave do navegador, e guarda o id da disciplina do edital. Uma lembrança de antes da D66 guarda o id da disciplina do sistema, que não tem quiz no curso: a página abre em "Todos" e a esquece, como o §2.5 já manda; a próxima escolha é lembrada no formato novo.
 
 ## 3. Os dois tipos
 

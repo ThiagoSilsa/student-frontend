@@ -134,6 +134,10 @@ Acréscimo à D38: cada questão tem também **"Estudar assunto"**, que abre o a
 
 Os cadernos e o caderno de erros semanal são do aluno (§2.3), e funcionam igual sem curso (D57; [cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). Sem curso ativo, o que o §5.9 e o §5.10 contavam "no curso ativo" conta no catálogo inteiro: "Resolver o assunto" mostra quantas questões do catálogo têm o assunto, e "Estudar assunto" aparece quando algum curso tem resumo ou mapa do assunto. O caderno criado por filtro sem curso (§3.1) recebe as questões que a lista de Questões traz sem curso, e o cartão diz só "Criado por filtro" (§6.2).
 
+### 5.12. A disciplina do edital
+
+Desde a decisão D66 do plano (16/12/2026) ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18), com curso, a disciplina de cada questão das mais erradas (§5.7) e a da trilha na resolução de um caderno ([regras de Questões](regras-negocio-questoes.md), §4.17) são as do **edital do curso ativo**; sem curso, as do sistema. O caderno continua global (§2.3): trocar de curso só troca os nomes. Uma questão de outro curso, que o edital do ativo não cobre, mostra a disciplina do sistema **(premissa)**.
+
 ## 6. A página de Cadernos
 
 ### 6.1. Abas

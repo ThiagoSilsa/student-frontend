@@ -27,7 +27,7 @@ O primeiro card do Início é o do curso ativo (decisão D53 do plano). Ele most
 - o nome do curso e, abaixo, o cargo e o órgão do concurso;
 - a situação do edital (§2.4), em destaque, com ícone e texto;
 - a banca, as vagas (as imediatas e, quando o edital prevê, o cadastro de reserva: "200 + 250 em cadastro de reserva"), o salário inicial e o número do edital;
-- o tamanho do curso: quantas disciplinas e quantos assuntos o recorte do curso cobre ("8 disciplinas · 20 assuntos"), contados pela classificação global ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4), e não pelas seções do edital;
+- o tamanho do curso: quantas disciplinas e quantos assuntos o recorte do curso cobre ("8 disciplinas · 20 assuntos"), contados pela classificação global ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §4), e não pelas seções do edital (**substituído pelo §2.12**, D66: as disciplinas são as seções do edital);
 - a próxima ação (§4.1).
 
 Cada dado que o curso não tem some do card, em vez de aparecer vazio. Os dados vêm do cadastro do curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §2.4).
@@ -103,6 +103,13 @@ Desde a decisão D65 do plano (16/12/2026), que substitui o §2.10 e desfaz a pr
 - a próxima ação (§4.2) mostra só **"Resolver questões"**; "Estudar" não aparece, e o texto sem resposta convida a começar pelas questões;
 - o convite (§2.6) diz que o curso traz os dados do concurso, as datas da prova, os flashcards do dia, o ranking e o próximo simulado, e que sem curso dá para resolver questões e montar cadernos sobre todo o catálogo, enquanto Aprendizado, flashcards, quiz, simulados e ranking pedem um curso.
 - **API:** `GET /me/home` sem `courseId` traz `flashcards: null` e `continueStudying.hasLearn: false`.
+
+### 2.12. O curso pelo edital
+
+Desde a decisão D66 do plano (16/12/2026) ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18), o Início segue o edital do curso ativo:
+
+- o **tamanho do curso** (§2.3) conta as disciplinas como as seções do edital, e os assuntos como os que o edital cobra ("8 disciplinas · 21 assuntos");
+- a **próxima ação** (§4.1) mostra a disciplina do edital do assunto.
 
 ## 3. Meta do dia e sequência
 

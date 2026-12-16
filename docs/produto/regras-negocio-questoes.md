@@ -32,7 +32,7 @@ A consulta sem curso não leva `courseId` (§3.11); o resto do contrato é o mes
 
 ### 3.1. Os filtros
 
-Cada filtro aceita **vários valores**, ou "Todos" quando nenhum está escolhido (decisão D36 do plano; antes da D36, um valor só). Como os valores se combinam está no §3.9.
+Cada filtro aceita **vários valores**, ou "Todos" quando nenhum está escolhido (decisão D36 do plano; antes da D36, um valor só). Como os valores se combinam está no §3.9. **Em parte substituída pelo §3.15** (D66): com curso, as disciplinas são as do edital.
 
 | Filtro      | Valores                                                                                                                                          |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -68,6 +68,8 @@ A situação vale no instante em que o aluno aplicou os filtros. Responder duran
 Os filtros ficam no endereço da página: recarregar ou compartilhar o link abre o mesmo recorte. Com vários valores, o formato do endereço e a leitura dos links antigos estão no §3.11. A posição da questão aberta deu lugar à página e ao tamanho da página (§3.8). Mudar qualquer filtro volta à primeira página. Um assunto vindo do Início ("Continuar de onde parou", [regras do Início](regras-negocio-inicio.md), §4) chega pelo endereço como qualquer filtro.
 
 ### 3.5. Trocar de curso
+
+**Em parte substituída pelo §3.15** (D66): as disciplinas de cada curso são as do edital dele, e trocar de curso tira a disciplina escolhida.
 
 Ao trocar de curso, a tela volta à primeira página (§3.8). O valor que o novo curso não tem (uma disciplina que ele não cobra, um assunto fora dele) sai; os que o novo curso também tem ficam. Com vários valores, sai só o valor que falta: com Constitucional e Informática escolhidas, num curso sem Informática fica Constitucional. O filtro que fica sem valor sai; o subassunto cujo assunto saiu também sai (§3.10).
 
@@ -147,6 +149,17 @@ Desde a decisão D48 do plano (16/12/2026), substitui o último item do §3.12 e
 - O subtítulo da página continua dizendo quantas questões o curso tem, e o painel, quantas o recorte traz.
 - **Contrato:** `GET /questions/filters` recebe o curso, os filtros em uso no mesmo formato de `GET /questions` (§3.11) e o `statusAt` da situação, e devolve as opções do curso com as contagens de faceta, inclusive as da situação. O contrato está no adendo D48 do [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md).
 
+### 3.15. O filtro "Disciplina" segue o edital
+
+Desde a decisão D66 do plano (16/12/2026), que muda o §3.1 e o §3.5, **com curso, as disciplinas do filtro são as seções do edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18), e sem curso, as do sistema, como antes (§2.3).
+
+- **As opções** são as disciplinas do edital com questão no curso, com o nome e na ordem do edital, cada uma com a contagem de faceta do §3.14. Em São Gonçalo não há "Direitos Humanos": as questões da Lei de Tortura contam em "Legislação Extravagante".
+- **Escolher uma disciplina do edital** traz as questões com algum assunto que aquela seção do edital cobra (ou um subassunto de um desses assuntos), e não as da disciplina do sistema. A questão em vários assuntos conta uma vez em cada disciplina do edital dela (§3.14).
+- **Os assuntos oferecidos** (§3.10 e §3.13) são os da seção escolhida, e todos seguem a ordem do edital: a das disciplinas e, em cada uma, a dos assuntos; os subassuntos seguem o assunto pai.
+- **O endereço** (§3.11) leva, com curso, o id da disciplina do edital em `disciplineIds`. Um id que não é disciplina do recorte (um link de antes da D66, a disciplina do sistema, a de outro curso) é um valor que o curso não tem: a consulta não falha e não traz questão por ele, e a página o tira do endereço, como no §3.5, sem criar entrada no histórico.
+- **Trocar de curso** (§3.5) tira a disciplina escolhida, porque cada edital tem as suas, e mantém os assuntos e subassuntos que o novo curso tem **(premissa)**. O mesmo vale para escolher o primeiro curso ou remover o último.
+- **Criar caderno** (§3.7) grava as questões que o filtro traz no edital do curso, como antes.
+
 ## 4. Resolver
 
 ### 4.1. Uma questão por vez
@@ -154,6 +167,8 @@ Desde a decisão D48 do plano (16/12/2026), substitui o último item do §3.12 e
 **Substituída por §4.10** (Parada 2, D28). Até ali, a página mostrava uma questão por vez, com a posição no endereço.
 
 ### 4.2. Cabeçalho da questão
+
+**Em parte substituída pelo §4.17** (D66): com curso, a disciplina da trilha é a do edital.
 
 O cabeçalho mostra:
 
@@ -244,6 +259,12 @@ Desde a decisão D63 do plano (16/12/2026), marcar, cortar e corrigir uma altern
 - **Corrigir** (§4.5): a certa fica verde, com o ícone do visto e um brilho curto; a errada marcada fica vermelha, com o ícone do X e um tremor curto (cerca de 300 ms); as outras esmaecem um pouco. O verde e o vermelho são os validados para daltonismo ([regras de Desempenho](regras-negocio-desempenho.md), §4.13), e o estado nunca é só a cor: há o ícone e, para o leitor de tela, o texto ("certa", "marcada, errada").
 - **Menos movimento:** com a preferência do sistema por menos movimento, nada se move nem pisca (sem escala, tremor, brilho ou risco animado): o estado só troca.
 - Os rótulos e o `aria-pressed` continuam como antes.
+
+### 4.17. A trilha com a disciplina do edital
+
+Desde a decisão D66 do plano (16/12/2026), que muda o §4.2, a trilha do cabeçalho (disciplina › assunto › subassunto, do assunto principal, e os outros assuntos do §4.14) mostra, com curso, a **disciplina do edital** do curso ativo; sem curso, a do sistema. Vale também na resolução de cadernos, com o curso ativo ([regras de Cadernos](regras-negocio-cadernos.md), §5.12). A janela do resumo no gabarito (§5.4) diz a disciplina do edital do curso ativo.
+
+- **API:** `GET /questions?courseId=` traz `discipline` (e a de cada item de `otherTopics`) com o id e o nome da disciplina do edital. `GET /questions?notebookId=` aceita `courseId` opcional, só para os nomes da trilha; sem ele, a disciplina do sistema. `GET /learn/summaries/:id` aceita `courseId` opcional, só para o `disciplineName`.
 
 ## 5. Gabarito
 

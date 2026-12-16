@@ -14,7 +14,7 @@ Aparecem os resumos e os mapas que listam o curso ativo ([cursos e recorte](regr
 
 ### 2.2. Disciplinas e assuntos
 
-Complementada por §2.5 (D33): as disciplinas começam fechadas, e os assuntos aparecem ao abrir cada uma.
+Complementada por §2.5 (D33): as disciplinas começam fechadas, e os assuntos aparecem ao abrir cada uma. **Em parte substituída pelo §2.8** (D66): as disciplinas e a ordem são as do edital do curso ativo.
 
 A página lista as disciplinas do curso, na ordem da classificação, e em cada uma os assuntos que têm resumo ou mapa, na ordem da classificação. Cada assunto mostra quantos resumos tem e quantos o aluno já revisou ("2 de 3 revisados"), com uma barra de progresso.
 
@@ -47,6 +47,14 @@ Desde a decisão D65 do plano (16/12/2026), que substitui o §2.6, o Aprendizado
 
 - A janela do gabarito (§3.6) não aparece sem curso ([regras de Questões](regras-negocio-questoes.md), §5.5), e "Marcar como revisado" (§5) só existe na página, com curso.
 - **API:** sem `courseId`, `GET /learn`, `GET /learn/topics/:id` e `GET /learn/search` respondem 400 `CURSO_OBRIGATORIO`; para o aluno sem curso, `GET /learn/summaries/:id` e `PUT /learn/summaries/:id/review` também.
+
+### 2.8. As disciplinas do edital
+
+Desde a decisão D66 do plano (16/12/2026), que muda o §2.2, as disciplinas da lista são as **seções do edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18): o nome e a ordem do edital, e em cada uma os assuntos que a seção cobra e que têm resumo ou mapa, na ordem do edital. Em São Gonçalo, a Lei de Tortura fica em "Legislação Extravagante", e não há "Direitos Humanos"; em Angra, ela fica em "Direitos Humanos".
+
+- O assunto aberto (§2.3) diz a disciplina do edital, e a busca (§7) mostra os resumos na ordem da lista: a das disciplinas do edital e, em cada uma, a dos assuntos.
+- As disciplinas abertas no endereço (§2.5, `?open=`) são as do edital; uma disciplina de antes da D66 ou de outro curso não abre nada, e o resto da página segue igual.
+- Trocar de curso troca as disciplinas junto com o material (§2.1).
 
 ## 3. O resumo
 

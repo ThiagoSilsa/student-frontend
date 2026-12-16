@@ -32,6 +32,8 @@ O edital se divide em **seções**, na ordem em que o edital as lista. Cada seç
 
 Algumas seções são somadas pelo edital num grupo (em São Gonçalo, Constitucional, Penal, Processual e Administrativo formam "Noções de Direito"). As seções servem à apresentação do curso e ao simulado, e nunca ao desempenho (§3.1).
 
+**Em parte substituída pelo §5.18** (D66): com curso, as seções também são as disciplinas que o aluno vê em Aprendizado, Flashcards, Quiz, Questões e Desempenho.
+
 ### 2.3. Critério de corte
 
 O curso guarda o corte como o edital o escreve: o mínimo de pontos ou de percentual, os mínimos por área quando houver e o item do edital. O simulado (F5) usa esse critério.
@@ -103,6 +105,8 @@ Onde uma regra dizia "um dos cursos do aluno" (o resumo na janela do gabarito, m
 O conteúdo segue uma classificação única: **disciplina** (Língua Portuguesa, Direito Constitucional), **assunto** (como "Lei 13.675/2018 – SUSP e PNSPDS") e, quando houver, **subassunto** (como "Princípios, diretrizes e objetivos da PNSPDS"). O Desempenho mostra disciplina e assunto.
 
 ### 4.2. Disciplina do conteúdo × seção do edital
+
+**Em parte substituída pelo §5.18** (D66): com curso, as telas mostram a seção do edital também no Desempenho; a disciplina do conteúdo continua a mesma e vale sem curso.
 
 A disciplina de um assunto é uma só, mesmo que um edital o cobre em outra seção. O art. 5º da Constituição é de Direito Constitucional; no edital de São Gonçalo ele aparece na seção de Direito Penal. A tela do curso mostra a seção do edital, e o Desempenho mostra a disciplina.
 
@@ -242,6 +246,19 @@ Desde 16/12/2026 (decisão D65 do plano, pedido do aluno: "Pq quando eu fico sem
 - **Passar de um curso a nenhum** (§5.13) no meio de uma página dessas troca o conteúdo pelo estado de escolher curso; a rodada de quiz e a sessão de flashcards acabam, como numa troca de curso.
 - **Onde a regra dizia "um dos cursos do aluno"** (o resumo na janela do gabarito, marcar um resumo, revisar um card, responder um quiz), o aluno sem curso volta a não ter nenhum: a API recusa com `CURSO_OBRIGATORIO`.
 - **API:** `GET /learn`, `GET /learn/topics/:id`, `GET /learn/search`, `GET /flashcards`, `GET /flashcards/session`, `GET /quizzes` e `GET /quizzes/:id` sem `courseId` respondem **400 `CURSO_OBRIGATORIO`**, como `GET /mock-exams` e `GET /ranking`; com ele, como antes (400, 404, 422). `GET /learn/summaries/:id`, `PUT /learn/summaries/:id/review`, `POST /flashcards/:id/reviews` e `POST /quizzes/:id/answers`, que não levam o curso, respondem 400 `CURSO_OBRIGATORIO` quando o aluno não tem curso. A correção de `POST /questions/:id/answers` e de `GET /mock-exam-attempts/:id` traz `summaries: []` para o aluno sem curso ([regras de Questões](regras-negocio-questoes.md), §5.5).
+
+### 5.18. Com curso, as telas seguem o edital
+
+Desde 16/12/2026 (decisão D66 do plano, pedido do aluno: "O curso de GCM São Gonçalo não era para ter Direitos Humanos como matéria a ser aprendida, uma vez que não faz parte do edital de verdade"), que muda o §2.2 e o §4.2 nas telas:
+
+- **A classificação continua uma só** (§4.1 e §4.3): cada assunto tem uma disciplina do sistema, que o backoffice edita e que vale sem curso. O que muda é **como a tela agrupa** com um curso ativo.
+- **Com curso, cada seção do edital é uma disciplina na tela** (§2.2): o nome, o nome curto e a ordem são os do edital, e os assuntos de cada uma são os que a seção cobra, na ordem em que o edital os lista **(premissa)**. O subassunto segue o assunto pai. Ex.: em São Gonçalo, a Lei 9.455/1997 (Tortura) aparece em "Legislação Extravagante"; o Estatuto Geral das Guardas e o SUSP, em "Conhecimentos Específicos"; Internet e Segurança, em "Informática". Em Angra, a Tortura aparece em "Direitos Humanos", e o SUSP em "Direito Constitucional", como os editais.
+- **Sem curso**, vale a disciplina do sistema, como antes: Questões, Cadernos e Desempenho (que funcionam sem curso; Aprendizado, Flashcards e Quiz pedem um, §5.17).
+- **Conteúdo do curso fora do edital.** Um item que lista o curso (§3.2) e cujo assunto nenhuma seção cobre aparece na disciplina do sistema, depois das do edital **(premissa)**. A amostra não tem esse caso.
+- **Onde vale:** Aprendizado (lista, assunto aberto, mapa e busca), Flashcards (baralho e sessão), Quiz (lista, seletor de disciplina e quiz aberto), Questões (opção e contagens do filtro "Disciplina", a ordem dos assuntos e a trilha do cabeçalho), Desempenho (tabela, gráfico por disciplina, posição na turma, atalhos, "Questões que mais erra" e histórico de quizzes), caderno de erros (as mais erradas), Início (o tamanho do curso e a próxima ação) e a janela do resumo no gabarito. O Simulado já seguia o edital ([regras de Simulados](regras-negocio-simulados.md), §6.1) e não muda.
+- **Desempenho: "Fora do edital".** Com curso, o que o aluno respondeu e o edital do curso ativo não cobre (uma questão de um caderno de outro curso, por exemplo) conta nos totais e aparece num grupo próprio, **"Fora do edital"**, no fim, com as disciplinas do sistema dentro ([regras de Desempenho](regras-negocio-desempenho.md), §4.18). O histórico continua global (§3.1): trocar de curso só reagrupa.
+- **O id da disciplina** na tela, no endereço e na API é, com curso, o **id da seção do edital**; sem curso, o da disciplina do sistema. Um id que não é do recorte atual (um link de antes da D66, ou de outro curso) é tratado como uma disciplina que o recorte não tem: sai do filtro de Questões (§3.5 de lá), não abre nada nas listas que se abrem e dá lugar a "Todos" no Quiz. Trocar de curso, por isso, tira a disciplina escolhida no filtro de Questões, e os assuntos escolhidos ficam **(premissa)**.
+- **API.** As rotas que já levavam o curso respondem com as disciplinas do edital nos campos de sempre (`disciplines[].id` e `name`, `disciplineId`, `disciplineName`, `discipline` da trilha): `GET /learn`, `GET /learn/topics/:id`, `GET /learn/search` (a ordem), `GET /flashcards`, `GET /flashcards/session`, `GET /quizzes`, `GET /quizzes/:id`, `GET /questions`, `GET /questions/filters`, `GET /notebooks/:id/errors`, `GET /me/home` e `GET /me/performance/subjects`, que ganha o campo `outOfSyllabus`. Passam a aceitar o `courseId` opcional, só para os nomes: `GET /questions?notebookId=`, `GET /learn/summaries/:id` e `GET /me/performance`. O formato de cada resposta está no adendo D66 do [ADR 0002](../arquitetura/adr/0002-conteudo-e-historico-globais-com-o-curso-como-recorte.md). A conta (assunto → disciplina do edital) está em `shared/lib/course-syllabus.lib.ts`, a especificação do backend.
 
 ## 6. Questão
 

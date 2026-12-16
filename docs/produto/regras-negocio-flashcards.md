@@ -14,7 +14,7 @@ O baralho é do curso: os cards que listam o curso ativo ([cursos e recorte](reg
 
 ### 2.2. Por disciplina e assunto
 
-Complementada por §2.4 (D45): as disciplinas começam fechadas, e os assuntos aparecem ao abrir cada uma.
+Complementada por §2.4 (D45): as disciplinas começam fechadas, e os assuntos aparecem ao abrir cada uma. **Em parte substituída pelo §2.7** (D66): as disciplinas e a ordem são as do edital do curso ativo.
 
 A página mostra o baralho por disciplina e, em cada uma, por assunto, na ordem da classificação. Cada assunto mostra quantos cards tem e quantos estão em cada situação (§3.7), e o botão "Estudar este assunto" (§5.1).
 
@@ -39,6 +39,10 @@ Desde a D57 (16/12/2026), sem curso ativo, o baralho tem **todos os cards do cat
 Desde a decisão D65 do plano (16/12/2026), que substitui o §2.5, o baralho é o de um curso: sem curso ativo, a página mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14 e §5.17), com o título "Os flashcards são de um curso", o motivo (o baralho e o lote do dia são os do curso) e "Escolher curso". Vale também na sessão de estudo aberta pelo endereço (§5.1). Remover o último curso durante a sessão a encerra, como uma troca de curso. As revisões já feitas continuam no histórico, que é global (§3.1). O Início sem curso não mostra os flashcards do dia ([regras do Início](regras-negocio-inicio.md), §2.11).
 
 - **API:** sem `courseId`, `GET /flashcards` e `GET /flashcards/session` respondem 400 `CURSO_OBRIGATORIO`; `POST /flashcards/:id/reviews`, para o aluno sem curso, também.
+
+### 2.7. As disciplinas do edital
+
+Desde a decisão D66 do plano (16/12/2026), que muda o §2.2, o baralho se agrupa pelas **seções do edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18): o nome e a ordem do edital, e em cada uma os assuntos com card que a seção cobra, na ordem do edital. A sessão (§5) mostra no card a disciplina do edital. As disciplinas abertas no endereço são as do edital; uma de antes da D66 não abre nada. A ordem dos cards no lote do dia (§4) não muda.
 
 ## 3. Revisão espaçada
 
