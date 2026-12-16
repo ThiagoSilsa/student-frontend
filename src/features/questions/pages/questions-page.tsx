@@ -33,6 +33,7 @@ import { PageLayout } from '#/shared/components/page-layout'
 import { Button } from '#/shared/components/ui/button'
 import { CreateNotebookFromFilters } from '../components/create-notebook-from-filters'
 import { QuestionScopeToggle } from '../components/question-scope-toggle'
+import { QuestionSkeleton } from '../components/question-skeleton'
 import { QuestionSolveArea } from '../components/question-solve-area'
 import { QuestionsEmptyState } from '../components/questions-empty-state'
 import { QuestionsFilterBar } from '../components/questions-filter-bar'
@@ -106,21 +107,29 @@ export function QuestionsPage() {
   // de "Todas" não dizem se é, nada sai.
   const catalogOptions = catalogCheck.data
   const catalogFailed = catalogCheck.isError
+  const scopeAction = useMemo(
+    () =>
+      current
+        ? scopeFiltersAction({
+            filters,
+            unknownIds: unknownDisciplines,
+            catalogOptions,
+            catalogFailed,
+            kept: keepFiltersOfCourse(filters, current),
+          })
+        : null,
+    [current, filters, unknownDisciplines, catalogOptions, catalogFailed],
+  )
   useEffect(() => {
-    if (!current) return
-    const action = scopeFiltersAction({
-      filters,
-      unknownIds: unknownDisciplines,
-      catalogOptions,
-      catalogFailed,
-      kept: keepFiltersOfCourse(filters, current),
-    })
-    if (action.kind === 'show-all') {
+    if (scopeAction?.kind === 'show-all') {
       setFilters(filters, { replace: true, keepPosition: true, scope: 'all' })
-    } else if (action.kind === 'keep') {
-      setFilters(action.filters, { replace: true, keepPosition: true })
+    } else if (scopeAction?.kind === 'keep') {
+      setFilters(scopeAction.filters, { replace: true, keepPosition: true })
     }
-  }, [current, unknownDisciplines, catalogOptions, catalogFailed, filters, setFilters])
+  }, [scopeAction, filters, setFilters])
+  // Enquanto o endereço antigo se resolve, a lista do curso (sem questão pela
+  // disciplina do sistema) não aparece: o vazio ofereceria limpar o filtro.
+  const resolvingScope = scopeAction?.kind === 'wait' || scopeAction?.kind === 'show-all'
 
   const changeFilter = (key: QuestionFilterKey, values: string[]) => {
     setFilters(changeQuestionFilter(filters, key, values, current))
@@ -172,7 +181,9 @@ export function QuestionsPage() {
           }
         />
 
-        {list.isError ? (
+        {resolvingScope ? (
+          <QuestionSkeleton />
+        ) : list.isError ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
             <p className="font-medium">{t('error.title')}</p>
             <Button variant="outline" onClick={() => void list.refetch()}>
