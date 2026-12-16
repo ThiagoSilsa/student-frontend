@@ -5,13 +5,20 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '#/shared/lib/utils'
 import { buildConfusion, percentOf } from '../lib/quiz-run.lib'
 
+// Constants
+import {
+  CORRECT_TEXT_CLASS,
+  WRONG_TEXT_CLASS,
+  WRONG_TINT_CLASS,
+} from '#/shared/constants/answer-colors.constant'
+
 // Types
 import type { QuizConfusionTableProps } from '../types/quiz-components.types'
 
 /**
  * "Onde você confundiu" (regras de Quiz, §7): cada lista certa numa linha,
  * a taxa de acerto e quantas vezes o aluno marcou cada lista. A diagonal é o
- * acerto; fora dela, a confusão fica em destaque.
+ * acerto; fora dela, a confusão fica em destaque, nos tons validados (§5.8).
  */
 export function QuizConfusionTable({ detail, records }: QuizConfusionTableProps) {
   const { t } = useTranslation('quiz')
@@ -51,10 +58,9 @@ export function QuizConfusionTable({ detail, records }: QuizConfusionTableProps)
                     key={index}
                     className={cn(
                       'px-3 py-2 text-right tabular-nums',
-                      index === rowIndex && count > 0 && 'text-emerald-700 dark:text-emerald-400',
+                      index === rowIndex && count > 0 && CORRECT_TEXT_CLASS,
                       index !== rowIndex &&
-                        count > 0 &&
-                        'bg-red-500/10 font-semibold text-red-700 dark:text-red-400',
+                        count > 0 && ['font-semibold', WRONG_TINT_CLASS, WRONG_TEXT_CLASS],
                     )}
                   >
                     {count}

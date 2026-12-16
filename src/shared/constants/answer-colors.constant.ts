@@ -37,3 +37,29 @@ export const CORRECT_ICON_CLASS = 'text-emerald-700 dark:text-emerald-400'
 
 /** A cor do ícone dos erros nas legendas (o X), em texto e não em série (§4.13). */
 export const WRONG_ICON_CLASS = 'text-red-700 dark:text-red-400'
+
+/*
+  Os quadros de correção fora dos gráficos (o quiz, regras de Quiz, §5.8)
+  usam os mesmos tons das alternativas corrigidas (`question-view`): a borda
+  no tom da série e um fundo leve dele. O texto do veredito fica um tom mais
+  escuro que o ícone no claro, para passar de 4,5:1 sobre o fundo leve
+  (verde 800: 6,1:1; vermelho 700: 4,8:1; no escuro, 9,2:1 e 6,3:1).
+*/
+
+/** A borda de um quadro de correção certo. */
+export const CORRECT_BORDER_CLASS = 'border-emerald-600'
+
+/** A borda de um quadro de correção errado, com o tom do tema escuro. */
+export const WRONG_BORDER_CLASS = 'border-red-800 dark:border-red-700'
+
+/** O fundo leve do que está certo, como na alternativa certa. */
+export const CORRECT_TINT_CLASS = 'bg-emerald-600/10'
+
+/** O fundo leve do que está errado, como na alternativa errada. */
+export const WRONG_TINT_CLASS = 'bg-red-800/10 dark:bg-red-700/15'
+
+/** O texto do veredito certo sobre o fundo leve. */
+export const CORRECT_TEXT_CLASS = 'text-emerald-800 dark:text-emerald-400'
+
+/** O texto do veredito errado sobre o fundo leve. */
+export const WRONG_TEXT_CLASS = 'text-red-700 dark:text-red-400'

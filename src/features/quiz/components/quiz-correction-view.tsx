@@ -1,6 +1,9 @@
 // i18n
 import { useTranslation } from 'react-i18next'
 
+// Icons
+import { CircleCheck, CircleX } from 'lucide-react'
+
 // Components
 import { RichText } from '#/shared/components/rich-text'
 import { Badge } from '#/shared/components/ui/badge'
@@ -9,6 +12,18 @@ import { Badge } from '#/shared/components/ui/badge'
 import { cn } from '#/shared/lib/utils'
 import { answerLabel } from '../lib/quiz-run.lib'
 
+// Constants
+import {
+  CORRECT_BORDER_CLASS,
+  CORRECT_ICON_CLASS,
+  CORRECT_TEXT_CLASS,
+  CORRECT_TINT_CLASS,
+  WRONG_BORDER_CLASS,
+  WRONG_ICON_CLASS,
+  WRONG_TEXT_CLASS,
+  WRONG_TINT_CLASS,
+} from '#/shared/constants/answer-colors.constant'
+
 // Types
 import type { QuizCorrectionViewProps } from '../types/quiz-components.types'
 
@@ -16,28 +31,33 @@ import type { QuizCorrectionViewProps } from '../types/quiz-components.types'
  * A correção de um item (regras de Quiz, §5.2): certo ou errado, a resposta
  * com o artigo, a dica e, no classificar, os gêmeos; no escolher, o trecho
  * da lei, a doutrina e o porquê das outras opções. Fecha com o histórico do
- * aluno no item.
+ * aluno no item. As cores são as validadas das alternativas e dos gráficos,
+ * e o veredito tem ícone e texto (§5.8).
  */
 export function QuizCorrectionView({ detail, correction }: QuizCorrectionViewProps) {
   const { t } = useTranslation('quiz')
   const answer = answerLabel(detail, correction.answer)
+  const VerdictIcon = correction.correct ? CircleCheck : CircleX
 
   return (
     <div
       role="status"
       className={cn(
         'flex flex-col gap-3 rounded-lg border-l-4 px-4 py-3 text-sm',
-        correction.correct ? 'border-emerald-500 bg-emerald-500/5' : 'border-red-500 bg-red-500/5',
+        correction.correct
+          ? [CORRECT_BORDER_CLASS, CORRECT_TINT_CLASS]
+          : [WRONG_BORDER_CLASS, WRONG_TINT_CLASS],
       )}
     >
       <p className="font-medium">
-        <span
-          className={
-            correction.correct
-              ? 'text-emerald-700 dark:text-emerald-400'
-              : 'text-red-700 dark:text-red-400'
-          }
-        >
+        <VerdictIcon
+          aria-hidden="true"
+          className={cn(
+            'mr-1.5 inline size-4 align-[-0.125em]',
+            correction.correct ? CORRECT_ICON_CLASS : WRONG_ICON_CLASS,
+          )}
+        />
+        <span className={correction.correct ? CORRECT_TEXT_CLASS : WRONG_TEXT_CLASS}>
           {correction.correct
             ? t('correction.right')
             : t('correction.wrong', { given: answerLabel(detail, correction.given) })}
@@ -88,7 +108,7 @@ export function QuizCorrectionView({ detail, correction }: QuizCorrectionViewPro
             {correction.wrongOptions.map((other) => {
               const marked = other.option === correction.given
               return (
-                <li key={other.option} className={cn(marked && 'rounded bg-red-500/10 px-1')}>
+                <li key={other.option} className={cn(marked && ['rounded px-1', WRONG_TINT_CLASS])}>
                   <strong>{other.option}</strong>
                   {marked && (
                     <span className="text-muted-foreground"> ({t('correction.your-choice')})</span>
