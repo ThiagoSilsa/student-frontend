@@ -154,21 +154,19 @@ export function isInScope(
 }
 
 /**
- * O item está num dos cursos do aluno? O aluno sem curso vale para o
- * catálogo inteiro (regras de cursos e recorte, §3.4): o resumo do gabarito,
- * marcar um resumo, revisar um card e responder um quiz.
+ * O item está num dos cursos do aluno? O resumo do gabarito, marcar um
+ * resumo, revisar um card e responder um quiz pedem um curso (regras de
+ * cursos e recorte, §5.17; D65): o aluno sem curso não tem nenhum item.
  *
  * @param item - Item de conteúdo, com a lista de cursos.
  * @param studentCourseIds - Os cursos do aluno, talvez nenhum.
- * @returns `true` quando o item está num dos cursos, ou em algum, sem curso.
+ * @returns `true` quando o item está num dos cursos do aluno.
  */
 export function isInStudentCourses(
   item: { courseIds: readonly string[] },
   studentCourseIds: readonly string[],
 ): boolean {
-  return studentCourseIds.length === 0
-    ? item.courseIds.length > 0
-    : item.courseIds.some((courseId) => studentCourseIds.includes(courseId))
+  return item.courseIds.some((courseId) => studentCourseIds.includes(courseId))
 }
 
 /**

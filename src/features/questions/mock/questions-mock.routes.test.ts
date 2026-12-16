@@ -288,6 +288,18 @@ describe('POST /questions/:id/answers', () => {
     expect(summaries.map((item) => topicOf(item.id))).toContain(question.topicIds[1])
   })
 
+  it('o aluno sem curso recebe a correção sem resumos (§5.5, D65)', async () => {
+    const question = catalog.questions.find((item) => item.code === 100032)
+    if (!question) throw new Error('a amostra precisa da #100032')
+    updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
+    const { status, body } = await call(`/questions/${question.id}/answers`, 'POST', {
+      choiceIndex: 0,
+      origin: 'questions',
+    })
+    expect(status).toBe(201)
+    expect(answerQuestionResultSchema.parse(body).correction.summaries).toEqual([])
+  })
+
   it('recusa corpo inválido, questão desconhecida e alternativa que não existe', async () => {
     const id = await firstQuestionId()
 

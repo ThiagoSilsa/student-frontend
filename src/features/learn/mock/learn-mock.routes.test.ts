@@ -87,34 +87,33 @@ describe('GET /learn (regras de Aprendizado, §2)', () => {
   })
 })
 
-describe('sem curso (§2.6, D57)', () => {
-  it('o índice, o assunto e a busca são de todo o catálogo', async () => {
-    const all = learnIndexSchema.parse((await call('/learn')).body)
-    const inAngra = learnIndexSchema.parse((await call(`/learn?courseId=${angra}`)).body)
-    const topicIds = (index: typeof all) =>
-      index.disciplines.flatMap((discipline) => discipline.topics.map((topic) => topic.id))
-
-    expect(all.courseId).toBeNull()
-    expect(topicIds(all)).toEqual(expect.arrayContaining(topicIds(inAngra)))
-    // O curso livre tem material que Angra não tem.
-    const free = catalog.summaries.find(
-      (item) => item.courseIds.includes(freeCourse) && !item.courseIds.includes(angra),
-    )
-    if (free) expect(topicIds(all)).toContain(free.topicId)
-
-    const topic = all.disciplines[0].topics[0]
-    expect((await call(`/learn/topics/${topic.id}`)).status).toBe(200)
-    expect((await call(`/learn/search?q=${encodeURIComponent('licença')}`)).status).toBe(200)
+describe('sem curso, o Aprendizado pede um curso (§2.7, D65)', () => {
+  it('o índice, o assunto e a busca recusam sem courseId, com CURSO_OBRIGATORIO', async () => {
+    const topic = await firstTopic(angra)
+    for (const endpoint of [
+      '/learn',
+      `/learn/topics/${topic.id}`,
+      `/learn/search?q=${encodeURIComponent('licença')}`,
+    ]) {
+      const { status, body } = await call(endpoint)
+      expect(status).toBe(400)
+      expect(body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
+    }
   })
 
-  it('o aluno sem curso marca e lê qualquer resumo do catálogo', async () => {
+  it('o aluno sem curso não lê nem marca resumo', async () => {
     updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
-    const summary = catalog.summaries.find((item) => item.courseIds.includes(freeCourse))
-    if (!summary) throw new Error('a amostra precisa de um resumo do curso livre')
+    const summary = catalog.summaries.find((item) => item.courseIds.length > 0)
+    if (!summary) throw new Error('a amostra precisa de um resumo')
 
-    expect((await call(`/learn/summaries/${summary.id}`)).status).toBe(200)
+    const read = await call(`/learn/summaries/${summary.id}`)
+    expect(read.status).toBe(400)
+    expect(read.body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
+    const before = readDemoActivity().summaryReviews.length
     const marked = await call(`/learn/summaries/${summary.id}/review`, 'PUT', { reviewed: true })
-    expect(marked.status).toBe(200)
+    expect(marked.status).toBe(400)
+    expect(marked.body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
+    expect(readDemoActivity().summaryReviews).toHaveLength(before)
   })
 })
 

@@ -85,29 +85,25 @@ describe('GET /flashcards (regras de Flashcards, §2 e §4)', () => {
   })
 })
 
-describe('sem curso (§2.5, D57)', () => {
-  it('o baralho, o lote e a sessão saem de todos os cards do catálogo', async () => {
-    const { status, body } = await call('/flashcards')
-    const deck = flashcardDeckSchema.parse(body)
-    const inSomeCourse = catalog.flashcards.filter((card) => card.courseIds.length > 0)
-
-    expect(status).toBe(200)
-    expect(deck.courseId).toBeNull()
-    expect(deck.counts.total).toBe(inSomeCourse.length)
-    const session = flashcardSessionSchema.parse(
-      (await call('/flashcards/session?mode=today')).body,
-    )
-    expect(session.cards).toHaveLength(deck.remainingToday)
+describe('sem curso, Flashcards pede um curso (§2.6, D65)', () => {
+  it('o baralho e a sessão recusam sem courseId, com CURSO_OBRIGATORIO', async () => {
+    for (const endpoint of ['/flashcards', '/flashcards/session?mode=today']) {
+      const { status, body } = await call(endpoint)
+      expect(status).toBe(400)
+      expect(body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
+    }
   })
 
-  it('o aluno sem curso revisa qualquer card do catálogo', async () => {
+  it('o aluno sem curso não revisa card', async () => {
     updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
-    // Um card que nenhum curso do aluno tem mais, porque ele não tem curso.
     const card = catalog.flashcards.find((item) => item.courseIds.length > 0)
     if (!card) throw new Error('a amostra precisa de um card')
 
-    const { status } = await call(`/flashcards/${card.id}/reviews`, 'POST', { grade: 'good' })
-    expect(status).toBe(201)
+    const { status, body } = await call(`/flashcards/${card.id}/reviews`, 'POST', {
+      grade: 'good',
+    })
+    expect(status).toBe(400)
+    expect(body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
   })
 })
 

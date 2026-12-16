@@ -90,10 +90,8 @@ describe('questionSummaryRefs (regras de Questões, §5.4)', () => {
     )
   })
 
-  it('o aluno sem curso vê os resumos de qualquer curso (§2.3, D57)', () => {
-    expect(
-      ids(questionSummaryRefs({ topicIds: [T_LEITURA], subtopicIds: [] }, CATALOG, [])),
-    ).toEqual([uuid(201), uuid(202), uuid(203)])
+  it('o aluno sem curso não tem resumo, e o botão não aparece (§5.5, D65)', () => {
+    expect(questionSummaryRefs({ topicIds: [T_LEITURA], subtopicIds: [] }, CATALOG, [])).toEqual([])
   })
 
   it('o resumo que não está em curso nenhum nunca aparece', () => {

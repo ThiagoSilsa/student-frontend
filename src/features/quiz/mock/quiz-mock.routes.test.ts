@@ -90,26 +90,24 @@ describe('GET /quizzes (regras de Quiz, §2)', () => {
   })
 })
 
-describe('sem curso (§2.6, D57)', () => {
-  it('lista todos os quizzes do catálogo e abre qualquer um', async () => {
-    const list = quizListSchema.parse((await call('/quizzes')).body)
-    const quizzes = list.data.flatMap((group) => group.quizzes)
-    const inSomeCourse = catalog.quizzes.filter((quiz) => quiz.courseIds.length > 0)
-
-    expect(quizzes.map((quiz) => quiz.id).sort()).toEqual(
-      inSomeCourse.map((quiz) => quiz.id).sort(),
-    )
-    expect((await call(`/quizzes/${susp.id}`)).status).toBe(200)
+describe('sem curso, o Quiz pede um curso (§2.7, D65)', () => {
+  it('a lista e o quiz recusam sem courseId, com CURSO_OBRIGATORIO', async () => {
+    for (const endpoint of ['/quizzes', `/quizzes/${susp.id}`]) {
+      const { status, body } = await call(endpoint)
+      expect(status).toBe(400)
+      expect(body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
+    }
   })
 
-  it('o aluno sem curso responde a qualquer quiz do catálogo', async () => {
+  it('o aluno sem curso não responde quiz', async () => {
     updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
     const item = susp.items[0]
-    const { status } = await call(`/quizzes/${susp.id}/answers`, 'POST', {
+    const { status, body } = await call(`/quizzes/${susp.id}/answers`, 'POST', {
       itemId: item.id,
       answer: item.answer,
     })
-    expect(status).toBe(201)
+    expect(status).toBe(400)
+    expect(body).toMatchObject({ code: 'CURSO_OBRIGATORIO' })
   })
 })
 

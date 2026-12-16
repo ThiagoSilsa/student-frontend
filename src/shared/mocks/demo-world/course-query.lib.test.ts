@@ -9,6 +9,7 @@ import {
   COURSE_REQUIRED_CODE,
   readOptionalCourseId,
   readRequiredCourseId,
+  refuseStudentWithoutCourse,
 } from './course-query.lib'
 import { buildDemoWorld, setDemoWorld, updateDemoStudent } from './demo-world.lib'
 
@@ -86,6 +87,18 @@ describe('readRequiredCourseId (simulados e ranking, §3.4)', () => {
     expect(await refusal(readRequiredCourseId(new URLSearchParams({ courseId: angra })))).toEqual({
       status: 422,
       code: 'CURSO_FORA_DOS_CURSOS_DO_ALUNO',
+    })
+  })
+})
+
+describe('refuseStudentWithoutCourse (regras de cursos e recorte, §5.17; D65)', () => {
+  it('com curso, deixa passar; sem curso, recusa com CURSO_OBRIGATORIO', async () => {
+    expect(refuseStudentWithoutCourse()).toBeNull()
+
+    updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
+    expect(await refusal(refuseStudentWithoutCourse())).toEqual({
+      status: 400,
+      code: COURSE_REQUIRED_CODE,
     })
   })
 })

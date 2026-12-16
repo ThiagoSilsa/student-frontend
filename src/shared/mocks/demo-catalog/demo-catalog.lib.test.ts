@@ -63,11 +63,11 @@ describe('isInScope (regras, §3.4)', () => {
   })
 })
 
-describe('isInStudentCourses (regras, §3.4)', () => {
-  it('com cursos, basta um deles; sem curso, qualquer item que está em algum curso', () => {
+describe('isInStudentCourses (regras, §5.17)', () => {
+  it('com cursos, basta um deles; sem curso, nenhum item (D65)', () => {
     expect(isInStudentCourses({ courseIds: ['a', 'b'] }, ['c', 'b'])).toBe(true)
     expect(isInStudentCourses({ courseIds: ['a'] }, ['c'])).toBe(false)
-    expect(isInStudentCourses({ courseIds: ['a'] }, [])).toBe(true)
+    expect(isInStudentCourses({ courseIds: ['a'] }, [])).toBe(false)
     expect(isInStudentCourses({ courseIds: [] }, [])).toBe(false)
   })
 })

@@ -193,6 +193,16 @@ describe('findContinueStudying', () => {
     expect(findContinueStudying(catalog, answers, null)?.topicId).toBe(onlyOther.topicIds[0])
   })
 
+  it('sem curso, "Estudar" não aparece: hasLearn é falso (§2.11, D65)', () => {
+    const withLearn = catalog.questions.find((question) =>
+      catalog.summaries.some((item) => item.topicId === question.topicIds[0]),
+    )
+    if (!withLearn) throw new Error('questão com resumo ausente')
+    const answers = [answer('2026-12-17T10:00:00Z', { questionId: withLearn.id })]
+
+    expect(findContinueStudying(catalog, answers, null)?.hasLearn).toBe(false)
+  })
+
   it('diz se o assunto tem resumo ou mapa para "Estudar" (§4.1)', () => {
     const learnTopics = new Set(
       [...catalog.summaries, ...catalog.mindMaps]
@@ -354,20 +364,17 @@ describe('buildHomeSummary', () => {
     })
 
     expect(homeSummarySchema.parse(summary)).toEqual(summary)
+    // §2.11: sem curso, nem os flashcards do dia nem "Estudar" (D65).
     expect(summary).toMatchObject({
       courseId: null,
       course: null,
+      flashcards: null,
       ranking: null,
       nextMockExam: null,
     })
-    // §2.10: os flashcards do dia saem do baralho do catálogo inteiro (D57).
-    const inSomeCourse = catalog.flashcards.filter((card) => card.courseIds.length > 0)
-    expect(summary.flashcards?.deckSize).toBe(inSomeCourse.length)
-    expect(summary.flashcards?.deckSize).toBeGreaterThan(
-      catalog.flashcards.filter((card) => card.courseIds.includes(angra)).length,
-    )
     expect(summary.errorNotebook.lastWeekQuestions).toBeGreaterThan(0)
     expect(summary.continueStudying).not.toBeNull()
+    expect(summary.continueStudying?.hasLearn).toBe(false)
     expect(summary.rhythm.week).toHaveLength(7)
   })
 

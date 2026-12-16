@@ -144,8 +144,8 @@ export function buildHomeCourse(catalog: StudyCatalog, course: Course): HomeCour
 /**
  * A última questão respondida em Questões ou num caderno (§4.1): entre as do
  * curso ativo, ou entre todas sem curso (§4.2). `hasLearn` diz se o assunto
- * tem resumo ou mapa, no curso ou em qualquer curso sem curso, para o botão
- * "Estudar" abrir Aprendizado nele.
+ * tem resumo ou mapa no curso, para o botão "Estudar" abrir Aprendizado nele;
+ * sem curso, o Aprendizado pede um, e `hasLearn` é falso (§2.11, D65).
  *
  * @param catalog - Catálogo.
  * @param answers - As respostas do aluno.
@@ -182,9 +182,11 @@ export function findContinueStudying(
     topicName: topic.name,
     disciplineName: discipline.name,
     answeredAt: latest.answeredAt,
-    hasLearn: [...catalog.summaries, ...catalog.mindMaps].some(
-      (item) => item.topicId === topic.id && inScope(item.courseIds),
-    ),
+    hasLearn:
+      courseId !== null &&
+      [...catalog.summaries, ...catalog.mindMaps].some(
+        (item) => item.topicId === topic.id && inScope(item.courseIds),
+      ),
   }
 }
 
@@ -320,8 +322,7 @@ export interface HomeSummaryInput {
 
 /**
  * Monta o Início inteiro (regras do Início, §2 a §8). Sem curso, as partes
- * do curso vêm nulas (§2.6), e os flashcards do dia são os do catálogo
- * inteiro (§2.10).
+ * do curso vêm nulas, também os flashcards do dia (§2.6 e §2.11, D65).
  *
  * @param input - Catálogo, simulados, atividade, placar, curso e instante.
  * @returns O Início.
@@ -341,10 +342,7 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
     streak: computeStreak(answers, today),
     course: course ? buildHomeCourse(catalog, course) : null,
     continueStudying: findContinueStudying(catalog, answers, course?.id ?? null),
-    flashcards:
-      course || courseId === null
-        ? buildFlashcards(catalog, activity, course?.id ?? null, now, preferences)
-        : null,
+    flashcards: course ? buildFlashcards(catalog, activity, course.id, now, preferences) : null,
     errorNotebook: buildErrorNotebook(answers, now),
     ranking: course
       ? rankStudent(input.crowdScores, studentWeeklyScore(catalog, answers, course.id, now))
@@ -354,12 +352,12 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
 }
 
 /**
- * Os flashcards do dia do baralho do curso (§5), ou do catálogo inteiro sem
- * curso (§2.10), pela revisão espaçada de Flashcards.
+ * Os flashcards do dia do baralho do curso (§5), pela revisão espaçada de
+ * Flashcards.
  *
  * @param catalog - Catálogo.
  * @param activity - A atividade do aluno.
- * @param courseId - Curso ativo, ou `null` sem curso.
+ * @param courseId - Curso ativo.
  * @param now - O instante real.
  * @param preferences - O lote de cards novos por dia.
  * @returns O lote do dia e o tamanho do baralho.
@@ -367,7 +365,7 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
 function buildFlashcards(
   catalog: StudyCatalog,
   activity: StudentActivity,
-  courseId: string | null,
+  courseId: string,
   now: Date,
   preferences: StudentPreferences,
 ): NonNullable<HomeSummary['flashcards']> {

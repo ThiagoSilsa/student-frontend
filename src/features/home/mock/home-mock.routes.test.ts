@@ -64,7 +64,12 @@ describe('GET /me/home', () => {
     const summary = homeSummarySchema.parse(body)
 
     expect(status).toBe(200)
-    expect(summary).toMatchObject({ courseId: null, course: null, ranking: null })
+    expect(summary).toMatchObject({
+      courseId: null,
+      course: null,
+      flashcards: null,
+      ranking: null,
+    })
     expect(summary.rhythm.week).toHaveLength(7)
   })
 

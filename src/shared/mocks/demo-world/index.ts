@@ -71,6 +71,7 @@ export {
   COURSE_REQUIRED_CODE,
   readOptionalCourseId,
   readRequiredCourseId,
+  refuseStudentWithoutCourse,
 } from './course-query.lib'
 export type { CourseQueryResult } from './course-query.lib'
 

@@ -302,7 +302,7 @@ export function searchSummaries(
  * Um resumo para ler fora do Aprendizado, na janela do gabarito (§3.6;
  * regras de Questões, §5.4): o corpo, o título, o assunto e a disciplina, sem
  * revisado e sem "Treinar". Só um resumo de um dos cursos do aluno; sem
- * curso, de qualquer curso (§2.6).
+ * curso, nenhum (§2.7, D65).
  *
  * @param catalog - O catálogo.
  * @param summaryId - O resumo.

@@ -11,7 +11,8 @@ import {
   isInStudentCourses,
   readDemoActivity,
   readDemoStudent,
-  readOptionalCourseId,
+  readRequiredCourseId,
+  refuseStudentWithoutCourse,
   updateDemoStudent,
 } from '#/shared/mocks/demo-world'
 
@@ -33,8 +34,8 @@ import type { FlashcardGrade, FlashcardReview } from '#/shared/types/student-act
 /*
   As rotas de Flashcards (regras de Flashcards; ADR 0005, decisões 1 e 2). São
   o contrato do `student-backend` (ADR 0001, decisão 4): o baralho e a sessão
-  são do curso ativo, ou de todo o catálogo sem curso (§2.5, D57); a revisão
-  é do card, global, e grava na hora.
+  são do curso ativo, que é obrigatório (§2.6, D65); a revisão é do card,
+  global, e grava na hora.
 */
 
 /** Recusa no formato da API: o código vira a chave de tradução. */
@@ -61,14 +62,14 @@ export function registerFlashcardsMockRoutes(): void {
   registerMockRoutes([
     // §2 e §4: o baralho do curso e o lote do dia.
     mockRoute('GET', '/flashcards', ({ query }) => {
-      const course = readOptionalCourseId(query)
+      const course = readRequiredCourseId(query)
       if (course instanceof Response) return course
       return jsonResponse(buildDeck(deckInput(course.courseId)))
     }),
 
     // §5.1: a fila da sessão, do lote do dia ou de um assunto.
     mockRoute('GET', '/flashcards/session', ({ query }) => {
-      const course = readOptionalCourseId(query)
+      const course = readRequiredCourseId(query)
       if (course instanceof Response) return course
       const { courseId } = course
       const mode = flashcardSessionModeSchema.safeParse(query.get('mode'))
@@ -86,9 +87,11 @@ export function registerFlashcardsMockRoutes(): void {
     mockRoute('POST', '/flashcards/:id/reviews', ({ params, body }) => {
       const parsed = reviewFlashcardPayloadSchema.safeParse(readMockBody(body))
       if (!parsed.success) return refuse('VALIDATION_ERROR', 400)
-      const { catalog } = getDemoWorld()
       // O card precisa estar no baralho de um curso do aluno (§2.1); sem
-      // curso, em qualquer curso (§2.5).
+      // curso, Flashcards pede um (§2.6).
+      const withoutCourse = refuseStudentWithoutCourse()
+      if (withoutCourse) return withoutCourse
+      const { catalog } = getDemoWorld()
       const card = catalog.flashcards.find((item) => item.id === params.id)
       if (!card || !isInStudentCourses(card, readDemoStudent().courseIds)) {
         return refuse('FLASHCARD_NAO_ENCONTRADO', 404)

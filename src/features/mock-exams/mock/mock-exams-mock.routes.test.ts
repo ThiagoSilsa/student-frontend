@@ -244,6 +244,23 @@ describe('o resultado de um curso que o aluno deixou (§2.4, D60)', () => {
     expect(view.questions.every((question) => question.correction !== null)).toBe(true)
   })
 
+  it('sem curso nenhum, a revisão vem sem resumos (regras de Questões, §5.5, D65)', async () => {
+    const attempt = readDemoActivity().mockExamAttempts.find((item) =>
+      angraExams().some((exam) => exam.id === item.mockExamId),
+    )
+    if (!attempt) throw new Error('tentativa fabricada de Angra ausente')
+    const enrolled = attemptViewSchema.parse((await call(`/mock-exam-attempts/${attempt.id}`)).body)
+    expect(
+      enrolled.questions.some((question) => (question.correction?.summaries.length ?? 0) > 0),
+    ).toBe(true)
+
+    updateDemoStudent((state) => ({ ...state, courseIds: [], activeCourseId: null }))
+    const view = attemptViewSchema.parse((await call(`/mock-exam-attempts/${attempt.id}`)).body)
+    expect(view.questions.every((question) => question.correction?.summaries.length === 0)).toBe(
+      true,
+    )
+  })
+
   it('o resto continua pedindo o curso: regras, começar, a prova em andamento e a entrega', async () => {
     const exam = angraExams()[1]
     const { attempt } = await start(exam.id)

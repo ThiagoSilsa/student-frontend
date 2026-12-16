@@ -208,9 +208,7 @@ describe('buildSummaryView (§3.6)', () => {
     expect(buildSummaryView(catalog, '00000000-0000-4000-8000-000000000000', [angra])).toBeNull()
   })
 
-  it('o aluno sem curso lê o resumo de qualquer curso (§2.6, D57)', () => {
-    expect(buildSummaryView(catalog, first.id, [])?.id).toBe(first.id)
-    const hidden = { ...catalog, summaries: [{ ...first, courseIds: [] }] }
-    expect(buildSummaryView(hidden, first.id, [])).toBeNull()
+  it('o aluno sem curso não lê resumo nenhum (§2.7, D65)', () => {
+    expect(buildSummaryView(catalog, first.id, [])).toBeNull()
   })
 })

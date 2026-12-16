@@ -6,8 +6,10 @@ import { getDemoWorld, readDemoStudent } from './demo-world.lib'
   O curso das consultas do aluno (ADR 0002, adendo do aluno sem curso; regras
   de cursos e recorte, §3.4 e §5.10). As rotas do que funciona sem curso usam
   `readOptionalCourseId`: sem `courseId`, o recorte é o catálogo inteiro. As do
-  que é de um curso por natureza (simulados e ranking) usam
-  `readRequiredCourseId`, que recusa com `CURSO_OBRIGATORIO`.
+  que é de um curso (simulados e ranking; desde a D65, também aprendizado,
+  flashcards e quiz, §5.17) usam `readRequiredCourseId`, que recusa com
+  `CURSO_OBRIGATORIO`; as rotas dessas partes que não levam o curso recusam o
+  aluno sem curso com `refuseStudentWithoutCourse`.
 */
 
 /** O código da recusa de uma rota que só existe com um curso. */
@@ -53,8 +55,9 @@ export function readOptionalCourseId(query: URLSearchParams): CourseQueryResult<
 }
 
 /**
- * O curso da consulta de uma rota que só existe com um curso (simulados e
- * ranking; §3.4): sem `courseId`, ou vazio, 400 `CURSO_OBRIGATORIO`.
+ * O curso da consulta de uma rota que só existe com um curso (simulados,
+ * ranking, aprendizado, flashcards e quiz; §3.4 e §5.17): sem `courseId`, ou
+ * vazio, 400 `CURSO_OBRIGATORIO`.
  *
  * @param query - A consulta da rota.
  * @returns O curso, ou a recusa.
@@ -63,4 +66,16 @@ export function readRequiredCourseId(query: URLSearchParams): CourseQueryResult<
   const courseId = query.get('courseId')
   if (!courseId) return refuse(COURSE_REQUIRED_CODE, 400)
   return checkStudentCourse(courseId) ?? { courseId }
+}
+
+/**
+ * A recusa de uma rota de uma parte que pede um curso e que não leva o curso
+ * na consulta (o resumo da janela do gabarito, marcar um resumo, revisar um
+ * card, responder um quiz; regras de cursos e recorte, §5.17): o aluno sem
+ * curso recebe 400 `CURSO_OBRIGATORIO`.
+ *
+ * @returns A recusa, ou `null` quando o aluno tem ao menos um curso.
+ */
+export function refuseStudentWithoutCourse(): Response | null {
+  return readDemoStudent().courseIds.length === 0 ? refuse(COURSE_REQUIRED_CODE, 400) : null
 }

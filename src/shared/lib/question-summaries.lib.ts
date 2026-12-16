@@ -12,8 +12,8 @@ import type { Question, StudyCatalog } from '#/shared/types/study-catalog.types'
  * Os resumos da questão (§5.4): para cada assunto dela, o principal primeiro,
  * os resumos do assunto que correspondem a um subassunto da questão; sem
  * correspondência, os resumos do assunto. Na ordem do assunto, só os de
- * cursos do aluno, sem repetir; o aluno sem curso vê os de qualquer curso
- * (§2.3; regras de cursos e recorte, §3.4).
+ * cursos do aluno, sem repetir; o aluno sem curso não tem resumo, e o botão
+ * não aparece (§5.5; regras de cursos e recorte, §5.17; D65).
  *
  * @param question - A questão (os assuntos e os subassuntos).
  * @param catalog - Os resumos e a classificação.
@@ -28,9 +28,7 @@ export function questionSummaryRefs(
   const topicNames = new Map(catalog.topics.map((topic) => [topic.id, topic.name]))
   const seen = new Set<string>()
   const inStudentCourses = (summary: { courseIds: readonly string[] }) =>
-    courseIds.length === 0
-      ? summary.courseIds.length > 0
-      : summary.courseIds.some((id) => courseIds.includes(id))
+    summary.courseIds.some((id) => courseIds.includes(id))
   return question.topicIds.flatMap((topicId) => {
     const ofTopic = catalog.summaries
       .filter((summary) => summary.topicId === topicId && inStudentCourses(summary))
