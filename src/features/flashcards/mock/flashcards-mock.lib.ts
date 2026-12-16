@@ -10,6 +10,7 @@ import {
   nextIntervals,
 } from '#/shared/lib/flashcard-review.lib'
 import type { FlashcardState } from '#/shared/lib/flashcard-review.lib'
+import { buildDisciplineScheme, groupTopicsByDiscipline } from '#/shared/lib/course-syllabus.lib'
 
 // Mocks
 import { isInScope } from '#/shared/mocks/demo-world'
@@ -74,8 +75,9 @@ function countCards(
 }
 
 /**
- * O baralho do curso, por disciplina e assunto na ordem da classificação, com
- * as contagens e o lote do dia (§2.2 e §4).
+ * O baralho do curso, por disciplina e assunto, com as contagens e o lote do
+ * dia (§2.2 e §4). As disciplinas são as do edital do curso, na ordem dele,
+ * e os assuntos seguem a ordem do edital (§2.7; cursos e recorte, §5.18).
  *
  * @param input - Catálogo, curso, revisões, instante e limite.
  * @returns O baralho.
@@ -87,27 +89,23 @@ export function buildDeck(input: DeckInput): FlashcardDeck {
   const states = buildFlashcardStates(reviews)
   const batch = buildDailyBatch({ deck: cards.map((card) => card.id), reviews, now, perDay })
 
-  const topics = catalog.topics
-    .filter((topic) => cards.some((card) => card.topicId === topic.id))
-    .sort((a, b) => a.order - b.order)
-  const disciplines = catalog.disciplines
-    .filter((discipline) => topics.some((topic) => topic.disciplineId === discipline.id))
-    .sort((a, b) => a.order - b.order)
-    .map((discipline) => ({
-      id: discipline.id,
-      name: discipline.name,
-      topics: topics
-        .filter((topic) => topic.disciplineId === discipline.id)
-        .map((topic) => ({
-          id: topic.id,
-          name: topic.name,
-          counts: countCards(
-            cards.filter((card) => card.topicId === topic.id),
-            states,
-            now,
-          ),
-        })),
-    }))
+  const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+  const disciplines = groupTopicsByDiscipline(
+    buildDisciplineScheme(catalog, courseId),
+    cards.map((card) => card.topicId).filter((topicId) => topics.has(topicId)),
+  ).map(({ discipline, topicIds }) => ({
+    id: discipline.id,
+    name: discipline.name,
+    topics: topicIds.map((topicId) => ({
+      id: topicId,
+      name: topics.get(topicId)?.name ?? '',
+      counts: countCards(
+        cards.filter((card) => card.topicId === topicId),
+        states,
+        now,
+      ),
+    })),
+  }))
 
   return {
     courseId,
@@ -155,10 +153,11 @@ export function buildSession(input: SessionInput): FlashcardSession {
       : cards.filter((card) => card.topicId === topicId)
 
   const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
-  const disciplines = new Map(catalog.disciplines.map((item) => [item.id, item]))
+  // §2.7: o card diz a disciplina do edital do curso.
+  const scheme = buildDisciplineScheme(catalog, courseId)
   const toSessionCard = (card: Flashcard): SessionCard[] => {
     const topic = topics.get(card.topicId)
-    const discipline = disciplines.get(topic?.disciplineId ?? '')
+    const discipline = scheme.disciplineOf(card.topicId)
     if (!topic || !discipline) return []
     return [
       {

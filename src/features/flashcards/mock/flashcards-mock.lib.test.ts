@@ -104,6 +104,39 @@ describe('buildDeck (regras de Flashcards, §2 e §4)', () => {
   })
 })
 
+describe('as disciplinas do edital (§2.7; cursos e recorte, §5.18)', () => {
+  const sg = () => catalog.courses.find((course) => course.shortName === 'GM São Gonçalo')
+  const tortura = () => catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))?.id ?? ''
+
+  it('em São Gonçalo, o baralho segue o edital: sem Direitos Humanos, Tortura em Extravagante', () => {
+    const course = sg()
+    if (!course) throw new Error('a amostra precisa de São Gonçalo')
+    const deck = buildDeck({ catalog, courseId: course.id, reviews: [], now: NOW, perDay: 20 })
+    const sections = course.syllabus.map((section) => section.id)
+    expect(deck.disciplines.map((d) => d.name)).not.toContain('Direitos Humanos')
+    const positions = deck.disciplines.map((d) => sections.indexOf(d.id))
+    expect(positions.every((position) => position >= 0)).toBe(true)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    const withTortura = deck.disciplines.find((d) => d.topics.some((t) => t.id === tortura()))
+    expect(withTortura?.name).toBe('Legislação Extravagante')
+  })
+
+  it('a sessão diz a disciplina do edital do curso', () => {
+    const course = sg()
+    if (!course) throw new Error('a amostra precisa de São Gonçalo')
+    const input = { catalog, reviews: [], now: NOW, perDay: 20, mode: 'topic' as const }
+    const inSg = buildSession({ ...input, courseId: course.id, topicId: tortura() })
+    const inAngra = buildSession({ ...input, courseId: angra, topicId: tortura() })
+    expect(inSg.cards.length).toBeGreaterThan(0)
+    expect(new Set(inSg.cards.map((card) => card.disciplineName))).toEqual(
+      new Set(['Legislação Extravagante']),
+    )
+    expect(new Set(inAngra.cards.map((card) => card.disciplineName))).toEqual(
+      new Set(['Direitos Humanos']),
+    )
+  })
+})
+
 describe('buildSession (§5.1)', () => {
   it('a sessão do dia é o lote que falta', () => {
     const deck = deckOf(catalog, angra)
