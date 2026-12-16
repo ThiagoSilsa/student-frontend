@@ -11,7 +11,9 @@ import type { QuizDisciplineGroup } from '../types/quiz.types'
   A disciplina lembrada na lista de quizzes (regras de Quiz, §2.5; decisão
   D49 do plano): a última escolha do seletor, por conta e por curso, guardada
   no navegador. Sem curso, a lembrança fica numa chave "sem curso" (`none`;
-  §2.6). Guarda só o id da disciplina, ou `all` para "Todos". Tudo é
+  §2.6). Guarda só o id da disciplina (desde a D66, a do edital do curso;
+  a lembrança antiga, da disciplina do sistema, não tem quiz no curso e é
+  esquecida, §2.8), ou `all` para "Todos". Tudo é
   tolerante: sem `window`, em aba anônima ou com a cota cheia, ler devolve
   nulo e gravar não faz nada.
 */

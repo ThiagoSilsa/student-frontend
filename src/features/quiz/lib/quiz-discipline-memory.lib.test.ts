@@ -77,6 +77,18 @@ describe('pickQuizDiscipline (§2.4 e §2.5)', () => {
   })
 })
 
+describe('a lembrança de antes da D66 (§2.8)', () => {
+  it('a disciplina do sistema lembrada não tem quiz entre as do edital: abre em Todos e é esquecida', () => {
+    // Com curso, os grupos são as seções do edital; a lembrança antiga guarda a disciplina do sistema.
+    const syllabusGroups: QuizDisciplineGroup[] = [
+      { disciplineId: 'secao-pt', disciplineName: 'Língua Portuguesa', quizzes: [] },
+    ]
+    expect(pickQuizDiscipline(syllabusGroups, undefined, 'disciplina-do-sistema')).toBeUndefined()
+    expect(isStaleQuizDiscipline(syllabusGroups, 'disciplina-do-sistema')).toBe(true)
+    expect(isStaleQuizDiscipline(syllabusGroups, 'secao-pt')).toBe(false)
+  })
+})
+
 describe('isStaleQuizDiscipline (§2.5)', () => {
   it('esquece só a disciplina que não tem mais quiz no curso', () => {
     expect(isStaleQuizDiscipline(GROUPS, 'd9')).toBe(true)

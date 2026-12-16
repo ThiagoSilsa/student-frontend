@@ -1,6 +1,10 @@
 // Mocks
 import { isInScope } from '#/shared/mocks/demo-world'
 
+// Lib
+import { buildDisciplineScheme } from '#/shared/lib/course-syllabus.lib'
+import type { DisciplineScheme } from '#/shared/lib/course-syllabus.lib'
+
 // Types
 import type { QuizAnswer } from '#/shared/types/student-activity.types'
 import type {
@@ -76,9 +80,42 @@ export function quizStatsOf(quiz: Quiz, states: Map<string, QuizItemState>): Qui
   }
 }
 
+/** A posição das disciplinas fora do edital: depois de qualquer seção. */
+const OUT_OF_SYLLABUS_ORDER = 1000
+
+/** Uma disciplina na lista de quizzes: o id, o nome e a posição. */
+type QuizDiscipline = { id: string; name: string; order: number }
+
 /**
- * Os quizzes do curso por disciplina, na ordem da classificação (§2.2); no
- * grupo, na ordem do catálogo. Sem curso, os de todo o catálogo (§2.6).
+ * A disciplina do quiz na tela (§2.8; cursos e recorte, §5.18): com curso,
+ * a seção do edital que cobra o assunto principal do quiz (o primeiro); sem
+ * curso, ou com o assunto fora do edital, a disciplina do sistema do quiz.
+ *
+ * @param catalog - Catálogo.
+ * @param scheme - A vista das disciplinas do curso.
+ * @param quiz - O quiz.
+ * @returns A disciplina, ou `null` quando nem o catálogo a tem.
+ */
+export function quizDisciplineOf(
+  catalog: Pick<StudyCatalog, 'disciplines'>,
+  scheme: DisciplineScheme,
+  quiz: Pick<Quiz, 'disciplineId' | 'topicIds'>,
+): QuizDiscipline | null {
+  const fromSyllabus = scheme.disciplineOf(quiz.topicIds[0])
+  if (fromSyllabus && scheme.courseId !== null && !fromSyllabus.outOfSyllabus) {
+    return fromSyllabus
+  }
+  const system = catalog.disciplines.find((discipline) => discipline.id === quiz.disciplineId)
+  if (!system) return null
+  // Com curso, fora do edital: depois das seções (cursos e recorte, §5.18).
+  const after = scheme.courseId === null ? 0 : OUT_OF_SYLLABUS_ORDER
+  return { id: system.id, name: system.name, order: after + system.order }
+}
+
+/**
+ * Os quizzes do curso por disciplina: as do edital do curso, na ordem dele
+ * (§2.2 e §2.8); no grupo, na ordem do catálogo. Sem curso, os de todo o
+ * catálogo, pelas disciplinas do sistema (§2.6).
  *
  * @param catalog - Catálogo.
  * @param courseId - Curso ativo, ou `null` sem curso.
@@ -90,25 +127,30 @@ export function buildQuizList(
   courseId: string | null,
   answers: readonly QuizAnswer[],
 ): QuizList {
-  const quizzes = catalog.quizzes.filter((quiz) => isInScope(quiz, courseId))
-  const disciplines = [...catalog.disciplines].sort((a, b) => a.order - b.order)
+  const scheme = buildDisciplineScheme(catalog, courseId)
+  const groups = new Map<string, { discipline: QuizDiscipline; quizzes: Quiz[] }>()
+  for (const quiz of catalog.quizzes.filter((item) => isInScope(item, courseId))) {
+    const discipline = quizDisciplineOf(catalog, scheme, quiz)
+    if (!discipline) continue
+    const group = groups.get(discipline.id) ?? { discipline, quizzes: [] }
+    group.quizzes.push(quiz)
+    groups.set(discipline.id, group)
+  }
   return {
-    data: disciplines
-      .map((discipline) => ({
+    data: [...groups.values()]
+      .sort((a, b) => a.discipline.order - b.discipline.order)
+      .map(({ discipline, quizzes }) => ({
         disciplineId: discipline.id,
         disciplineName: discipline.name,
-        quizzes: quizzes
-          .filter((quiz) => quiz.disciplineId === discipline.id)
-          .map((quiz) => ({
-            id: quiz.id,
-            kind: quiz.kind,
-            name: quiz.name,
-            title: quiz.title,
-            about: quiz.about,
-            stats: quizStatsOf(quiz, buildItemStates(quiz, answers)),
-          })),
-      }))
-      .filter((group) => group.quizzes.length > 0),
+        quizzes: quizzes.map((quiz) => ({
+          id: quiz.id,
+          kind: quiz.kind,
+          name: quiz.name,
+          title: quiz.title,
+          about: quiz.about,
+          stats: quizStatsOf(quiz, buildItemStates(quiz, answers)),
+        })),
+      })),
   }
 }
 
@@ -146,12 +188,14 @@ function breakdownOf(quiz: Quiz, states: Map<string, QuizItemState>): QuizBreakd
  * @param catalog - Catálogo.
  * @param quiz - O quiz.
  * @param answers - As respostas do aluno.
+ * @param courseId - O curso ativo, para a disciplina do edital (§2.8); `null`, a do sistema.
  * @returns O quiz para a tela.
  */
 export function buildQuizDetail(
   catalog: StudyCatalog,
   quiz: Quiz,
   answers: readonly QuizAnswer[],
+  courseId: string | null = null,
 ): QuizDetail {
   const states = buildItemStates(quiz, answers)
   const stateOf = (id: string) => states.get(id) ?? UNSEEN
@@ -163,8 +207,7 @@ export function buildQuizDetail(
     description: quiz.description,
     fixedOptionOrder: quiz.fixedOptionOrder,
     disciplineName:
-      catalog.disciplines.find((discipline) => discipline.id === quiz.disciplineId)?.name ??
-      quiz.about,
+      quizDisciplineOf(catalog, buildDisciplineScheme(catalog, courseId), quiz)?.name ?? quiz.about,
     guide: quiz.guide,
     stats: quizStatsOf(quiz, states),
     breakdown: breakdownOf(quiz, states),

@@ -14,6 +14,7 @@ import {
   buildQuizList,
   findQuizItem,
   isPossibleAnswer,
+  quizDisciplineOf,
   quizStatsOf,
 } from './quiz-mock.lib'
 
@@ -95,19 +96,28 @@ describe('buildItemStates e quizStatsOf (regras de Quiz, §6.2)', () => {
 })
 
 describe('buildQuizList (§2.2)', () => {
-  it('agrupa os quizzes do curso por disciplina, na ordem da classificação', () => {
+  it('agrupa os quizzes do curso pelas disciplinas do edital, na ordem dele (§2.8)', () => {
     const list = quizListSchema.parse(buildQuizList(catalog, angra, []))
-    const order = catalog.disciplines.map((discipline) => discipline.id)
-    const ids = list.data.map((group) => group.disciplineId)
-    expect(ids).toEqual(
-      [...ids].sort(
-        (a, b) =>
-          (catalog.disciplines.find((d) => d.id === a)?.order ?? 0) -
-          (catalog.disciplines.find((d) => d.id === b)?.order ?? 0),
-      ),
-    )
-    expect(ids.every((id) => order.includes(id))).toBe(true)
+    const sections = catalog.courses[0].syllabus.map((section) => section.id)
+    const positions = list.data.map((group) => sections.indexOf(group.disciplineId))
+    expect(positions.every((position) => position >= 0)).toBe(true)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
     expect(list.data.flatMap((group) => group.quizzes)).toHaveLength(4)
+  })
+
+  it('o quiz do SUSP fica em Direito Constitucional em Angra e em Conhecimentos Específicos em São Gonçalo (§2.8)', () => {
+    const susp = catalog.quizzes.find((quiz) => quiz.name.startsWith('SUSP'))
+    const sg = catalog.courses.find((course) => course.shortName === 'GM São Gonçalo')?.id ?? ''
+    if (!susp) throw new Error('a amostra precisa do quiz do SUSP')
+    const groupOf = (courseId: string) =>
+      buildQuizList(catalog, courseId, []).data.find((group) =>
+        group.quizzes.some((quiz) => quiz.id === susp.id),
+      )?.disciplineName
+    expect(groupOf(angra)).toBe('Direito Constitucional')
+    expect(groupOf(sg)).toBe('Conhecimentos Específicos')
+    expect(buildQuizDetail(catalog, susp, [], sg).disciplineName).toBe('Conhecimentos Específicos')
+    // Sem curso, a disciplina do sistema do quiz.
+    expect(buildQuizDetail(catalog, susp, []).disciplineName).toBe('Legislação da Guarda')
   })
 
   it('curso sem quiz dá lista vazia (§2.3)', () => {
@@ -119,6 +129,31 @@ describe('buildQuizList (§2.2)', () => {
     expect(list.data.flatMap((group) => group.quizzes)).toHaveLength(
       catalog.quizzes.filter((quiz) => quiz.courseIds.length > 0).length,
     )
+  })
+})
+
+describe('quizDisciplineOf (§2.8; cursos e recorte, §5.18)', () => {
+  it('com o assunto fora do edital, a disciplina do sistema do quiz, depois das seções', () => {
+    const scheme = {
+      courseId: 'curso',
+      disciplineOf: () => ({
+        id: 'sistema',
+        name: 'Sistema',
+        shortName: 'Sistema',
+        order: 9,
+        outOfSyllabus: true,
+      }),
+      isInSyllabus: () => false,
+      questionDisciplineIds: () => [],
+      compareTopics: () => 0,
+    }
+    const quiz = { disciplineId: catalog.disciplines[0].id, topicIds: ['assunto'] }
+    expect(quizDisciplineOf(catalog, scheme, quiz)).toEqual({
+      id: catalog.disciplines[0].id,
+      name: catalog.disciplines[0].name,
+      order: 1000 + catalog.disciplines[0].order,
+    })
+    expect(quizDisciplineOf(catalog, scheme, { ...quiz, disciplineId: 'nenhuma' })).toBeNull()
   })
 })
 

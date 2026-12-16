@@ -67,7 +67,9 @@ export function registerQuizMockRoutes(): void {
       const quiz = catalog.quizzes.find((item) => item.id === params.id)
       if (!quiz) return refuse('QUIZ_NAO_ENCONTRADO', 404)
       if (!isInScope(quiz, course.courseId)) return refuse('QUIZ_FORA_DO_CURSO', 404)
-      return jsonResponse(buildQuizDetail(catalog, quiz, readDemoActivity().quizAnswers))
+      return jsonResponse(
+        buildQuizDetail(catalog, quiz, readDemoActivity().quizAnswers, course.courseId),
+      )
     }),
 
     // §5.2: responder um item grava no histórico e devolve a correção.
