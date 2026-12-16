@@ -7,9 +7,9 @@ import type { CourseContentCounts } from '#/shared/types/student-profile.types'
  * curso sem quiz (regras de cursos e recorte, §5.8). A busca do menu usa a
  * mesma lista, então o item some dela também.
  *
- * Sem as contagens, nada sai: sem curso, o recorte é o catálogo inteiro, que
- * tem quiz (§5.12; D57), e com o curso ainda carregando o menu não pisca
- * vazio antes de ele chegar.
+ * Sem as contagens, nada sai: sem curso, o Quiz fica no menu e a página
+ * mostra o estado de escolher curso (§5.12 e §5.17; D65), e com o curso ainda
+ * carregando o menu não pisca vazio antes de ele chegar.
  *
  * @param items - Os itens, já filtrados pelo acesso.
  * @param counts - O tamanho do conteúdo do curso ativo, ou `null`.

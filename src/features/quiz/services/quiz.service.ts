@@ -16,12 +16,13 @@ const quizPath = (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}`
 /** Quiz: a lista do curso, o quiz e a resposta a um item (regras de Quiz). Não conhece React. */
 class QuizService {
   /**
-   * Os quizzes do curso, ou todos sem curso, por disciplina (§2 e §2.6).
+   * Os quizzes do curso, por disciplina (§2). Sem curso, a página não pede:
+   * o quiz é de um curso (§2.7).
    *
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @returns A lista.
    */
-  async list(courseId: string | null): Promise<QuizList> {
+  async list(courseId: string): Promise<QuizList> {
     return quizListSchema.parse(
       await baseController.makeRequest({
         endpoint: courseScopedPath('/quizzes', courseId),
@@ -31,14 +32,13 @@ class QuizService {
   }
 
   /**
-   * O quiz no curso ativo, ou em qualquer curso sem curso, sem as respostas
-   * (§4 e §2.6; ADR 0005, decisão 4).
+   * O quiz no curso ativo, sem as respostas (§4; ADR 0005, decisão 4).
    *
    * @param quizId - O quiz.
-   * @param courseId - O curso ativo, ou `null` sem curso.
+   * @param courseId - O curso ativo.
    * @returns O quiz.
    */
-  async get(quizId: string, courseId: string | null): Promise<QuizDetail> {
+  async get(quizId: string, courseId: string): Promise<QuizDetail> {
     return quizDetailSchema.parse(
       await baseController.makeRequest({
         endpoint: courseScopedPath(quizPath(quizId), courseId),

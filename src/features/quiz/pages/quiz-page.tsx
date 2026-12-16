@@ -15,6 +15,7 @@ import { useQuizDetail } from '../hooks/use-quizzes'
 import { useQuizRun } from '../hooks/use-quiz-run'
 
 // Components
+import { CourseRequiredState } from '#/shared/components/course-required'
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { Button } from '#/shared/components/ui/button'
@@ -66,20 +67,13 @@ function QuizSession({ detail }: { detail: QuizDetail }) {
 }
 
 /**
- * O quiz no curso ativo, ou em qualquer curso sem curso (regras de Quiz, §4 a
- * §7 e §2.6). A rodada vive na página e
- * acaba ao trocar de curso (§5.5): a sessão é montada de novo por curso. Um
- * quiz que não está no curso mostra o aviso (§2.3).
+ * O quiz aberto pelo endereço. Sem curso, o estado de escolher curso, com o
+ * link de volta aos quizzes: o quiz é de um curso (regras de Quiz, §2.7; D65).
  */
 export function QuizPage() {
   const { t } = useTranslation('quiz')
   const { quizId } = route.useParams()
   const { activeCourseId: courseId } = useStudentCourse()
-  const detail = useQuizDetail(courseId, quizId)
-  const unavailable =
-    detail.isError &&
-    isApiError(detail.error) &&
-    QUIZ_UNAVAILABLE_CODES.includes(detail.error.code ?? '')
 
   return (
     <PageLayout>
@@ -89,21 +83,40 @@ export function QuizPage() {
           {t('back')}
         </Link>
       </Button>
-      {unavailable ? (
-        <QuizUnavailable />
-      ) : detail.isError ? (
-        <QuizError onRetry={() => void detail.refetch()} />
-      ) : !detail.data ? (
-        <QuizSkeleton />
+      {courseId === null ? (
+        <CourseRequiredState part="quiz" />
       ) : (
-        <>
-          <Header
-            title={detail.data.title}
-            subtitle={`${detail.data.name} · ${detail.data.disciplineName}`}
-          />
-          <QuizSession key={courseId ?? 'none'} detail={detail.data} />
-        </>
+        <CourseQuiz courseId={courseId} quizId={quizId} />
       )}
     </PageLayout>
+  )
+}
+
+/**
+ * O quiz no curso ativo (regras de Quiz, §4 a §7). A rodada vive na página e
+ * acaba ao trocar de curso (§5.5): a sessão é montada de novo por curso. Um
+ * quiz que não está no curso mostra o aviso (§2.3).
+ */
+function CourseQuiz({ courseId, quizId }: { courseId: string; quizId: string }) {
+  const detail = useQuizDetail(courseId, quizId)
+  const unavailable =
+    detail.isError &&
+    isApiError(detail.error) &&
+    QUIZ_UNAVAILABLE_CODES.includes(detail.error.code ?? '')
+
+  return unavailable ? (
+    <QuizUnavailable />
+  ) : detail.isError ? (
+    <QuizError onRetry={() => void detail.refetch()} />
+  ) : !detail.data ? (
+    <QuizSkeleton />
+  ) : (
+    <>
+      <Header
+        title={detail.data.title}
+        subtitle={`${detail.data.name} · ${detail.data.disciplineName}`}
+      />
+      <QuizSession key={courseId} detail={detail.data} />
+    </>
   )
 }

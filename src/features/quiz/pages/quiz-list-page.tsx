@@ -13,6 +13,7 @@ import { useQuizListSearch } from '../hooks/use-quiz-list-search'
 import { useQuizList } from '../hooks/use-quizzes'
 
 // Components
+import { CourseRequiredState } from '#/shared/components/course-required'
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { QuizCard } from '../components/quiz-card'
@@ -24,13 +25,31 @@ import { isStaleQuizDiscipline, pickQuizDiscipline } from '../lib/quiz-disciplin
 import { ALL_QUIZ_DISCIPLINES, selectQuizDiscipline } from '../lib/quiz-list.lib'
 
 /**
- * Os quizzes do curso ativo, ou todos sem curso (§2.6), por disciplina, com a escolha da disciplina ou
- * "Todos" no endereço (regras de Quiz, §2 e §2.4). Sem disciplina no
- * endereço, vale a última escolhida no curso, lembrada no navegador (§2.5).
+ * Os quizzes. Sem curso, o estado de escolher curso: o quiz é de um curso
+ * (regras de Quiz, §2.7; D65).
  */
 export function QuizListPage() {
   const { t } = useTranslation('quiz')
   const { activeCourseId: courseId, activeCourse } = useStudentCourse()
+
+  return (
+    <PageLayout>
+      <Header title={t('title')} subtitle={activeCourse?.name} />
+      {courseId === null ? (
+        <CourseRequiredState part="quiz" />
+      ) : (
+        <CourseQuizList courseId={courseId} />
+      )}
+    </PageLayout>
+  )
+}
+
+/**
+ * Os quizzes do curso ativo, por disciplina, com a escolha da disciplina ou
+ * "Todos" no endereço (regras de Quiz, §2 e §2.4). Sem disciplina no
+ * endereço, vale a última escolhida no curso, lembrada no navegador (§2.5).
+ */
+function CourseQuizList({ courseId }: { courseId: string }) {
   const list = useQuizList(courseId)
   const { disciplineId, setDisciplineId } = useQuizListSearch()
   const { remembered, remember } = useQuizDisciplineMemory(courseId)
@@ -51,42 +70,34 @@ export function QuizListPage() {
     if (groups && isStaleQuizDiscipline(groups, disciplineId ?? null)) setDisciplineId(undefined)
   }, [groups, disciplineId, setDisciplineId])
 
-  return (
-    <PageLayout>
-      <Header
-        title={t('title')}
-        subtitle={courseId === null ? t('all-courses') : activeCourse?.name}
+  return list.isError ? (
+    <QuizError onRetry={() => void list.refetch()} />
+  ) : !list.data ? (
+    <QuizSkeleton />
+  ) : list.data.data.length === 0 ? (
+    <QuizEmptyCourse />
+  ) : (
+    <div className="flex flex-col gap-8">
+      <QuizDisciplineFilter
+        options={selection.options}
+        selected={selection.selected}
+        onChange={(id) => {
+          setDisciplineId(id === ALL_QUIZ_DISCIPLINES ? undefined : id)
+          remember(id)
+        }}
       />
-      {list.isError ? (
-        <QuizError onRetry={() => void list.refetch()} />
-      ) : !list.data ? (
-        <QuizSkeleton />
-      ) : list.data.data.length === 0 ? (
-        <QuizEmptyCourse />
-      ) : (
-        <div className="flex flex-col gap-8">
-          <QuizDisciplineFilter
-            options={selection.options}
-            selected={selection.selected}
-            onChange={(id) => {
-              setDisciplineId(id === ALL_QUIZ_DISCIPLINES ? undefined : id)
-              remember(id)
-            }}
-          />
-          {selection.groups.map((group) => (
-            <section key={group.disciplineId} className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold">{group.disciplineName}</h2>
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {group.quizzes.map((quiz) => (
-                  <li key={quiz.id} className="flex flex-col [&>*]:flex-1">
-                    <QuizCard quiz={quiz} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      )}
-    </PageLayout>
+      {selection.groups.map((group) => (
+        <section key={group.disciplineId} className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{group.disciplineName}</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {group.quizzes.map((quiz) => (
+              <li key={quiz.id} className="flex flex-col [&>*]:flex-1">
+                <QuizCard quiz={quiz} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   )
 }
