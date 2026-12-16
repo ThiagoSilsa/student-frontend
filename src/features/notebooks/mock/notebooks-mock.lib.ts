@@ -154,17 +154,18 @@ export type NotebookErrorsInput = {
   /**
    * O curso em que "Resolver o assunto" conta as questões (§5.9) e em que
    * "Estudar assunto" procura o conteúdo do Aprendizado (§5.10); `null`, sem
-   * curso, conta e procura no catálogo inteiro (§5.11).
+   * curso, conta no catálogo inteiro (§5.11) e não tem "Estudar assunto"
+   * (§5.13, D68).
    */
   courseId: string | null
 }
 
 /**
- * O assunto no Aprendizado do curso, ou de todo o catálogo sem curso, para
- * "Estudar assunto" (§5.10 e §5.11): `null` sem resumo nem mapa do assunto no
- * recorte; senão, o resumo do assunto que corresponde a um subassunto da
- * questão (o primeiro na ordem do assunto), ou `null` quando nenhum
- * corresponde.
+ * O assunto no Aprendizado do curso, para "Estudar assunto" (§5.10): `null`
+ * sem curso, porque o Aprendizado pede um (§5.13, D68), ou sem resumo nem
+ * mapa do assunto no curso; senão, o resumo do assunto que corresponde a um
+ * subassunto da questão (o primeiro na ordem do assunto), ou `null` quando
+ * nenhum corresponde.
  */
 function learnTarget(
   catalog: Pick<StudyCatalog, 'summaries' | 'mindMaps'>,
@@ -172,6 +173,7 @@ function learnTarget(
   topicId: string,
   subtopicIds: readonly string[],
 ): { summaryId: string | null } | null {
+  if (courseId === null) return null
   const summaries = catalog.summaries
     .filter((summary) => summary.topicId === topicId && isInScope(summary, courseId))
     .sort((a, b) => a.order - b.order)

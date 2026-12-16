@@ -90,6 +90,15 @@ describe('GET /me/performance (regras de Desempenho)', () => {
     expect((await call('/me/performance?courseId=x')).status).toBe(400)
   })
 
+  it('sem curso, o histórico de quizzes vazio não leva aos quizzes (§4.20, D68)', async () => {
+    const plain = performanceSchema.parse((await call('/me/performance')).body)
+    const withCourse = performanceSchema.parse(
+      (await call(`/me/performance?courseId=${readDemoStudentCourse(0)}`)).body,
+    )
+    expect(plain.hasQuizzes).toBe(false)
+    expect(withCourse.hasQuizzes).toBe(true)
+  })
+
   it('entrega o simulado vencido antes de contar (§2.4)', async () => {
     const world = buildDemoWorld(catalog, new Date())
     const exam = world.mockExams[0]
@@ -190,6 +199,10 @@ describe('GET /me/performance/subjects (§4.6 a §4.10)', () => {
     const count = (data: typeof subjects) =>
       data.disciplines.reduce((total, line) => total + line.questionCount, 0)
     expect(count(subjects)).toBeGreaterThan(count(withCourse))
+    // §4.20 (D68): sem curso, nenhum "Estudar assunto"; com curso, há.
+    expect(lines.some((line) => line.hasLearn)).toBe(false)
+    const courseLines = withCourse.disciplines.flatMap((line) => [line, ...line.topics])
+    expect(courseLines.some((line) => line.hasLearn)).toBe(true)
   })
 
   it('recusa curso inválido, desconhecido ou fora dos cursos do aluno', async () => {

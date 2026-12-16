@@ -15,7 +15,8 @@ export const notebookErrorTopicSchema = z.object({
   questionCount: z.int().nonnegative(),
   /**
    * O assunto no Aprendizado do curso pedido, para "Estudar assunto" (§5.10):
-   * `null` sem resumo nem mapa; senão, o resumo do subassunto da questão, se houver.
+   * `null` sem curso (§5.13, D68) ou sem resumo nem mapa; senão, o resumo do
+   * subassunto da questão, se houver. A tela só mostra o que vem.
    */
   learn: z.object({ summaryId: z.uuid().nullable() }).nullable(),
 })

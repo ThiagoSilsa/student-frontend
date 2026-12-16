@@ -95,7 +95,7 @@ export function PerformancePage() {
               <MockExamHistory items={data.mockExams} />
             </TabsContent>
             <TabsContent value="quizzes" className="pt-2">
-              <QuizHistory items={data.quizzes} />
+              <QuizHistory items={data.quizzes} hasQuizzes={data.hasQuizzes} />
             </TabsContent>
           </Tabs>
         </div>

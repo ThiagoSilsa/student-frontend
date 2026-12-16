@@ -404,6 +404,21 @@ export function buildQuizHistory(
 }
 
 /**
+ * Se o histórico de quizzes vazio leva aos quizzes (§4.20, D68): o curso tem
+ * algum quiz; sem curso, o Quiz pede um, e não leva.
+ *
+ * @param catalog - O catálogo.
+ * @param courseId - O curso pedido, ou `null` sem curso.
+ * @returns Se há quiz para fazer.
+ */
+export function hasCourseQuizzes(
+  catalog: Pick<StudyCatalog, 'quizzes'>,
+  courseId: string | null,
+): boolean {
+  return courseId !== null && catalog.quizzes.some((quiz) => isInScope(quiz, courseId))
+}
+
+/**
  * Quantos resumos estão revisados: vale o último registro de cada resumo
  * (regras de Aprendizado, §5).
  *
@@ -462,6 +477,7 @@ export function buildPerformance(input: PerformanceInput): Performance {
     mostMissed: buildMostMissed(catalog, answers, input.courseId ?? null),
     mockExams,
     quizzes: buildQuizHistory(catalog, activity.quizAnswers, input.courseId ?? null),
+    hasQuizzes: hasCourseQuizzes(catalog, input.courseId ?? null),
   }
 }
 
@@ -566,10 +582,13 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
   const classmates = buildClassmateLines(catalog, crowd, scheme)
   // §4.15: sem curso, os atalhos contam no catálogo inteiro.
   const courseQuestions = catalog.questions.filter((question) => isInScope(question, courseId))
+  // §4.20 (D68): sem curso, o Aprendizado pede um, e nenhuma linha tem "Estudar assunto".
   const learnTopicIds = new Set(
-    [...catalog.summaries, ...catalog.mindMaps]
-      .filter((item) => isInScope(item, courseId))
-      .map((item) => item.topicId),
+    courseId === null
+      ? []
+      : [...catalog.summaries, ...catalog.mindMaps]
+          .filter((item) => isInScope(item, courseId))
+          .map((item) => item.topicId),
   )
   const learnDisciplineIds = new Set(
     [...learnTopicIds].flatMap((topicId) => {

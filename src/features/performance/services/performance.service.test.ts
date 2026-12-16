@@ -24,6 +24,7 @@ const EMPTY = {
   mostMissed: [],
   mockExams: [],
   quizzes: [],
+  hasQuizzes: true,
 }
 
 beforeEach(() => {

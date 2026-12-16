@@ -410,7 +410,7 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
     expect(elsewhere.every((item) => item.topic.learn === null)).toBe(true)
   })
 
-  it('sem curso, conta e procura no catálogo inteiro (§5.11); questão fora do catálogo sai', () => {
+  it('sem curso, conta no catálogo inteiro (§5.11), sem "Estudar assunto" (§5.13); questão fora do catálogo sai', () => {
     const items = rankNotebookErrors({
       content: { ...WEEK, questionIds: [Q1, OTHER] },
       answers,
@@ -421,7 +421,8 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
     expect(items[0].topic.disciplineName).toBe('Português')
     // Q1 e Q2 têm Crase, no curso; sem curso também, e Q3 é de outro curso e não tem Crase.
     expect(items[0].topic.questionCount).toBe(2)
-    expect(items[0].topic.learn).toEqual({ summaryId: SUMMARY_2 })
+    // §5.13 (D68): o Aprendizado pede um curso, e o servidor manda a ausência.
+    expect(items[0].topic.learn).toBeNull()
   })
 
   it('sem curso, a questão de qualquer curso conta, e a que não está em curso nenhum não', () => {

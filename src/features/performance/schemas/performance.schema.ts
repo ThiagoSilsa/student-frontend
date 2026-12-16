@@ -160,4 +160,9 @@ export const performanceSchema = z.object({
   mostMissed: z.array(mostMissedQuestionSchema),
   mockExams: z.array(mockExamHistoryItemSchema),
   quizzes: z.array(quizHistoryItemSchema),
+  /**
+   * Se o histórico de quizzes vazio leva aos quizzes (§4.20, D68): o curso
+   * pedido tem quiz; sem curso, falso. A tela só mostra o que vem.
+   */
+  hasQuizzes: z.boolean(),
 })

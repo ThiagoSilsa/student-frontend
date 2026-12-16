@@ -25,6 +25,7 @@ import {
   buildQuizHistory,
   buildSubjectLines,
   countReviewedSummaries,
+  hasCourseQuizzes,
   questionLines,
   statementPreview,
 } from './performance-mock.lib'
@@ -329,6 +330,23 @@ describe('buildPerformance', () => {
     expect(performance.summary.mockExams).toBe(activity.mockExamAttempts.length)
     expect(performance.mostMissed.length).toBeGreaterThan(0)
     expect(performance.mockExams.length).toBe(activity.mockExamAttempts.length)
+    // §4.20 (D68): sem curso, o histórico de quizzes vazio não leva aos quizzes.
+    expect(performance.hasQuizzes).toBe(false)
+    expect(buildPerformance({ catalog, mockExams, activity, now: NOW, courseId: angra })).toEqual({
+      ...performance,
+      mostMissed: expect.any(Array),
+      quizzes: expect.any(Array),
+      hasQuizzes: true,
+    })
+  })
+})
+
+describe('hasCourseQuizzes (§4.20, D68)', () => {
+  it('leva aos quizzes só com um curso que tem quiz', () => {
+    expect(hasCourseQuizzes(catalog, angra)).toBe(true)
+    expect(hasCourseQuizzes(catalog, null)).toBe(false)
+    expect(hasCourseQuizzes({ quizzes: [] }, angra)).toBe(false)
+    expect(hasCourseQuizzes(catalog, '00000000-0000-4000-8000-000000000999')).toBe(false)
   })
 })
 
@@ -612,6 +630,30 @@ describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
     )
     expect(discipline.topics[0].hasLearn).toBe(hasLearn)
     if (hasLearn) expect(discipline.hasLearn).toBe(true)
+  })
+
+  it('sem curso, nenhuma linha tem "Estudar assunto" (§4.20, D68)', () => {
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: {
+        questionAnswers: [...ten(q1, '2026-12-12', 7), ...ten(otherDiscipline, '2026-12-12', 3)],
+      },
+      courseId: null,
+      period: PERIOD,
+      crowd: [],
+      now: NOW,
+    })
+    // Com curso, o mesmo assunto tem conteúdo no Aprendizado: a ausência é da falta de curso.
+    expect(
+      [...catalog.summaries, ...catalog.mindMaps].some((item) => item.topicId === q1.topicIds[0]),
+    ).toBe(true)
+    expect(result.disciplines.length).toBeGreaterThan(0)
+    for (const discipline of result.disciplines) {
+      expect(discipline.hasLearn).toBe(false)
+      expect(discipline.topics.every((topic) => !topic.hasLearn)).toBe(true)
+    }
+    // "Resolver questões" continua, no catálogo inteiro (§4.15).
+    expect(result.disciplines[0].questionCount).toBeGreaterThan(0)
   })
 
   it('sem curso com as questões, zero questões e nenhum conteúdo', () => {

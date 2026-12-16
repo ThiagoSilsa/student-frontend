@@ -21,8 +21,18 @@ import type { QuizHistoryItem } from '../types/performance.types'
 
 const TH = 'px-3 py-2 font-medium'
 
-/** O histórico de quizzes, global (regras de Desempenho, §8). */
-export function QuizHistory({ items }: { items: readonly QuizHistoryItem[] }) {
+/** Props do histórico de quizzes. */
+type QuizHistoryProps = {
+  items: readonly QuizHistoryItem[]
+  /** Se o vazio leva aos quizzes: sem curso, o servidor diz que não (§4.20, D68). */
+  hasQuizzes: boolean
+}
+
+/**
+ * O histórico de quizzes, global (regras de Desempenho, §8). Vazio, convida
+ * aos quizzes só quando o servidor diz que há (§4.20).
+ */
+export function QuizHistory({ items, hasQuizzes }: QuizHistoryProps) {
   const { t, i18n } = useTranslation('performance')
   const locale = languageTag(i18n.language)
 
@@ -31,9 +41,11 @@ export function QuizHistory({ items }: { items: readonly QuizHistoryItem[] }) {
       {items.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
           <p className="text-muted-foreground text-sm">{t('quizzes.empty')}</p>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/quiz">{t('quizzes.go')}</Link>
-          </Button>
+          {hasQuizzes && (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/quiz">{t('quizzes.go')}</Link>
+            </Button>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border">
