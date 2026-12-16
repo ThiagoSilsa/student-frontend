@@ -4,6 +4,7 @@ import { buildWeeklyErrorNotebook, currentWeekErrors } from '#/shared/lib/weekly
 import { buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
 import { positionAmong, weeklyScoreOf } from '#/shared/lib/weekly-ranking.lib'
 import { mainTopicId } from '#/shared/lib/question-topics.lib'
+import { buildDisciplineScheme } from '#/shared/lib/course-syllabus.lib'
 
 // Mocks
 import { isInScope } from '#/shared/mocks/demo-world'
@@ -107,20 +108,16 @@ export function buildRhythm(answers: readonly QuestionAnswer[], now: Date): Home
 }
 
 /**
- * O curso no Início (§2.3): os dados do concurso e o tamanho do recorte, em
- * disciplinas e assuntos da classificação global (cursos e recorte, §4), e
- * não em seções do edital.
+ * O curso no Início (§2.3): os dados do concurso e o tamanho do recorte. As
+ * disciplinas são as seções do edital, e os assuntos, os que o edital cobra
+ * (§2.12; cursos e recorte, §5.18).
  *
- * @param catalog - Catálogo.
  * @param course - O curso ativo.
  * @returns O curso do Início.
  */
-export function buildHomeCourse(catalog: StudyCatalog, course: Course): HomeCourse {
+export function buildHomeCourse(course: Course): HomeCourse {
   const topicIds = new Set(
     course.syllabus.flatMap((section) => section.topics.map((topic) => topic.topicId)),
-  )
-  const disciplineIds = new Set(
-    catalog.topics.filter((topic) => topicIds.has(topic.id)).map((topic) => topic.disciplineId),
   )
   return {
     id: course.id,
@@ -136,7 +133,7 @@ export function buildHomeCourse(catalog: StudyCatalog, course: Course): HomeCour
     examDate: course.examDate,
     examPostponed: course.examPostponed,
     schedule: course.schedule,
-    disciplineCount: disciplineIds.size,
+    disciplineCount: course.syllabus.length,
     topicCount: topicIds.size,
   }
 }
@@ -174,7 +171,8 @@ export function findContinueStudying(
   const question = questions.get(latest.questionId)
   // Com vários assuntos, vale o principal (§4; cursos e recorte, §4.4).
   const topic = question && catalog.topics.find((item) => item.id === mainTopicId(question))
-  const discipline = catalog.disciplines.find((item) => item.id === topic?.disciplineId)
+  // §2.12: com curso, a disciplina do edital.
+  const discipline = topic ? buildDisciplineScheme(catalog, courseId).disciplineOf(topic.id) : null
   if (!topic || !discipline) return null
 
   return {
@@ -340,7 +338,7 @@ export function buildHomeSummary(input: HomeSummaryInput): HomeSummary {
     dailyGoal: { target: preferences.dailyGoal, answeredToday: countAnsweredOn(answers, today) },
     rhythm: buildRhythm(answers, now),
     streak: computeStreak(answers, today),
-    course: course ? buildHomeCourse(catalog, course) : null,
+    course: course ? buildHomeCourse(course) : null,
     continueStudying: findContinueStudying(catalog, answers, course?.id ?? null),
     flashcards: course ? buildFlashcards(catalog, activity, course.id, now, preferences) : null,
     errorNotebook: buildErrorNotebook(answers, now),

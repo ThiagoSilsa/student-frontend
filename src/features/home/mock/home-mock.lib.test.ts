@@ -135,16 +135,15 @@ describe('buildRhythm', () => {
 })
 
 describe('buildHomeCourse', () => {
-  it('conta as disciplinas e os assuntos do recorte pela classificação global (§2.3)', () => {
+  it('conta as disciplinas pelas seções do edital e os assuntos que ele cobre (§2.12)', () => {
     const course = catalog.courses[0]
     const topicIds = new Set(
       course.syllabus.flatMap((section) => section.topics.map((topic) => topic.topicId)),
     )
-    const home = buildHomeCourse(catalog, course)
+    const home = buildHomeCourse(course)
 
     expect(home.topicCount).toBe(topicIds.size)
-    expect(home.disciplineCount).toBeGreaterThan(0)
-    expect(home.disciplineCount).toBeLessThanOrEqual(home.topicCount)
+    expect(home.disciplineCount).toBe(course.syllabus.length)
     expect(home).toMatchObject({
       board: 'IDIB',
       examDate: '2027-01-24',
@@ -156,7 +155,7 @@ describe('buildHomeCourse', () => {
     const free = catalog.courses.find((course) => course.kind === 'free')
     if (!free) throw new Error('curso livre ausente')
 
-    expect(buildHomeCourse(catalog, free)).toMatchObject({
+    expect(buildHomeCourse(free)).toMatchObject({
       kind: 'free',
       board: null,
       vacancies: null,
@@ -180,6 +179,21 @@ describe('findContinueStudying', () => {
 
     expect(found?.topicId).toBe(second.topicIds[0])
     expect(found?.answeredAt).toBe('2026-12-17T10:00:00Z')
+  })
+
+  it('com curso, a disciplina é a do edital; sem curso, a do sistema (§2.12)', () => {
+    const tortura = catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))
+    const saoGoncalo = catalog.courses.find((course) => course.shortName === 'GM São Gonçalo')
+    const question = catalog.questions.find(
+      (item) => item.topicIds[0] === tortura?.id && item.courseIds.includes(saoGoncalo?.id ?? ''),
+    )
+    if (!question || !saoGoncalo) throw new Error('a amostra precisa da Tortura em São Gonçalo')
+    const answers = [answer('2026-12-17T10:00:00Z', { questionId: question.id })]
+
+    expect(findContinueStudying(catalog, answers, saoGoncalo.id)?.disciplineName).toBe(
+      'Legislação Extravagante',
+    )
+    expect(findContinueStudying(catalog, answers, null)?.disciplineName).toBe('Direitos Humanos')
   })
 
   it('sem curso, olha as respostas de todos os cursos (§4.2)', () => {
