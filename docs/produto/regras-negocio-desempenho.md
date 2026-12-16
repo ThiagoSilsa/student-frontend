@@ -90,6 +90,8 @@ Clicar no nome da disciplina **expande a linha** e mostra os assuntos dela logo 
 
 ### 4.9. Posição na turma
 
+**Complementada pelo §4.19** (premissa V10): os números de cada colega contam cada questão uma vez na disciplina, como os do aluno.
+
 Uma coluna mostra a posição do aluno na turma em **percentil**: "Melhor que 72% da turma", por disciplina e por assunto, no mesmo período (decisão D41 do plano).
 
 - **A turma** são os outros alunos do **curso ativo**. A página diz qual ("Turma: GCM de Angra"). É a única parte do Desempenho que depende do curso: trocar de curso muda essa coluna e mais nada nos números.
@@ -176,11 +178,20 @@ Desde a decisão D66 do plano (16/12/2026), que substitui o §2.2 e muda o §4.1
 - **"Fora do edital".** O que o aluno respondeu e o edital do curso ativo não cobre (o assunto não está em nenhuma seção, como uma questão de um caderno de outro curso) conta na rosca (§4.7) e aparece num grupo próprio, **"Fora do edital"**, no fim da tabela: uma linha do grupo, com os números da §4.2 somados (cada questão uma vez) e a situação (§4.3), seguida das disciplinas do sistema dessas respostas, cada uma com os assuntos dela, como qualquer disciplina (abre e fecha, §4.8). A ordenação da tabela (§4.11) vale dentro de cada parte: as disciplinas do edital entre si, e as de fora entre si; o grupo fica sempre no fim **(premissa)**. A linha do grupo não tem posição na turma nem atalhos; as disciplinas e os assuntos dentro dele têm, como as outras linhas.
 - **No gráfico por disciplina** (§4.16), "Fora do edital" é **uma barra só, no fim**, com a taxa do grupo, fora da ordem pela taxa **(premissa)**: é o resto do que o aluno respondeu, e não uma disciplina do curso.
 - **Sem resposta fora do edital no período**, o grupo e a barra não aparecem.
-- **Posição na turma** (§4.9): por disciplina do edital, somando os assuntos dela; os colegas são os do curso ativo, como antes.
+- **Posição na turma** (§4.9): por disciplina do edital, somando os assuntos dela (**substituído pelo §4.19**: cada questão do colega conta uma vez na disciplina, como a do aluno); os colegas são os do curso ativo, como antes.
 - **Atalhos** (§4.10): "Resolver questões" na disciplina abre Questões com a disciplina do edital (`?disciplineIds=[…]`, [regras de Questões](regras-negocio-questoes.md), §3.15), e conta as questões do curso que a têm; "Estudar assunto" abre o Aprendizado com a disciplina do edital aberta.
 - **As disciplinas abertas no endereço** (§4.8 e §9) são as do edital; uma de antes da D66 não abre nada.
 - **"Questões que mais erra"** (§6.2) e o **histórico de quizzes** (§8) mostram, com curso, a disciplina do edital; a questão ou o quiz fora do edital mostra a disciplina do sistema **(premissa)**.
 - **API:** `GET /me/performance/subjects` com `courseId` traz em `disciplines` as disciplinas do edital (ids das seções) e o campo novo **`outOfSyllabus`**: nulo sem curso ou sem resposta fora do edital no período; senão, os números do grupo (`answered`, `correct`, `questions`, `pendingErrors`) e `disciplines`, as disciplinas do sistema, no formato de sempre. `GET /me/performance` aceita `courseId` opcional, só para os nomes das "Questões que mais erra" e do histórico de quizzes.
+
+### 4.19. Os colegas contados por questão, como o aluno
+
+Premissa V10 da rodada 10, corrigida a pedido do usuário (16/12/2026). Na posição na turma (§4.9), a linha da disciplina de cada colega somava as linhas de assunto dele, e a questão com dois assuntos da mesma disciplina contava duas vezes para o colega e uma para o aluno. Agora os números de cada colega seguem **a mesma regra dos do aluno** (§4.5):
+
+- **No assunto,** cada questão do colega que tem o assunto, com as respostas e os acertos dela.
+- **Na disciplina,** cada questão do colega **uma vez só**, mesmo com dois assuntos da mesma disciplina. Vale para a disciplina do edital (§4.18), para a do sistema sem curso (que hoje não tem turma, §4.15) e para as disciplinas dentro de "Fora do edital". A linha do grupo "Fora do edital" continua sem posição na turma.
+- **A conta do percentil** (§4.9) não muda: só os números de cada colega, que entram nela.
+- **API:** a resposta de `GET /me/performance/subjects` não muda. O servidor junta as respostas de cada colega por questão, como as do aluno, antes de somar por assunto e por disciplina; somar uma tabela por assunto não dá a linha da disciplina.
 
 ## 5. Evolução
 

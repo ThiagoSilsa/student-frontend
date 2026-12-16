@@ -302,6 +302,25 @@ O responsável decidiu (decisão D66 do plano) que, com curso, as telas seguem o
 - **Mapear na tela:** cada feature repetiria a conta, e o backend não teria uma especificação; a conta no servidor mantém as telas iguais.
 - **Guardar a seção do edital no histórico:** o histórico é global (decisão 1); a vista se calcula na leitura.
 
+## Adendo (2026-12-16) — a turma conta por questão, como o aluno
+
+A premissa V10 da rodada 10 mostrou que a posição na turma por disciplina somava as linhas de assunto dos colegas: a questão de um colega com dois assuntos da mesma disciplina contava duas vezes para ele e uma para o aluno. O usuário pediu a correção. A regra está em [Desempenho](../../produto/regras-negocio-desempenho.md), §4.19.
+
+### Decisão
+
+- **Os colegas chegam por questão.** Na demonstração, `buildCrowdQuestionLines` (em `shared/mocks/demo-student/demo-crowd.lib.ts`) substitui `buildCrowdTopicLines`: cada aluno fictício continua estudando os assuntos dos seus cursos num ritmo diário e com uma taxa próprios, e as respostas e os acertos de cada assunto se repartem entre as questões que o têm como principal. Sem sorteio por período, como antes.
+- **Uma chave só para o aluno e os colegas.** `buildPerformanceSubjects` soma cada colega pelas mesmas linhas que somam o aluno (`questionLines`, em `features/performance/mock/performance-mock.lib.ts`): os assuntos da questão e as disciplinas dela pela vista do curso (`questionDisciplineIds`), sem repetir. É a especificação do `student-backend`.
+
+### Consequências
+
+- Substitui, no adendo de 2026-12-15, "as taxas por aluno, assunto e dia": o `student-backend` precisa das respostas e dos acertos por aluno, questão e dia (ou de uma vista que já conte cada questão uma vez por disciplina de cada curso). Uma vista por assunto não dá a linha da disciplina.
+- A resposta de `GET /me/performance/subjects` não muda; mudam só os números dos colegas na demonstração.
+
+### Alternativas consideradas
+
+- **Guardar os colegas por assunto e por disciplina:** a disciplina depende do curso (as seções do edital, D66), e seria uma tabela por curso que repete a regra da §4.5.
+- **Dividir a questão entre os assuntos dela:** daria frações, e o aluno não é contado assim.
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.
