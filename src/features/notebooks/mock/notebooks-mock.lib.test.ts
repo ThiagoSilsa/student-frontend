@@ -326,6 +326,21 @@ const CATALOG = {
     catalogSummary(SUMMARY_2, TOPIC_A, SUBTOPIC, 2),
   ],
   mindMaps: [],
+  // O edital do curso cobra só a Crase, numa seção com o nome do edital (§5.12).
+  courses: [
+    {
+      id: COURSE,
+      syllabus: [
+        {
+          id: '00000000-0000-4000-8000-00000000c0a1',
+          name: 'Língua Portuguesa',
+          shortName: 'Português',
+          order: 1,
+          topics: [{ topicId: TOPIC_A, articles: null }],
+        },
+      ],
+    } as unknown as Catalog['courses'][number],
+  ],
 } satisfies Catalog
 
 describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
@@ -355,12 +370,15 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
     expect(byCode.get(100001)).toEqual({
       id: TOPIC_A,
       name: 'Crase',
-      disciplineName: 'Português',
+      // §5.12: a disciplina do edital do curso.
+      disciplineName: 'Língua Portuguesa',
       questionCount: 2,
       learn: { summaryId: SUMMARY_2 },
     })
     // Concordância no curso: só Q2 (Q3 é de outro curso).
     expect(byCode.get(100003)?.questionCount).toBe(1)
+    // §5.12: fora do edital do curso, a disciplina do sistema.
+    expect(byCode.get(100003)?.disciplineName).toBe('Português')
   })
 
   it('"Estudar assunto" abre o resumo do subassunto, o assunto sem ele, e some sem conteúdo (§5.10)', () => {
@@ -400,6 +418,7 @@ describe('rankNotebookErrors (regras de Cadernos, §5.7 e §5.9)', () => {
       courseId: null,
     })
     expect(items).toHaveLength(1)
+    expect(items[0].topic.disciplineName).toBe('Português')
     // Q1 e Q2 têm Crase, no curso; sem curso também, e Q3 é de outro curso e não tem Crase.
     expect(items[0].topic.questionCount).toBe(2)
     expect(items[0].topic.learn).toEqual({ summaryId: SUMMARY_2 })

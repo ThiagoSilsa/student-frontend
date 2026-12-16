@@ -4,6 +4,7 @@ import { demoUuid, isInScope } from '#/shared/mocks/demo-world'
 // Lib
 import { brasiliaWeekKey } from '#/shared/lib/brasilia-week.lib'
 import { mainTopicId } from '#/shared/lib/question-topics.lib'
+import { buildDisciplineScheme } from '#/shared/lib/course-syllabus.lib'
 import { closedWeeklyErrorNotebooks } from '#/shared/lib/weekly-error-notebook.lib'
 
 // Types
@@ -146,7 +147,10 @@ export type NotebookErrorsInput = {
   /** O caderno de erros. */
   content: Pick<WeeklyErrorNotebookContent, 'weekStart' | 'questionIds'>
   answers: readonly QuestionAnswer[]
-  catalog: Pick<StudyCatalog, 'questions' | 'topics' | 'disciplines' | 'summaries' | 'mindMaps'>
+  catalog: Pick<
+    StudyCatalog,
+    'questions' | 'topics' | 'disciplines' | 'courses' | 'summaries' | 'mindMaps'
+  >
   /**
    * O curso em que "Resolver o assunto" conta as questões (§5.9) e em que
    * "Estudar assunto" procura o conteúdo do Aprendizado (§5.10); `null`, sem
@@ -194,7 +198,8 @@ export function rankNotebookErrors(input: NotebookErrorsInput): NotebookErrorIte
   const recovered = recoveredQuestionIds(content, answers)
   const questions = new Map(catalog.questions.map((question) => [question.id, question]))
   const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
-  const disciplines = new Map(catalog.disciplines.map((item) => [item.id, item]))
+  // §5.12: com curso, a disciplina do edital; sem curso, a do sistema.
+  const scheme = buildDisciplineScheme(catalog, courseId)
   const errors = new Map<string, { count: number; lastAt: string }>()
   for (const answer of answers) {
     if (answer.correct) continue
@@ -208,7 +213,7 @@ export function rankNotebookErrors(input: NotebookErrorsInput): NotebookErrorIte
   const items = content.questionIds.flatMap((questionId, index): NotebookErrorItem[] => {
     const question = questions.get(questionId)
     const topic = question ? topics.get(mainTopicId(question)) : undefined
-    const discipline = topic ? disciplines.get(topic.disciplineId) : undefined
+    const discipline = topic ? scheme.disciplineOf(topic.id) : null
     if (!question || !topic || !discipline) return []
     const error = errors.get(questionId)
     return [
