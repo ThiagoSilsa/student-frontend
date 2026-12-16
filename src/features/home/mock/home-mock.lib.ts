@@ -109,7 +109,8 @@ export function buildRhythm(answers: readonly QuestionAnswer[], now: Date): Home
 
 /**
  * O curso no Início (§2.3): os dados do concurso e o tamanho do recorte. As
- * disciplinas são as seções do edital, e os assuntos, os que o edital cobra
+ * disciplinas são as seções do edital que cobram algum assunto, e os assuntos,
+ * os que o edital cobra
  * (§2.12; cursos e recorte, §5.18).
  *
  * @param course - O curso ativo.
@@ -133,7 +134,8 @@ export function buildHomeCourse(course: Course): HomeCourse {
     examDate: course.examDate,
     examPostponed: course.examPostponed,
     schedule: course.schedule,
-    disciplineCount: course.syllabus.length,
+    // A seção sem assunto não aparece em tela nenhuma, e não conta.
+    disciplineCount: course.syllabus.filter((section) => section.topics.length > 0).length,
     topicCount: topicIds.size,
   }
 }

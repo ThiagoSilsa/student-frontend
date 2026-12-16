@@ -141,6 +141,28 @@ describe('buildDisciplineScheme: com curso, a seção do edital (§5.18)', () =>
       'leitura',
     ])
   })
+
+  it('o assunto que o catálogo não tem vai para o fim, numa ordem fixa', () => {
+    const scheme = buildDisciplineScheme(CATALOG, 'sg')
+    const ids = ['zz-sumiu', 'leitura', 'aa-sumiu', 'armas']
+    expect([...ids].sort(scheme.compareTopics)).toEqual([
+      'armas',
+      'leitura',
+      'aa-sumiu',
+      'zz-sumiu',
+    ])
+  })
+
+  it('o edital que lista um subassunto cobre o assunto pai e os irmãos dele', () => {
+    const catalog: SyllabusCatalog = {
+      ...CATALOG,
+      courses: [course('sub', [section('sub-pt', 'Português', 1, ['crase-proibida'])])],
+    }
+    const scheme = buildDisciplineScheme(catalog, 'sub')
+    expect(scheme.isInSyllabus('crase-proibida')).toBe(true)
+    expect(scheme.isInSyllabus('crase')).toBe(true)
+    expect(scheme.disciplineOf('crase-obrigatoria')?.id).toBe('sub-pt')
+  })
 })
 
 describe('buildDisciplineScheme: sem curso, a disciplina do sistema', () => {

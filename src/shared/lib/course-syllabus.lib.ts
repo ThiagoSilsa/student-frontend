@@ -99,7 +99,14 @@ export function buildDisciplineScheme(
   const course = courseId ? catalog.courses.find((item) => item.id === courseId) : undefined
   const sections = course ? [...course.syllabus].sort((a, b) => a.order - b.order) : []
 
+  /** O assunto pai do subassunto, ou o próprio assunto. */
+  const rootOf = (topicId: string): Topic | undefined => {
+    const topic = topics.get(topicId)
+    return topic?.parentId ? (topics.get(topic.parentId) ?? topic) : topic
+  }
+
   // Assunto → seção que o cobre e a posição dele na seção (a primeira seção, se o edital repetir).
+  // O edital que lista um subassunto cobre o assunto pai dele, que é quem leva a seção.
   const placeOf = new Map<string, { discipline: SchemeDiscipline; rank: number }>()
   sections.forEach((section, sectionIndex) => {
     const discipline: SchemeDiscipline = {
@@ -110,15 +117,10 @@ export function buildDisciplineScheme(
       outOfSyllabus: false,
     }
     section.topics.forEach(({ topicId }, topicIndex) => {
-      if (!placeOf.has(topicId)) placeOf.set(topicId, { discipline, rank: topicIndex + 1 })
+      const rootId = rootOf(topicId)?.id ?? topicId
+      if (!placeOf.has(rootId)) placeOf.set(rootId, { discipline, rank: topicIndex + 1 })
     })
   })
-
-  /** O assunto pai do subassunto, ou o próprio assunto. */
-  const rootOf = (topicId: string): Topic | undefined => {
-    const topic = topics.get(topicId)
-    return topic?.parentId ? (topics.get(topic.parentId) ?? topic) : topic
-  }
 
   /** A disciplina do sistema, depois das seções quando há curso. */
   const systemDisciplineOf = (disciplineId: string): SchemeDiscipline | null => {
@@ -166,7 +168,12 @@ export function buildDisciplineScheme(
       const right = topics.get(b)
       const leftRoot = rootOf(a)
       const rightRoot = rootOf(b)
-      if (!left || !right || !leftRoot || !rightRoot) return a.localeCompare(b)
+      // O assunto que o catálogo não tem vai para o fim, numa ordem fixa.
+      const leftKnown = !!left && !!leftRoot
+      const rightKnown = !!right && !!rightRoot
+      if (!leftKnown || !rightKnown) {
+        return Number(!leftKnown) - Number(!rightKnown) || a.localeCompare(b)
+      }
       const byDiscipline = (disciplineOf(a)?.order ?? 0) - (disciplineOf(b)?.order ?? 0)
       if (byDiscipline !== 0) return byDiscipline
       const byRoot = rootRank(leftRoot) - rootRank(rightRoot) || leftRoot.order - rightRoot.order

@@ -42,11 +42,14 @@ export function NotebookQuestionsPage() {
   const { t } = useTranslation('questions')
   const { notebookId, questionId, notebook, paging, setPaging } = useNotebookSolve()
   const statusAt = useFilterInstant(notebookId)
-  // §4.17: o curso ativo dá a disciplina do edital na trilha.
-  const { activeCourseId } = useStudentCourse()
-  const scope = useMemo<QuestionListScope>(
-    () => ({ kind: 'notebook', notebookId, questionId, courseId: activeCourseId }),
-    [notebookId, questionId, activeCourseId],
+  // §4.17: o curso ativo dá a disciplina do edital na trilha. Enquanto `/me`
+  // carrega, a lista espera: sem isso, viria com as disciplinas do sistema e
+  // seria buscada de novo com as do edital.
+  const { activeCourseId, isLoading: courseLoading } = useStudentCourse()
+  const scope = useMemo<QuestionListScope | null>(
+    () =>
+      courseLoading ? null : { kind: 'notebook', notebookId, questionId, courseId: activeCourseId },
+    [courseLoading, notebookId, questionId, activeCourseId],
   )
   const page = useQuestionPage({ scope, statusAt, paging, setPaging })
   const { list } = page

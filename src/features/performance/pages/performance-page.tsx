@@ -37,9 +37,9 @@ import type { PerformanceTab } from '../types/performance.types'
  */
 export function PerformancePage() {
   const { t } = useTranslation('performance')
-  const { activeCourseId, activeCourse } = useStudentCourse()
+  const { activeCourseId, activeCourse, isLoading: courseLoading } = useStudentCourse()
   // §4.18: os nomes das disciplinas seguem o edital do curso ativo.
-  const performance = usePerformance(activeCourseId)
+  const performance = usePerformance(activeCourseId, !courseLoading)
   const search = usePerformanceSearch()
   const data = performance.data
 

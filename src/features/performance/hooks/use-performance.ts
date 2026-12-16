@@ -14,12 +14,15 @@ import { performanceQueryKeys } from '../constants/performance-query-keys.consta
  * números na tela enquanto os nomes novos chegam.
  *
  * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param enabled - Falso enquanto o curso ativo carrega: sem isso, viriam os
+ *   nomes do sistema e, logo depois, os do edital.
  * @returns A consulta.
  */
-export function usePerformance(courseId: string | null) {
+export function usePerformance(courseId: string | null, enabled = true) {
   return useQuery({
     queryKey: performanceQueryKeys.overview(courseId),
     queryFn: () => performanceService.get(courseId),
+    enabled,
     placeholderData: keepPreviousData,
   })
 }

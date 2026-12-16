@@ -151,6 +151,14 @@ describe('buildHomeCourse', () => {
     })
   })
 
+  it('a seção do edital sem assunto não conta como disciplina (§2.12)', () => {
+    const course = catalog.courses[0]
+    const empty = { ...course.syllabus[0], id: crypto.randomUUID(), topics: [] }
+    const home = buildHomeCourse({ ...course, syllabus: [...course.syllabus, empty] })
+
+    expect(home.disciplineCount).toBe(course.syllabus.length)
+  })
+
   it('leva o curso livre sem dados de concurso (§2.5)', () => {
     const free = catalog.courses.find((course) => course.kind === 'free')
     if (!free) throw new Error('curso livre ausente')

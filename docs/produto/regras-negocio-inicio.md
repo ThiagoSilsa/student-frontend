@@ -108,7 +108,7 @@ Desde a decisão D65 do plano (16/12/2026), que substitui o §2.10 e desfaz a pr
 
 Desde a decisão D66 do plano (16/12/2026) ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18), o Início segue o edital do curso ativo:
 
-- o **tamanho do curso** (§2.3) conta as disciplinas como as seções do edital, e os assuntos como os que o edital cobra ("8 disciplinas · 21 assuntos");
+- o **tamanho do curso** (§2.3) conta as disciplinas como as seções do edital que cobram algum assunto, e os assuntos como os que o edital cobra ("8 disciplinas · 21 assuntos");
 - a **próxima ação** (§4.1) mostra a disciplina do edital do assunto.
 
 ## 3. Meta do dia e sequência
