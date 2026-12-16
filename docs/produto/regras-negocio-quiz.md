@@ -138,6 +138,10 @@ Desde a D64, os atalhos seguem os de Questões ([regras de Questões](regras-neg
 - As exceções de Questões continuam: os atalhos não valem num campo de texto nem com uma janela aberta; num botão em foco, o `Enter` é do botão, menos na resposta recém-clicada, em que o `Enter` confirma. Com a correção na tela, o foco vai para "Próximo".
 - A apresentação (§4.1) diz as teclas do tipo do quiz.
 
+### 5.8. As cores da correção
+
+Desde 16/12/2026 (rodada 8), o quadro da correção (§5.2) usa os mesmos verde e vermelho das alternativas corrigidas e dos gráficos, os tons validados para daltonismo nos dois temas ([regras de Desempenho](regras-negocio-desempenho.md), §4.13; D52): a borda e um fundo leve no tom do veredito, "Certo!" ou "Errado" com o visto ou o X ao lado, e a opção que o aluno marcou, em "Por que não é cada uma das outras", com o fundo leve do vermelho. O texto passa de 4,5:1 nos dois temas. A cor nunca é a única pista: o veredito está escrito e tem ícone. A tabela de confusão do resultado (§7) usa os mesmos tons.
+
 ## 6. Histórico
 
 ### 6.1. Global, por item
