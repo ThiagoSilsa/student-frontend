@@ -14,5 +14,20 @@
     "title": "A turma é de um curso",
     "description": "A coluna Turma compara você com os colegas de um curso. Escolha um curso para se comparar com a turma.",
     "note": "A coluna Turma compara você com os colegas de um curso."
+  },
+  "learn": {
+    "title": "O Aprendizado é de um curso",
+    "description": "Os resumos e os mapas mentais seguem o edital de um curso. Escolha o curso que você pretende para estudar a matéria dele.",
+    "note": "O Aprendizado é de um curso."
+  },
+  "flashcards": {
+    "title": "Os flashcards são de um curso",
+    "description": "O baralho e o lote do dia são os do curso que você estuda. Escolha um curso para revisar os flashcards dele.",
+    "note": "Os flashcards são de um curso."
+  },
+  "quiz": {
+    "title": "O quiz é de um curso",
+    "description": "Os quizzes seguem as disciplinas de um curso. Escolha um curso para treinar com os quizzes dele.",
+    "note": "O quiz é de um curso."
   }
 }

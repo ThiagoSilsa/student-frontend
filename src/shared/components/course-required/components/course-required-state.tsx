@@ -21,7 +21,7 @@ import type { CourseRequiredStateProps } from '../types/course-required.types'
 
 /**
  * O estado de uma página que só existe com um curso, para o aluno sem curso
- * (regras de cursos e recorte, §5.14; D57): o ícone, o título, o motivo e
+ * (regras de cursos e recorte, §5.14 e §5.17; D57 e D65): o ícone, o título, o motivo e
  * "Escolher curso", que abre a escolha de cursos (§5.5).
  */
 export function CourseRequiredState({ part, className }: CourseRequiredStateProps) {
