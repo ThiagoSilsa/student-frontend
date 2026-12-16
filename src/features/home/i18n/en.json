@@ -59,8 +59,8 @@
   "no-course": {
     "subtitle": "No course chosen",
     "title": "Choose the course you are aiming for",
-    "description": "With a course, Home shows the exam details, the exam dates, the ranking and the next mock exam.",
-    "free-study": "You can also study without a course: questions, notebooks, Learn, flashcards and quizzes use the whole catalog, and your answers, your pace and the mistakes notebook count all the same.",
+    "description": "With a course, Home shows the exam details, the exam dates, today's flashcards, the ranking and the next mock exam.",
+    "free-study": "You can also study without a course: questions and notebooks use the whole catalog, and your answers, your pace and the mistakes notebook count all the same. Learn, flashcards, quizzes, mock exams and the ranking need a course.",
     "action": "Choose a course"
   },
   "course": {
@@ -99,7 +99,7 @@
     "days-ago_one": "{{count}} day ago",
     "days-ago_other": "{{count}} days ago",
     "empty": "You haven't answered questions in this course yet. Start with the questions or with Learn.",
-    "empty-no-course": "You haven't answered any questions yet. Start with the questions or with Learn.",
+    "empty-no-course": "You haven't answered any questions yet. Start with the questions.",
     "solve": "Solve questions",
     "study": "Study",
     "solve-label": "Solve questions on {{topic}}",

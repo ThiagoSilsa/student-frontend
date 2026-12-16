@@ -135,14 +135,18 @@ const SUMMARY: HomeSummary = {
   nextMockExam: { status: 'none' },
 }
 
-/** Sem curso: só o que é global (§2.6). */
-/** Sem curso, os flashcards do dia vêm do catálogo inteiro (§2.10). */
+/** Sem curso: só o que é global, sem os flashcards do dia (§2.6 e §2.11). */
 const NO_COURSE: HomeSummary = {
   ...SUMMARY,
   courseId: null,
   course: null,
+  flashcards: null,
   ranking: null,
   nextMockExam: null,
+  continueStudying: SUMMARY.continueStudying && {
+    ...SUMMARY.continueStudying,
+    hasLearn: false,
+  },
 }
 
 function renderGrid(summary: HomeSummary) {
@@ -291,7 +295,7 @@ describe('seu ritmo (§3.4 a §3.6)', () => {
   })
 })
 
-describe('Início sem curso (§2.6, §2.10 e §4.2)', () => {
+describe('Início sem curso (§2.6, §2.11 e §4.2)', () => {
   it('convida a escolher o curso e mostra só o que é global', () => {
     renderGrid(NO_COURSE)
 
@@ -300,28 +304,26 @@ describe('Início sem curso (§2.6, §2.10 e §4.2)', () => {
     expect(screen.getByText(/Você também pode estudar sem curso/)).toBeTruthy()
     expect(screen.getByText('Seu ritmo')).toBeTruthy()
     expect(screen.getByText('Caderno de erros da semana')).toBeTruthy()
-    expect(screen.getByText('Flashcards do dia')).toBeTruthy()
+    expect(screen.queryByText('Flashcards do dia')).toBeNull()
     expect(screen.queryByText('Ranking da semana')).toBeNull()
     expect(screen.queryByText('Próximo simulado')).toBeNull()
     expect(screen.queryByText('Datas importantes')).toBeNull()
   })
 
-  it('usa o último assunto respondido em qualquer curso como próxima ação', () => {
+  it('usa o último assunto respondido em qualquer curso, só com "Resolver questões" (§2.11)', () => {
     renderGrid(NO_COURSE)
 
     expect(link('Resolver questões de Crase').search).toEqual({ topicIds: [TOPIC_ID] })
-    expect(link('Estudar Crase').search).toEqual({ topicId: TOPIC_ID })
+    expect(screen.queryByRole('link', { name: /Estudar/ })).toBeNull()
   })
 
-  it('sem nenhuma resposta, convida a começar por Questões ou pelo Aprendizado (§2.10)', () => {
+  it('sem nenhuma resposta, convida a começar pelas questões (§2.11)', () => {
     renderGrid({ ...NO_COURSE, continueStudying: null })
 
     expect(
-      screen.getByText(
-        'Você ainda não respondeu questões. Comece pelas questões ou pelo Aprendizado.',
-      ),
+      screen.getByText('Você ainda não respondeu questões. Comece pelas questões.'),
     ).toBeTruthy()
     expect(link(/Resolver questões/)).toEqual({ href: '/questions', search: {} })
-    expect(link(/Estudar/)).toEqual({ href: '/learn', search: {} })
+    expect(screen.queryByRole('link', { name: /Estudar/ })).toBeNull()
   })
 })

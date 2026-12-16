@@ -59,8 +59,8 @@
   "no-course": {
     "subtitle": "Nenhum curso escolhido",
     "title": "Escolha o curso pretendido",
-    "description": "Com um curso, o Início mostra os dados do concurso, as datas da prova, o ranking e o próximo simulado.",
-    "free-study": "Você também pode estudar sem curso: questões, cadernos, Aprendizado, flashcards e quiz usam todo o catálogo, e as respostas, o seu ritmo e o caderno de erros contam do mesmo jeito.",
+    "description": "Com um curso, o Início mostra os dados do concurso, as datas da prova, os flashcards do dia, o ranking e o próximo simulado.",
+    "free-study": "Você também pode estudar sem curso: questões e cadernos usam todo o catálogo, e as respostas, o seu ritmo e o caderno de erros contam do mesmo jeito. Aprendizado, flashcards, quiz, simulados e ranking pedem um curso.",
     "action": "Escolher curso"
   },
   "course": {
@@ -99,7 +99,7 @@
     "days-ago_one": "Há {{count}} dia",
     "days-ago_other": "Há {{count}} dias",
     "empty": "Você ainda não respondeu questões deste curso. Comece pelas questões ou pelo Aprendizado.",
-    "empty-no-course": "Você ainda não respondeu questões. Comece pelas questões ou pelo Aprendizado.",
+    "empty-no-course": "Você ainda não respondeu questões. Comece pelas questões.",
     "solve": "Resolver questões",
     "study": "Estudar",
     "solve-label": "Resolver questões de {{topic}}",

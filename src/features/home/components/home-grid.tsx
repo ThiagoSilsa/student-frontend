@@ -21,7 +21,7 @@ const SIDE = 'md:col-span-2 lg:col-span-1'
  * Os cards do Início na ordem do §9.2 das regras: no alto, o curso com a
  * próxima ação e as datas ao lado; logo abaixo, "Seu ritmo" e os flashcards;
  * depois, o caderno de erros, o ranking e o simulado. Sem curso, o convite do
- * §2.6 no alto, os cards globais e os flashcards do catálogo inteiro (§2.10).
+ * §2.6 no alto e só os cards globais, sem os flashcards do dia (§2.11).
  */
 export function HomeGrid({ summary }: { summary: HomeSummary }) {
   const { course, flashcards, ranking, nextMockExam } = summary

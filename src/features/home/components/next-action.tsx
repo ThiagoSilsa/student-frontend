@@ -21,14 +21,14 @@ interface NextActionProps {
   /** Onde o aluno parou, ou `null` sem resposta. */
   last: HomeContinueStudying | null
   today: string
-  /** Sem curso ativo, o texto do começo é outro (§4.2). */
+  /** Sem curso ativo, o texto do começo é outro e não há "Estudar" (§4.2 e §2.11). */
   hasCourse: boolean
 }
 
 /**
  * A próxima ação (regras do Início, §4.1 e §4.2): o assunto em que o aluno
- * parou e os dois caminhos, "Resolver questões" e "Estudar". "Estudar" abre o
- * Aprendizado, que funciona também sem curso (§2.10).
+ * parou e os dois caminhos, "Resolver questões" e "Estudar". Sem curso, só
+ * "Resolver questões": o Aprendizado pede um curso (§2.11; D65).
  */
 export function NextAction({ last, today, hasCourse }: NextActionProps) {
   const { t, i18n } = useTranslation('home')
@@ -72,16 +72,18 @@ export function NextAction({ last, today, hasCourse }: NextActionProps) {
             {t('next.solve')}
           </Link>
         </Button>
-        <Button asChild size="sm" variant="outline">
-          <Link
-            to="/learn"
-            search={links.learn}
-            aria-label={last ? t('next.study-label', { topic: last.topicName }) : undefined}
-          >
-            <BookOpen aria-hidden="true" />
-            {t('next.study')}
-          </Link>
-        </Button>
+        {hasCourse ? (
+          <Button asChild size="sm" variant="outline">
+            <Link
+              to="/learn"
+              search={links.learn}
+              aria-label={last ? t('next.study-label', { topic: last.topicName }) : undefined}
+            >
+              <BookOpen aria-hidden="true" />
+              {t('next.study')}
+            </Link>
+          </Button>
+        ) : null}
       </div>
     </section>
   )
