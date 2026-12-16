@@ -107,7 +107,7 @@ describe('toQuestionListQuery', () => {
 
   it('no caderno, leva só o caderno, o instante e a página (regras de Questões, §4.8)', () => {
     const query = toQuestionListQuery({
-      scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null },
+      scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null, courseId: null },
       statusAt: '2026-12-14T12:00:00.000Z',
       offset: 0,
       limit: 20,
@@ -125,7 +125,7 @@ describe('toQuestionListQuery', () => {
   it('com a questão sozinha, leva também a questão (regras de Questões, §4.15)', () => {
     const query = new URLSearchParams(
       toQuestionListQuery({
-        scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: NOTEBOOK },
+        scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: NOTEBOOK, courseId: null },
         statusAt: '2026-12-14T12:00:00.000Z',
         offset: 0,
         limit: 20,
@@ -133,6 +133,20 @@ describe('toQuestionListQuery', () => {
     )
 
     expect([...query.keys()]).toEqual(['notebookId', 'questionId', 'statusAt', 'limit', 'offset'])
+  })
+
+  it('com curso ativo, o caderno leva o curso, só para os nomes da trilha (§4.17)', () => {
+    const query = new URLSearchParams(
+      toQuestionListQuery({
+        scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null, courseId: 'curso-1' },
+        statusAt: '2026-12-14T12:00:00.000Z',
+        offset: 0,
+        limit: 20,
+      }),
+    )
+
+    expect(query.get('courseId')).toBe('curso-1')
+    expect(query.get('notebookId')).toBe(NOTEBOOK)
   })
 })
 

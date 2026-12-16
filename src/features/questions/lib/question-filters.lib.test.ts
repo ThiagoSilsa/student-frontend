@@ -175,6 +175,13 @@ describe('changeQuestionFilter (§3.10 e §3.13)', () => {
 })
 
 describe('keepFiltersOfCourse (§3.5)', () => {
+  it('tira a disciplina de antes da D66 (a do sistema), que não é do edital, e mantém o assunto (§3.15)', () => {
+    const systemDiscipline = '10000000-0000-4000-8000-0000000000aa'
+    expect(
+      keepFiltersOfCourse({ disciplineIds: [systemDiscipline], topicIds: [T1] }, OPTIONS),
+    ).toEqual({ topicIds: [T1] })
+  })
+
   it('tira só o valor que o curso não tem e mantém o resto', () => {
     expect(
       keepFiltersOfCourse(

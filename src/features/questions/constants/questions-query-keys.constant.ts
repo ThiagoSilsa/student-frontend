@@ -1,5 +1,5 @@
 // Constants
-import { studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
+import { NO_COURSE_SCOPE, studentQueryKeys } from '#/shared/constants/student-query-keys.constant'
 import { QUESTION_QUERY_ROOT } from './questions.constants'
 
 // Types
@@ -19,11 +19,21 @@ export const questionQueryKeys = {
     scope.kind === 'course'
       ? ([...studentQueryKeys.courseScope(scope.courseId), 'questions', 'list'] as const)
       : ([...studentQueryKeys.notebook(scope.notebookId), 'questions'] as const),
-  /** Uma página da lista (regras de Questões, §3.8). */
+  /**
+   * Uma página da lista (regras de Questões, §3.8). A do caderno leva o curso
+   * ativo, que dá os nomes da trilha (§4.17): trocar de curso busca de novo.
+   */
   list: (scope: QuestionListScope, statusAt: string, offset: number, limit: number) =>
     scope.kind === 'course'
       ? ([...questionQueryKeys.lists(scope), scope.filters, statusAt, offset, limit] as const)
-      : ([...questionQueryKeys.lists(scope), scope.questionId, statusAt, offset, limit] as const),
+      : ([
+          ...questionQueryKeys.lists(scope),
+          scope.courseId ?? NO_COURSE_SCOPE,
+          scope.questionId,
+          statusAt,
+          offset,
+          limit,
+        ] as const),
   /** As opções dos filtros do curso, contadas com os filtros em uso (regras de Questões, §3.14). */
   filterOptions: (courseId: string | null, filters: QuestionFilters, statusAt: string) =>
     [...studentQueryKeys.courseScope(courseId), 'questions', 'filters', filters, statusAt] as const,

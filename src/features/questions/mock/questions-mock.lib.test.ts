@@ -121,9 +121,10 @@ describe('filterQuestions', () => {
   it('recorta por cada filtro (§3.1)', () => {
     const all = filterQuestions({ catalog, courseId: angra, filters: {}, answers: new Map() })
     const sample = all.find((question) => question.board !== null) ?? all[0]
-    const disciplineId = catalog.topics.find(
-      (topic) => topic.id === sample.topicIds[0],
-    )?.disciplineId
+    // §3.15: com curso, a disciplina é a seção do edital que cobra o assunto.
+    const disciplineId = catalog.courses[0].syllabus.find((section) =>
+      section.topics.some((topic) => topic.topicId === sample.topicIds[0]),
+    )?.id
 
     const found = filterQuestions({
       catalog,
@@ -213,10 +214,15 @@ describe('filterQuestions com vários valores (§3.9)', () => {
   /** As questões de Angra com os filtros. */
   const run = (filters: Parameters<typeof filterQuestions>[0]['filters']) =>
     filterQuestions({ catalog, courseId: angra, filters, answers: new Map() })
+  // §3.15: com curso, as disciplinas são as seções do edital de Angra.
   const disciplineNamed = (name: string) =>
-    catalog.disciplines.find((discipline) => discipline.name === name)?.id ?? ''
+    catalog.courses[0].syllabus.find((section) => section.name === name)?.id ?? ''
   const topicsOfDiscipline = (id: string) =>
-    new Set(catalog.topics.filter((topic) => topic.disciplineId === id).map((topic) => topic.id))
+    new Set(
+      catalog.courses[0].syllabus
+        .find((section) => section.id === id)
+        ?.topics.map((topic) => topic.topicId) ?? [],
+    )
 
   it('dentro do filtro vale qualquer valor (OU): duas disciplinas trazem as duas', () => {
     const constitutional = disciplineNamed('Direito Constitucional')
@@ -346,6 +352,83 @@ describe('myReportFor', () => {
       changedSince: false,
     })
     expect(myReportFor(question, [])).toBeNull()
+  })
+})
+
+describe('com curso, o filtro "Disciplina" segue o edital (§3.15; cursos e recorte, §5.18)', () => {
+  const saoGoncalo = () => {
+    const course = catalog.courses.find((item) => item.shortName === 'GM São Gonçalo')
+    if (!course) throw new Error('a amostra precisa de São Gonçalo')
+    return course
+  }
+  const tortura = () => catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))?.id ?? ''
+
+  it('em São Gonçalo, as opções são as seções do edital, na ordem dele, sem Direitos Humanos', () => {
+    const course = saoGoncalo()
+    const options = buildFilterOptions({ catalog, courseId: course.id })
+    const sections = course.syllabus.map((section) => section.id)
+
+    expect(questionFilterOptionsSchema.parse(options)).toEqual(options)
+    expect(options.disciplines.map((item) => item.name)).not.toContain('Direitos Humanos')
+    const positions = options.disciplines.map((item) => sections.indexOf(item.id))
+    expect(positions.every((position) => position >= 0)).toBe(true)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    // A Tortura é oferecida dentro de Legislação Extravagante.
+    const extravagante = options.disciplines.find((item) => item.name === 'Legislação Extravagante')
+    expect(options.topics.find((topic) => topic.id === tortura())?.disciplineId).toBe(
+      extravagante?.id,
+    )
+    // Os assuntos seguem a ordem do edital: por disciplina e, nela, pela seção.
+    const rank = (id: string) => {
+      const index = course.syllabus.findIndex((section) =>
+        section.topics.some((topic) => topic.topicId === id),
+      )
+      const position = course.syllabus[index].topics.findIndex((topic) => topic.topicId === id)
+      return index * 100 + position
+    }
+    const ranks = options.topics.map((topic) => rank(topic.id))
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
+  })
+
+  it('escolher a disciplina do edital traz as questões dos assuntos da seção', () => {
+    const course = saoGoncalo()
+    const section = course.syllabus.find((item) => item.name === 'Legislação Extravagante')
+    if (!section) throw new Error('a amostra precisa da seção de Legislação Extravagante')
+    const covered = new Set(section.topics.map((topic) => topic.topicId))
+    const found = filterQuestions({
+      catalog,
+      courseId: course.id,
+      filters: { disciplineIds: [section.id] },
+      answers: new Map(),
+    })
+
+    expect(found.some((question) => question.topicIds.includes(tortura()))).toBe(true)
+    expect(found.every((question) => question.topicIds.some((id) => covered.has(id)))).toBe(true)
+    // O id da disciplina do sistema não é do recorte: não casa com nada, sem falhar.
+    const system = catalog.disciplines.find((item) => item.name === 'Direitos Humanos')?.id ?? ''
+    expect(
+      filterQuestions({
+        catalog,
+        courseId: course.id,
+        filters: { disciplineIds: [system] },
+        answers: new Map(),
+      }),
+    ).toEqual([])
+  })
+
+  it('a trilha diz a disciplina do edital do curso; sem curso, a do sistema (§4.17)', () => {
+    const course = saoGoncalo()
+    const question = catalog.questions.find(
+      (item) => item.topicIds[0] === tortura() && item.courseIds.includes(course.id),
+    )
+    if (!question) throw new Error('a amostra precisa de uma questão da Tortura em São Gonçalo')
+    const trail = (courseId: string | null) =>
+      toQuestionToSolve({ catalog, courseId, question, answers: undefined, reports: [] }).discipline
+        .name
+
+    expect(trail(course.id)).toBe('Legislação Extravagante')
+    expect(trail(angra)).toBe('Direitos Humanos')
+    expect(trail(null)).toBe('Direitos Humanos')
   })
 })
 

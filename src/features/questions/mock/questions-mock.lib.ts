@@ -8,8 +8,9 @@ import {
   mainSubtopicId,
   mainTopicId,
   otherTopicPairs,
-  questionDisciplineIds,
 } from '#/shared/lib/question-topics.lib'
+import { buildDisciplineScheme } from '#/shared/lib/course-syllabus.lib'
+import type { DisciplineScheme, SchemeDiscipline } from '#/shared/lib/course-syllabus.lib'
 
 // Lib
 import { countFacets } from '../lib/question-facets.lib'
@@ -118,14 +119,16 @@ export interface FilterQuestionsInput {
 
 /** O que a leitura dos filtros precisa saber da questão. */
 type FilterContext = {
-  topics: ReturnType<typeof indexTopics>
+  /** As disciplinas da tela: as do edital do curso, ou as do sistema (§3.15). */
+  scheme: DisciplineScheme
   answers: AnswersByQuestion
 }
 
 /**
  * Os valores de uma questão em cada filtro (§3.1): as disciplinas saem dos
- * assuntos (cursos e recorte, §4.4); a situação sai da última resposta até o
- * instante do filtro (§3.3), e "respondida" vale para a certa e a errada.
+ * assuntos (cursos e recorte, §4.4), e com curso são as do edital (§3.15);
+ * a situação sai da última resposta até o instante do filtro (§3.3), e
+ * "respondida" vale para a certa e a errada.
  */
 function questionValues(
   question: Question,
@@ -133,7 +136,7 @@ function questionValues(
 ): Record<QuestionFilterKey, readonly string[]> {
   const status = lastAnswerStatus(context.answers.get(question.id))
   return {
-    disciplineIds: questionDisciplineIds(question, context.topics),
+    disciplineIds: context.scheme.questionDisciplineIds(question),
     topicIds: question.topicIds,
     subtopicIds: question.subtopicIds,
     origins: [question.origin],
@@ -178,6 +181,8 @@ function filterReaders(
  * Dentro de um filtro basta um dos valores; entre filtros, valem todos
  * (§3.9). A questão em vários assuntos entra pelo que tiver (cursos e
  * recorte, §4.4): basta um dos assuntos, subassuntos ou disciplinas dela.
+ * Com curso, a disciplina é a do edital: um id que não é disciplina do
+ * recorte não casa com nenhuma questão (§3.15).
  *
  * @param input - Catálogo, curso, filtros e respostas.
  * @returns As questões.
@@ -185,7 +190,7 @@ function filterReaders(
 export function filterQuestions(input: FilterQuestionsInput): Question[] {
   const readers = Object.values<FacetReader<Question>>(
     filterReaders(input.filters, {
-      topics: indexTopics(input.catalog.topics),
+      scheme: buildDisciplineScheme(input.catalog, input.courseId),
       answers: input.answers,
     }),
   )
@@ -259,23 +264,26 @@ export function myReportFor(
 /**
  * A questão como a tela a recebe: sem o gabarito, com a trilha do assunto
  * principal, os outros assuntos (§4.14) e o que o aluno já fez nela (ADR 0002,
- * adendo de Questões; regras de Questões, §4.2).
+ * adendo de Questões; regras de Questões, §4.2). Com curso, a disciplina da
+ * trilha é a do edital (§4.17).
  *
- * @param input - Catálogo, questão, respostas até o instante do filtro e denúncias.
+ * @param input - Catálogo, curso ativo, questão, respostas até o instante do filtro e denúncias.
  * @returns A questão para resolver.
  */
 export function toQuestionToSolve(input: {
   catalog: StudyCatalog
+  /** O curso ativo, para a disciplina do edital; `null`, a do sistema. */
+  courseId?: string | null
   question: Question
   answers: readonly QuestionAnswer[] | undefined
   reports: readonly QuestionReport[]
 }): QuestionToSolve {
   const { catalog, question } = input
   const topics = indexTopics(catalog.topics)
-  const disciplines = new Map(catalog.disciplines.map((item) => [item.id, item]))
+  const scheme = buildDisciplineScheme(catalog, input.courseId ?? null)
   const trail = (topicId: string, subtopicId: string | null) => {
     const topic = topics.get(topicId)
-    const discipline = disciplines.get(topic?.disciplineId ?? '')
+    const discipline = scheme.disciplineOf(topicId)
     if (!topic || !discipline) {
       throw new Error(`Questão ${question.code} fora da classificação do catálogo.`)
     }
@@ -326,7 +334,9 @@ export interface FilterOptionsInput {
  * passam em todos os outros filtros em uso, ignorando o filtro dela; a
  * contagem pode ser 0. A questão em vários assuntos conta em cada assunto e
  * subassunto dela, e uma vez só na disciplina (cursos e recorte, §4.4).
- * Disciplinas e assuntos seguem a ordem da classificação; bancas e formatos,
+ * Com curso, as disciplinas são as do edital, e disciplinas, assuntos e
+ * subassuntos seguem a ordem do edital (§3.15); sem curso, a da
+ * classificação. Bancas e formatos,
  * a alfabética; anos, do mais recente ao mais antigo; a situação, a ordem do
  * painel. O recorte de assuntos por disciplina e de subassuntos por assunto
  * é da tela (§3.10 e §3.13).
@@ -337,23 +347,32 @@ export interface FilterOptionsInput {
 export function buildFilterOptions(input: FilterOptionsInput): QuestionFilterOptions {
   const { catalog, courseId, filters = {}, answers = new Map() } = input
   const questions = catalog.questions.filter((question) => isInScope(question, courseId))
-  const topicById = indexTopics(catalog.topics)
+  const scheme = buildDisciplineScheme(catalog, courseId)
   // As opções que existem no curso: as que têm questão nele, sem filtro.
-  const inCourse = countFacets(questions, filterReaders({}, { topics: topicById, answers }))
-  const facets = countFacets(questions, filterReaders(filters, { topics: topicById, answers }))
+  const inCourse = countFacets(questions, filterReaders({}, { scheme, answers }))
+  const facets = countFacets(questions, filterReaders(filters, { scheme, answers }))
   const countOf = (key: QuestionFilterKey, id: string) => facets[key].get(id) ?? 0
   const alphabetical = (key: QuestionFilterKey) =>
     [...inCourse[key].keys()]
       .sort((a, b) => a.localeCompare(b, 'pt-BR'))
       .map((id) => ({ id, count: countOf(key, id) }))
-  const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order
+  // As disciplinas da tela que têm questão no recorte, pelos assuntos das questões.
+  const disciplines = new Map<string, SchemeDiscipline>()
+  for (const question of questions) {
+    for (const topicId of question.topicIds) {
+      const discipline = scheme.disciplineOf(topicId)
+      if (discipline && inCourse.disciplineIds.has(discipline.id)) {
+        disciplines.set(discipline.id, discipline)
+      }
+    }
+  }
+  const byScheme = (a: { id: string }, b: { id: string }) => scheme.compareTopics(a.id, b.id)
 
   return {
     courseId,
     total: questions.length,
-    disciplines: catalog.disciplines
-      .filter((discipline) => inCourse.disciplineIds.has(discipline.id))
-      .sort(byOrder)
+    disciplines: [...disciplines.values()]
+      .sort((a, b) => a.order - b.order)
       .map((discipline) => ({
         id: discipline.id,
         name: discipline.name,
@@ -361,21 +380,17 @@ export function buildFilterOptions(input: FilterOptionsInput): QuestionFilterOpt
       })),
     topics: catalog.topics
       .filter((topic) => topic.parentId === null && inCourse.topicIds.has(topic.id))
-      .sort(byOrder)
+      .sort(byScheme)
       .map((topic) => ({
         id: topic.id,
-        disciplineId: topic.disciplineId,
+        disciplineId: scheme.disciplineOf(topic.id)?.id ?? topic.disciplineId,
         name: topic.name,
         count: countOf('topicIds', topic.id),
       })),
     // O subassunto segue o assunto dele, e depois a própria ordem.
     subtopics: catalog.topics
       .filter((topic) => topic.parentId !== null && inCourse.subtopicIds.has(topic.id))
-      .sort(
-        (a, b) =>
-          (topicById.get(a.parentId ?? '')?.order ?? 0) -
-            (topicById.get(b.parentId ?? '')?.order ?? 0) || a.order - b.order,
-      )
+      .sort(byScheme)
       .map((topic) => ({
         id: topic.id,
         topicId: topic.parentId ?? '',

@@ -10,6 +10,9 @@ import { Link } from '@tanstack/react-router'
 // Icons
 import { NotebookPen } from 'lucide-react'
 
+// Providers
+import { useStudentCourse } from '#/app/providers/student-course-provider'
+
 // Hooks
 import { useFilterInstant } from '../hooks/use-filter-instant'
 import { useNotebookSolve } from '../hooks/use-notebook-solve'
@@ -39,9 +42,11 @@ export function NotebookQuestionsPage() {
   const { t } = useTranslation('questions')
   const { notebookId, questionId, notebook, paging, setPaging } = useNotebookSolve()
   const statusAt = useFilterInstant(notebookId)
+  // §4.17: o curso ativo dá a disciplina do edital na trilha.
+  const { activeCourseId } = useStudentCourse()
   const scope = useMemo<QuestionListScope>(
-    () => ({ kind: 'notebook', notebookId, questionId }),
-    [notebookId, questionId],
+    () => ({ kind: 'notebook', notebookId, questionId, courseId: activeCourseId }),
+    [notebookId, questionId, activeCourseId],
   )
   const page = useQuestionPage({ scope, statusAt, paging, setPaging })
   const { list } = page

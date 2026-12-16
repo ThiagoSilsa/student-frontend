@@ -308,6 +308,31 @@ describe('resolver o caderno', () => {
     expect((await call(`/questions?notebookId=${weeklyNotebookId('1999-01-04')}`)).status).toBe(404)
   })
 
+  it('com o curso, a trilha diz a disciplina do edital dele (Questões, §4.17; Cadernos, §5.12)', async () => {
+    const tortura = catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))
+    const saoGoncalo = catalog.courses.find((course) => course.shortName === 'GM São Gonçalo')
+    const question = catalog.questions.find(
+      (item) => item.topicIds[0] === tortura?.id && item.courseIds.includes(saoGoncalo?.id ?? ''),
+    )
+    if (!question || !saoGoncalo) throw new Error('a amostra precisa da Tortura em São Gonçalo')
+    const created = await call('/notebooks', 'POST', {
+      source: 'manual',
+      name: 'Tortura',
+      questionIds: [question.id],
+    })
+    expect(created.status).toBe(201)
+    const notebook = notebookViewSchema.parse(created.body)
+    const trail = async (query: string) => {
+      const { body } = await call(`/questions?notebookId=${notebook.id}${query}`)
+      return (body.data as { discipline: { name: string } }[])[0].discipline.name
+    }
+
+    expect(await trail(`&courseId=${saoGoncalo.id}`)).toBe('Legislação Extravagante')
+    expect(await trail(`&courseId=${angra}`)).toBe('Direitos Humanos')
+    expect(await trail('')).toBe('Direitos Humanos')
+    expect((await call(`/questions?notebookId=${notebook.id}&courseId=x`)).status).toBe(400)
+  })
+
   it('a resposta no caderno leva o caderno e avança o progresso (§4.3 e §4.4)', async () => {
     const notebook = await createHardNotebook()
     const detail = notebookDetailSchema.parse((await call(`/notebooks/${notebook.id}`)).body)

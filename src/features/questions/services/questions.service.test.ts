@@ -189,7 +189,7 @@ describe('questionsService', () => {
   it('pede as questões do caderno e responde com o caderno (regras de Questões, §4.8)', async () => {
     makeRequest.mockResolvedValueOnce({ data: [], count: 0, offset: 0, limit: 20 })
     await questionsService.list({
-      scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null },
+      scope: { kind: 'notebook', notebookId: NOTEBOOK, questionId: null, courseId: null },
       statusAt: NOW,
       offset: 0,
       limit: 20,

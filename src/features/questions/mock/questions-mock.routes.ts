@@ -125,8 +125,12 @@ export function registerQuestionsMockRoutes(): void {
     // com os filtros em listas (§3.9 e §3.11; um valor inválido recusa);
     // §4.8: ou as do caderno, na ordem dele; §4.15: com `questionId`, só
     // aquela questão do caderno. Devolve o corpo, que Cadernos também pede
-    // pelo mecanismo para criar o caderno por filtro.
+    // pelo mecanismo para criar o caderno por filtro. §2.3: sem curso, o
+    // catálogo inteiro (D57); no caderno, o curso só dá os nomes da trilha
+    // (§4.17, D66).
     mockRoute('GET', '/questions', ({ query }) => {
+      const course = readOptionalCourseId(query)
+      if (course instanceof Response) return course
       const { catalog } = getDemoWorld()
       const answers = groupAnswersByQuestion(
         readDemoActivity().questionAnswers,
@@ -145,9 +149,6 @@ export function registerQuestionsMockRoutes(): void {
           .map((id) => byId.get(id))
           .filter((question): question is Question => question !== undefined)
       } else {
-        // §2.3: sem curso, o catálogo inteiro (D57).
-        const course = readOptionalCourseId(query)
-        if (course instanceof Response) return course
         const filters = readQuestionFilters(query)
         if (!filters) return refuse('VALIDATION_ERROR', 400)
         found = filterQuestions({ catalog, courseId: course.courseId, filters, answers })
@@ -157,7 +158,13 @@ export function registerQuestionsMockRoutes(): void {
       const reports = allMyReports()
       return {
         data: page.data.map((question) =>
-          toQuestionToSolve({ catalog, question, answers: answers.get(question.id), reports }),
+          toQuestionToSolve({
+            catalog,
+            courseId: course.courseId,
+            question,
+            answers: answers.get(question.id),
+            reports,
+          }),
         ),
         count: page.count,
         offset: page.offset,

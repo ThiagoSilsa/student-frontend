@@ -66,6 +66,11 @@ export type QuestionListScope =
   | {
       kind: 'notebook'
       notebookId: string
+      /**
+       * O curso ativo, só para a disciplina do edital na trilha (§4.17); `null`,
+       * a do sistema. O caderno continua global (regras de Cadernos, §2.3).
+       */
+      courseId: string | null
       /** Só esta questão do caderno (regras de Questões, §4.15); `null` é o caderno inteiro. */
       questionId: string | null
     }
