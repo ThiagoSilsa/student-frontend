@@ -37,7 +37,12 @@ type QuestionListInput = {
 export function useQuestionList({ scope, statusAt, page, pageSize }: QuestionListInput) {
   const offset = pageOffsetOf(page, pageSize)
   // Um recorte vazio só para a chave, enquanto a consulta espera o curso.
-  const keyScope: QuestionListScope = scope ?? { kind: 'course', courseId: '', filters: {} }
+  const keyScope: QuestionListScope = scope ?? {
+    kind: 'course',
+    courseId: '',
+    questionScope: 'course',
+    filters: {},
+  }
 
   const queryKey = questionQueryKeys.list(keyScope, statusAt, offset, pageSize)
   // O recorte e o instante, sem a página: trocar só a página guarda a anterior.

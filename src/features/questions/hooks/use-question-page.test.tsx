@@ -20,7 +20,12 @@ const list = vi.mocked(questionsService.list)
 const answer = vi.mocked(questionsService.answer)
 
 const COURSE = '47bdfb74-2bd0-579f-a75c-b327f12ff762'
-const SCOPE = { kind: 'course' as const, courseId: COURSE, filters: {} }
+const SCOPE = {
+  kind: 'course' as const,
+  courseId: COURSE,
+  questionScope: 'course' as const,
+  filters: {},
+}
 
 /** Uma questão da página, com o id pela posição. */
 function question(position: number): QuestionToSolve {

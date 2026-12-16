@@ -11,8 +11,18 @@ import type {
   QuestionFilterOptions,
   QuestionFilters,
   QuestionListScope,
+  QuestionScope,
   QuestionToSolve,
 } from './questions.types'
+
+/** Props da chave "Meu curso / Todas as questões" (regras de Questões, §2.4). */
+export type QuestionScopeToggleProps = {
+  /** O escopo em uso. */
+  scope: QuestionScope
+  /** O nome do curso ativo, para a linha de "Todas"; sem ele, a linha não diz o curso. */
+  courseName: string | undefined
+  onChange: (scope: QuestionScope) => void
+}
 
 /** Props da barra de filtros de Questões. */
 export type QuestionsFilterBarProps = {

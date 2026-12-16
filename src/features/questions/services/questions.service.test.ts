@@ -54,7 +54,12 @@ describe('questionsService', () => {
 
     await expect(
       questionsService.list({
-        scope: { kind: 'course', courseId: COURSE, filters: { statuses: ['wrong', 'unanswered'] } },
+        scope: {
+          kind: 'course',
+          courseId: COURSE,
+          questionScope: 'course',
+          filters: { statuses: ['wrong', 'unanswered'] },
+        },
         statusAt: NOW,
         offset: 0,
         limit: 20,
@@ -72,13 +77,14 @@ describe('questionsService', () => {
     await expect(
       questionsService.getFilterOptions({
         courseId: 'curso 1',
+        scope: 'all',
         filters: { difficulties: ['hard'], statuses: ['wrong', 'unanswered'] },
         statusAt: '2026-12-16T10:00:00.000Z',
       }),
     ).rejects.toThrow()
     expect(makeRequest).toHaveBeenCalledWith({
       endpoint:
-        '/questions/filters?courseId=curso+1&difficulties=hard&statuses=wrong&statuses=unanswered&statusAt=2026-12-16T10%3A00%3A00.000Z',
+        '/questions/filters?courseId=curso+1&scope=all&difficulties=hard&statuses=wrong&statuses=unanswered&statusAt=2026-12-16T10%3A00%3A00.000Z',
       method: 'GET',
     })
   })

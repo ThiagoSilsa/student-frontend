@@ -38,6 +38,7 @@ import type {
   QuestionFilterKey,
   QuestionFilterOptions,
   QuestionFilters,
+  QuestionScope,
   QuestionStatus,
   QuestionToSolve,
 } from '../types/questions.types'
@@ -107,11 +108,26 @@ export function matchesStatus(
   return wanted.some((item) => (item === 'answered' ? status !== 'unanswered' : status === item))
 }
 
+/**
+ * O curso que recorta a lista e os filtros (§2.4 e §3.16): o ativo em "Meu
+ * curso"; nenhum em "Todas as questões" e sem curso, que valem sobre o
+ * catálogo inteiro, com as disciplinas do sistema.
+ *
+ * @param courseId - O curso ativo, ou `null` sem curso.
+ * @param scope - O escopo pedido; sem ele, "Meu curso".
+ * @returns O curso do recorte, ou `null` para o catálogo inteiro.
+ */
+export function sliceCourseId(courseId: string | null, scope: QuestionScope = 'course') {
+  return scope === 'all' ? null : courseId
+}
+
 /** O que a filtragem precisa. */
 export interface FilterQuestionsInput {
   catalog: StudyCatalog
   /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
   courseId: string | null
+  /** Com curso, "Meu curso" (o padrão) ou "Todas as questões" (§3.16). */
+  scope?: QuestionScope
   filters: QuestionFilters
   /** As respostas do aluno até o instante do filtro (§3.3). */
   answers: AnswersByQuestion
@@ -182,20 +198,22 @@ function filterReaders(
  * (§3.9). A questão em vários assuntos entra pelo que tiver (cursos e
  * recorte, §4.4): basta um dos assuntos, subassuntos ou disciplinas dela.
  * Com curso, a disciplina é a do edital: um id que não é disciplina do
- * recorte não casa com nenhuma questão (§3.15).
+ * recorte não casa com nenhuma questão (§3.15). Em "Todas as questões", o
+ * catálogo inteiro com as disciplinas do sistema, como sem curso (§3.16).
  *
- * @param input - Catálogo, curso, filtros e respostas.
+ * @param input - Catálogo, curso, escopo, filtros e respostas.
  * @returns As questões.
  */
 export function filterQuestions(input: FilterQuestionsInput): Question[] {
+  const courseId = sliceCourseId(input.courseId, input.scope)
   const readers = Object.values<FacetReader<Question>>(
     filterReaders(input.filters, {
-      scheme: buildDisciplineScheme(input.catalog, input.courseId),
+      scheme: buildDisciplineScheme(input.catalog, courseId),
       answers: input.answers,
     }),
   )
   return input.catalog.questions
-    .filter((question) => isInScope(question, input.courseId))
+    .filter((question) => isInScope(question, courseId))
     .filter((question) => readers.every((reader) => reader.matches(question)))
     .sort((a, b) => a.code - b.code)
 }
@@ -265,7 +283,8 @@ export function myReportFor(
  * A questão como a tela a recebe: sem o gabarito, com a trilha do assunto
  * principal, os outros assuntos (§4.14) e o que o aluno já fez nela (ADR 0002,
  * adendo de Questões; regras de Questões, §4.2). Com curso, a disciplina da
- * trilha é a do edital (§4.17).
+ * trilha é a do edital (§4.17), também em "Todas as questões" quando o edital
+ * cobre o assunto; quando não cobre, a do sistema (§4.18).
  *
  * @param input - Catálogo, curso ativo, questão, respostas até o instante do filtro e denúncias.
  * @returns A questão para resolver.
@@ -321,6 +340,8 @@ export interface FilterOptionsInput {
   catalog: StudyCatalog
   /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
   courseId: string | null
+  /** Com curso, "Meu curso" (o padrão) ou "Todas as questões" (§3.16). */
+  scope?: QuestionScope
   /** Os filtros em uso; sem eles, as contagens são as do curso. */
   filters?: QuestionFilters
   /** As respostas do aluno até o instante do filtro (§3.3), para a situação. */
@@ -339,13 +360,16 @@ export interface FilterOptionsInput {
  * classificação. Bancas e formatos,
  * a alfabética; anos, do mais recente ao mais antigo; a situação, a ordem do
  * painel. O recorte de assuntos por disciplina e de subassuntos por assunto
- * é da tela (§3.10 e §3.13).
+ * é da tela (§3.10 e §3.13). Em "Todas as questões", as opções do catálogo
+ * inteiro, como sem curso; a resposta diz o curso e o escopo que respondeu
+ * (§3.16): sem curso, sempre `all`.
  *
- * @param input - Catálogo, curso, filtros em uso e respostas.
+ * @param input - Catálogo, curso, escopo, filtros em uso e respostas.
  * @returns As opções.
  */
 export function buildFilterOptions(input: FilterOptionsInput): QuestionFilterOptions {
-  const { catalog, courseId, filters = {}, answers = new Map() } = input
+  const { catalog, filters = {}, answers = new Map() } = input
+  const courseId = sliceCourseId(input.courseId, input.scope)
   const questions = catalog.questions.filter((question) => isInScope(question, courseId))
   const scheme = buildDisciplineScheme(catalog, courseId)
   // As opções que existem no curso: as que têm questão nele, sem filtro.
@@ -369,7 +393,8 @@ export function buildFilterOptions(input: FilterOptionsInput): QuestionFilterOpt
   const byScheme = (a: { id: string }, b: { id: string }) => scheme.compareTopics(a.id, b.id)
 
   return {
-    courseId,
+    courseId: input.courseId,
+    scope: courseId === null ? 'all' : 'course',
     total: questions.length,
     disciplines: [...disciplines.values()]
       .sort((a, b) => a.order - b.order)

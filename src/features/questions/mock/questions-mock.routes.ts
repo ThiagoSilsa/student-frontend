@@ -26,6 +26,7 @@ import { questionSummaryRefs } from '#/shared/lib/question-summaries.lib'
 import {
   answerQuestionPayloadSchema,
   createCommentPayloadSchema,
+  questionScopeSchema,
   reportQuestionPayloadSchema,
 } from '../schemas/questions.schema'
 
@@ -48,6 +49,7 @@ import type { CommentViewer } from './questions-mock.lib'
 import type { QuestionComment, QuestionReport } from '#/shared/types/community.types'
 import type { QuestionAnswer } from '#/shared/types/student-activity.types'
 import type { Question } from '#/shared/types/study-catalog.types'
+import type { QuestionScope } from '../types/questions.types'
 
 /*
   As rotas de Questões (regras de Questões; ADR 0002, adendo de Questões). São
@@ -112,6 +114,15 @@ function notebookQuestionIds(notebookId: string): string[] | null {
   }
 }
 
+/**
+ * O escopo da consulta (§3.16): `course` sem o parâmetro; `null` com um valor
+ * que não vale, que recusa a consulta.
+ */
+function readScope(query: URLSearchParams): QuestionScope | null {
+  const parsed = questionScopeSchema.safeParse(query.get('scope') ?? 'course')
+  return parsed.success ? parsed.data : null
+}
+
 /** O instante da situação (§3.3): o que a tela mandou, ou agora. */
 function readStatusAt(query: URLSearchParams): string {
   const raw = query.get('statusAt')
@@ -127,10 +138,13 @@ export function registerQuestionsMockRoutes(): void {
     // aquela questão do caderno. Devolve o corpo, que Cadernos também pede
     // pelo mecanismo para criar o caderno por filtro. §2.3: sem curso, o
     // catálogo inteiro (D57); no caderno, o curso só dá os nomes da trilha
-    // (§4.17, D66).
+    // (§4.17, D66). §3.16 (D69): com `scope=all`, o catálogo inteiro, com a
+    // trilha na vista do curso (§4.18).
     mockRoute('GET', '/questions', ({ query }) => {
       const course = readOptionalCourseId(query)
       if (course instanceof Response) return course
+      const scope = readScope(query)
+      if (!scope) return refuse('VALIDATION_ERROR', 400)
       const { catalog } = getDemoWorld()
       const answers = groupAnswersByQuestion(
         readDemoActivity().questionAnswers,
@@ -151,7 +165,7 @@ export function registerQuestionsMockRoutes(): void {
       } else {
         const filters = readQuestionFilters(query)
         if (!filters) return refuse('VALIDATION_ERROR', 400)
-        found = filterQuestions({ catalog, courseId: course.courseId, filters, answers })
+        found = filterQuestions({ catalog, courseId: course.courseId, scope, filters, answers })
       }
 
       const page = paginateRows(found, query)
@@ -176,16 +190,18 @@ export function registerQuestionsMockRoutes(): void {
     // faceta de cada uma; os filtros em uso vêm como em `GET /questions`
     // (§3.11; um valor inválido recusa), e a situação vale no `statusAt`
     // (§3.3). A lista de opções é sempre a do curso, ou a do catálogo inteiro
-    // sem curso (§2.3).
+    // sem curso (§2.3) e em "Todas as questões" (`scope=all`, §3.16).
     mockRoute('GET', '/questions/filters', ({ query }) => {
       const course = readOptionalCourseId(query)
       if (course instanceof Response) return course
+      const scope = readScope(query)
       const filters = readQuestionFilters(query)
-      if (!filters) return refuse('VALIDATION_ERROR', 400)
+      if (!filters || !scope) return refuse('VALIDATION_ERROR', 400)
       return jsonResponse(
         buildFilterOptions({
           catalog: getDemoWorld().catalog,
           courseId: course.courseId,
+          scope,
           filters,
           answers: groupAnswersByQuestion(readDemoActivity().questionAnswers, readStatusAt(query)),
         }),

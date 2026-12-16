@@ -19,22 +19,31 @@ import {
   keepFiltersOfCourse,
   listActiveQuestionFilters,
 } from '../lib/question-filters.lib'
+import {
+  effectiveQuestionScope,
+  filtersForScopeChange,
+  notebookCourseId,
+  scopeFiltersAction,
+  unknownDisciplineIds,
+} from '../lib/question-scope.lib'
 
 // Components
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { Button } from '#/shared/components/ui/button'
 import { CreateNotebookFromFilters } from '../components/create-notebook-from-filters'
+import { QuestionScopeToggle } from '../components/question-scope-toggle'
 import { QuestionSolveArea } from '../components/question-solve-area'
 import { QuestionsEmptyState } from '../components/questions-empty-state'
 import { QuestionsFilterBar } from '../components/questions-filter-bar'
 
 // Types
-import type { QuestionFilterKey, QuestionListScope } from '../types/questions.types'
+import type { QuestionFilterKey, QuestionListScope, QuestionScope } from '../types/questions.types'
 
 /**
- * A página de Questões (regras de Questões): os filtros do curso ativo (ou
- * do catálogo inteiro sem curso, §2.3), as
+ * A página de Questões (regras de Questões): a chave "Meu curso / Todas as
+ * questões" com curso (§2.4), os filtros do curso ativo (ou do catálogo
+ * inteiro em "Todas" e sem curso, §2.3 e §3.16), as
  * questões em páginas de 5, 10 ou 20 com a página no endereço (§3.8 e §4.10),
  * cada uma com o responder e as abas dentro do cartão, os atalhos na questão
  * ativa (§4.11), e o "Criar caderno" com os filtros (§3.7).
@@ -46,11 +55,36 @@ export function QuestionsPage() {
   const { activeCourseId: courseId, activeCourse } = useStudentCourse()
   const search = useQuestionsSearch()
   const { filters } = search
-  const statusAt = useFilterInstant(`${courseId ?? ''}|${search.filtersKey}`)
-  const options = useQuestionFilterOptions({ courseId, filters, statusAt })
+  // §2.4: sem curso, só o catálogo inteiro; com curso, "Meu curso" por padrão.
+  const questionScope = effectiveQuestionScope(courseId, search.scope)
+  const statusAt = useFilterInstant(`${courseId ?? ''}|${questionScope}|${search.filtersKey}`)
+  const options = useQuestionFilterOptions({
+    courseId,
+    scope: questionScope,
+    filters,
+    statusAt,
+  })
+  // As opções que valem para a tela: as do recorte em uso, e não as de antes da troca.
+  const current =
+    options.data?.courseId === courseId && options.data.scope === questionScope
+      ? options.data
+      : undefined
+  // §3.16: em "Meu curso", uma disciplina que o curso não tem pode ser do
+  // sistema (um link antigo); as opções de "Todas" dizem se é.
+  const unknownDisciplines = useMemo(
+    () => (current && questionScope === 'course' ? unknownDisciplineIds(filters, current) : []),
+    [current, questionScope, filters],
+  )
+  const catalogCheck = useQuestionFilterOptions({
+    courseId,
+    scope: 'all',
+    filters: {},
+    statusAt,
+    enabled: unknownDisciplines.length > 0,
+  })
   const scope = useMemo<QuestionListScope>(
-    () => ({ kind: 'course', courseId, filters }),
-    [courseId, filters],
+    () => ({ kind: 'course', courseId, questionScope, filters }),
+    [courseId, questionScope, filters],
   )
   const { setFilters, setPaging, paging } = search
   const page = useQuestionPage({ scope, statusAt, paging, setPaging })
@@ -67,23 +101,41 @@ export function QuestionsPage() {
   }, [courseId, pageSize, setPaging])
 
   // O filtro cujo valor o recorte não tem sai do endereço (§3.5); sem curso,
-  // o recorte é o catálogo inteiro (§2.3).
+  // o recorte é o catálogo inteiro (§2.3). §3.16: em "Meu curso", a
+  // disciplina do sistema leva a "Todas", com o filtro; enquanto as opções
+  // de "Todas" não dizem se é, nada sai.
+  const catalogOptions = catalogCheck.data
+  const catalogFailed = catalogCheck.isError
   useEffect(() => {
-    if (!options.data || options.data.courseId !== courseId) return
-    const kept = keepFiltersOfCourse(filters, options.data)
-    if (kept !== filters) setFilters(kept, { replace: true, keepPosition: true })
-  }, [options.data, courseId, filters, setFilters])
+    if (!current) return
+    const action = scopeFiltersAction({
+      filters,
+      unknownIds: unknownDisciplines,
+      catalogOptions,
+      catalogFailed,
+      kept: keepFiltersOfCourse(filters, current),
+    })
+    if (action.kind === 'show-all') {
+      setFilters(filters, { replace: true, keepPosition: true, scope: 'all' })
+    } else if (action.kind === 'keep') {
+      setFilters(action.filters, { replace: true, keepPosition: true })
+    }
+  }, [current, unknownDisciplines, catalogOptions, catalogFailed, filters, setFilters])
 
   const changeFilter = (key: QuestionFilterKey, values: string[]) => {
-    setFilters(changeQuestionFilter(filters, key, values, options.data))
+    setFilters(changeQuestionFilter(filters, key, values, current))
+  }
+  // §3.16: trocar de escopo tira a disciplina e volta à primeira página.
+  const changeScope = (next: QuestionScope) => {
+    if (next !== questionScope) setFilters(filtersForScopeChange(filters), { scope: next })
   }
   const clearFilters = () => setFilters({})
   const filtered = listActiveQuestionFilters(filters).length > 0
 
-  // §2.3: sem curso, "Todas as questões" no lugar do nome do curso.
+  // §2.3 e §3.16: sem curso e em "Todas", "Todas as questões" no lugar do nome do curso.
   const count = options.data?.total ?? 0
   const subtitle =
-    courseId === null
+    questionScope === 'all'
       ? options.data
         ? t('subtitle-all', { count })
         : t('subtitle-all-loading')
@@ -96,15 +148,23 @@ export function QuestionsPage() {
       <Header title={t('title')} subtitle={subtitle} />
 
       <div className="flex flex-col gap-4">
+        {courseId !== null && (
+          <QuestionScopeToggle
+            scope={questionScope}
+            courseName={activeCourse?.name}
+            onChange={changeScope}
+          />
+        )}
         <QuestionsFilterBar
           filters={filters}
-          options={options.data}
+          options={current}
           total={total}
           onChange={changeFilter}
           onClear={clearFilters}
           action={
             <CreateNotebookFromFilters
-              courseId={courseId}
+              // Cadernos §3.5: em "Todas", o caderno é do catálogo inteiro.
+              courseId={notebookCourseId(courseId, questionScope)}
               filters={filters}
               total={total}
               statusAt={statusAt}

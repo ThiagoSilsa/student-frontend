@@ -8,6 +8,18 @@ const T2 = '20000000-0000-4000-8000-000000000002'
 const S1 = '30000000-0000-4000-8000-000000000001'
 
 describe('questionsSearchSchema', () => {
+  it('lê o escopo: só "Todas as questões" fica; o padrão e o inválido somem (§3.16)', () => {
+    expect(questionsSearchSchema.parse({ scope: 'all', topicIds: [T1] })).toEqual({
+      scope: 'all',
+      topicIds: [T1],
+    })
+    expect(questionsSearchSchema.parse({ scope: 'course', topicIds: [T1] })).toEqual({
+      topicIds: [T1],
+    })
+    expect(questionsSearchSchema.parse({ scope: 'x' })).toEqual({})
+    expect(questionsSearchSchema.parse({ scope: 3 })).toEqual({})
+  })
+
   it('lê cada filtro como lista, com o nome no plural (regras de Questões, §3.11)', () => {
     expect(
       questionsSearchSchema.parse({

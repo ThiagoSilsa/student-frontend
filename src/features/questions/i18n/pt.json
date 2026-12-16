@@ -6,6 +6,13 @@
   "subtitle-all_one": "Todas as questões · {{count}} questão",
   "subtitle-all_other": "Todas as questões · {{count}} questões",
   "subtitle-all-loading": "Todas as questões",
+  "scope": {
+    "label": "Quais questões mostrar",
+    "course": "Meu curso",
+    "all": "Todas as questões",
+    "all-hint": "Inclui as questões fora do edital de {{course}}. O que você responder fora dele aparece no Desempenho, em \"Fora do edital\".",
+    "all-hint-plain": "Inclui as questões fora do edital do seu curso. O que você responder fora dele aparece no Desempenho, em \"Fora do edital\"."
+  },
   "filters": {
     "summary_one": "{{count}} questão com estes filtros",
     "summary_other": "{{count}} questões com estes filtros",

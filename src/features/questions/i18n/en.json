@@ -6,6 +6,13 @@
   "subtitle-all_one": "All questions · {{count}} question",
   "subtitle-all_other": "All questions · {{count}} questions",
   "subtitle-all-loading": "All questions",
+  "scope": {
+    "label": "Which questions to show",
+    "course": "My course",
+    "all": "All questions",
+    "all-hint": "Includes questions outside the {{course}} syllabus. What you answer outside it shows up in Performance, under \"Outside the syllabus\".",
+    "all-hint-plain": "Includes questions outside your course's syllabus. What you answer outside it shows up in Performance, under \"Outside the syllabus\"."
+  },
   "filters": {
     "summary_one": "{{count}} question with these filters",
     "summary_other": "{{count}} questions with these filters",

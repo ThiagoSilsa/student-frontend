@@ -11,6 +11,9 @@ export const DEFAULT_QUESTION_PAGE_SIZE = 20
  */
 export { QUESTION_FILTER_KEYS } from '#/shared/lib/question-filter-lists.lib'
 
+/** As opções da chave de escopo, na ordem da tela (regras de Questões, §2.4). */
+export const QUESTION_SCOPES = ['course', 'all'] as const
+
 /** As situações, na ordem do filtro (§3.3). */
 export const QUESTION_STATUSES = ['unanswered', 'answered', 'correct', 'wrong'] as const
 

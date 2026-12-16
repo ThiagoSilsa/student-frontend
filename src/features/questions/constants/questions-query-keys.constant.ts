@@ -3,7 +3,7 @@ import { NO_COURSE_SCOPE, studentQueryKeys } from '#/shared/constants/student-qu
 import { QUESTION_QUERY_ROOT } from './questions.constants'
 
 // Types
-import type { QuestionFilters, QuestionListScope } from '../types/questions.types'
+import type { QuestionFilters, QuestionListScope, QuestionScope } from '../types/questions.types'
 
 /**
  * As chaves de consulta de Questões. A lista e as opções dos filtros são do
@@ -13,7 +13,8 @@ import type { QuestionFilters, QuestionListScope } from '../types/questions.type
 export const questionQueryKeys = {
   /**
    * Todas as listas de um recorte, para atualizar a denúncia na questão: as do
-   * curso, recortadas por ele, ou as do caderno, globais (ADR 0004).
+   * curso, recortadas por ele (nos dois escopos, §3.16), ou as do caderno,
+   * globais (ADR 0004).
    */
   lists: (scope: QuestionListScope) =>
     scope.kind === 'course'
@@ -25,7 +26,14 @@ export const questionQueryKeys = {
    */
   list: (scope: QuestionListScope, statusAt: string, offset: number, limit: number) =>
     scope.kind === 'course'
-      ? ([...questionQueryKeys.lists(scope), scope.filters, statusAt, offset, limit] as const)
+      ? ([
+          ...questionQueryKeys.lists(scope),
+          scope.questionScope,
+          scope.filters,
+          statusAt,
+          offset,
+          limit,
+        ] as const)
       : ([
           ...questionQueryKeys.lists(scope),
           scope.courseId ?? NO_COURSE_SCOPE,
@@ -34,9 +42,24 @@ export const questionQueryKeys = {
           offset,
           limit,
         ] as const),
-  /** As opções dos filtros do curso, contadas com os filtros em uso (regras de Questões, §3.14). */
-  filterOptions: (courseId: string | null, filters: QuestionFilters, statusAt: string) =>
-    [...studentQueryKeys.courseScope(courseId), 'questions', 'filters', filters, statusAt] as const,
+  /**
+   * As opções dos filtros do curso, ou do catálogo inteiro em "Todas as
+   * questões" (§3.16), contadas com os filtros em uso (regras de Questões, §3.14).
+   */
+  filterOptions: (
+    courseId: string | null,
+    scope: QuestionScope,
+    filters: QuestionFilters,
+    statusAt: string,
+  ) =>
+    [
+      ...studentQueryKeys.courseScope(courseId),
+      'questions',
+      'filters',
+      scope,
+      filters,
+      statusAt,
+    ] as const,
   /** A estatística da questão. */
   statistics: (questionId: string) => [QUESTION_QUERY_ROOT, questionId, 'statistics'] as const,
   /** O histórico do aluno na questão. */

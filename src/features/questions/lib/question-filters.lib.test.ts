@@ -23,6 +23,7 @@ const S3 = '30000000-0000-4000-8000-000000000003'
 
 const OPTIONS: QuestionFilterOptions = {
   courseId: '40000000-0000-4000-8000-000000000001',
+  scope: 'course',
   total: 10,
   disciplines: [
     { id: D1, name: 'Constitucional', count: 6 },

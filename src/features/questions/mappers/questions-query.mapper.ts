@@ -11,6 +11,7 @@ import type {
   QuestionListRequest,
   QuestionPaging,
   QuestionPagingSearch,
+  QuestionScope,
   QuestionsSearch,
 } from '../types/questions.types'
 
@@ -61,6 +62,25 @@ export function toNotebookFilters(filters: QuestionFilters): Record<string, stri
 }
 
 /**
+ * O curso e o escopo na consulta (regras de Questões, §2.3 e §3.16): sem
+ * curso, nenhum dos dois; com curso, `scope=all` só em "Todas as questões"
+ * ("Meu curso" é o padrão da API).
+ *
+ * @param query - A consulta, mudada no lugar.
+ * @param courseId - O curso ativo, ou `null`.
+ * @param scope - O escopo.
+ */
+function appendCourseScope(
+  query: URLSearchParams,
+  courseId: string | null,
+  scope: QuestionScope,
+): void {
+  if (courseId === null) return
+  query.set('courseId', courseId)
+  if (scope === 'all') query.set('scope', scope)
+}
+
+/**
  * A consulta de `GET /questions`: o curso e os filtros na ordem do painel, com
  * o nome repetido para cada valor (§3.11), ou o caderno (§4.8), e depois o
  * instante da situação e a página (ADR 0002, adendos de Questões e de
@@ -80,7 +100,7 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
     if (scope.questionId) query.set('questionId', scope.questionId)
   } else {
     // §2.3: sem curso, a consulta não leva o curso.
-    if (scope.courseId !== null) query.set('courseId', scope.courseId)
+    appendCourseScope(query, scope.courseId, scope.questionScope)
     appendQuestionFilterQuery(query, scope.filters)
   }
   query.set('statusAt', request.statusAt)
@@ -99,7 +119,7 @@ export function toQuestionListQuery(request: QuestionListRequest): string {
  */
 export function toFilterOptionsQuery(request: QuestionFilterOptionsRequest): string {
   const query = new URLSearchParams()
-  if (request.courseId !== null) query.set('courseId', request.courseId)
+  appendCourseScope(query, request.courseId, request.scope)
   appendQuestionFilterQuery(query, request.filters)
   query.set('statusAt', request.statusAt)
   return query.toString()

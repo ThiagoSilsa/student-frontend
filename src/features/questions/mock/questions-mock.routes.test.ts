@@ -255,6 +255,104 @@ describe('GET /questions/filters', () => {
   })
 })
 
+describe('"Meu curso" ou "Todas as questões" (regras de Questões, §3.16; D69)', () => {
+  /** São Gonçalo, um dos cursos do aluno demo. */
+  const saoGoncalo = () => {
+    const course = catalog.courses.find((item) => item.shortName === 'GM São Gonçalo')
+    if (!course) throw new Error('a amostra precisa de São Gonçalo')
+    return course.id
+  }
+  const humanRights = () =>
+    catalog.disciplines.find((item) => item.name === 'Direitos Humanos')?.id ?? ''
+
+  it('com `scope=all`, a lista é o catálogo inteiro, com a trilha na vista do curso', async () => {
+    const course = saoGoncalo()
+    const mine = questionListSchema.parse(
+      (await call(`/questions?courseId=${course}&limit=1`)).body,
+    )
+    const all = questionListSchema.parse(
+      (
+        await call(
+          `/questions?courseId=${course}&scope=all&disciplineIds=${humanRights()}&limit=50`,
+        )
+      ).body,
+    )
+    const catalogOnly = questionListSchema.parse(
+      (await call(`/questions?disciplineIds=${humanRights()}&limit=50`)).body,
+    )
+
+    expect(all.count).toBe(catalogOnly.count)
+    expect(all.count).toBeGreaterThan(0)
+    expect(
+      questionListSchema.parse((await call(`/questions?courseId=${course}&scope=all&limit=1`)).body)
+        .count,
+    ).toBeGreaterThan(mine.count)
+    // §4.18: o que o edital de São Gonçalo não cobre diz a disciplina do sistema.
+    const outside = all.data.filter(
+      (item) =>
+        !catalog.questions.find((question) => question.id === item.id)?.courseIds.includes(course),
+    )
+    expect(outside.length).toBeGreaterThan(0)
+    expect(outside.every((item) => item.discipline.name === 'Direitos Humanos')).toBe(true)
+  })
+
+  it('com `scope=all`, as opções são as do catálogo inteiro e dizem o escopo', async () => {
+    const course = saoGoncalo()
+    const all = questionFilterOptionsSchema.parse(
+      (await call(`/questions/filters?courseId=${course}&scope=all`)).body,
+    )
+    const mine = questionFilterOptionsSchema.parse(
+      (await call(`/questions/filters?courseId=${course}`)).body,
+    )
+    const none = questionFilterOptionsSchema.parse((await call('/questions/filters')).body)
+
+    expect(all).toMatchObject({ courseId: course, scope: 'all', total: none.total })
+    expect(all.disciplines).toEqual(none.disciplines)
+    expect(all.disciplines.map((item) => item.id)).toContain(humanRights())
+    expect(mine.scope).toBe('course')
+    expect(mine.disciplines.map((item) => item.id)).not.toContain(humanRights())
+    expect(none.scope).toBe('all')
+  })
+
+  it('sem curso, o escopo não muda nada; um escopo que não existe recusa', async () => {
+    const plain = questionListSchema.parse((await call('/questions?limit=1')).body)
+    const scoped = questionListSchema.parse((await call('/questions?scope=course&limit=1')).body)
+    expect(scoped.count).toBe(plain.count)
+    expect((await call(`/questions?courseId=${angra}&scope=x`)).status).toBe(400)
+    expect((await call(`/questions/filters?courseId=${angra}&scope=x`)).status).toBe(400)
+  })
+
+  it('responder uma questão fora do curso grava a resposta, com os resumos dos cursos do aluno (§2.4)', async () => {
+    const course = saoGoncalo()
+    updateDemoStudent((state) => ({ ...state, activeCourseId: course }))
+    const { data } = questionListSchema.parse(
+      (
+        await call(
+          `/questions?courseId=${course}&scope=all&disciplineIds=${humanRights()}&limit=50`,
+        )
+      ).body,
+    )
+    const outside = data.find(
+      (item) =>
+        !catalog.questions.find((question) => question.id === item.id)?.courseIds.includes(course),
+    )
+    if (!outside) throw new Error('a amostra precisa de uma questão fora de São Gonçalo')
+    const { status, body } = await call(`/questions/${outside.id}/answers`, 'POST', {
+      choiceIndex: 0,
+      origin: 'questions',
+    })
+    expect(status).toBe(201)
+    // A regra de sempre (§5.4): os resumos dos cursos do aluno, também os de Angra.
+    const { summaries } = answerQuestionResultSchema.parse(body).correction
+    const question = catalog.questions.find((item) => item.id === outside.id)
+    const expected = catalog.summaries.some(
+      (summary) =>
+        question?.topicIds.includes(summary.topicId) && summary.courseIds.includes(angra),
+    )
+    expect(summaries.length > 0).toBe(expected)
+  })
+})
+
 describe('POST /questions/:id/answers', () => {
   it('grava a resposta e devolve a correção; o histórico e a estatística a mostram (§4.5, §7 e §8)', async () => {
     const id = await firstQuestionId()

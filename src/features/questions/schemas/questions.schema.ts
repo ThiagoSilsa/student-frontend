@@ -18,6 +18,12 @@ import { summaryRefSchema } from '#/shared/schemas/summary-content.schema'
 /** Situação da questão pela última resposta do aluno (§3.3). */
 export const questionStatusSchema = z.enum(['unanswered', 'answered', 'correct', 'wrong'])
 
+/**
+ * O escopo de Questões com curso (§2.4 e §3.16; D69): o recorte do curso
+ * ("Meu curso", o padrão) ou o catálogo inteiro ("Todas as questões").
+ */
+export const questionScopeSchema = z.enum(['course', 'all'])
+
 /** De onde a tela de resolução manda a resposta: Questões ou um caderno (F5). */
 export const solveOriginSchema = z.enum(['questions', 'notebook'])
 
@@ -91,6 +97,8 @@ const countedSchema = { count: z.int().nonnegative() }
 /** As opções dos filtros no curso, ou no catálogo inteiro sem curso (`GET /questions/filters`, §3.1 e §2.3). */
 export const questionFilterOptionsSchema = z.object({
   courseId: z.uuid().nullable(),
+  /** O recorte que respondeu (§3.16): `course` ou `all`; sem curso, sempre `all`. */
+  scope: questionScopeSchema,
   total: z.int().nonnegative(),
   disciplines: z.array(z.object({ id: z.uuid(), name: z.string().min(1), ...countedSchema })),
   topics: z.array(

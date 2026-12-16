@@ -62,6 +62,7 @@ describe('toQuestionListQuery', () => {
       scope: {
         kind: 'course',
         courseId: COURSE,
+        questionScope: 'course',
         filters: { statuses: ['unanswered', 'wrong'], topicIds: [TOPIC], years: ['2024'] },
       },
       statusAt: '2026-12-14T12:00:00.000Z',
@@ -85,7 +86,7 @@ describe('toQuestionListQuery', () => {
 
   it('sem curso, não leva o curso (§2.3, D57)', () => {
     const query = toQuestionListQuery({
-      scope: { kind: 'course', courseId: null, filters: { years: ['2024'] } },
+      scope: { kind: 'course', courseId: null, questionScope: 'all', filters: { years: ['2024'] } },
       statusAt: '2026-12-14T12:00:00.000Z',
       offset: 0,
       limit: 20,
@@ -94,9 +95,38 @@ describe('toQuestionListQuery', () => {
     expect([...new URLSearchParams(query).keys()]).toEqual(['years', 'statusAt', 'limit', 'offset'])
   })
 
+  it('em "Todas as questões", leva o escopo depois do curso (§3.16, D69)', () => {
+    const query = toQuestionListQuery({
+      scope: {
+        kind: 'course',
+        courseId: COURSE,
+        questionScope: 'all',
+        filters: { topicIds: [TOPIC] },
+      },
+      statusAt: '2026-12-14T12:00:00.000Z',
+      offset: 0,
+      limit: 20,
+    })
+
+    expect([...new URLSearchParams(query).keys()]).toEqual([
+      'courseId',
+      'scope',
+      'topicIds',
+      'statusAt',
+      'limit',
+      'offset',
+    ])
+    expect(new URLSearchParams(query).get('scope')).toBe('all')
+  })
+
   it('escapa o valor da banca', () => {
     const query = toQuestionListQuery({
-      scope: { kind: 'course', courseId: COURSE, filters: { boards: ['A & B'] } },
+      scope: {
+        kind: 'course',
+        courseId: COURSE,
+        questionScope: 'course',
+        filters: { boards: ['A & B'] },
+      },
       statusAt: '2026-12-14T12:00:00.000Z',
       offset: 0,
       limit: 20,
@@ -155,6 +185,7 @@ describe('toFilterOptionsQuery (regras de Questões, §3.14)', () => {
     const query = new URLSearchParams(
       toFilterOptionsQuery({
         courseId: COURSE,
+        scope: 'course',
         filters: { statuses: ['wrong'], topicIds: [TOPIC, TOPIC.replace('3d', '4d')] },
         statusAt: '2026-12-14T12:00:00.000Z',
       }),
@@ -167,11 +198,32 @@ describe('toFilterOptionsQuery (regras de Questões, §3.14)', () => {
 
   it('sem filtro, leva só o curso e o instante', () => {
     expect(
-      toFilterOptionsQuery({ courseId: COURSE, filters: {}, statusAt: '2026-12-14T12:00:00.000Z' }),
+      toFilterOptionsQuery({
+        courseId: COURSE,
+        scope: 'course',
+        filters: {},
+        statusAt: '2026-12-14T12:00:00.000Z',
+      }),
     ).toBe(`courseId=${COURSE}&statusAt=2026-12-14T12%3A00%3A00.000Z`)
-    // §2.3: sem curso, a consulta não leva o curso (D57).
+    // §2.3: sem curso, a consulta não leva o curso (D57) nem o escopo.
     expect(
-      toFilterOptionsQuery({ courseId: null, filters: {}, statusAt: '2026-12-14T12:00:00.000Z' }),
+      toFilterOptionsQuery({
+        courseId: null,
+        scope: 'all',
+        filters: {},
+        statusAt: '2026-12-14T12:00:00.000Z',
+      }),
     ).toBe('statusAt=2026-12-14T12%3A00%3A00.000Z')
+  })
+
+  it('em "Todas as questões", leva o escopo com o curso (§3.16, D69)', () => {
+    expect(
+      toFilterOptionsQuery({
+        courseId: COURSE,
+        scope: 'all',
+        filters: {},
+        statusAt: '2026-12-14T12:00:00.000Z',
+      }),
+    ).toBe(`courseId=${COURSE}&scope=all&statusAt=2026-12-14T12%3A00%3A00.000Z`)
   })
 })

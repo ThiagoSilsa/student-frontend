@@ -17,6 +17,7 @@ import {
   matchesStatus,
   myReportFor,
   readQuestionFilters,
+  sliceCourseId,
   summarizePreviousAnswers,
   toQuestionToSolve,
 } from './questions-mock.lib'
@@ -429,6 +430,97 @@ describe('com curso, o filtro "Disciplina" segue o edital (§3.15; cursos e reco
     expect(trail(course.id)).toBe('Legislação Extravagante')
     expect(trail(angra)).toBe('Direitos Humanos')
     expect(trail(null)).toBe('Direitos Humanos')
+  })
+})
+
+describe('"Meu curso" ou "Todas as questões" (§2.4, §3.16 e §4.18; D69)', () => {
+  const saoGoncalo = () => {
+    const course = catalog.courses.find((item) => item.shortName === 'GM São Gonçalo')
+    if (!course) throw new Error('a amostra precisa de São Gonçalo')
+    return course
+  }
+  const systemId = (name: string) =>
+    catalog.disciplines.find((item) => item.name === name)?.id ?? ''
+  const disciplineOfTopic = (topicId: string) =>
+    catalog.topics.find((topic) => topic.id === topicId)?.disciplineId
+  /** Uma questão de Direitos Humanos que São Gonçalo não tem. */
+  const humanRightsOutside = (courseId: string) => {
+    const found = catalog.questions.find(
+      (question) =>
+        disciplineOfTopic(question.topicIds[0]) === systemId('Direitos Humanos') &&
+        !question.courseIds.includes(courseId),
+    )
+    if (!found) throw new Error('a amostra precisa de uma questão de Direitos Humanos fora de SG')
+    return found
+  }
+
+  it('o recorte é o do curso em "Meu curso" e o catálogo inteiro em "Todas"', () => {
+    expect(sliceCourseId(angra)).toBe(angra)
+    expect(sliceCourseId(angra, 'course')).toBe(angra)
+    expect(sliceCourseId(angra, 'all')).toBeNull()
+    expect(sliceCourseId(null, 'course')).toBeNull()
+  })
+
+  it('em "Todas", com curso, a lista é o catálogo inteiro, com Direitos Humanos em São Gonçalo', () => {
+    const course = saoGoncalo()
+    const mine = filterQuestions({ catalog, courseId: course.id, filters: {}, answers: new Map() })
+    const all = filterQuestions({
+      catalog,
+      courseId: course.id,
+      scope: 'all',
+      filters: {},
+      answers: new Map(),
+    })
+    const catalogOnly = filterQuestions({
+      catalog,
+      courseId: null,
+      filters: {},
+      answers: new Map(),
+    })
+
+    expect(all).toEqual(catalogOnly)
+    expect(all.length).toBeGreaterThan(mine.length)
+    const outside = humanRightsOutside(course.id)
+    expect(mine.map((question) => question.id)).not.toContain(outside.id)
+    expect(all.map((question) => question.id)).toContain(outside.id)
+    // O filtro de disciplina usa a do sistema, como sem curso.
+    const filtered = filterQuestions({
+      catalog,
+      courseId: course.id,
+      scope: 'all',
+      filters: { disciplineIds: [systemId('Direitos Humanos')] },
+      answers: new Map(),
+    })
+    expect(filtered.map((question) => question.id)).toContain(outside.id)
+  })
+
+  it('em "Todas", as opções são as do catálogo inteiro, com as disciplinas do sistema', () => {
+    const course = saoGoncalo()
+    const all = buildFilterOptions({ catalog, courseId: course.id, scope: 'all' })
+    const catalogOnly = buildFilterOptions({ catalog, courseId: null })
+
+    expect(questionFilterOptionsSchema.parse(all)).toEqual(all)
+    expect(all).toEqual({ ...catalogOnly, courseId: course.id, scope: 'all' })
+    expect(all.disciplines.map((item) => item.name)).toContain('Direitos Humanos')
+    expect(catalogOnly).toMatchObject({ courseId: null, scope: 'all' })
+    expect(buildFilterOptions({ catalog, courseId: course.id })).toMatchObject({
+      courseId: course.id,
+      scope: 'course',
+    })
+  })
+
+  it('a trilha em "Todas" diz o edital quando ele cobre o assunto, e o sistema quando não (§4.18)', () => {
+    const course = saoGoncalo()
+    const outside = humanRightsOutside(course.id)
+    const tortura = catalog.topics.find((topic) => topic.name.startsWith('Lei 9.455'))?.id
+    const inSyllabus = catalog.questions.find((question) => question.topicIds[0] === tortura)
+    if (!inSyllabus) throw new Error('a amostra precisa de uma questão da Tortura')
+    const trail = (question: Question) =>
+      toQuestionToSolve({ catalog, courseId: course.id, question, answers: undefined, reports: [] })
+        .discipline.name
+
+    expect(trail(outside)).toBe('Direitos Humanos')
+    expect(trail(inSyllabus)).toBe('Legislação Extravagante')
   })
 })
 

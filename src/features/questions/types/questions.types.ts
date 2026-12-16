@@ -12,6 +12,7 @@ import type {
   questionFilterOptionsSchema,
   questionHistorySchema,
   questionListSchema,
+  questionScopeSchema,
   questionStatusSchema,
   questionToSolveSchema,
   reportQuestionPayloadSchema,
@@ -22,6 +23,8 @@ import type { questionsSearchSchema } from '../schemas/questions-search.schema'
 /* Tipos de Questões, derivados dos schemas do contrato. */
 
 export type QuestionStatus = z.infer<typeof questionStatusSchema>
+/** "Meu curso" ou "Todas as questões" (regras de Questões, §2.4 e §3.16). */
+export type QuestionScope = z.infer<typeof questionScopeSchema>
 export type SolveOrigin = z.infer<typeof solveOriginSchema>
 export type PreviousAnswers = z.infer<typeof previousAnswersSchema>
 export type MyQuestionReport = z.infer<typeof myQuestionReportSchema>
@@ -40,8 +43,8 @@ export type ReportQuestionPayload = z.input<typeof reportQuestionPayloadSchema>
 /** O endereço de Questões, já lido (regras de Questões, §3.4). */
 export type QuestionsSearch = z.output<typeof questionsSearchSchema>
 
-/** Os filtros de Questões, sem a página, o tamanho e a posição (§3.8). */
-export type QuestionFilters = Omit<QuestionsSearch, 'position' | 'page' | 'pageSize'>
+/** Os filtros de Questões, sem a página, o tamanho, a posição (§3.8) e o escopo (§3.16). */
+export type QuestionFilters = Omit<QuestionsSearch, 'position' | 'page' | 'pageSize' | 'scope'>
 
 /** A página no endereço, como chegou (§3.8). */
 export type QuestionPagingSearch = { page?: number; pageSize?: number; position?: number }
@@ -61,6 +64,11 @@ export type QuestionListScope =
       kind: 'course'
       /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
       courseId: string | null
+      /**
+       * Com curso, "Meu curso" ou "Todas as questões" (§2.4); `all` é o
+       * catálogo inteiro, com a trilha na vista do curso (§4.18). Sem curso, `all`.
+       */
+      questionScope: QuestionScope
       filters: QuestionFilters
     }
   | {
@@ -79,6 +87,8 @@ export type QuestionListScope =
 export type QuestionFilterOptionsRequest = {
   /** O curso ativo, ou `null` sem curso: o catálogo inteiro (§2.3). */
   courseId: string | null
+  /** Com curso, "Meu curso" ou "Todas as questões" (§3.16); sem curso, `all`. */
+  scope: QuestionScope
   /** Os filtros em uso: cada opção conta com os outros. */
   filters: QuestionFilters
   /** O instante em que os filtros foram aplicados, para a situação (§3.3). */
