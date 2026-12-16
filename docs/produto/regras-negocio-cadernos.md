@@ -132,6 +132,8 @@ No fim da lista, **"Resolver o caderno"** abre a resolução do caderno inteiro,
 
 ### 5.9. Resolver o assunto
 
+**Em parte substituída pelo §5.14** (D70): com curso, o assunto sem questão no curso ativo leva a "Todas as questões", em vez de ficar desabilitado.
+
 "Resolver o assunto" abre Questões filtrada pelo **assunto principal** da questão, no curso ativo ([regras de Questões](regras-negocio-questoes.md), §3), e mostra quantas questões do curso entram ("Resolver o assunto (12)"), contando as que têm o assunto entre os seus, também quando não é o principal (como o "Treinar" do [Aprendizado](regras-negocio-aprendizado.md), §4) **(premissa)**. Quando o curso ativo não tem questão do assunto, o botão fica desabilitado e diz isso: o caderno é global (§2.3), e a questão pode ser de outro curso.
 
 ### 5.10. Estudar o assunto
@@ -155,6 +157,16 @@ Desde a decisão D66 do plano (16/12/2026) ([cursos e recorte](regras-negocio-cu
 Desde a decisão D68 do plano (16/12/2026), que muda o §5.10, o §5.11 e a premissa U1: o Aprendizado é o conteúdo de um curso e pede um ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.17). Sem curso ativo, as mais erradas do caderno de erros (§5.7) **não mostram "Estudar assunto"**, como o "Estudar" do Início ([regras do Início](regras-negocio-inicio.md), §2.11). "Resolver só esta questão" e "Resolver o assunto" continuam, no catálogo inteiro (§5.11). Com curso, nada muda (§5.10).
 
 - **API:** `GET /notebooks/:id/errors` sem `courseId` traz `topic.learn: null` em todas as questões. A tela não decide: mostra "Estudar assunto" só quando `learn` vem preenchido.
+
+### 5.14. O assunto fora do curso, em "Todas as questões"
+
+Desde a decisão D70 do plano (16/12/2026), que muda o §5.9 e a premissa W5. Com curso, quando o curso ativo não tem questão do assunto principal (o assunto está fora do edital do curso, como uma questão de outro curso no caderno, §2.3, ou uma respondida em "Todas as questões", [regras de Questões](regras-negocio-questoes.md), §2.4), **"Resolver o assunto" deixa de ficar desabilitado e abre Questões em "Todas as questões", já filtrada pelo assunto** (`?scope=all&topicIds=[…]`, regras de Questões, §3.16). O número no botão conta as questões do catálogo inteiro que têm o assunto entre os seus, como "Todas" as mostra; o nome para o leitor de tela diz que é em "Todas as questões".
+
+- **Quando o curso tem questão do assunto**, nada muda: Questões em "Meu curso", com as questões do curso (§5.9).
+- **Quando nem o catálogo inteiro tem questão do assunto** (a questão saiu de todos os cursos), o botão continua desabilitado, como no §5.9.
+- **Sem curso**, nada muda: Questões já é o catálogo inteiro, e o link vai sem escopo (§5.11); "Estudar assunto" continua sem aparecer (§5.13).
+- **"Estudar assunto"** segue o §5.10: só quando o curso ativo tem resumo ou mapa do assunto.
+- **API:** `GET /notebooks/:id/errors` traz em `topic` o campo novo **`questionsScope`**: `"course"` quando o curso pedido tem questão do assunto, `"all"` quando não tem (com curso), e `null` sem `courseId`. `questionCount` conta no recorte que `questionsScope` diz (o curso; o catálogo inteiro com `"all"` ou sem curso). A tela não decide: monta o link pelo que vem (com `"all"`, `scope=all` no endereço).
 
 ## 6. A página de Cadernos
 

@@ -101,7 +101,7 @@ Uma coluna mostra a posição do aluno na turma em **percentil**: "Melhor que 72
 
 ### 4.10. Resolver questões e Estudar assunto
 
-**Em parte substituída pelo §4.20** (D68): sem curso, "Estudar assunto" não aparece.
+**Em parte substituída pelo §4.20** (D68): sem curso, "Estudar assunto" não aparece. **Em parte substituída pelo §4.21** (D70): com curso, as linhas dentro de "Fora do edital" levam a "Todas as questões".
 
 Cada linha tem dois atalhos (decisão D42 do plano):
 
@@ -176,6 +176,8 @@ Pedido de 16/12/2026: a rosca mostrava o cursor de mão sobre as partes, mas o c
 
 ### 4.18. Com curso, pelo edital, e "Fora do edital"
 
+**Em parte substituída pelo §4.21** (D70): o "Resolver questões" das disciplinas e assuntos dentro de "Fora do edital" leva a "Todas as questões".
+
 Desde a decisão D66 do plano (16/12/2026), que substitui o §2.2 e muda o §4.1, a aba por disciplina e assunto segue o **edital do curso ativo** ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.18). Sem curso (§4.15), nada muda: a classificação do sistema.
 
 - **As disciplinas** são as seções do edital, com o nome e na ordem do edital (a ordem padrão da tabela, §4.11), e os assuntos de cada uma são os que a seção cobra, na ordem do edital. A questão conta em cada disciplina do edital dos assuntos dela, uma vez só em cada uma (§4.5). Em São Gonçalo, a Lei de Tortura conta em "Legislação Extravagante".
@@ -205,6 +207,17 @@ Desde a decisão D68 do plano (16/12/2026), que muda o §4.10, o §4.15 e a prem
 - **O histórico de quizzes vazio** (§8) mostra só "Nenhum quiz respondido ainda.", **sem o link "Ver quizzes"**.
 - Com curso, nada muda: os dois aparecem como antes (o link só quando o curso ativo tem quiz) **(premissa)**.
 - **API:** `GET /me/performance/subjects` sem `courseId` traz `hasLearn: false` em todas as linhas (disciplinas e assuntos, também dentro de `outOfSyllabus`). `GET /me/performance` ganha **`hasQuizzes`**: verdadeiro quando o curso pedido (`courseId`) tem algum quiz; sem `courseId`, falso. A tela não decide: mostra o que vem.
+
+### 4.21. "Fora do edital" leva a "Todas as questões"
+
+Desde a decisão D70 do plano (16/12/2026), que muda o §4.10, o §4.18 e a premissa W5. Com curso, as disciplinas do sistema e os assuntos **dentro do grupo "Fora do edital"** (§4.18) deixam de dizer "Sem questões no curso": **"Resolver questões" abre Questões em "Todas as questões", já filtrada** pela disciplina do sistema (`?scope=all&disciplineIds=[…]`) ou pelo assunto (`?scope=all&topicIds=[…]`) ([regras de Questões](regras-negocio-questoes.md), §2.4 e §3.16). O nome para o leitor de tela diz que é em "Todas as questões".
+
+- **A conta** que habilita o botão é a de "Todas": as questões do catálogo inteiro que têm a disciplina do sistema (por algum assunto) ou o assunto entre os seus. Sem nenhuma (a questão saiu de todos os cursos), o botão continua desabilitado, como no §4.10.
+- **As disciplinas do edital e os assuntos delas** não mudam: Questões em "Meu curso", com a conta do curso (§4.10 e §4.18).
+- **A linha do próprio grupo "Fora do edital"** continua sem atalhos e sem posição na turma (§4.18).
+- **"Estudar assunto"** segue a regra de sempre (§4.10): aparece só quando o curso ativo tem resumo ou mapa do assunto (na disciplina, de algum assunto dela).
+- **Sem curso**, nada muda: Questões já é o catálogo inteiro, e o link vai sem escopo (§4.15); "Estudar assunto" continua sem aparecer (§4.20).
+- **API:** cada linha de `GET /me/performance/subjects` (disciplinas e assuntos, também dentro de `outOfSyllabus.disciplines`) traz o campo novo **`questionsScope`**: `"course"` nas linhas do edital, `"all"` nas de `outOfSyllabus`, e `null` sem `courseId`. `questionCount` conta no recorte que `questionsScope` diz (o curso; o catálogo inteiro com `"all"` ou sem curso). A tela não decide: monta o link pelo que vem (com `"all"`, `scope=all` no endereço).
 
 ## 5. Evolução
 

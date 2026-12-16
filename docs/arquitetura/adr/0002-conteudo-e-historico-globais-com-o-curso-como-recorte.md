@@ -346,6 +346,24 @@ O responsável decidiu (decisões D68 e D69 do plano) duas mudanças pequenas so
 - **Um campo na resposta de "Meu curso" com as disciplinas do sistema conhecidas**, para resolver o link antigo sem a segunda consulta: mistura os dois escopos numa resposta; a segunda consulta só sai quando o endereço tem um id que o curso não conhece.
 - **Esconder os atalhos sem curso só na tela:** a tela teria de saber que o Aprendizado e o Quiz pedem curso; com a ausência na resposta, a regra fica num lugar só, como no Início.
 
+## Adendo (2026-12-16) — os atalhos para questões dizem o escopo em que abrem
+
+O responsável decidiu (decisão D70 do plano) que os atalhos para o que está fora do edital do curso ativo levam a Questões em "Todas as questões", já filtrado, em vez de ficarem desabilitados: o "Resolver o assunto" do caderno de erros quando o curso não tem questão do assunto, e o "Resolver questões" das linhas dentro de "Fora do edital" no Desempenho. As regras estão em [Cadernos](../../produto/regras-negocio-cadernos.md), §5.14, e em [Desempenho](../../produto/regras-negocio-desempenho.md), §4.21.
+
+### Decisão
+
+- **Quem tem o dado diz o escopo.** `GET /notebooks/:id/errors` (em `topic`) e `GET /me/performance/subjects` (em cada disciplina e assunto, também em `outOfSyllabus.disciplines`) ganham `questionsScope`: `"course"`, `"all"` ou `null` sem `courseId`. `questionCount` passa a contar no recorte que o campo diz, e a tela só monta o endereço: com `"all"`, `scope=all` (adendo D69).
+- **O endereço é montado em `shared`.** `shared/lib/questions-shortcut.lib.ts` junta o escopo ao filtro, e `shared/schemas/questions-shortcut.schema.ts` tem o enum; Cadernos e Desempenho não importam Questões.
+
+### Consequências
+
+- A tela não precisa saber o que o edital cobre nem contar questões: a regra fica no servidor, como `hasLearn` e `learn` (adendo D68).
+- No `student-backend`, as duas rotas calculam o escopo com a vista do curso que já usam para o "Fora do edital" e as disciplinas do edital.
+
+### Alternativas consideradas
+
+- **A tela escolher o escopo pela contagem zero:** juntaria duas regras num número só e deixaria a contagem do botão errada (a do curso, zero, para um link que abre o catálogo inteiro).
+
 ## Referências
 
 - [ADR 0001](0001-prototipo-sobre-o-esqueleto-do-crm-com-modo-de-demonstracao.md), decisões 3 e 4.
