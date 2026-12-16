@@ -48,7 +48,7 @@ const SEARCH_DELAY_MS = 300
 
 /**
  * A escolha de cursos (regras de cursos e recorte, §5.5, §5.9, §5.11 e
- * §5.15): um convite, e não uma etapa obrigatória (D57). O aluno chega pelo
+ * §5.15 e §5.16): um convite, e não uma etapa obrigatória (D57). O aluno chega pelo
  * Início, pela barra lateral, por Minha conta ou pelas páginas que dependem
  * de um curso, marca e desmarca, confirma também sem curso (D59) e sempre
  * pode voltar ao Início sem mudar nada. O
@@ -57,13 +57,21 @@ const SEARCH_DELAY_MS = 300
 export function OnboardingPage() {
   const { t } = useTranslation('courses')
   const navigate = useNavigate()
-  const { me, courses: myCourses, isLoading: isLoadingMe } = useStudentCourse()
+  const {
+    me,
+    courses: myCourses,
+    isLoading: isLoadingMe,
+    isError: isStudentError,
+    retry: retryStudent,
+  } = useStudentCourse()
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebouncedValue(search, SEARCH_DELAY_MS)
   const [page, setPage] = useState(1)
   const catalog = useCourseCatalog(debouncedSearch, page)
   const save = useSaveMyCourses()
 
+  // §5.16: sem os cursos do aluno carregados, nada se marca nem se confirma.
+  const isStudentReady = me !== null && !isLoadingMe && !isStudentError
   const current = me?.courseIds ?? []
   const hasCourses = current.length > 0
   const [selected, setSelected] = useState<string[] | null>(null)
@@ -74,10 +82,10 @@ export function OnboardingPage() {
     setPage(1)
   }, [debouncedSearch])
 
-  // Os cursos do aluno chegam marcados (§5.5), uma vez, quando o aluno carrega.
+  // Os cursos do aluno chegam marcados (§5.5), uma vez, quando a carga termina bem (§5.16).
   useEffect(() => {
-    if (me && selected === null) setSelected(me.courseIds)
-  }, [me, selected])
+    if (me && isStudentReady && selected === null) setSelected(me.courseIds)
+  }, [isStudentReady, me, selected])
 
   // A faixa "Escolhidos" mostra os marcados que a busca não traz (§5.9).
   useEffect(() => {
@@ -99,6 +107,7 @@ export function OnboardingPage() {
   }, [navigate])
 
   const confirm = () => {
+    if (!isStudentReady || selected === null) return
     if (!hasSelectionChanged(current, chosen)) {
       goHome()
       return
@@ -154,7 +163,7 @@ export function OnboardingPage() {
               <button
                 key={course.id}
                 type="button"
-                disabled={save.isPending}
+                disabled={!isStudentReady || save.isPending}
                 onClick={() => toggle(course.id)}
                 aria-label={t('chosen.remove', { course: course.name })}
                 title={course.name}
@@ -167,7 +176,14 @@ export function OnboardingPage() {
           </div>
         ) : null}
 
-        {catalog.isError ? (
+        {isStudentError ? (
+          <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="font-medium">{t('onboarding.student-load-error')}</p>
+            <Button variant="outline" onClick={retryStudent}>
+              {t('onboarding.retry')}
+            </Button>
+          </div>
+        ) : catalog.isError ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
             <p className="font-medium">{t('onboarding.load-error')}</p>
             <Button variant="outline" onClick={() => void catalog.refetch()}>
@@ -195,7 +211,7 @@ export function OnboardingPage() {
                   key={course.id}
                   course={course}
                   selected={chosen.includes(course.id)}
-                  disabled={save.isPending}
+                  disabled={!isStudentReady || save.isPending}
                   onToggle={toggle}
                 />
               ))}
@@ -226,7 +242,7 @@ export function OnboardingPage() {
             <Button variant="ghost" onClick={goHome} disabled={save.isPending}>
               {t('onboarding.back')}
             </Button>
-            <Button onClick={confirm} disabled={isLoadingMe || save.isPending}>
+            <Button onClick={confirm} disabled={!isStudentReady || selected === null || save.isPending}>
               {save.isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
               {t('onboarding.confirm')}
             </Button>

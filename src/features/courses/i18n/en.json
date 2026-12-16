@@ -23,6 +23,7 @@
     "back": "Back to Home",
     "optional": "A course is optional: without one, you answer questions and study with all the material, and choose one whenever you want. Mock exams and the ranking need a course.",
     "load-error": "We couldn't load the courses.",
+    "student-load-error": "We couldn't load your courses.",
     "retry": "Try again"
   },
   "search": {
