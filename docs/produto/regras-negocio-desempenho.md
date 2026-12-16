@@ -101,7 +101,7 @@ Uma coluna mostra a posição do aluno na turma em **percentil**: "Melhor que 72
 
 ### 4.10. Resolver questões e Estudar assunto
 
-**Em parte substituída pelo §4.20** (D68): sem curso, "Estudar assunto" não aparece. **Em parte substituída pelo §4.21** (D70): com curso, as linhas dentro de "Fora do edital" levam a "Todas as questões".
+**Em parte substituída pelo §4.20** (D68): sem curso, "Estudar assunto" não aparece. **Em parte substituída pelo §4.21** (D70): com curso, as linhas dentro de "Fora do edital" levam a "Todas as questões". **Complementada pelo §4.22**: os atalhos são botões de ícone, com o texto no tooltip.
 
 Cada linha tem dois atalhos (decisão D42 do plano):
 
@@ -218,6 +218,14 @@ Desde a decisão D70 do plano (16/12/2026), que muda o §4.10, o §4.18 e a prem
 - **"Estudar assunto"** segue a regra de sempre (§4.10): aparece só quando o curso ativo tem resumo ou mapa do assunto (na disciplina, de algum assunto dela).
 - **Sem curso**, nada muda: Questões já é o catálogo inteiro, e o link vai sem escopo (§4.15); "Estudar assunto" continua sem aparecer (§4.20).
 - **API:** cada linha de `GET /me/performance/subjects` (disciplinas e assuntos, também dentro de `outOfSyllabus.disciplines`) traz o campo novo **`questionsScope`**: `"course"` nas linhas do edital, `"all"` nas de `outOfSyllabus`, e `null` sem `courseId`. `questionCount` conta no recorte que `questionsScope` diz (o curso; o catálogo inteiro com `"all"` ou sem curso). A tela não decide: monta o link pelo que vem (com `"all"`, `scope=all` no endereço).
+
+### 4.22. A tabela cabe na tela sem rolar de lado
+
+Pedido de 16/12/2026 (rodada 14): a 1366 px, com a barra lateral aberta, a tabela por disciplina e assunto passava da largura do cartão, e era preciso rolar de lado para chegar aos atalhos. Agora, a partir de 1280 px com a barra lateral aberta, **a tabela inteira cabe**, com as mesmas colunas, os mesmos números e a mesma ordenação (§4.11):
+
+- **Os atalhos** (§4.10) são botões de ícone, um haltere para "Resolver questões" e um livro para "Estudar assunto". O texto aparece no tooltip, ao passar o mouse e no foco do teclado; o nome para o leitor de tela continua o de antes, com a disciplina ou o assunto (e "em Todas as questões" dentro de "Fora do edital", §4.21). Sem questões no recorte, o haltere fica esmaecido, sem ação e sem o cursor de mão, e continua no foco, para o tooltip dizer "Sem questões no curso". No toque, onde não há tooltip, o texto aparece ao lado do ícone.
+- **Quando falta espaço** (a 1280 px com a barra aberta), a situação e a turma quebram em duas linhas, e o nome da disciplina ou do assunto quebra por palavra; com espaço (a 1366 px, ou com a barra recolhida), ficam numa linha só. Nada é cortado.
+- **No celular**, a tabela continua rolando de lado dentro do cartão, como antes, sem levar a página junto, e mais estreita.
 
 ## 5. Evolução
 
