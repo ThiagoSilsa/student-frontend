@@ -25,7 +25,8 @@ const student = {
   me: { courseIds: [] as string[] } as { courseIds: string[] } | null,
   courses: [] as (typeof ANGRA)[],
   isLoading: false,
-  isError: false,
+  isLoadError: false,
+  isFetching: false,
   retry,
 }
 const catalog = { data: [] as (typeof SG)[], count: 0 }
@@ -65,7 +66,8 @@ beforeEach(() => {
   student.me = { courseIds: [] }
   student.courses = []
   student.isLoading = false
-  student.isError = false
+  student.isLoadError = false
+  student.isFetching = false
   catalog.data = []
   catalog.count = 0
 })
@@ -130,7 +132,7 @@ describe('OnboardingPage antes de saber os cursos do aluno (regras de cursos e r
 
   it('GET /me falhou: mostra o erro com "Tentar de novo" e não deixa gravar por cima', () => {
     student.me = null
-    student.isError = true
+    student.isLoadError = true
     catalog.data = [SG]
     catalog.count = 1
     render(<OnboardingPage />)
@@ -150,7 +152,7 @@ describe('OnboardingPage antes de saber os cursos do aluno (regras de cursos e r
 
   it('GET /me/courses falhou: o aluno chegou, mas a tela também espera e mostra o erro', () => {
     student.me = { courseIds: [ANGRA.id] }
-    student.isError = true
+    student.isLoadError = true
     catalog.data = [SG]
     catalog.count = 1
     render(<OnboardingPage />)
@@ -158,6 +160,17 @@ describe('OnboardingPage antes de saber os cursos do aluno (regras de cursos e r
     expect(screen.getByRole('alert')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Continuar' }).hasAttribute('disabled')).toBe(true)
     expect(screen.queryByText(/curso escolhido/)).toBeNull()
+  })
+
+  it('"Tentar de novo" espera a nova busca, sem deixar clicar de novo', () => {
+    student.me = null
+    student.isLoadError = true
+    student.isFetching = true
+    render(<OnboardingPage />)
+
+    expect(screen.getByRole('button', { name: 'Tentar de novo' }).hasAttribute('disabled')).toBe(
+      true,
+    )
   })
 
   it('carregou: os cursos do aluno chegam marcados e marcar um novo grava os dois', () => {

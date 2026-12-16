@@ -43,6 +43,14 @@ export interface StudentCourseContextValue {
   activeCourse: StudentCourse | null
   isLoading: boolean
   isError: boolean
+  /**
+   * A primeira carga do aluno ou dos cursos falhou, sem dado nenhum na mão.
+   * Um erro de uma nova busca com os dados já carregados não conta (regras de
+   * cursos e recorte, §5.16).
+   */
+  isLoadError: boolean
+  /** O aluno ou os cursos estão sendo buscados (também numa nova tentativa). */
+  isFetching: boolean
   /** Busca de novo o aluno e os cursos. */
   retry: () => void
   /** Troca o curso ativo (§5.2 e §5.6). */
@@ -111,6 +119,8 @@ export function StudentCourseProvider({ children }: { children: ReactNode }) {
       activeCourse: courses.find((course) => course.id === activeId) ?? null,
       isLoading: meQuery.isPending || coursesQuery.isPending,
       isError: meQuery.isError || coursesQuery.isError,
+      isLoadError: meQuery.isLoadingError || coursesQuery.isLoadingError,
+      isFetching: meQuery.isFetching || coursesQuery.isFetching,
       retry,
       switchCourse,
       isSwitching: mutation.isPending,
@@ -119,9 +129,13 @@ export function StudentCourseProvider({ children }: { children: ReactNode }) {
     meQuery.data,
     meQuery.isPending,
     meQuery.isError,
+    meQuery.isLoadingError,
+    meQuery.isFetching,
     coursesQuery.data,
     coursesQuery.isPending,
     coursesQuery.isError,
+    coursesQuery.isLoadingError,
+    coursesQuery.isFetching,
     retry,
     switchCourse,
     mutation.isPending,

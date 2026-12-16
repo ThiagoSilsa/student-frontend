@@ -219,7 +219,8 @@ Desde a decisão D59 do plano (16/12/2026), que muda a premissa Q2, o botão de 
 Desde 16/12/2026 (rodada 8), a escolha de cursos (§5.5) só deixa marcar, desmarcar e confirmar **depois de carregar os cursos do aluno** (`GET /me` e `GET /me/courses`). Sem isso, confirmar gravaria só o que foi marcado na tela, por cima dos cursos que o aluno já tinha.
 
 - Enquanto carrega, a lista mostra o esqueleto e "Continuar" fica desabilitado; a linha ao lado do botão não diz nada.
-- Se a carga falhar, a lista dá lugar à mensagem de erro com **"Tentar de novo"**, como nas outras telas, e "Continuar" continua desabilitado. "Voltar ao Início" vale sempre.
+- Se a carga falhar, a lista dá lugar à mensagem de erro com **"Tentar de novo"**, como nas outras telas, e "Continuar" continua desabilitado; enquanto a nova tentativa está a caminho, o botão espera por ela. "Voltar ao Início" vale sempre.
+- Uma nova busca que falha depois de os cursos do aluno terem carregado não trava a tela: o que carregou continua valendo.
 - Os cursos do aluno chegam marcados (§5.5) só quando a carga termina bem; a partir daí, vale o que o aluno marcar.
 
 ## 6. Questão

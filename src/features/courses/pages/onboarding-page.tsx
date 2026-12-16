@@ -61,7 +61,8 @@ export function OnboardingPage() {
     me,
     courses: myCourses,
     isLoading: isLoadingMe,
-    isError: isStudentError,
+    isLoadError: isStudentError,
+    isFetching: isFetchingStudent,
     retry: retryStudent,
   } = useStudentCourse()
   const [search, setSearch] = useState('')
@@ -179,7 +180,8 @@ export function OnboardingPage() {
         {isStudentError ? (
           <div role="alert" className="flex flex-col items-center gap-3 py-10 text-center">
             <p className="font-medium">{t('onboarding.student-load-error')}</p>
-            <Button variant="outline" onClick={retryStudent}>
+            <Button variant="outline" onClick={retryStudent} disabled={isFetchingStudent}>
+              {isFetchingStudent && <Loader2 aria-hidden="true" className="animate-spin" />}
               {t('onboarding.retry')}
             </Button>
           </div>
@@ -222,7 +224,7 @@ export function OnboardingPage() {
             <CoursePagination
               page={page}
               totalPages={totalPages}
-              disabled={save.isPending || catalog.isFetching}
+              disabled={!isStudentReady || save.isPending || catalog.isFetching}
               onPageChange={setPage}
             />
           </div>
@@ -231,7 +233,7 @@ export function OnboardingPage() {
         <footer className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted-foreground text-center text-sm sm:text-left" aria-live="polite">
             {/* §5.15: confirmar vale também sem curso, e a linha diz o que acontece; antes de saber os cursos do aluno, nada. */}
-            {selected === null
+            {selected === null || !isStudentReady
               ? null
               : note === 'selected'
                 ? t('onboarding.selected', { count: chosen.length })
@@ -242,7 +244,10 @@ export function OnboardingPage() {
             <Button variant="ghost" onClick={goHome} disabled={save.isPending}>
               {t('onboarding.back')}
             </Button>
-            <Button onClick={confirm} disabled={!isStudentReady || selected === null || save.isPending}>
+            <Button
+              onClick={confirm}
+              disabled={!isStudentReady || selected === null || save.isPending}
+            >
               {save.isPending && <Loader2 aria-hidden="true" className="animate-spin" />}
               {t('onboarding.confirm')}
             </Button>
