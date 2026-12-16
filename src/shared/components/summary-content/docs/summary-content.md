@@ -43,3 +43,7 @@ Questões, §5.4):
   enquanto carrega, a janela mostra o título que a correção já trouxe;
 - só leitura: as histórias "Na prática" começam fechadas, e abrir não marca o
   resumo como revisado.
+- sem curso, não aparece (regras de Questões, §5.5; D65): a correção chega com
+  `summaries: []`, e o componente não desenha nada. A tela não pergunta pelo
+  curso: quem decide é o servidor, e `GET /learn/summaries/:id` também recusa
+  o aluno sem curso (`CURSO_OBRIGATORIO`).

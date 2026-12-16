@@ -23,7 +23,7 @@ Desde a D57 (16/12/2026), o aluno sem curso também resolve questões ([cursos e
 - a lista traz **todas as questões do catálogo** (as que estão em algum curso), e o cabeçalho diz "Todas as questões" no lugar do nome do curso;
 - os filtros oferecem as opções do catálogo inteiro, com as contagens de faceta do §3.14 sobre ele;
 - "Criar caderno" funciona com os filtros em uso sobre o catálogo inteiro; o caderno guarda o curso vazio e diz só "Criado por filtro" ([regras de Cadernos](regras-negocio-cadernos.md), §3.1 e §6.2);
-- o gabarito mostra os resumos do assunto de qualquer curso (§5.4);
+- o gabarito mostra os resumos do assunto de qualquer curso (§5.4) **(substituído pelo §5.5, D65: sem curso, o gabarito não tem o botão do resumo)**;
 - escolher o primeiro curso, ou remover o último, segue o §3.5: os valores que o recorte novo não tem saem, e a lista volta à primeira página ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.13).
 
 A consulta sem curso não leva `courseId` (§3.11); o resto do contrato é o mesmo.
@@ -261,6 +261,8 @@ O gabarito e a estatística entregam a resposta, por isso só abrem depois que o
 
 ### 5.4. Revisar o assunto no resumo
 
+**Em parte substituída pelo §5.5** (D65): sem curso, o botão não aparece.
+
 Como no simulador antigo, o gabarito tem o botão **"Revisar o assunto no resumo"**, que abre numa janela o resumo do assunto da questão, o mesmo do Aprendizado ([regras de Aprendizado](regras-negocio-aprendizado.md), §3.2 a §3.6), sem sair da resolução (decisão D44 do plano).
 
 - **Qual resumo:** o do subassunto da questão; quando nenhum resumo do assunto corresponde a um subassunto dela, os resumos do assunto. Só entram resumos dos cursos do aluno; o aluno sem curso vê os de qualquer curso (§2.3).
@@ -269,6 +271,12 @@ Como no simulador antigo, o gabarito tem o botão **"Revisar o assunto no resumo
 - **A janela** tem o título do resumo, a disciplina e o assunto, os artigos e o corpo do resumo, com o trecho da lei que o artigo abre. Ela prende o foco, fecha com `Esc`, no botão "Fechar" ou clicando fora, e devolve o foco ao botão que a abriu. Com ela aberta, os atalhos de teclado da questão (§4.11) não valem. Ela é só leitura: "Treinar este assunto" e "Marcar como revisado" ficam no Aprendizado.
 
 Vale também na resolução de cadernos ([regras de Cadernos](regras-negocio-cadernos.md), §4.8) e na revisão do simulado ([regras de Simulados](regras-negocio-simulados.md), §7.4).
+
+### 5.5. Sem curso, sem o resumo no gabarito
+
+Desde a decisão D65 do plano (16/12/2026), que desfaz a premissa Q7, o resumo é o conteúdo de um curso, e o Aprendizado pede um ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.17). Sem curso ativo, o gabarito **não mostra "Revisar o assunto no resumo"** (§5.4), em Questões, nos cadernos e na revisão do simulado; o resto do gabarito (§5.1 a §5.3) fica igual. Com curso, nada muda: os resumos dos cursos do aluno, como no §5.4.
+
+- **API:** os resumos vêm do servidor, na correção: `POST /questions/:id/answers` e `GET /mock-exam-attempts/:id` trazem `summaries: []` para o aluno sem curso. A tela não decide: mostra os botões dos resumos que a correção traz, e nenhum quando a lista vem vazia. `GET /learn/summaries/:id`, que abre a janela, responde 400 `CURSO_OBRIGATORIO` para o aluno sem curso.
 
 ## 6. Comentários
 

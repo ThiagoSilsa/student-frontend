@@ -37,7 +37,16 @@ Desde a D33, a lista mostra as disciplinas **fechadas**. Cada disciplina mostra 
 
 ### 2.6. Sem curso
 
+**Substituída pelo §2.7** (D65): sem curso, o Aprendizado pede um curso.
+
 Desde a D57 (16/12/2026), sem curso ativo, o Aprendizado mostra os resumos e os mapas de **todo o catálogo**, com as mesmas disciplinas fechadas (§2.5), o mesmo assunto aberto (§2.3) e a mesma busca (§7) sobre todo o catálogo ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). O cabeçalho diz "Todos os cursos". "Treinar este assunto" (§4) conta as questões do catálogo inteiro e abre Questões sem curso. "Marcar como revisado" (§5) vale para qualquer resumo do catálogo. A janela do gabarito (§3.6) abre o resumo de qualquer curso.
+
+### 2.7. Sem curso, o Aprendizado pede um curso
+
+Desde a decisão D65 do plano (16/12/2026), que substitui o §2.6, o Aprendizado é o conteúdo de um curso: sem curso ativo, a página mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14 e §5.17), com o título "O Aprendizado é de um curso", o motivo (os resumos e os mapas seguem o edital de um curso) e "Escolher curso". Vale em qualquer endereço do Aprendizado (assunto, resumo, mapa, busca). O cabeçalho fica sem o nome do curso, como em Simulados.
+
+- A janela do gabarito (§3.6) não aparece sem curso ([regras de Questões](regras-negocio-questoes.md), §5.5), e "Marcar como revisado" (§5) só existe na página, com curso.
+- **API:** sem `courseId`, `GET /learn`, `GET /learn/topics/:id` e `GET /learn/search` respondem 400 `CURSO_OBRIGATORIO`; para o aluno sem curso, `GET /learn/summaries/:id` e `PUT /learn/summaries/:id/review` também.
 
 ## 3. O resumo
 

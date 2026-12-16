@@ -233,6 +233,8 @@ O novo Início (decisões D53 a D57 do plano) mostra os dados do concurso, as da
 
 ## Adendo (2026-12-16) — sem curso, sem recorte: o curso ativo pode faltar, e o que não é do curso vale sobre o catálogo inteiro
 
+**Em parte substituído pelo adendo seguinte** (D65): Aprendizado, Flashcards e Quiz voltaram a pedir o curso, e o resumo do gabarito não vem sem curso.
+
 O responsável decidiu que o aluno não é obrigado a ter curso (decisão D57 do plano): ele pode entrar e resolver questões, estudar e revisar sem escolher nenhum, e as partes que existem por causa de um curso pedem para escolher um. O adendo de 2026-12-14 punha uma guarda que mandava para a escolha de cursos quem não tinha curso. As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §3.4 e §5.10 a §5.14, e nas regras de cada página.
 
 ### Decisão
@@ -253,6 +255,28 @@ O responsável decidiu que o aluno não é obrigado a ter curso (decisão D57 do
 
 - **Escolher um curso "padrão" para quem não tem curso:** esconderia do aluno que ele não escolheu nada e daria um ranking e simulados de um concurso que ele não pretende.
 - **Uma chave própria fora de `['course']` para o aluno sem curso:** a escolha de cursos teria de lembrar de invalidar mais um prefixo.
+
+## Adendo (2026-12-16) — sem curso, aprendizado, flashcards e quiz pedem o curso, e o gabarito não traz resumo
+
+O responsável decidiu (decisão D65 do plano) que não faz sentido ter matéria sem curso: o Aprendizado, os Flashcards e o Quiz são o conteúdo de um curso. Isso substitui, no adendo anterior, a parte do "sem curso, sem recorte" que valia para essas três e para o resumo do gabarito. As regras estão em [cursos e recorte](../../produto/regras-negocio-cursos-e-recorte.md), §5.17, e nas regras de cada página.
+
+### Decisão
+
+- **As três passam para o lado do curso.** `GET /learn`, `GET /learn/topics/:id`, `GET /learn/search`, `GET /flashcards`, `GET /flashcards/session`, `GET /quizzes` e `GET /quizzes/:id` exigem o `courseId` e respondem **400 `CURSO_OBRIGATORIO`** sem ele, pela mesma função do mock de `GET /mock-exams` e `GET /ranking` (`readRequiredCourseId`, em `shared/mocks/demo-world`). As escritas e a leitura que não levam o curso (`GET /learn/summaries/:id`, `PUT /learn/summaries/:id/review`, `POST /flashcards/:id/reviews`, `POST /quizzes/:id/answers`) recusam o aluno sem curso com o mesmo código (`refuseStudentWithoutCourse`).
+- **"Um dos cursos do aluno" volta a ser estrito.** `isInStudentCourses` deixa de valer para o catálogo inteiro quando o aluno não tem curso: sem curso, nenhum item está nos cursos dele. A escolha dos resumos da questão (`questionSummaryRefs`, em `shared/lib`) segue a mesma conta e devolve a lista vazia; a correção de `POST /questions/:id/answers` e de `GET /mock-exam-attempts/:id` leva `summaries: []`, e a tela, que só mostra os resumos que a correção traz, não mostra o botão.
+- **As telas** perguntam pelo curso ativo antes de buscar: sem ele, mostram o estado de escolher curso (`shared/components/course-required`, com as partes `learn`, `flashcards` e `quiz`), e as consultas, que agora recebem um `courseId` sempre presente, nem saem.
+- **Fica como estava** o "sem curso, sem recorte" de Questões, Cadernos e Desempenho, e de `GET /me/home`, que sem curso passa a trazer `flashcards: null` e `continueStudying.hasLearn: false`.
+
+### Consequências
+
+- Sem curso, a chave `['course', 'none', ...]` deixa de ser usada por essas três; escolher ou remover cursos continua marcando tudo como velho pelo prefixo `['course']`.
+- O menu continua mostrando Aprendizado, Flashcards e Quiz sem curso; a página explica que precisa de um.
+- No `student-backend`, a regra fica no controlador de cada rota (o curso é obrigatório na consulta) e no serviço das escritas (o aluno precisa ter ao menos um curso).
+
+### Alternativas consideradas
+
+- **Esconder do menu as três páginas sem curso:** o aluno não saberia que elas existem nem por que sumiram; o estado de escolher curso explica e leva à escolha.
+- **Esconder o botão do resumo só na tela:** o backend seguiria mandando resumos que o aluno não pode abrir; a lista vazia na correção mantém a regra num lugar só.
 
 ## Referências
 

@@ -43,9 +43,17 @@ Desde a decisão D49 do plano (16/12/2026), que muda a premissa L2:
 
 ### 2.6. Sem curso
 
+**Substituída pelo §2.7** (D65): sem curso, o Quiz pede um curso.
+
 Desde a D57 (16/12/2026), sem curso ativo, o Quiz mostra **todos os quizzes do catálogo** (os que estão em algum curso), com o mesmo seletor de disciplina (§2.4) sobre eles ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). O cabeçalho diz "Todos os cursos". O menu mostra o Quiz ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.12); se o catálogo não tiver nenhum quiz, a página diz que ainda não há quiz, como o §2.3. Um quiz aberto sem curso é qualquer quiz do catálogo, e responder vale para ele.
 
 A lembrança da disciplina (§2.5) do aluno sem curso fica numa chave própria, "sem curso", separada da de cada curso **(premissa)**: escolher um curso abre a disciplina lembrada naquele curso, e voltar a ficar sem curso abre a lembrada sem curso.
+
+### 2.7. Sem curso, o Quiz pede um curso
+
+Desde a decisão D65 do plano (16/12/2026), que substitui o §2.6, os quizzes são os de um curso: sem curso ativo, a lista e o quiz aberto pelo link mostram o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14 e §5.17), com o título "O quiz é de um curso", o motivo (os quizzes seguem as disciplinas de um curso) e "Escolher curso". O menu continua mostrando o Quiz sem curso, e a página mostra o estado ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.12). Remover o último curso no meio de uma rodada a encerra sem resultado, como a troca de curso (§5.5). A lembrança da disciplina (§2.5) continua por curso; a de "sem curso" deixa de ser usada.
+
+- **API:** sem `courseId`, `GET /quizzes` e `GET /quizzes/:id` respondem 400 `CURSO_OBRIGATORIO`; `POST /quizzes/:id/answers`, para o aluno sem curso, também.
 
 ## 3. Os dois tipos
 

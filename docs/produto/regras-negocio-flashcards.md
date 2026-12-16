@@ -30,7 +30,15 @@ As disciplinas abertas ficam no endereço. Quando o endereço aponta um assunto 
 
 ### 2.5. Sem curso
 
+**Substituída pelo §2.6** (D65): sem curso, Flashcards pede um curso.
+
 Desde a D57 (16/12/2026), sem curso ativo, o baralho tem **todos os cards do catálogo** (os que estão em algum curso), e o lote do dia (§4) e a sessão (§5) saem dele, com o mesmo limite de cards novos ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4). O cabeçalho diz "Todos os cursos". A revisão continua global (§3.1): o card revisado sem curso tem o mesmo histórico nos cursos que o têm. Revisar vale para qualquer card do catálogo.
+
+### 2.6. Sem curso, Flashcards pede um curso
+
+Desde a decisão D65 do plano (16/12/2026), que substitui o §2.5, o baralho é o de um curso: sem curso ativo, a página mostra o estado de escolher curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.14 e §5.17), com o título "Os flashcards são de um curso", o motivo (o baralho e o lote do dia são os do curso) e "Escolher curso". Vale também na sessão de estudo aberta pelo endereço (§5.1). Remover o último curso durante a sessão a encerra, como uma troca de curso. As revisões já feitas continuam no histórico, que é global (§3.1). O Início sem curso não mostra os flashcards do dia ([regras do Início](regras-negocio-inicio.md), §2.11).
+
+- **API:** sem `courseId`, `GET /flashcards` e `GET /flashcards/session` respondem 400 `CURSO_OBRIGATORIO`; `POST /flashcards/:id/reviews`, para o aluno sem curso, também.
 
 ## 3. Revisão espaçada
 

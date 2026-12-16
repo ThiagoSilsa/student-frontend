@@ -81,6 +81,8 @@ Artigo de outra lei, citado de apoio, não tira a questão do curso. Uma questã
 
 ### 3.4. Sem curso, sem recorte
 
+**Em parte substituída pelo §5.17** (D65): Aprendizado, Flashcards e Quiz passaram para a coluna das partes que pedem um curso, e o resumo do gabarito não aparece sem curso.
+
 Desde 16/12/2026 (decisão D57 do plano), o aluno pode estar sem curso (§5.10). Sem curso ativo, o que o §3.1 diz ser recortado pelo curso passa a valer sobre o **catálogo inteiro**: todo item que lista ao menos um curso (§3.2). O item que não lista nenhum curso continua escondido, com ou sem curso **(premissa)**.
 
 | Funciona sem curso, sobre o catálogo inteiro                  | Existe só com um curso: pede para escolher um (§5.14)    |
@@ -195,7 +197,7 @@ Na data da prova de cada curso de concurso, a prova adiada (§2.4) diz **"Prova 
 
 ### 5.12. A barra lateral sem curso
 
-Sem curso, o topo da barra lateral mostra o botão **"Escolher curso"** no lugar do seletor (§5.6), que abre a escolha de cursos; com a barra recolhida, um ícone faz o mesmo. Os itens do menu continuam todos lá: os que dependem de curso (Simulados e Ranking) abrem a página, que mostra o estado de escolher curso (§5.14), em vez de sumir. O Quiz aparece sem curso, porque o catálogo inteiro tem quiz; num curso sem quiz, ele continua sumindo do menu (§5.8).
+Sem curso, o topo da barra lateral mostra o botão **"Escolher curso"** no lugar do seletor (§5.6), que abre a escolha de cursos; com a barra recolhida, um ícone faz o mesmo. Os itens do menu continuam todos lá: os que dependem de curso (Simulados e Ranking) abrem a página, que mostra o estado de escolher curso (§5.14), em vez de sumir. O Quiz aparece sem curso, porque o catálogo inteiro tem quiz; num curso sem quiz, ele continua sumindo do menu (§5.8). Desde a D65 (§5.17), o Quiz, o Aprendizado e os Flashcards continuam no menu sem curso e abrem a página, que mostra o estado de escolher curso.
 
 ### 5.13. Passar de nenhum curso a um curso, e de volta
 
@@ -203,7 +205,7 @@ Escolher o primeiro curso, ou remover o último, é uma troca de recorte como a 
 
 ### 5.14. O estado de escolher curso
 
-As partes que só existem com um curso (§3.4) mostram, sem curso, o mesmo estado: um ícone, um título que diz que a parte depende de um curso, uma frase que diz por quê (os simulados são a prova de um edital; o ranking compara os alunos de um curso; a turma são os colegas de um curso) e o botão **"Escolher curso"**, que abre a escolha de cursos (§5.5). Na coluna "Turma" do Desempenho, o estado é uma linha curta, acima da tabela, com o mesmo link.
+As partes que só existem com um curso (§3.4) mostram, sem curso, o mesmo estado: um ícone, um título que diz que a parte depende de um curso, uma frase que diz por quê (os simulados são a prova de um edital; o ranking compara os alunos de um curso; a turma são os colegas de um curso; e, desde a D65, o Aprendizado, os flashcards e o quiz são o conteúdo de um curso, §5.17) e o botão **"Escolher curso"**, que abre a escolha de cursos (§5.5). Na coluna "Turma" do Desempenho, o estado é uma linha curta, acima da tabela, com o mesmo link.
 
 ### 5.15. Confirmar sem curso
 
@@ -222,6 +224,24 @@ Desde 16/12/2026 (rodada 8), a escolha de cursos (§5.5) só deixa marcar, desma
 - Se a carga falhar, a lista dá lugar à mensagem de erro com **"Tentar de novo"**, como nas outras telas, e "Continuar" continua desabilitado; enquanto a nova tentativa está a caminho, o botão espera por ela. "Voltar ao Início" vale sempre.
 - Uma nova busca que falha depois de os cursos do aluno terem carregado não trava a tela: o que carregou continua valendo.
 - Os cursos do aluno chegam marcados (§5.5) só quando a carga termina bem; a partir daí, vale o que o aluno marcar.
+
+### 5.17. Aprendizado, Flashcards e Quiz pedem um curso
+
+Desde 16/12/2026 (decisão D65 do plano, pedido do aluno: "Pq quando eu fico sem cursos eu ainda tenho matéria na sessão de aprendizado? Não faz sentido"), que muda a D57 nessas partes, o §3.4 e as premissas Q6 e Q7:
+
+| Funciona sem curso, sobre o catálogo inteiro                  | Existe só com um curso: pede para escolher um (§5.14)                  |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Questões e as opções e contagens dos filtros                  | Simulados e Ranking, como antes                                        |
+| Criar caderno por filtro, resolver cadernos, caderno de erros | **Aprendizado**: resumos, mapas, busca, marcar como revisado           |
+| Desempenho (com a coluna "Turma" pedindo o curso)             | **Flashcards**: o baralho, o lote do dia e a sessão                    |
+|                                                               | **Quiz**: a lista, o quiz e a rodada                                   |
+|                                                               | No Início: o card do curso, as datas, os flashcards do dia e "Estudar" |
+|                                                               | No gabarito: "Revisar o assunto no resumo"                             |
+
+- **As páginas.** Sem curso, Aprendizado, Flashcards e Quiz mostram o estado de escolher curso (§5.14), cada um com o próprio motivo, em qualquer endereço delas: o assunto, o resumo, o mapa e a busca do Aprendizado, a sessão de flashcards e o quiz aberto pelo link. O menu, a busca do menu e os atalhos que levam a elas continuam levando.
+- **Passar de um curso a nenhum** (§5.13) no meio de uma página dessas troca o conteúdo pelo estado de escolher curso; a rodada de quiz e a sessão de flashcards acabam, como numa troca de curso.
+- **Onde a regra dizia "um dos cursos do aluno"** (o resumo na janela do gabarito, marcar um resumo, revisar um card, responder um quiz), o aluno sem curso volta a não ter nenhum: a API recusa com `CURSO_OBRIGATORIO`.
+- **API:** `GET /learn`, `GET /learn/topics/:id`, `GET /learn/search`, `GET /flashcards`, `GET /flashcards/session`, `GET /quizzes` e `GET /quizzes/:id` sem `courseId` respondem **400 `CURSO_OBRIGATORIO`**, como `GET /mock-exams` e `GET /ranking`; com ele, como antes (400, 404, 422). `GET /learn/summaries/:id`, `PUT /learn/summaries/:id/review`, `POST /flashcards/:id/reviews` e `POST /quizzes/:id/answers`, que não levam o curso, respondem 400 `CURSO_OBRIGATORIO` quando o aluno não tem curso. A correção de `POST /questions/:id/answers` e de `GET /mock-exam-attempts/:id` traz `summaries: []` para o aluno sem curso ([regras de Questões](regras-negocio-questoes.md), §5.5).
 
 ## 6. Questão
 

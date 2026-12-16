@@ -26,7 +26,7 @@ O simulado é a prova de um edital (§2.1), e não existe sem curso (D57; [curso
 
 Desde a decisão D60 do plano (16/12/2026), que muda a premissa Q4, o resultado e a revisão de uma tentativa entregue de um simulado de um curso que o aluno deixou **abrem só para leitura**, a partir do histórico de simulados do Desempenho ("Ver resultado"; [regras de Desempenho](regras-negocio-desempenho.md), §7) ou de um link guardado:
 
-- A página mostra tudo o que o resultado mostra (§7.1), a grade e a revisão de cada questão (§7.2), com "Revisar o assunto no resumo" (§7.4) quando há resumo do assunto no recorte atual do aluno (os cursos dele, ou o catálogo inteiro sem curso).
+- A página mostra tudo o que o resultado mostra (§7.1), a grade e a revisão de cada questão (§7.2), com "Revisar o assunto no resumo" (§7.4) quando há resumo do assunto nos cursos do aluno; sem curso, o botão não aparece (D65; [regras de Questões](regras-negocio-questoes.md), §5.5).
 - **Sem "Refazer"** (§7.3) e sem "Voltar ao simulado": o simulado é de um curso que não é mais do aluno, e começar outra tentativa continua pedindo o curso. O link do alto leva ao histórico de simulados do Desempenho.
 - Um aviso discreto, acima do resultado, diz "Você não está mais neste curso", com o link "Escolher o curso de novo", que abre a escolha de cursos ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.5). Voltando ao curso, o resultado volta a ter "Refazer".
 - Vale só para a tentativa entregue. A tentativa em andamento de um curso deixado não abre; quando o prazo acaba, ela é entregue pelo servidor (§4.5) e passa a abrir só para leitura.

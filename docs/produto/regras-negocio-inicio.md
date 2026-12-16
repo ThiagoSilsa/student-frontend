@@ -86,12 +86,23 @@ Uma prova adiada não tem data no curso: o card diz "Prova adiada" (§2.7), a si
 
 ### 2.10. Sem curso, com o resto do app sem curso
 
+**Substituída pelo §2.11** (D65): sem curso, os flashcards do dia e "Estudar" não aparecem.
+
 O §2.6 valia quando só o Início funcionava sem curso. Desde a rodada 5 da D57 (16/12/2026), o resto do app também funciona sem curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §3.4), e isso muda o último item do §2.6 em parte:
 
 - os **flashcards do dia** (§5) aparecem também sem curso, com o lote do dia do baralho do catálogo inteiro ([regras de Flashcards](regras-negocio-flashcards.md), §2.5) **(premissa)**;
 - o ranking e o próximo simulado continuam escondidos sem curso, porque são de um curso;
 - "Estudar" da próxima ação (§4.2) abre o Aprendizado sem curso, sobre todo o catálogo ([regras de Aprendizado](regras-negocio-aprendizado.md), §2.6);
 - o texto do convite deixa de citar os flashcards entre o que o curso traz.
+
+### 2.11. Sem curso, sem flashcards do dia e sem "Estudar"
+
+Desde a decisão D65 do plano (16/12/2026), que substitui o §2.10 e desfaz a premissa Q6, Aprendizado e Flashcards pedem um curso ([cursos e recorte](regras-negocio-cursos-e-recorte.md), §5.17). Sem curso, o Início volta ao §2.6:
+
+- os **flashcards do dia** (§5) não aparecem, como o ranking e o próximo simulado;
+- a próxima ação (§4.2) mostra só **"Resolver questões"**; "Estudar" não aparece, e o texto sem resposta convida a começar pelas questões;
+- o convite (§2.6) diz que o curso traz os dados do concurso, as datas da prova, os flashcards do dia, o ranking e o próximo simulado, e que sem curso dá para resolver questões e montar cadernos sobre todo o catálogo, enquanto Aprendizado, flashcards, quiz, simulados e ranking pedem um curso.
+- **API:** `GET /me/home` sem `courseId` traz `flashcards: null` e `continueStudying.hasLearn: false`.
 
 ## 3. Meta do dia e sequência
 
@@ -165,6 +176,8 @@ A próxima ação fica no card do curso (§2.3), abaixo dos dados. O assunto é 
 Sem resposta no curso, a próxima ação convida a começar: "Resolver questões" abre Questões sem filtro e "Estudar" abre Aprendizado.
 
 ### 4.2. Próxima ação sem curso
+
+**Em parte substituída pelo §2.11** (D65): sem curso, só "Resolver questões".
 
 Sem curso ativo (§2.6), o assunto é o da última questão respondida em Questões ou num caderno, em qualquer curso, com as mesmas regras do §4.1. Sem nenhuma resposta, o card convida a começar por Questões.
 
