@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 // Lib
-import { buildDisciplineScheme, groupTopicsByDiscipline } from './course-syllabus.lib'
+import {
+  buildDisciplineScheme,
+  groupTopicsByDiscipline,
+  itemDisciplineOf,
+} from './course-syllabus.lib'
 import type { SyllabusCatalog } from './course-syllabus.lib'
 
 // Types
@@ -158,6 +162,37 @@ describe('buildDisciplineScheme: sem curso, a disciplina do sistema', () => {
     const scheme = buildDisciplineScheme(CATALOG, 'curso-que-saiu')
     expect(scheme.courseId).toBeNull()
     expect(scheme.disciplineOf('tortura')?.id).toBe('dh')
+  })
+})
+
+describe('itemDisciplineOf (regras de Quiz, §2.8)', () => {
+  it('com curso, a seção do assunto principal; fora do edital, a disciplina do sistema do item', () => {
+    const scheme = buildDisciplineScheme(CATALOG, 'sg')
+    expect(itemDisciplineOf(scheme, { disciplineId: 'dh', topicIds: ['tortura'] })?.id).toBe(
+      'sg-extra',
+    )
+    expect(itemDisciplineOf(scheme, { disciplineId: 'pt', topicIds: ['uso-forca'] })).toEqual({
+      id: 'pt',
+      name: 'Língua Portuguesa',
+      shortName: 'Português',
+      order: 2 + 1,
+      outOfSyllabus: true,
+    })
+    expect(
+      itemDisciplineOf(scheme, { disciplineId: 'nenhuma', topicIds: ['uso-forca'] }),
+    ).toBeNull()
+  })
+
+  it('sem curso, a disciplina do sistema do item, mesmo que o assunto seja de outra', () => {
+    const scheme = buildDisciplineScheme(CATALOG, null)
+    expect(itemDisciplineOf(scheme, { disciplineId: 'extra', topicIds: ['tortura'] })).toEqual({
+      id: 'extra',
+      name: 'Legislação Extravagante',
+      shortName: 'Extravagante',
+      order: 10,
+      outOfSyllabus: false,
+    })
+    expect(itemDisciplineOf(scheme, { disciplineId: 'pt', topicIds: [] })?.id).toBe('pt')
   })
 })
 

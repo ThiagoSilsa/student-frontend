@@ -14,7 +14,6 @@ import {
   buildQuizList,
   findQuizItem,
   isPossibleAnswer,
-  quizDisciplineOf,
   quizStatsOf,
 } from './quiz-mock.lib'
 
@@ -129,31 +128,6 @@ describe('buildQuizList (§2.2)', () => {
     expect(list.data.flatMap((group) => group.quizzes)).toHaveLength(
       catalog.quizzes.filter((quiz) => quiz.courseIds.length > 0).length,
     )
-  })
-})
-
-describe('quizDisciplineOf (§2.8; cursos e recorte, §5.18)', () => {
-  it('com o assunto fora do edital, a disciplina do sistema do quiz, depois das seções', () => {
-    const scheme = {
-      courseId: 'curso',
-      disciplineOf: () => ({
-        id: 'sistema',
-        name: 'Sistema',
-        shortName: 'Sistema',
-        order: 9,
-        outOfSyllabus: true,
-      }),
-      isInSyllabus: () => false,
-      questionDisciplineIds: () => [],
-      compareTopics: () => 0,
-    }
-    const quiz = { disciplineId: catalog.disciplines[0].id, topicIds: ['assunto'] }
-    expect(quizDisciplineOf(catalog, scheme, quiz)).toEqual({
-      id: catalog.disciplines[0].id,
-      name: catalog.disciplines[0].name,
-      order: 1000 + catalog.disciplines[0].order,
-    })
-    expect(quizDisciplineOf(catalog, scheme, { ...quiz, disciplineId: 'nenhuma' })).toBeNull()
   })
 })
 

@@ -70,6 +70,14 @@ export interface DisciplineScheme {
    * @returns Negativo quando `a` vem antes.
    */
   compareTopics: (a: string, b: string) => number
+  /**
+   * Uma disciplina do sistema na vista: com curso, depois das seções e
+   * marcada fora do edital; sem curso, como é.
+   *
+   * @param disciplineId - A disciplina do sistema.
+   * @returns A disciplina, ou `null` quando o catálogo não a tem.
+   */
+  systemDisciplineOf: (disciplineId: string) => SchemeDiscipline | null
 }
 
 /** A posição do assunto fora do edital vem depois de qualquer posição de seção. */
@@ -113,8 +121,8 @@ export function buildDisciplineScheme(
   }
 
   /** A disciplina do sistema, depois das seções quando há curso. */
-  const systemDiscipline = (topic: Topic): SchemeDiscipline | null => {
-    const discipline = systemDisciplines.get(topic.disciplineId)
+  const systemDisciplineOf = (disciplineId: string): SchemeDiscipline | null => {
+    const discipline = systemDisciplines.get(disciplineId)
     if (!discipline) return null
     return {
       id: discipline.id,
@@ -128,7 +136,7 @@ export function buildDisciplineScheme(
   const disciplineOf = (topicId: string): SchemeDiscipline | null => {
     const root = rootOf(topicId)
     if (!root) return null
-    return placeOf.get(root.id)?.discipline ?? systemDiscipline(root)
+    return placeOf.get(root.id)?.discipline ?? systemDisciplineOf(root.disciplineId)
   }
 
   /** A posição do assunto (pai) dentro da disciplina. */
@@ -140,6 +148,7 @@ export function buildDisciplineScheme(
   return {
     courseId: course ? course.id : null,
     disciplineOf,
+    systemDisciplineOf,
     isInSyllabus: (topicId) => {
       const root = rootOf(topicId)
       if (!root) return false
@@ -167,6 +176,25 @@ export function buildDisciplineScheme(
       return depth || left.order - right.order || a.localeCompare(b)
     },
   }
+}
+
+/**
+ * A disciplina na tela de um item que guarda a própria disciplina do sistema
+ * e uma lista de assuntos, como o quiz (regras de Quiz, §2.8): com curso, a
+ * seção do edital que cobra o primeiro assunto (o principal); sem curso, ou
+ * com o assunto fora do edital, a disciplina do sistema do item.
+ *
+ * @param scheme - A vista do curso.
+ * @param item - A disciplina do sistema e os assuntos do item.
+ * @returns A disciplina, ou `null` quando nem o catálogo a tem.
+ */
+export function itemDisciplineOf(
+  scheme: DisciplineScheme,
+  item: { disciplineId: string; topicIds: readonly string[] },
+): SchemeDiscipline | null {
+  const main = item.topicIds.length > 0 ? scheme.disciplineOf(item.topicIds[0]) : null
+  if (scheme.courseId !== null && main && !main.outOfSyllabus) return main
+  return scheme.systemDisciplineOf(item.disciplineId)
 }
 
 /**
