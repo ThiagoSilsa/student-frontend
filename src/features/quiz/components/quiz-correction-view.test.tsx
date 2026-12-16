@@ -97,5 +97,7 @@ describe('QuizCorrectionView (regras de Quiz, §5.8)', () => {
 
     const marked = screen.getByText('Porque não.').closest('li')
     expectClasses(marked as Element, WRONG_TINT_CLASS)
+    // O "(sua resposta)" fica na cor do texto: cinza sobre o vermelho dobrado não passa de 4,5:1.
+    expect(marked?.querySelector('.text-muted-foreground')).toBeNull()
   })
 })

@@ -110,10 +110,8 @@ export function QuizCorrectionView({ detail, correction }: QuizCorrectionViewPro
               return (
                 <li key={other.option} className={cn(marked && ['rounded px-1', WRONG_TINT_CLASS])}>
                   <strong>{other.option}</strong>
-                  {marked && (
-                    <span className="text-muted-foreground"> ({t('correction.your-choice')})</span>
-                  )}
-                  : <RichText as="inline" text={other.reason} />
+                  {marked && <span> ({t('correction.your-choice')})</span>}:{' '}
+                  <RichText as="inline" text={other.reason} />
                 </li>
               )
             })}
