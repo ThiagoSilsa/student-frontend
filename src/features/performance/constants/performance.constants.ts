@@ -56,3 +56,10 @@ export const SUBJECT_SORT_KEYS = [
 
 /** As direções da ordenação (§4.11), em `?dir=`. */
 export const SORT_DIRECTIONS = ['asc', 'desc'] as const
+
+/**
+ * A situação e a turma não quebram linha quando a tabela tem espaço; abaixo
+ * de 60rem de caixa (a 1280 px com a barra lateral aberta), quebram, para a
+ * tabela caber sem rolar de lado (regras de Desempenho, §4.22).
+ */
+export const SUBJECTS_TABLE_WRAP_WHEN_NARROW = 'whitespace-nowrap @max-[60rem]:whitespace-normal'

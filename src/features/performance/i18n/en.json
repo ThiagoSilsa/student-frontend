@@ -48,7 +48,7 @@
     "column-class": "Class",
     "column-class-hint": "Your position among the other students of the active course, by accuracy in the period.",
     "column-actions": "Shortcuts",
-    "class-value": "Better than {{value}}%",
+    "class-value": "Better than\u00a0{{value}}%",
     "class-value-label": "Better than {{value}}% of the class",
     "class-none-few": "No comparison: you have fewer than 10 answers here in the period.",
     "class-none-classmates": "No comparison: fewer than 5 classmates have 10 answers here in the period.",

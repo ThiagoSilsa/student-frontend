@@ -9,6 +9,9 @@ import { AccuracyStatusBadge } from './accuracy-status-badge'
 import { ClassPercentileCell } from './class-percentile-cell'
 import { SubjectActions } from './subject-actions'
 
+// Constants
+import { SUBJECTS_TABLE_WRAP_WHEN_NARROW } from '../constants/performance.constants'
+
 // Lib
 import { accuracyPercent, accuracyStatus } from '../lib/performance.lib'
 import { cn } from '#/shared/lib/utils'
@@ -16,7 +19,7 @@ import { cn } from '#/shared/lib/utils'
 // Types
 import type { SubjectRowProps } from '../types/performance-components.types'
 
-const TD = 'px-3 py-2 tabular-nums'
+const TD = 'px-2 py-2 tabular-nums'
 
 /**
  * Uma linha da tabela por disciplina e assunto (regras de Desempenho, §4.2,
@@ -30,7 +33,7 @@ export function SubjectRow({ row, level, disclosure, id, hasClass }: SubjectRowP
 
   return (
     <tr id={id} className={cn('border-t', isTopic ? 'bg-muted/20' : 'bg-card')}>
-      <th scope="row" className="min-w-48 px-3 py-2 text-left font-normal">
+      <th scope="row" className="min-w-40 px-2 py-2 text-left font-normal">
         {disclosure ? (
           <button
             type="button"
@@ -60,13 +63,13 @@ export function SubjectRow({ row, level, disclosure, id, hasClass }: SubjectRowP
       </td>
       <td className={`${TD} text-right`}>{row.questions}</td>
       <td className={`${TD} text-right`}>{row.pendingErrors}</td>
-      <td className="px-3 py-2 whitespace-nowrap">
+      <td className={`px-2 py-2 ${SUBJECTS_TABLE_WRAP_WHEN_NARROW}`}>
         <AccuracyStatusBadge status={accuracyStatus(row)} />
       </td>
-      <td className={`${TD} whitespace-nowrap`}>
+      <td className={`${TD} ${SUBJECTS_TABLE_WRAP_WHEN_NARROW}`}>
         <ClassPercentileCell row={row} hasClass={hasClass} />
       </td>
-      <td className="px-3 py-2">
+      <td className="px-2 py-2">
         <SubjectActions row={row} level={level} />
       </td>
     </tr>

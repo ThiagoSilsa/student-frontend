@@ -1,11 +1,16 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 
 import i18n from '#/i18n'
+import { TooltipProvider } from '#/shared/components/ui/tooltip'
 
 import { SubjectsTable } from './subjects-table'
 
-import type { PerformanceDiscipline, PerformanceOutOfSyllabus } from '../types/performance.types'
+import type {
+  PerformanceDiscipline,
+  PerformanceOutOfSyllabus,
+  SubjectSort,
+} from '../types/performance.types'
 
 /** O Link vira uma âncora com o caminho e o endereço, para o teste ler o destino. */
 vi.mock('@tanstack/react-router', () => ({
@@ -74,17 +79,30 @@ const OUTSIDE: PerformanceOutOfSyllabus = {
 const rowNames = () =>
   screen.getAllByRole('rowheader').map((cell) => cell.querySelector('button, span')?.textContent)
 
-const renderTable = (outOfSyllabus: PerformanceOutOfSyllabus | null) =>
+const renderTable = (
+  outOfSyllabus: PerformanceOutOfSyllabus | null,
+  {
+    disciplines = DISCIPLINES,
+    sort = { key: 'accuracy', direction: 'desc' },
+    onSortChange = () => undefined,
+  }: {
+    disciplines?: PerformanceDiscipline[]
+    sort?: SubjectSort
+    onSortChange?: (sort: SubjectSort) => void
+  } = {},
+) =>
   render(
-    <SubjectsTable
-      disciplines={DISCIPLINES}
-      outOfSyllabus={outOfSyllabus}
-      openIds={[]}
-      onToggle={() => undefined}
-      sort={{ key: 'accuracy', direction: 'desc' }}
-      onSortChange={() => undefined}
-      hasClass
-    />,
+    <TooltipProvider>
+      <SubjectsTable
+        disciplines={disciplines}
+        outOfSyllabus={outOfSyllabus}
+        openIds={[]}
+        onToggle={() => undefined}
+        sort={sort}
+        onSortChange={onSortChange}
+        hasClass
+      />
+    </TooltipProvider>,
   )
 
 describe('SubjectsTable, grupo "Fora do edital" (regras de Desempenho, §4.18)', () => {
@@ -139,5 +157,80 @@ describe('SubjectsTable, grupo "Fora do edital" (regras de Desempenho, §4.18)',
     expect(JSON.parse(url.searchParams.get('disciplineIds') ?? '')).toEqual([
       '22222222-2222-4222-8222-222222222222',
     ])
+  })
+})
+
+describe('SubjectsTable, cabe na tela (regras de Desempenho, §4.10 e §4.22)', () => {
+  it('a turma não separa o número da palavra antes dele ao quebrar a linha (§4.22)', () => {
+    renderTable(null)
+    const row = screen.getByRole('rowheader', { name: /Legislação Extravagante/ }).closest('tr')
+    const visible = row?.querySelector('[aria-hidden="true"]:not(svg)')
+    expect(visible?.textContent).toBe('Melhor que\u00a040%')
+  })
+
+  it('cada atalho é um link de ícone com o nome completo para o leitor de tela', () => {
+    renderTable(null)
+    const solve = screen.getByRole('link', {
+      name: 'Resolver questões de Conhecimentos Específicos',
+    })
+    const study = screen.getByRole('link', {
+      name: 'Estudar Conhecimentos Específicos no Aprendizado',
+    })
+    expect(solve.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    expect(study.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    // O texto ao lado do ícone é só do toque e fica fora do nome (o nome é o `aria-label`).
+    const touchText = solve.querySelector('span')
+    expect(touchText?.getAttribute('aria-hidden')).toBe('true')
+    expect(touchText?.className).toContain('pointer-coarse:inline')
+    expect(touchText?.className).toContain('hidden')
+  })
+
+  it('o foco do teclado mostra o texto do atalho no tooltip', async () => {
+    renderTable(null)
+    const solve = screen.getByRole('link', { name: 'Resolver questões de Legislação Extravagante' })
+    await act(async () => {
+      fireEvent.focus(solve)
+    })
+    expect((await screen.findByRole('tooltip')).textContent).toBe('Resolver questões')
+  })
+
+  it('sem questões no recorte, o haltere continua no foco, sem link, e diz o motivo', async () => {
+    renderTable(null, {
+      disciplines: [{ ...DISCIPLINES[0], questionCount: 0, hasLearn: false }],
+    })
+    const none = screen.getByRole('button', {
+      name: 'O curso ativo não tem questões de Conhecimentos Específicos',
+    })
+    expect(none.getAttribute('aria-disabled')).toBe('true')
+    expect(none.hasAttribute('disabled')).toBe(false)
+    expect(none.className).toContain('cursor-not-allowed')
+    expect(screen.queryByRole('link')).toBeNull()
+    await act(async () => {
+      fireEvent.focus(none)
+    })
+    expect((await screen.findByRole('tooltip')).textContent).toBe('Sem questões no curso')
+  })
+})
+
+describe('SubjectsTable, ordenação pelos títulos (regras de Desempenho, §4.11)', () => {
+  it('o título em uso diz a direção, e clicar noutro pede a ordem dele', () => {
+    const onSortChange = vi.fn()
+    renderTable(null, { onSortChange })
+    const accuracy = screen.getByRole('columnheader', { name: /Taxa/ })
+    expect(accuracy.getAttribute('aria-sort')).toBe('descending')
+    fireEvent.click(screen.getByRole('columnheader', { name: /Respostas/ }))
+    expect(onSortChange).toHaveBeenCalledWith({ key: 'answered', direction: 'desc' })
+  })
+
+  it('a coluna dos atalhos não ordena', () => {
+    renderTable(null)
+    const actions = screen.getByRole('columnheader', { name: 'Atalhos' })
+    expect(actions.hasAttribute('aria-sort')).toBe(false)
+    expect(actions.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('as linhas seguem a ordem pedida', () => {
+    renderTable(null, { sort: { key: 'answered', direction: 'desc' } })
+    expect(rowNames()).toEqual(['Legislação Extravagante', 'Conhecimentos Específicos'])
   })
 })

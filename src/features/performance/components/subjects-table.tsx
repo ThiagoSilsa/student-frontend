@@ -16,7 +16,7 @@ import { nextSubjectSort, sortDisciplines } from '../lib/subject-sort.lib'
 import type { SubjectsTableProps } from '../types/performance-components.types'
 import type { PerformanceDiscipline, SubjectSortKey } from '../types/performance.types'
 
-const TH = 'px-3 py-2 font-medium'
+const TH = 'px-2 py-2 font-medium'
 
 /**
  * Os números de cada disciplina, que se expande nos assuntos (regras de
@@ -87,10 +87,11 @@ export function SubjectsTable({
     `relative` faz da caixa que rola o bloco de contenção dos textos só para
     leitor de tela (`sr-only`, absolutos) das células. Sem ele, eles se
     posicionavam pela página e escapavam da rolagem: a 390 px, a página inteira
-    rolava de lado.
+    rolava de lado. `@container` deixa a situação e a turma quebrarem a linha
+    só quando a caixa é estreita (§4.22).
   */
   return (
-    <div className="relative overflow-x-auto rounded-lg border">
+    <div className="@container relative overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
         <caption className="sr-only">{t('subjects.table-caption')}</caption>
         <thead className="bg-muted/50 text-muted-foreground text-xs">

@@ -48,7 +48,7 @@
     "column-class": "Turma",
     "column-class-hint": "Sua posição entre os outros alunos do curso ativo, pela taxa de acerto no período.",
     "column-actions": "Atalhos",
-    "class-value": "Melhor que {{value}}%",
+    "class-value": "Melhor que\u00a0{{value}}%",
     "class-value-label": "Melhor que {{value}}% da turma",
     "class-none-few": "Sem comparação: você tem menos de 10 respostas aqui no período.",
     "class-none-classmates": "Sem comparação: menos de 5 colegas têm 10 respostas aqui no período.",

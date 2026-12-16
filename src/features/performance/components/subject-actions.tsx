@@ -9,6 +9,7 @@ import { BookOpen, Dumbbell } from 'lucide-react'
 
 // Components
 import { Button } from '#/shared/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '#/shared/components/ui/tooltip'
 
 // Lib
 import { subjectLinks } from '../lib/performance.lib'
@@ -16,54 +17,90 @@ import { subjectLinks } from '../lib/performance.lib'
 // Types
 import type { SubjectActionsProps } from '../types/performance-components.types'
 
+/** O botão de ícone; no toque (`pointer-coarse`), ele se alarga para o texto (§4.22). */
+const SHORTCUT_BUTTON = 'size-7 text-xs pointer-coarse:w-auto pointer-coarse:px-2'
+/** O texto ao lado do ícone, só no toque, onde não há tooltip (§4.22). */
+const SHORTCUT_TOUCH_TEXT = 'hidden pointer-coarse:inline'
+/** O desabilitado não reage ao mouse nem leva o cursor de mão (D62). */
+const SHORTCUT_DISABLED =
+  'text-muted-foreground cursor-not-allowed opacity-50 hover:bg-background hover:text-muted-foreground active:scale-100 dark:hover:bg-input/30'
+
 /**
  * Os atalhos de uma linha (regras de Desempenho, §4.10): "Resolver questões"
  * (desabilitado sem questões no recorte; em "Todas as questões" quando o
  * servidor diz, dentro de "Fora do edital", §4.21) e "Estudar assunto" (só
- * com conteúdo no Aprendizado do curso ativo).
+ * com conteúdo no Aprendizado do curso ativo). Botões de ícone, com o nome
+ * para o leitor de tela e o texto no tooltip; no toque, sem tooltip, o texto
+ * aparece ao lado do ícone (§4.22).
  */
 export function SubjectActions({ row, level }: SubjectActionsProps) {
   const { t } = useTranslation('performance')
   const links = subjectLinks(row, level)
 
   return (
-    <div className="flex justify-end gap-1.5 whitespace-nowrap">
+    <div className="flex justify-end gap-1 whitespace-nowrap">
       {row.questionCount > 0 ? (
-        <Button asChild size="sm" variant="outline" className="h-7 px-2 text-xs">
-          <Link
-            to="/questions"
-            search={links.questions}
-            aria-label={t(
-              row.questionsScope === 'all' ? 'subjects.solve-all-label' : 'subjects.solve-label',
-              { name: row.name },
-            )}
-          >
-            <Dumbbell aria-hidden="true" className="size-3.5" />
-            {t('subjects.solve')}
-          </Link>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button asChild size="icon-sm" variant="outline" className={SHORTCUT_BUTTON}>
+              <Link
+                to="/questions"
+                search={links.questions}
+                aria-label={t(
+                  row.questionsScope === 'all'
+                    ? 'subjects.solve-all-label'
+                    : 'subjects.solve-label',
+                  { name: row.name },
+                )}
+              >
+                <Dumbbell aria-hidden="true" className="size-3.5" />
+                <span aria-hidden="true" className={SHORTCUT_TOUCH_TEXT}>
+                  {t('subjects.solve')}
+                </span>
+              </Link>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('subjects.solve')}</TooltipContent>
+        </Tooltip>
       ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 px-2 text-xs"
-          disabled
-          aria-label={t('subjects.solve-none-label', { name: row.name })}
-        >
-          {t('subjects.solve-none')}
-        </Button>
+        // `aria-disabled`, e não `disabled`: continua no foco, para o tooltip dizer o motivo.
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-disabled="true"
+              aria-label={t('subjects.solve-none-label', { name: row.name })}
+              className={`${SHORTCUT_BUTTON} ${SHORTCUT_DISABLED}`}
+            >
+              <Dumbbell aria-hidden="true" className="size-3.5" />
+              <span aria-hidden="true" className={SHORTCUT_TOUCH_TEXT}>
+                {t('subjects.solve-none')}
+              </span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('subjects.solve-none')}</TooltipContent>
+        </Tooltip>
       )}
       {links.learn && (
-        <Button asChild size="sm" variant="outline" className="h-7 px-2 text-xs">
-          <Link
-            to="/learn"
-            search={links.learn}
-            aria-label={t('subjects.study-label', { name: row.name })}
-          >
-            <BookOpen aria-hidden="true" className="size-3.5" />
-            {t('subjects.study')}
-          </Link>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button asChild size="icon-sm" variant="outline" className={SHORTCUT_BUTTON}>
+              <Link
+                to="/learn"
+                search={links.learn}
+                aria-label={t('subjects.study-label', { name: row.name })}
+              >
+                <BookOpen aria-hidden="true" className="size-3.5" />
+                <span aria-hidden="true" className={SHORTCUT_TOUCH_TEXT}>
+                  {t('subjects.study')}
+                </span>
+              </Link>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('subjects.study')}</TooltipContent>
+        </Tooltip>
       )}
     </div>
   )
