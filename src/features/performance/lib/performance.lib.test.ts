@@ -44,24 +44,49 @@ describe('requestedOpenIds (§4.8 e §9)', () => {
   })
 })
 
-describe('subjectLinks (§4.10)', () => {
+describe('subjectLinks (§4.10 e §4.21)', () => {
+  const COURSE = 'course' as const
+
   it('na disciplina, filtra Questões pela disciplina e abre a disciplina no Aprendizado', () => {
-    expect(subjectLinks({ id: 'd1', hasLearn: true }, 'discipline')).toEqual({
+    expect(
+      subjectLinks({ id: 'd1', hasLearn: true, questionsScope: COURSE }, 'discipline'),
+    ).toEqual({
       questions: { disciplineIds: ['d1'] },
       learn: { open: ['d1'] },
     })
   })
 
   it('no assunto, filtra pelo assunto e abre o assunto', () => {
-    expect(subjectLinks({ id: 't1', hasLearn: true }, 'topic')).toEqual({
+    expect(subjectLinks({ id: 't1', hasLearn: true, questionsScope: COURSE }, 'topic')).toEqual({
       questions: { topicIds: ['t1'] },
       learn: { topicId: 't1' },
     })
   })
 
+  it('dentro de "Fora do edital", abre "Todas as questões" com o filtro (§4.21)', () => {
+    expect(
+      subjectLinks({ id: 'd1', hasLearn: false, questionsScope: 'all' }, 'discipline'),
+    ).toEqual({ questions: { scope: 'all', disciplineIds: ['d1'] }, learn: null })
+    expect(subjectLinks({ id: 't1', hasLearn: true, questionsScope: 'all' }, 'topic')).toEqual({
+      questions: { scope: 'all', topicIds: ['t1'] },
+      learn: { topicId: 't1' },
+    })
+  })
+
+  it('sem curso, o filtro vai sem escopo (§4.15)', () => {
+    expect(subjectLinks({ id: 't1', hasLearn: false, questionsScope: null }, 'topic')).toEqual({
+      questions: { topicIds: ['t1'] },
+      learn: null,
+    })
+  })
+
   it('sem conteúdo no Aprendizado, não há "Estudar assunto"', () => {
-    expect(subjectLinks({ id: 't1', hasLearn: false }, 'topic').learn).toBeNull()
-    expect(subjectLinks({ id: 'd1', hasLearn: false }, 'discipline').learn).toBeNull()
+    expect(
+      subjectLinks({ id: 't1', hasLearn: false, questionsScope: COURSE }, 'topic').learn,
+    ).toBeNull()
+    expect(
+      subjectLinks({ id: 'd1', hasLearn: false, questionsScope: COURSE }, 'discipline').learn,
+    ).toBeNull()
   })
 })
 

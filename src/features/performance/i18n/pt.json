@@ -59,6 +59,7 @@
     "out-of-syllabus-class": "Sem comparação: o grupo fora do edital não se compara com a turma.",
     "solve": "Resolver questões",
     "solve-label": "Resolver questões de {{name}}",
+    "solve-all-label": "Resolver questões de {{name}} em Todas as questões",
     "solve-none": "Sem questões no curso",
     "solve-none-label": "O curso ativo não tem questões de {{name}}",
     "study": "Estudar assunto",

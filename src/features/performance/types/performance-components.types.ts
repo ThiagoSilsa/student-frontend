@@ -76,6 +76,6 @@ export type ClassPercentileCellProps = {
 
 /** Props dos atalhos de uma linha (§4.10). */
 export type SubjectActionsProps = {
-  row: Pick<PerformanceTopic, 'id' | 'name' | 'questionCount' | 'hasLearn'>
+  row: Pick<PerformanceTopic, 'id' | 'name' | 'questionsScope' | 'questionCount' | 'hasLearn'>
   level: 'discipline' | 'topic'
 }

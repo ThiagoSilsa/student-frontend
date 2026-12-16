@@ -1,7 +1,11 @@
+// Lib
+import { questionsShortcutSearch } from '#/shared/lib/questions-shortcut.lib'
+
 // Constants
 import { ACCURACY_BANDS } from '../constants/performance.constants'
 
 // Types
+import type { QuestionsShortcutScope } from '#/shared/types/questions-shortcut.types'
 import type {
   AccuracyStatus,
   EvolutionPeriod,
@@ -59,35 +63,39 @@ export function requestedOpenIds(search: {
   return search.disciplineId ? [search.disciplineId] : undefined
 }
 
-/** Onde os atalhos de uma linha levam (§4.10). */
+/** Onde os atalhos de uma linha levam (§4.10 e §4.21). */
 export type SubjectLinks = {
-  /** O filtro de Questões, em listas (regras de Questões, §3.11). */
-  questions: { disciplineIds: string[] } | { topicIds: string[] }
+  /**
+   * O filtro de Questões, em listas (regras de Questões, §3.11), com
+   * `scope: 'all'` quando a linha abre "Todas as questões" (§4.21).
+   */
+  questions: { disciplineIds: string[]; scope?: 'all' } | { topicIds: string[]; scope?: 'all' }
   /** O endereço do Aprendizado; nulo quando o curso não tem conteúdo da linha. */
   learn: { open: string[] } | { topicId: string } | null
 }
 
 /**
  * Os atalhos de uma linha (§4.10): "Resolver questões" pela disciplina ou pelo
- * assunto; "Estudar assunto" no assunto aberto, ou na lista com a disciplina
- * aberta, só quando o curso tem conteúdo.
+ * assunto, no escopo que o servidor mandou (em "Todas as questões" dentro de
+ * "Fora do edital", §4.21); "Estudar assunto" no assunto aberto, ou na lista
+ * com a disciplina aberta, só quando o curso tem conteúdo.
  *
- * @param row - A linha, com o id e se há conteúdo no Aprendizado.
+ * @param row - A linha, com o id, o escopo de Questões e se há conteúdo no Aprendizado.
  * @param level - Disciplina ou assunto.
  * @returns Os dois destinos.
  */
 export function subjectLinks(
-  row: { id: string; hasLearn: boolean },
+  row: { id: string; hasLearn: boolean; questionsScope: QuestionsShortcutScope },
   level: 'discipline' | 'topic',
 ): SubjectLinks {
   if (level === 'discipline') {
     return {
-      questions: { disciplineIds: [row.id] },
+      questions: questionsShortcutSearch({ disciplineIds: [row.id] }, row.questionsScope),
       learn: row.hasLearn ? { open: [row.id] } : null,
     }
   }
   return {
-    questions: { topicIds: [row.id] },
+    questions: questionsShortcutSearch({ topicIds: [row.id] }, row.questionsScope),
     learn: row.hasLearn ? { topicId: row.id } : null,
   }
 }

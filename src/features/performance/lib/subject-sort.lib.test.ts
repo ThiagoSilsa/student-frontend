@@ -19,6 +19,7 @@ function line(
     pendingErrors: answered - correct,
     percentile,
     classmates: 5,
+    questionsScope: 'course',
     questionCount: 1,
     hasLearn: true,
   }

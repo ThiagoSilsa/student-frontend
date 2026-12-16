@@ -7,10 +7,27 @@ import { SubjectsTable } from './subjects-table'
 
 import type { PerformanceDiscipline, PerformanceOutOfSyllabus } from '../types/performance.types'
 
+/** O Link vira uma âncora com o caminho e o endereço, para o teste ler o destino. */
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
-    <a href={to}>{children}</a>
-  ),
+  Link: ({
+    children,
+    to,
+    search,
+    ...rest
+  }: {
+    children: React.ReactNode
+    to: string
+    search?: Record<string, unknown>
+  }) => {
+    const query = new URLSearchParams(
+      Object.entries(search ?? {}).map(([key, value]) => [key, JSON.stringify(value)]),
+    ).toString()
+    return (
+      <a href={query ? `${to}?${query}` : to} {...rest}>
+        {children}
+      </a>
+    )
+  },
 }))
 
 beforeAll(async () => {
@@ -22,6 +39,7 @@ const discipline = (
   name: string,
   correct: number,
   answered: number,
+  questionsScope: PerformanceDiscipline['questionsScope'] = 'course',
 ): PerformanceDiscipline => ({
   id,
   name,
@@ -31,6 +49,7 @@ const discipline = (
   pendingErrors: answered - correct,
   percentile: 40,
   classmates: 3,
+  questionsScope,
   questionCount: 10,
   hasLearn: true,
   topics: [],
@@ -47,8 +66,8 @@ const OUTSIDE: PerformanceOutOfSyllabus = {
   questions: 13,
   pendingErrors: 7,
   disciplines: [
-    discipline('33333333-3333-4333-8333-333333333333', 'Direitos Humanos', 2, 4),
-    discipline('44444444-4444-4444-8444-444444444444', 'Raciocínio Lógico', 4, 10),
+    discipline('33333333-3333-4333-8333-333333333333', 'Direitos Humanos', 2, 4, 'all'),
+    discipline('44444444-4444-4444-8444-444444444444', 'Raciocínio Lógico', 4, 10, 'all'),
   ],
 }
 
@@ -96,5 +115,29 @@ describe('SubjectsTable, grupo "Fora do edital" (regras de Desempenho, §4.18)',
     expect(within(row as HTMLElement).queryByRole('link')).toBeNull()
     expect(within(row as HTMLElement).queryByRole('button')).toBeNull()
     expect(row?.textContent).toContain(i18n.t('performance:subjects.out-of-syllabus-class'))
+  })
+
+  it('as disciplinas dentro do grupo abrem "Todas as questões" filtrado (§4.21)', () => {
+    renderTable(OUTSIDE)
+    const link = screen.getByRole('link', {
+      name: 'Resolver questões de Direitos Humanos em Todas as questões',
+    })
+    const url = new URL(link.getAttribute('href') ?? '', 'http://x')
+    expect(url.pathname).toBe('/questions')
+    expect(JSON.parse(url.searchParams.get('scope') ?? '')).toBe('all')
+    expect(JSON.parse(url.searchParams.get('disciplineIds') ?? '')).toEqual([
+      '33333333-3333-4333-8333-333333333333',
+    ])
+    expect(screen.queryByText(i18n.t('performance:subjects.solve-none'))).toBeNull()
+  })
+
+  it('as disciplinas do edital continuam em "Meu curso", sem escopo (§4.10)', () => {
+    renderTable(OUTSIDE)
+    const link = screen.getByRole('link', { name: 'Resolver questões de Legislação Extravagante' })
+    const url = new URL(link.getAttribute('href') ?? '', 'http://x')
+    expect(url.searchParams.has('scope')).toBe(false)
+    expect(JSON.parse(url.searchParams.get('disciplineIds') ?? '')).toEqual([
+      '22222222-2222-4222-8222-222222222222',
+    ])
   })
 })

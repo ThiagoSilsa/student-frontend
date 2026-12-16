@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 // Schemas
 import { answerOriginSchema } from '#/shared/schemas/student-activity.schema'
+import { questionsShortcutScopeSchema } from '#/shared/schemas/questions-shortcut.schema'
 
 // Constants
 import { SUBJECT_PERIODS } from '../constants/performance.constants'
@@ -31,7 +32,17 @@ const subjectExtrasShape = {
   percentile: z.int().min(0).max(100).nullable(),
   /** Quantos colegas entraram na conta (os de 10 respostas ou mais na linha). */
   classmates: z.int().nonnegative(),
-  /** Quantas questões do curso têm a disciplina ou o assunto (§4.10). */
+  /**
+   * Onde "Resolver questões" abre Questões (§4.21, D70): `course` nas linhas
+   * do edital; `all` ("Todas as questões") nas de "Fora do edital"; `null`
+   * sem curso.
+   */
+  questionsScope: questionsShortcutScopeSchema,
+  /**
+   * Quantas questões têm a disciplina ou o assunto, no recorte de
+   * `questionsScope` (o curso; o catálogo inteiro com `all` ou sem curso;
+   * §4.10, §4.15 e §4.21).
+   */
   questionCount: z.int().nonnegative(),
   /** Se o curso tem resumo ou mapa do assunto, ou de algum assunto da disciplina (§4.10). */
   hasLearn: z.boolean(),

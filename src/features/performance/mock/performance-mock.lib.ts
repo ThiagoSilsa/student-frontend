@@ -26,6 +26,7 @@ import type {
 import type { MockExam, Question, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type { DisciplineScheme } from '#/shared/lib/course-syllabus.lib'
 import type { QuestionClassification } from '#/shared/lib/question-topics.lib'
+import type { QuestionsShortcutScope } from '#/shared/types/questions-shortcut.types'
 import type { CrowdLine, CrowdQuestionLines } from '#/shared/mocks/demo-world'
 import type { ResolvedSubjectPeriod } from '../lib/subject-period.lib'
 import type {
@@ -546,6 +547,16 @@ export function buildClassmateLines(
   })
 }
 
+/**
+ * Onde "Resolver questões" abre Questões e sobre o que conta (§4.10, §4.15 e
+ * §4.21): o escopo do atalho, as questões do recorte e as disciplinas dele.
+ */
+type SolveTarget = {
+  questionsScope: QuestionsShortcutScope
+  questions: readonly Question[]
+  scheme: Pick<DisciplineScheme, 'questionDisciplineIds'>
+}
+
 /** O que a aba por disciplina e assunto precisa (§4.6 a §4.10). */
 export interface PerformanceSubjectsInput {
   catalog: StudyCatalog
@@ -580,8 +591,19 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
     }),
   )
   const classmates = buildClassmateLines(catalog, crowd, scheme)
-  // §4.15: sem curso, os atalhos contam no catálogo inteiro.
-  const courseQuestions = catalog.questions.filter((question) => isInScope(question, courseId))
+  // §4.15: sem curso, os atalhos contam no catálogo inteiro, sem escopo.
+  const courseTarget: SolveTarget = {
+    questionsScope: courseId === null ? null : 'course',
+    questions: catalog.questions.filter((question) => isInScope(question, courseId)),
+    scheme,
+  }
+  // §4.21 (D70): dentro de "Fora do edital", "Todas as questões": o catálogo
+  // inteiro, com as disciplinas do sistema, como Questões o mostra ali.
+  const allTarget: SolveTarget = {
+    questionsScope: 'all',
+    questions: catalog.questions.filter((question) => isInScope(question, null)),
+    scheme: buildDisciplineScheme(catalog, null),
+  }
   // §4.20 (D68): sem curso, o Aprendizado pede um, e nenhuma linha tem "Estudar assunto".
   const learnTopicIds = new Set(
     courseId === null
@@ -597,29 +619,33 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
     }),
   )
 
-  /** A linha da disciplina com a turma e os atalhos (§4.9 e §4.10). */
-  const withExtras = ({ topics: topicLines, ...line }: DisciplineLine): PerformanceDiscipline => ({
-    ...line,
-    ...classPercentile(
-      line,
-      classmates.map((lines) => lines.disciplines.get(line.id) ?? { answered: 0, correct: 0 }),
-    ),
-    // §4.10 e §4.18: as questões do curso que têm a disciplina da tela entre as suas (§4.5).
-    questionCount: courseQuestions.filter((question) =>
-      scheme.questionDisciplineIds(question).includes(line.id),
-    ).length,
-    hasLearn: learnDisciplineIds.has(line.id),
-    topics: topicLines.map((topic) => ({
-      ...topic,
+  /** A linha da disciplina com a turma e os atalhos (§4.9, §4.10 e §4.21). */
+  const withExtras =
+    (target: SolveTarget) =>
+    ({ topics: topicLines, ...line }: DisciplineLine): PerformanceDiscipline => ({
+      ...line,
       ...classPercentile(
-        topic,
-        classmates.map((lines) => lines.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
+        line,
+        classmates.map((lines) => lines.disciplines.get(line.id) ?? { answered: 0, correct: 0 }),
       ),
-      questionCount: courseQuestions.filter((question) => question.topicIds.includes(topic.id))
-        .length,
-      hasLearn: learnTopicIds.has(topic.id),
-    })),
-  })
+      questionsScope: target.questionsScope,
+      // §4.10, §4.18 e §4.21: as questões do recorte que têm a disciplina da tela entre as suas (§4.5).
+      questionCount: target.questions.filter((question) =>
+        target.scheme.questionDisciplineIds(question).includes(line.id),
+      ).length,
+      hasLearn: learnDisciplineIds.has(line.id),
+      topics: topicLines.map((topic) => ({
+        ...topic,
+        ...classPercentile(
+          topic,
+          classmates.map((lines) => lines.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
+        ),
+        questionsScope: target.questionsScope,
+        questionCount: target.questions.filter((question) => question.topicIds.includes(topic.id))
+          .length,
+        hasLearn: learnTopicIds.has(topic.id),
+      })),
+    })
 
   const lines = buildSubjectLines(catalog, answers, courseId)
   return {
@@ -632,13 +658,13 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
       answered: answers.length,
       correct: answers.filter((answer) => answer.correct).length,
     },
-    disciplines: lines.disciplines.map(withExtras),
+    disciplines: lines.disciplines.map(withExtras(courseTarget)),
     outOfSyllabus: lines.outOfSyllabus && {
       answered: lines.outOfSyllabus.answered,
       correct: lines.outOfSyllabus.correct,
       questions: lines.outOfSyllabus.questions,
       pendingErrors: lines.outOfSyllabus.pendingErrors,
-      disciplines: lines.outOfSyllabus.disciplines.map(withExtras),
+      disciplines: lines.outOfSyllabus.disciplines.map(withExtras(allTarget)),
     },
   }
 }

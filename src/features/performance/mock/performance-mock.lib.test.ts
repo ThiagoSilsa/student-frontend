@@ -455,13 +455,28 @@ describe('com curso, pelo edital, e "Fora do edital" (§4.18)', () => {
     expect(performanceSubjectsSchema.parse(result)).toEqual(result)
     expect(result.totals).toEqual({ answered: 1, correct: 0 })
     expect(result.disciplines).toEqual([])
-    expect(result.outOfSyllabus?.disciplines[0]).toMatchObject({
+    const system = buildDisciplineScheme(catalog, null)
+    const [outsideDiscipline] = result.outOfSyllabus?.disciplines ?? []
+    const inCatalog = catalog.questions.filter((question) => question.courseIds.length > 0)
+    expect(outsideDiscipline).toMatchObject({
       name: 'Direitos Humanos',
       percentile: null,
-      // São Gonçalo não tem questão do uso da força.
-      questionCount: 0,
+      // §4.21 (D70): São Gonçalo não tem questão do uso da força; o atalho
+      // vai a "Todas as questões" e conta o catálogo inteiro.
+      questionsScope: 'all',
+      questionCount: inCatalog.filter((question) =>
+        system.questionDisciplineIds(question).includes(outsideDiscipline.id),
+      ).length,
       hasLearn: false,
     })
+    expect(outsideDiscipline.questionCount).toBeGreaterThan(0)
+    expect(outsideDiscipline.topics[0]).toMatchObject({
+      questionsScope: 'all',
+      questionCount: inCatalog.filter((question) =>
+        question.topicIds.includes(topicNamed('Uso da força')),
+      ).length,
+    })
+    expect(outsideDiscipline.topics[0].questionCount).toBeGreaterThan(0)
   })
 
   it('as mais erradas e o histórico de quizzes dizem a disciplina do edital', () => {
@@ -555,6 +570,11 @@ describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
     expect(result.disciplines[0].questionCount).toBeGreaterThanOrEqual(
       inAngra.disciplines[0].questionCount,
     )
+    // §4.21: sem curso, Questões já é o catálogo inteiro, e o atalho vai sem escopo.
+    expect(result.disciplines[0].questionsScope).toBeNull()
+    expect(result.disciplines[0].topics[0].questionsScope).toBeNull()
+    expect(inAngra.disciplines[0].questionsScope).toBe('course')
+    expect(inAngra.disciplines[0].topics[0].questionsScope).toBe('course')
   })
 
   it('a disciplina do colega soma as questões dela', () => {

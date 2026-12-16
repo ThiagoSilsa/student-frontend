@@ -18,8 +18,9 @@ import type { SubjectActionsProps } from '../types/performance-components.types'
 
 /**
  * Os atalhos de uma linha (regras de Desempenho, §4.10): "Resolver questões"
- * (desabilitado sem questões no curso ativo) e "Estudar assunto" (só com
- * conteúdo no Aprendizado do curso ativo).
+ * (desabilitado sem questões no recorte; em "Todas as questões" quando o
+ * servidor diz, dentro de "Fora do edital", §4.21) e "Estudar assunto" (só
+ * com conteúdo no Aprendizado do curso ativo).
  */
 export function SubjectActions({ row, level }: SubjectActionsProps) {
   const { t } = useTranslation('performance')
@@ -32,7 +33,10 @@ export function SubjectActions({ row, level }: SubjectActionsProps) {
           <Link
             to="/questions"
             search={links.questions}
-            aria-label={t('subjects.solve-label', { name: row.name })}
+            aria-label={t(
+              row.questionsScope === 'all' ? 'subjects.solve-all-label' : 'subjects.solve-label',
+              { name: row.name },
+            )}
           >
             <Dumbbell aria-hidden="true" className="size-3.5" />
             {t('subjects.solve')}

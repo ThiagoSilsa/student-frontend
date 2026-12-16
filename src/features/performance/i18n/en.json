@@ -59,6 +59,7 @@
     "out-of-syllabus-class": "No comparison: the group outside the syllabus is not compared with the class.",
     "solve": "Solve questions",
     "solve-label": "Solve questions on {{name}}",
+    "solve-all-label": "Solve questions on {{name}} in All questions",
     "solve-none": "No questions in the course",
     "solve-none-label": "The active course has no questions on {{name}}",
     "study": "Study topic",
