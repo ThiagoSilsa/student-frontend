@@ -1,7 +1,7 @@
 // Mocks
 import { jsonResponse, mockRoute, realNowIso, registerMockRoutes } from '#/shared/mocks'
 import {
-  buildCrowdTopicLines,
+  buildCrowdQuestionLines,
   getDemoWorld,
   readDemoActivity,
   readOptionalCourseId,
@@ -77,7 +77,13 @@ export function registerPerformanceMockRoutes(): void {
           crowd:
             courseId === null
               ? []
-              : buildCrowdTopicLines({ catalog, courseId, from: period.from, to: period.to, now }),
+              : buildCrowdQuestionLines({
+                  catalog,
+                  courseId,
+                  from: period.from,
+                  to: period.to,
+                  now,
+                }),
           now,
         }),
       )

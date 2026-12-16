@@ -11,7 +11,7 @@ import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 import { parseStudyCatalog, readRawSeed } from '../demo-catalog/demo-catalog.lib'
 import {
   DEMO_CROWD_SIZE,
-  buildCrowdTopicLines,
+  buildCrowdQuestionLines,
   buildCrowdWeeklyScores,
   buildDemoCrowd,
   buildQuestionComments,
@@ -146,9 +146,9 @@ describe('elapsedPeriodDays (regras de Desempenho, §4.6 e §4.9)', () => {
   })
 })
 
-describe('buildCrowdTopicLines (regras de Desempenho, §4.9)', () => {
+describe('buildCrowdQuestionLines (regras de Desempenho, §4.9 e §4.19)', () => {
   const lines = (from: string, to: string, courseIndex = 0) =>
-    buildCrowdTopicLines({
+    buildCrowdQuestionLines({
       catalog,
       courseId: catalog.courses[courseIndex].id,
       from,
@@ -168,11 +168,16 @@ describe('buildCrowdTopicLines (regras de Desempenho, §4.9)', () => {
     }
   })
 
-  it('tem acertos entre zero e as respostas, e só assuntos do catálogo', () => {
-    const topicIds = new Set(catalog.topics.map((topic) => topic.id))
+  it('tem acertos entre zero e as respostas, e só questões dos cursos do aluno', () => {
+    const courseIds = catalog.courses.map((course) => course.id)
+    const crowd = buildDemoCrowd()
+    const questions = new Map(catalog.questions.map((question) => [question.id, question]))
     for (const student of lines('2026-11-18', '2026-12-17')) {
-      for (const [topicId, line] of student.topics) {
-        expect(topicIds.has(topicId)).toBe(true)
+      const fictional = crowd.find((item) => item.id === student.studentId)
+      if (!fictional) throw new Error('aluno fictício desconhecido')
+      const mine = crowdStudentCourses(fictional, courseIds)
+      for (const [questionId, line] of student.questions) {
+        expect(questions.get(questionId)?.courseIds.some((id) => mine.includes(id))).toBe(true)
         expect(line.answered).toBeGreaterThan(0)
         expect(line.correct).toBeGreaterThanOrEqual(0)
         expect(line.correct).toBeLessThanOrEqual(line.answered)
@@ -180,26 +185,44 @@ describe('buildCrowdTopicLines (regras de Desempenho, §4.9)', () => {
     }
   })
 
+  it('reparte o assunto entre as questões dele, sem diferença de mais de uma resposta', () => {
+    const month = lines('2026-11-18', '2026-12-17')
+    const questions = new Map(catalog.questions.map((question) => [question.id, question]))
+    for (const student of month) {
+      const byTopic = new Map<string, number[]>()
+      for (const [questionId, line] of student.questions) {
+        const topicId = questions.get(questionId)?.topicIds[0] ?? ''
+        byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), line.answered])
+      }
+      for (const counts of byTopic.values()) {
+        expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1)
+      }
+    }
+    expect(month.some((student) => student.questions.size > 0)).toBe(true)
+  })
+
   it('é estável e cresce com o período', () => {
     const month = lines('2026-11-18', '2026-12-17')
     const week = lines('2026-12-11', '2026-12-17')
     expect(lines('2026-11-18', '2026-12-17')).toEqual(month)
     month.forEach((student, index) => {
-      for (const [topicId, line] of week[index].topics) {
-        expect(student.topics.get(topicId)?.answered ?? 0).toBeGreaterThanOrEqual(line.answered)
+      for (const [questionId, line] of week[index].questions) {
+        expect(student.questions.get(questionId)?.answered ?? 0).toBeGreaterThanOrEqual(
+          line.answered,
+        )
       }
     })
     const total = (all: typeof month) =>
       all.reduce(
         (sum, student) =>
-          sum + [...student.topics.values()].reduce((part, line) => part + line.answered, 0),
+          sum + [...student.questions.values()].reduce((part, line) => part + line.answered, 0),
         0,
       )
     expect(total(month)).toBeGreaterThan(total(week))
   })
 
   it('não tem resposta num período que ainda não começou', () => {
-    expect(lines('2026-12-20', '2026-12-31').every((student) => student.topics.size === 0)).toBe(
+    expect(lines('2026-12-20', '2026-12-31').every((student) => student.questions.size === 0)).toBe(
       true,
     )
   })

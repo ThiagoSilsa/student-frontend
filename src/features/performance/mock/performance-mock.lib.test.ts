@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
-  buildCrowdTopicLines,
+  buildCrowdQuestionLines,
   buildDemoMockExams,
   buildDemoStudentHistory,
   parseStudyCatalog,
@@ -9,11 +9,13 @@ import {
 } from '#/shared/mocks/demo-world'
 import type { QuestionAnswer, QuizAnswer } from '#/shared/types/student-activity.types'
 import type { MockExam, Question, StudyCatalog } from '#/shared/types/study-catalog.types'
+import { buildDisciplineScheme } from '#/shared/lib/course-syllabus.lib'
 
 import { performanceSchema, performanceSubjectsSchema } from '../schemas/performance.schema'
 import {
   answersByQuestion,
   answersInPeriod,
+  buildClassmateLines,
   buildDisciplineLines,
   buildEvolution,
   buildMockExamHistory,
@@ -23,6 +25,7 @@ import {
   buildQuizHistory,
   buildSubjectLines,
   countReviewedSummaries,
+  questionLines,
   statementPreview,
 } from './performance-mock.lib'
 
@@ -476,10 +479,10 @@ describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
     Array.from({ length: 10 }, (_, index) =>
       answer(question, `${day}T1${index}:00:00.000Z`, index < correct),
     )
-  /** Um colega com `correct` de 10 no assunto de `q1`. */
-  const classmate = (correct: number, topicId = q1.topicIds[0]) => ({
-    studentId: `c-${correct}-${topicId}`,
-    topics: new Map([[topicId, { answered: 10, correct }]]),
+  /** Um colega com `correct` de 10 na questão (por padrão, `q1`). */
+  const classmate = (correct: number, question = q1) => ({
+    studentId: `c-${correct}-${question.id}`,
+    questions: new Map([[question.id, { answered: 10, correct }]]),
   })
 
   it('conta só o período, com a rosca e as linhas, e o percentil da turma', () => {
@@ -536,19 +539,22 @@ describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
     )
   })
 
-  it('a disciplina do colega soma os assuntos dela', () => {
-    const sibling = catalog.topics.find(
-      (topic) =>
-        topic.parentId === null &&
-        topic.disciplineId === disciplineOf(q1) &&
-        topic.id !== q1.topicIds[0],
+  it('a disciplina do colega soma as questões dela', () => {
+    const scheme = buildDisciplineScheme(catalog, angra)
+    const [section] = scheme.questionDisciplineIds(q1)
+    const sibling = catalog.questions.find(
+      (question) =>
+        question.topicIds.length === 1 &&
+        question.topicIds[0] !== q1.topicIds[0] &&
+        question.courseIds.includes(angra) &&
+        scheme.questionDisciplineIds(question)[0] === section,
     )
     if (!sibling) throw new Error('a disciplina precisa de dois assuntos')
-    // Cada colega: 5 de 10 em cada assunto = 10 de 20 na disciplina (50%).
+    // Cada colega: 5 de 10 em cada questão = 10 de 20 na disciplina (50%).
     const crowd = Array.from({ length: 5 }, (_, index) => ({
       studentId: `c-${index}`,
-      topics: new Map([
-        [q1.topicIds[0], { answered: 10, correct: 5 }],
+      questions: new Map([
+        [q1.id, { answered: 10, correct: 5 }],
         [sibling.id, { answered: 10, correct: 5 }],
       ]),
     }))
@@ -646,11 +652,148 @@ describe('buildPerformanceSubjects (§4.6 a §4.10)', () => {
       activity,
       courseId: angra,
       period,
-      crowd: buildCrowdTopicLines({ catalog, courseId: angra, ...period, now: NOW }),
+      crowd: buildCrowdQuestionLines({ catalog, courseId: angra, ...period, now: NOW }),
       now: NOW,
     })
     expect(performanceSubjectsSchema.parse(result)).toEqual(result)
     expect(result.classSize).toBe(30)
     expect(result.disciplines.some((discipline) => discipline.percentile !== null)).toBe(true)
+  })
+})
+
+describe('a turma conta por questão, como o aluno (§4.19, premissa V10)', () => {
+  const PERIOD = { period: '7d' as const, from: '2026-12-10', to: '2026-12-16' }
+  const named = (shortName: string) => {
+    const course = catalog.courses.find((item) => item.shortName === shortName)
+    if (!course) throw new Error(`a amostra precisa de ${shortName}`)
+    return course.id
+  }
+  /** A questão com dois assuntos da mesma disciplina, nas duas vistas. */
+  const twoTopics = () => {
+    const scheme = buildDisciplineScheme(catalog, angra)
+    const found = catalog.questions.find(
+      (question) =>
+        question.topicIds.length === 2 &&
+        question.courseIds.includes(angra) &&
+        scheme.questionDisciplineIds(question).length === 1 &&
+        buildDisciplineScheme(catalog, null).questionDisciplineIds(question).length === 1,
+    )
+    if (!found) throw new Error('a amostra precisa da questão com dois assuntos')
+    return found
+  }
+  /** Outra questão de um assunto só, na mesma disciplina do edital de Angra. */
+  const sameSection = (question: Question) => {
+    const scheme = buildDisciplineScheme(catalog, angra)
+    const [section] = scheme.questionDisciplineIds(question)
+    const found = catalog.questions.find(
+      (item) =>
+        item.topicIds.length === 1 &&
+        item.courseIds.includes(angra) &&
+        scheme.questionDisciplineIds(item)[0] === section,
+    )
+    if (!found) throw new Error('a amostra precisa de outra questão da disciplina')
+    return found
+  }
+  /** `count` respostas a `question` no dia, `correct` delas certas. */
+  const some = (question: Question, count: number, correct: number) =>
+    Array.from({ length: count }, (_, index) =>
+      answer(question, `2026-12-12T1${index}:00:00.000Z`, index < correct),
+    )
+
+  it('a questão de dois assuntos da mesma disciplina conta uma vez na disciplina e uma em cada assunto', () => {
+    const question = twoTopics()
+    const crowd = [
+      { studentId: 'c', questions: new Map([[question.id, { answered: 6, correct: 3 }]]) },
+    ]
+    for (const courseId of [angra, named('GM São Gonçalo'), null]) {
+      const scheme = buildDisciplineScheme(catalog, courseId)
+      const [lines] = buildClassmateLines(catalog, crowd, scheme)
+      const [disciplineId] = scheme.questionDisciplineIds(question)
+      expect(lines.disciplines.get(disciplineId)).toEqual({ answered: 6, correct: 3 })
+      expect(lines.disciplines.size).toBe(1)
+      for (const topicId of question.topicIds) {
+        expect(lines.topics.get(topicId)).toEqual({ answered: 6, correct: 3 })
+      }
+    }
+  })
+
+  it('o aluno e os colegas usam a mesma chave da questão', () => {
+    const question = twoTopics()
+    const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+    const keys = questionLines(question, topics, buildDisciplineScheme(catalog, angra))
+    expect(keys.topicIds).toEqual(question.topicIds)
+    expect(keys.disciplineIds).toHaveLength(1)
+    // Questão que saiu do catálogo não entra para o colega.
+    const crowd = [{ studentId: 'c', questions: new Map([['sumiu', { answered: 9, correct: 9 }]]) }]
+    const [lines] = buildClassmateLines(catalog, crowd, buildDisciplineScheme(catalog, angra))
+    expect(lines.disciplines.size + lines.topics.size).toBe(0)
+  })
+
+  it('o percentil da disciplina usa a questão contada uma vez', () => {
+    const question = twoTopics()
+    const other = sameSection(question)
+    // Cada colega: 3 de 6 na questão de dois assuntos e 4 de 4 na outra = 7 de 10 (70%).
+    // Contando a primeira duas vezes, seriam 10 de 16 (62,5%), abaixo do aluno.
+    const crowd = Array.from({ length: 5 }, (_, index) => ({
+      studentId: `c-${index}`,
+      questions: new Map([
+        [question.id, { answered: 6, correct: 3 }],
+        [other.id, { answered: 4, correct: 4 }],
+      ]),
+    }))
+    // O aluno: 7 de 10 na disciplina (70%), igual a todos os colegas.
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: [...some(question, 6, 3), ...some(other, 4, 4)] },
+      courseId: angra,
+      period: PERIOD,
+      crowd,
+      now: NOW,
+    })
+    const [discipline] = result.disciplines
+    expect(discipline).toMatchObject({ answered: 10, correct: 7, percentile: 50, classmates: 5 })
+  })
+
+  it('com poucas respostas contadas uma vez, o colega fica fora da conta', () => {
+    const question = twoTopics()
+    // 5 respostas na questão de dois assuntos: 5 na disciplina, e não 10.
+    const crowd = Array.from({ length: 5 }, (_, index) => ({
+      studentId: `c-${index}`,
+      questions: new Map([[question.id, { answered: 5, correct: 5 }]]),
+    }))
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: some(question, 10, 7) },
+      courseId: angra,
+      period: PERIOD,
+      crowd,
+      now: NOW,
+    })
+    expect(result.disciplines[0]).toMatchObject({ percentile: null, classmates: 0 })
+  })
+
+  it('vale para as disciplinas de "Fora do edital", e o grupo segue sem turma', () => {
+    const question = twoTopics()
+    const free = catalog.courses.find((course) => course.kind === 'free')
+    if (!free) throw new Error('a amostra precisa do curso livre')
+    const crowd = Array.from({ length: 5 }, (_, index) => ({
+      studentId: `c-${index}`,
+      questions: new Map([[question.id, { answered: 6, correct: 6 }]]),
+    }))
+    const result = buildPerformanceSubjects({
+      catalog,
+      activity: { questionAnswers: some(question, 10, 7) },
+      courseId: free.id,
+      period: PERIOD,
+      crowd,
+      now: NOW,
+    })
+    expect(performanceSubjectsSchema.parse(result)).toEqual(result)
+    expect(result.outOfSyllabus).not.toHaveProperty('percentile')
+    // Os colegas têm 6 respostas na disciplina (não 12): ficam fora da conta.
+    expect(result.outOfSyllabus?.disciplines[0]).toMatchObject({
+      percentile: null,
+      classmates: 0,
+    })
   })
 })

@@ -4,6 +4,7 @@ import {
   brasiliaWeekStart,
   civilDaysBetween,
 } from '#/shared/lib/brasilia-week.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 import type {
   QuestionComment,
   QuestionStatistics,
@@ -18,9 +19,10 @@ import { mockPerson } from '../mock-people.lib'
   Os outros alunos da demonstração (regras de cursos e recorte, §7.3): dão
   volume ao ranking, à estatística das questões e aos comentários.
 
-  Ninguém aqui tem histórico questão a questão: a estatística e o placar
-  semanal são agregados direto, de forma determinística por questão, por aluno
-  e por semana. É o bastante para as telas, e não pesa no carregamento.
+  Ninguém aqui tem histórico resposta a resposta: a estatística, o placar
+  semanal e os números da turma no Desempenho são agregados direto, de forma
+  determinística por questão, por aluno e por semana ou período. É o
+  bastante para as telas, e não pesa no carregamento.
 */
 
 /** Quantos alunos fictícios a demonstração tem. */
@@ -213,17 +215,17 @@ export function buildCrowdWeeklyScores(input: {
     })
 }
 
-/** Os números de um aluno fictício num assunto, num período. */
+/** Os números de um aluno fictício numa questão (ou numa linha), num período. */
 export interface CrowdLine {
   answered: number
   correct: number
 }
 
-/** Os números de um aluno fictício por assunto, num período. */
-export interface CrowdTopicLines {
+/** Os números de um aluno fictício por questão, num período. */
+export interface CrowdQuestionLines {
   studentId: string
-  /** Por id de assunto (só os que ele estudou no período). */
-  topics: Map<string, CrowdLine>
+  /** Por id de questão (só as que ele respondeu no período). */
+  questions: Map<string, CrowdLine>
 }
 
 /**
@@ -246,23 +248,39 @@ export function elapsedPeriodDays(from: string, to: string, now: Date): number {
 }
 
 /**
- * Os números por assunto dos alunos fictícios de um curso, num período, para
- * a posição na turma do Desempenho (regras de Desempenho, §4.9; ADR 0002,
- * adendo do percentil). Como o Desempenho, os números de cada um são globais:
- * ele estuda os assuntos de todos os seus cursos, cada um num ritmo diário e
- * com uma taxa próprios, estáveis por aluno e assunto. Período mais longo,
- * mais respostas; nada é sorteado por período.
+ * Reparte um total entre `parts` partes, na ordem: cada uma leva a divisão
+ * inteira, e as primeiras levam uma a mais até acabar o resto.
+ *
+ * @param total - O total.
+ * @param parts - Quantas partes (uma ou mais).
+ * @param index - A posição da parte.
+ * @returns A parte da posição.
+ */
+function shareOf(total: number, parts: number, index: number): number {
+  return Math.floor(total / parts) + (index < total % parts ? 1 : 0)
+}
+
+/**
+ * Os números por questão dos alunos fictícios de um curso, num período, para
+ * a posição na turma do Desempenho (regras de Desempenho, §4.9 e §4.19; ADR
+ * 0002, adendos do percentil e da turma por questão). Como o Desempenho, os
+ * números de cada um são globais: ele estuda os assuntos de todos os seus
+ * cursos, cada um num ritmo diário e com uma taxa próprios, estáveis por
+ * aluno e assunto, e as respostas e os acertos do assunto se repartem entre
+ * as questões que o têm como principal, numa ordem estável por aluno. Período
+ * mais longo, mais respostas; nada é sorteado por período. Por questão, para
+ * a disciplina contar cada questão uma vez, como a do aluno (§4.19).
  *
  * @param input - Catálogo, curso, período (dias de Brasília, os dois entram) e o instante.
- * @returns Os alunos fictícios do curso, com os números de cada assunto.
+ * @returns Os alunos fictícios do curso, com os números de cada questão respondida.
  */
-export function buildCrowdTopicLines(input: {
+export function buildCrowdQuestionLines(input: {
   catalog: StudyCatalog
   courseId: string
   from: string
   to: string
   now: Date
-}): CrowdTopicLines[] {
+}): CrowdQuestionLines[] {
   const { catalog, courseId } = input
   const courseIds = catalog.courses.map((course) => course.id)
   const days = elapsedPeriodDays(input.from, input.to, input.now)
@@ -271,15 +289,17 @@ export function buildCrowdTopicLines(input: {
     .filter((student) => crowdStudentCourses(student, courseIds).includes(courseId))
     .map((student) => {
       const mine = crowdStudentCourses(student, courseIds)
-      const topicIds = new Set(
-        catalog.questions
-          .filter((question) => question.courseIds.some((id) => mine.includes(id)))
-          .flatMap((question) => question.topicIds),
-      )
+      // As questões dos cursos do aluno, pelo assunto principal.
+      const byTopic = new Map<string, Question[]>()
+      for (const question of catalog.questions) {
+        if (!question.courseIds.some((id) => mine.includes(id))) continue
+        const topicId = mainTopicId(question)
+        byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), question])
+      }
       const level = seededRandom(`nivel:${student.id}`)
       const base = CROWD_SKILL.min + level() * (CROWD_SKILL.max - CROWD_SKILL.min)
-      const topics = new Map<string, CrowdLine>()
-      for (const topicId of topicIds) {
+      const questions = new Map<string, CrowdLine>()
+      for (const [topicId, list] of byTopic) {
         const random = seededRandom(`ritmo:${student.id}:${topicId}`)
         if (random() >= CROWD_PACE.studiedChance) continue
         const pace = CROWD_PACE.min + random() * (CROWD_PACE.max - CROWD_PACE.min)
@@ -288,9 +308,21 @@ export function buildCrowdTopicLines(input: {
           Math.max(CROWD_SKILL.floor, base + (random() - 0.5) * CROWD_SKILL.spread),
         )
         const answered = Math.floor(pace * days)
-        if (answered === 0) continue
-        topics.set(topicId, { answered, correct: Math.round(answered * skill) })
+        const correct = Math.round(answered * skill)
+        // A ordem estável por aluno decide quem leva o resto da divisão.
+        const ordered = [...list].sort(
+          (a, b) =>
+            hashText(`${student.id}:${a.id}`) - hashText(`${student.id}:${b.id}`) ||
+            a.id.localeCompare(b.id),
+        )
+        ordered.forEach((question, index) => {
+          const line = {
+            answered: shareOf(answered, ordered.length, index),
+            correct: shareOf(correct, ordered.length, index),
+          }
+          if (line.answered > 0) questions.set(question.id, line)
+        })
       }
-      return { studentId: student.id, topics }
+      return { studentId: student.id, questions }
     })
 }

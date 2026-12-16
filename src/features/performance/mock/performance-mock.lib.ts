@@ -24,7 +24,9 @@ import type {
   SummaryReview,
 } from '#/shared/types/student-activity.types'
 import type { MockExam, Question, StudyCatalog } from '#/shared/types/study-catalog.types'
-import type { CrowdLine, CrowdTopicLines } from '#/shared/mocks/demo-world'
+import type { DisciplineScheme } from '#/shared/lib/course-syllabus.lib'
+import type { QuestionClassification } from '#/shared/lib/question-topics.lib'
+import type { CrowdLine, CrowdQuestionLines } from '#/shared/mocks/demo-world'
 import type { ResolvedSubjectPeriod } from '../lib/subject-period.lib'
 import type {
   MockExamHistoryItem,
@@ -95,6 +97,36 @@ function addQuestion(line: RateLine, answers: readonly QuestionAnswer[]): void {
   if (!answers[answers.length - 1].correct) line.pendingErrors += 1
 }
 
+/** As linhas em que uma questão conta (§4.5). */
+export type QuestionLineKeys = {
+  /** Cada assunto dela que o catálogo tem. */
+  topicIds: string[]
+  /** Cada disciplina na tela dos assuntos dela, sem repetir. */
+  disciplineIds: string[]
+}
+
+/**
+ * As linhas em que uma questão conta (§4.5 e §4.19): em cada assunto dela e
+ * uma vez só em cada disciplina, a do edital com curso ou a do sistema. A
+ * mesma chave soma o aluno e os colegas da turma.
+ *
+ * @param question - A questão.
+ * @param topics - Os assuntos que o catálogo tem.
+ * @param scheme - A vista das disciplinas do curso, ou sem curso.
+ * @returns Os assuntos e as disciplinas da questão.
+ */
+export function questionLines(
+  question: QuestionClassification,
+  topics: ReadonlyMap<string, unknown>,
+  scheme: Pick<DisciplineScheme, 'questionDisciplineIds'>,
+): QuestionLineKeys {
+  return {
+    topicIds: question.topicIds.filter((topicId) => topics.has(topicId)),
+    // As disciplinas já vêm sem repetição: dois assuntos de Português, uma linha só.
+    disciplineIds: scheme.questionDisciplineIds(question),
+  }
+}
+
 /**
  * Por disciplina e assunto (§4.1 e §4.2): só o que tem resposta. Resposta a
  * questão que saiu do catálogo não entra. A questão em vários assuntos conta
@@ -133,12 +165,9 @@ export function buildSubjectLines(
   for (const [questionId, list] of answersByQuestion(answers)) {
     const question = questions.get(questionId)
     if (!question) continue
-    for (const topicId of question.topicIds) {
-      if (topics.has(topicId)) add(topicLines, topicId, list)
-    }
-    // As disciplinas já vêm sem repetição: dois assuntos de Português, uma linha só.
-    const disciplineIds = scheme.questionDisciplineIds(question)
-    for (const disciplineId of disciplineIds) add(disciplineLines, disciplineId, list)
+    const keys = questionLines(question, topics, scheme)
+    for (const topicId of keys.topicIds) add(topicLines, topicId, list)
+    for (const disciplineId of keys.disciplineIds) add(disciplineLines, disciplineId, list)
     // §4.18: a questão com algum assunto fora do edital conta uma vez no grupo.
     if (question.topicIds.some((topicId) => topics.has(topicId) && !scheme.isInSyllabus(topicId))) {
       addQuestion(outLine, list)
@@ -459,27 +488,43 @@ export function answersInPeriod(
   })
 }
 
+/** Os números de um colega por assunto e por disciplina na tela (§4.19). */
+export type ClassmateLines = {
+  topics: Map<string, CrowdLine>
+  disciplines: Map<string, CrowdLine>
+}
+
 /**
- * Os números de cada colega numa disciplina: a soma dos assuntos dela.
+ * Os números de cada colega por assunto e por disciplina (§4.19): somados
+ * questão a questão pela mesma chave do aluno (`questionLines`), a questão
+ * em cada assunto dela e uma vez só em cada disciplina. Questão que saiu do
+ * catálogo não entra.
  *
- * @param crowd - Os colegas, por assunto.
- * @param topicDiscipline - A disciplina de cada assunto.
- * @returns Os colegas, por disciplina.
+ * @param catalog - O catálogo.
+ * @param crowd - Os colegas, por questão.
+ * @param scheme - A vista das disciplinas do curso, ou sem curso.
+ * @returns As linhas de cada colega, na ordem da turma.
  */
-function crowdByDiscipline(
-  crowd: readonly CrowdTopicLines[],
-  topicDiscipline: ReadonlyMap<string, string>,
-): Map<string, CrowdLine>[] {
+export function buildClassmateLines(
+  catalog: Pick<StudyCatalog, 'questions' | 'topics'>,
+  crowd: readonly CrowdQuestionLines[],
+  scheme: Pick<DisciplineScheme, 'questionDisciplineIds'>,
+): ClassmateLines[] {
+  const questions = new Map(catalog.questions.map((question) => [question.id, question]))
+  const topics = new Map(catalog.topics.map((topic) => [topic.id, topic]))
+  /** Soma a questão na linha da chave, criando a linha. */
+  const add = (lines: Map<string, CrowdLine>, key: string, line: CrowdLine) => {
+    const sum = lines.get(key) ?? { answered: 0, correct: 0 }
+    lines.set(key, { answered: sum.answered + line.answered, correct: sum.correct + line.correct })
+  }
   return crowd.map((student) => {
-    const lines = new Map<string, CrowdLine>()
-    for (const [topicId, line] of student.topics) {
-      const disciplineId = topicDiscipline.get(topicId)
-      if (!disciplineId) continue
-      const sum = lines.get(disciplineId) ?? { answered: 0, correct: 0 }
-      lines.set(disciplineId, {
-        answered: sum.answered + line.answered,
-        correct: sum.correct + line.correct,
-      })
+    const lines: ClassmateLines = { topics: new Map(), disciplines: new Map() }
+    for (const [questionId, line] of student.questions) {
+      const question = questions.get(questionId)
+      if (!question) continue
+      const keys = questionLines(question, topics, scheme)
+      for (const topicId of keys.topicIds) add(lines.topics, topicId, line)
+      for (const disciplineId of keys.disciplineIds) add(lines.disciplines, disciplineId, line)
     }
     return lines
   })
@@ -492,8 +537,8 @@ export interface PerformanceSubjectsInput {
   /** O curso da turma e dos atalhos (§4.9 e §4.10), ou `null` sem curso (§4.15). */
   courseId: string | null
   period: ResolvedSubjectPeriod
-  /** Os colegas do curso, por assunto, no mesmo período (§4.9). */
-  crowd: readonly CrowdTopicLines[]
+  /** Os colegas do curso, por questão, no mesmo período (§4.9 e §4.19). */
+  crowd: readonly CrowdQuestionLines[]
   /** O relógio real (§2.3). */
   now: Date
 }
@@ -518,7 +563,7 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
       return discipline ? [[topic.id, discipline.id] as const] : []
     }),
   )
-  const classmatesByDiscipline = crowdByDiscipline(crowd, topicDiscipline)
+  const classmates = buildClassmateLines(catalog, crowd, scheme)
   // §4.15: sem curso, os atalhos contam no catálogo inteiro.
   const courseQuestions = catalog.questions.filter((question) => isInScope(question, courseId))
   const learnTopicIds = new Set(
@@ -538,7 +583,7 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
     ...line,
     ...classPercentile(
       line,
-      classmatesByDiscipline.map((lines) => lines.get(line.id) ?? { answered: 0, correct: 0 }),
+      classmates.map((lines) => lines.disciplines.get(line.id) ?? { answered: 0, correct: 0 }),
     ),
     // §4.10 e §4.18: as questões do curso que têm a disciplina da tela entre as suas (§4.5).
     questionCount: courseQuestions.filter((question) =>
@@ -549,7 +594,7 @@ export function buildPerformanceSubjects(input: PerformanceSubjectsInput): Perfo
       ...topic,
       ...classPercentile(
         topic,
-        crowd.map((student) => student.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
+        classmates.map((lines) => lines.topics.get(topic.id) ?? { answered: 0, correct: 0 }),
       ),
       questionCount: courseQuestions.filter((question) => question.topicIds.includes(topic.id))
         .length,
