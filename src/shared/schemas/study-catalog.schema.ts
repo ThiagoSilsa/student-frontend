@@ -64,7 +64,46 @@ export const cutoffSchema = z.object({
   note: z.string().nullable(),
 })
 
-/** Curso: um concurso ou um curso livre (§2.1). */
+/** As vagas do edital: as imediatas e as do cadastro de reserva, quando houver (§2.4). */
+export const courseVacanciesSchema = z.object({
+  immediate: z.int().positive(),
+  reserve: z.int().positive().nullable(),
+})
+
+/**
+ * O cronograma do edital (§2.4): datas de Brasília, cada uma vazia enquanto o
+ * edital não a traz. As inscrições têm o primeiro e o último dia, os dois
+ * inclusive.
+ */
+export const courseScheduleSchema = z
+  .object({
+    authorizedOn: z.iso.date().nullable().default(null),
+    noticePublishedOn: z.iso.date().nullable().default(null),
+    registrationStart: z.iso.date().nullable().default(null),
+    registrationEnd: z.iso.date().nullable().default(null),
+  })
+  .refine(
+    (schedule) =>
+      !schedule.registrationStart ||
+      !schedule.registrationEnd ||
+      schedule.registrationStart <= schedule.registrationEnd,
+    { message: 'As inscrições terminam antes de começar.', path: ['registrationEnd'] },
+  )
+
+/** O cronograma vazio: o padrão do curso sem datas (curso livre, pré-edital). */
+export const EMPTY_COURSE_SCHEDULE = {
+  authorizedOn: null,
+  noticePublishedOn: null,
+  registrationStart: null,
+  registrationEnd: null,
+} as const
+
+/**
+ * Curso: um concurso ou um curso livre (§2.1). Os dados do concurso do §2.4
+ * (órgão, vagas, salário, prova adiada e cronograma) têm padrão vazio: uma
+ * amostra ou um estado sem eles continua válido (ADR 0002, adendo de
+ * 2026-12-16).
+ */
 export const courseSchema = z.object({
   id: z.uuid(),
   kind: z.enum(['contest', 'free']),
@@ -75,6 +114,13 @@ export const courseSchema = z.object({
   notice: z.string().min(1).nullable(),
   examDate: z.iso.date().nullable(),
   examPeriod: z.string().min(1).nullable(),
+  /** A prova foi adiada sem nova data (§2.4); a data da prova fica vazia. */
+  examPostponed: z.boolean().default(false),
+  organization: z.string().min(1).nullable().default(null),
+  vacancies: courseVacanciesSchema.nullable().default(null),
+  /** O salário inicial do cargo, em centavos de real (§2.4). */
+  salaryCents: z.int().positive().nullable().default(null),
+  schedule: courseScheduleSchema.default(EMPTY_COURSE_SCHEDULE),
   alternatives: z.union([z.literal(4), z.literal(5)]),
   durationMinutes: z.int().positive(),
   totalQuestions: z.int().positive(),
@@ -86,13 +132,21 @@ export const courseSchema = z.object({
 /** Lista de cursos em que um item de conteúdo aparece (§3.2). */
 const courseIdsSchema = z.array(z.uuid())
 
-/** Questão (§6). */
+/** Uma lista de ids sem repetição. */
+const uniqueIds = (ids: readonly string[]) => new Set(ids).size === ids.length
+
+/**
+ * Questão (§6). Os assuntos e os subassuntos vêm em listas, com o principal
+ * primeiro (§4.4; decisão D35 do plano): o subassunto principal é o primeiro
+ * cujo pai é o assunto principal. Que todo subassunto tenha o pai na lista é
+ * conferido contra a classificação, no teste da amostra.
+ */
 export const questionSchema = z
   .object({
     id: z.uuid(),
     code: z.int().positive(),
-    topicId: z.uuid(),
-    subtopicId: z.uuid().nullable(),
+    topicIds: z.array(z.uuid()).min(1).refine(uniqueIds, 'Assunto repetido na questão.'),
+    subtopicIds: z.array(z.uuid()).refine(uniqueIds, 'Subassunto repetido na questão.'),
     origin: questionOriginSchema,
     board: z.string().min(1).nullable(),
     year: z.int().nullable(),
@@ -142,10 +196,15 @@ export const summarySectionSchema = z.object({
   example: z.string().optional(),
 })
 
-/** Resumo de um assunto (Aprendizado). */
+/**
+ * Resumo de um assunto (Aprendizado). `subtopicId` é o subassunto das
+ * questões que ele resume, que o "Treinar este assunto" usa (regras de
+ * Aprendizado, §4; ADR 0005, decisão 5); nulo quando nenhuma questão o tem.
+ */
 export const summarySchema = z.object({
   id: z.uuid(),
   topicId: z.uuid(),
+  subtopicId: z.uuid().nullable(),
   order: z.int().positive(),
   title: z.string().min(1),
   articles: z.string(),
@@ -199,13 +258,18 @@ const quizBaseShape = {
   courseIds: courseIdsSchema,
 }
 
-/** Item de quiz de classificar: o aluno diz em que lista o texto está. */
+/**
+ * Item de quiz de classificar: o aluno diz em que lista o texto está. Os
+ * gêmeos (`twinIds`) são os itens parecidos de outras listas, que a correção
+ * mostra em "Compare com" (regras de Quiz, §5.2).
+ */
 export const classifyQuizItemSchema = z.object({
   id: z.uuid(),
   text: z.string().min(1),
   article: z.string().min(1),
   hint: z.string().min(1),
   answer: z.string().min(1),
+  twinIds: z.array(z.uuid()),
 })
 
 /** Item de quiz de escolha: um caso, opções e o porquê das erradas. */

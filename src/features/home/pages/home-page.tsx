@@ -8,51 +8,37 @@ import { useStudentCourse } from '#/app/providers/student-course-provider'
 import { useHomeSummary } from '../hooks/use-home-summary'
 
 // Lib
-import { examCountdown, firstName, greetingPeriod } from '../lib/home-header.lib'
-import { brasiliaCivilDate, brasiliaHour } from '#/shared/lib/brasilia-week.lib'
+import { firstName, greetingPeriod } from '../lib/home-header.lib'
+import { brasiliaHour } from '#/shared/lib/brasilia-week.lib'
 
 // Components
-import {
-  ContinueCard,
-  DailyGoalCard,
-  ErrorNotebookCard,
-  FlashcardsCard,
-  MockExamCard,
-  RankingCard,
-} from '../components/home-cards'
+import { HomeGrid } from '../components/home-grid'
 import { Header } from '#/shared/components/header'
 import { PageLayout } from '#/shared/components/page-layout'
 import { Button } from '#/shared/components/ui/button'
 import { Skeleton } from '#/shared/components/ui/skeleton'
 
-/** Quantos cards o Início tem, para o contorno do carregamento (§9). */
-const CARD_COUNT = 6
-
 /**
- * O Início do aluno (regras do Início): a saudação, o curso ativo e os seis
- * cards, cada um com o link para a página do assunto.
+ * O Início do aluno (regras do Início): a saudação, o curso ativo (ou o aviso
+ * de que não há curso, §2.6) e os cards na ordem do §9.2.
  */
 export function HomePage() {
   const { t } = useTranslation('home')
   const { me, activeCourse } = useStudentCourse()
-  const summary = useHomeSummary(activeCourse?.id ?? null)
+  // O curso vem de `/me`, e não da lista de cursos: logo depois de escolher
+  // cursos, a lista pode chegar depois, e o Início não pode passar por "sem
+  // curso" nesse meio-tempo (§2.6).
+  const activeCourseId = me?.activeCourseId ?? null
+  const summary = useHomeSummary(activeCourseId, me !== null)
 
-  const now = new Date()
-  const today = summary.data?.today ?? brasiliaCivilDate(now)
-  const countdown = examCountdown(activeCourse?.examDate ?? null, today)
-  const title = t(`greeting.${greetingPeriod(brasiliaHour(now))}`, {
+  const title = t(`greeting.${greetingPeriod(brasiliaHour(new Date()))}`, {
     name: firstName(me?.name ?? ''),
   })
-  const subtitle = [
-    activeCourse?.name,
-    countdown?.kind === 'today'
-      ? t('countdown.today')
-      : countdown
-        ? t('countdown.days', { count: countdown.days })
-        : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  // §2.2: o cabeçalho mostra só o nome do curso; a contagem foi para as datas (§2.7).
+  const subtitle =
+    activeCourseId === null
+      ? t('no-course.subtitle')
+      : (activeCourse?.name ?? summary.data?.course?.name)
 
   return (
     <PageLayout>
@@ -65,22 +51,15 @@ export function HomePage() {
             {t('error.retry')}
           </Button>
         </div>
+      ) : summary.data ? (
+        <HomeGrid summary={summary.data} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy={summary.isPending}>
-          {summary.data ? (
-            <>
-              <DailyGoalCard summary={summary.data} />
-              <ContinueCard summary={summary.data} />
-              <FlashcardsCard summary={summary.data} />
-              <ErrorNotebookCard summary={summary.data} />
-              <RankingCard summary={summary.data} />
-              <MockExamCard summary={summary.data} />
-            </>
-          ) : (
-            Array.from({ length: CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} className="h-56 rounded-xl" />
-            ))
-          )}
+        // §9: o contorno do conteúdo, na mesma ordem dos cards (§9.2).
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          <Skeleton className="h-80 rounded-xl md:col-span-2" />
+          <Skeleton className="h-80 rounded-xl md:col-span-2 lg:col-span-1" />
+          <Skeleton className="h-72 rounded-xl md:col-span-2" />
+          <Skeleton className="h-72 rounded-xl md:col-span-2 lg:col-span-1" />
         </div>
       )}
     </PageLayout>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  canConfirmSelection,
   hasSelectionChanged,
   rememberCourses,
+  selectionNote,
   toggleCourseSelection,
 } from './course-selection.lib'
 
@@ -17,10 +17,15 @@ describe('toggleCourseSelection', () => {
   })
 })
 
-describe('canConfirmSelection', () => {
-  it('exige ao menos um curso', () => {
-    expect(canConfirmSelection([])).toBe(false)
-    expect(canConfirmSelection(['a'])).toBe(true)
+describe('selectionNote (regras de cursos e recorte, §5.15)', () => {
+  it('com curso marcado, conta os marcados', () => {
+    expect(selectionNote([], ['a'])).toBe('selected')
+    expect(selectionNote(['a', 'b'], ['b'])).toBe('selected')
+  })
+
+  it('sem curso marcado, confirma do mesmo jeito: entra sem curso, ou sai de todos', () => {
+    expect(selectionNote([], [])).toBe('enter-without-course')
+    expect(selectionNote(['a'], [])).toBe('leave-all-courses')
   })
 })
 

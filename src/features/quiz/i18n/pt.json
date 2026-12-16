@@ -1,0 +1,101 @@
+{
+  "title": "Quiz",
+  "back": "Quizzes",
+  "kind": {
+    "classify": "Classificar",
+    "choice": "Escolher"
+  },
+  "list": {
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} itens",
+    "mastered": "{{mastered}} de {{total}} dominados",
+    "pending_one": "{{count}} erro pendente",
+    "pending_other": "{{count}} erros pendentes",
+    "open": "Abrir o quiz"
+  },
+  "empty": {
+    "title": "Este curso não tem quiz.",
+    "text": "Os quizzes aparecem aqui quando o curso tiver algum.",
+    "home": "Ir para o Início"
+  },
+  "unavailable": {
+    "title": "Este quiz não está no curso ativo.",
+    "text": "Ele pode estar em outro curso seu. Veja os quizzes deste curso.",
+    "back": "Ver os quizzes do curso"
+  },
+  "error": {
+    "title": "Não foi possível carregar o quiz.",
+    "retry": "Tentar de novo"
+  },
+  "overview": {
+    "stats": {
+      "seen": "Vistos",
+      "mastered": "Dominados",
+      "pending": "Erros pendentes",
+      "answers": "Respostas"
+    },
+    "of-total": "de {{total}}",
+    "start": "Começar",
+    "all": "Todos os {{count}} itens",
+    "wrong": "Só os que errei ({{count}})",
+    "shuffled": "A ordem dos itens é sorteada a cada rodada.",
+    "fixed-options": "As opções ficam sempre na mesma ordem.",
+    "shuffled-options": "A ordem das opções também é sorteada.",
+    "keys-classify": "Teclas: a letra de cada lista ou 1 a {{count}} marca; Shift com a mesma tecla corta; Enter responde e depois passa ao próximo.",
+    "keys-choice": "Teclas: A a E ou 1 a 5 marca; Shift com a mesma tecla corta; Enter responde e depois passa ao próximo.",
+    "guide-classify": "Ver o passo a passo para decidir",
+    "guide-choice": "Ver o que a banca mais troca",
+    "breakdown-classify": "Seu domínio por lista",
+    "breakdown-choice": "Seu domínio por grupo",
+    "practice-hint": "Clique no grupo para praticar só ele.",
+    "column-list": "Lista",
+    "column-group": "Grupo",
+    "column-items": "Itens",
+    "column-mastered": "Dominados",
+    "practice-group": "Praticar só o grupo {{group}}"
+  },
+  "run": {
+    "position": "Item {{current}} de {{total}}",
+    "hits_zero": "Nenhum acerto",
+    "hits_one": "{{count}} acerto",
+    "hits_other": "{{count}} acertos",
+    "end": "Encerrar",
+    "progress": "Progresso da rodada",
+    "next": "Próximo",
+    "result": "Ver resultado"
+  },
+  "correction": {
+    "right": "Certo!",
+    "wrong": "Errado: você marcou {{given}}.",
+    "answer-article": "É {{answer}} ({{article}}).",
+    "answer-plain": "É {{answer}}.",
+    "compare": "Compare com:",
+    "others": "Por que não é cada uma das outras:",
+    "your-choice": "sua resposta",
+    "doctrine": "Doutrina",
+    "doctrine-title": "Posição da doutrina, sem texto de lei",
+    "history_one": "Primeira resposta a este item.",
+    "history_other": "Você já respondeu este item {{count}} vezes e acertou {{correct}}."
+  },
+  "result": {
+    "title": "Resultado: {{correct}} de {{total}} ({{percent}}%)",
+    "mastery": "Domínio geral: {{mastered}} de {{total}} itens com a última resposta certa.",
+    "confusion": "Onde você confundiu",
+    "item-was": "O item era",
+    "hit-rate": "Acertos",
+    "marked": "Marcou {{name}}",
+    "groups": "Acerto por grupo",
+    "group": "Grupo",
+    "answered": "Respondidos",
+    "errors": "Os que você errou",
+    "error-line": "Era {{answer}}, você marcou {{given}}.",
+    "none": "Nenhum erro. Muito bem!",
+    "redo": "Refazer os erros ({{count}})",
+    "back": "Voltar ao quiz"
+  },
+  "filter": {
+    "label": "Disciplina",
+    "all": "Todos",
+    "option": "{{name}} ({{count}})"
+  }
+}

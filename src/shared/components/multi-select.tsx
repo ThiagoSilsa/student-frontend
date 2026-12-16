@@ -42,6 +42,11 @@ export type MultiSelectOption = {
   label: string
   /** Selo depois do rótulo, na lista e na etiqueta. Sem ele, só o rótulo. */
   badge?: MultiSelectOptionBadge
+  /**
+   * Esmaece a linha na lista, sem desabilitá-la: a opção que não traria nada
+   * com o resto da escolha (uma contagem 0), que continua escolhível.
+   */
+  muted?: boolean
 }
 
 /**
@@ -98,6 +103,12 @@ export type MultiSelectProps = {
   disabled?: boolean
   /** Quando verdadeiro, aplica estilo de erro no gatilho. */
   'aria-invalid'?: boolean
+  /**
+   * Nome acessível do gatilho, quando o rótulo visível não está ligado a ele
+   * (o campo do painel de filtros, por exemplo). Sem ele, o nome é o texto do
+   * gatilho: as etiquetas ou o texto de vazio.
+   */
+  'aria-label'?: string
   id?: string
   /**
    * Marca o controle como condição opcional, e não como campo obrigatório.
@@ -161,6 +172,7 @@ export function MultiSelect({
   disabled,
   id,
   'aria-invalid': ariaInvalid,
+  'aria-label': ariaLabel,
   optional,
   unavailableLabel,
   allOption,
@@ -346,12 +358,15 @@ export function MultiSelect({
           variant="outline"
           disabled={disabled || locked}
           aria-invalid={ariaInvalid}
+          aria-label={ariaLabel}
           className={cn(
             'h-auto min-h-9 w-full justify-between gap-2 py-1.5 font-normal',
             locked && SINGLE_CHOICE_CLASSES,
           )}
         >
-          <span className="flex flex-1 flex-wrap items-center gap-1">
+          {/* `min-w-0` e o `max-w-full` das etiquetas: um rótulo longo se corta
+              na largura do campo, em vez de passar por cima do que vem ao lado. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {selected.length === 0 && !allSelected && (
               <span className="text-muted-foreground">{placeholder}</span>
             )}
@@ -395,12 +410,22 @@ export function MultiSelect({
                   /* Traço interrompido e contorno em vez de preenchimento: a
                      etiqueta precisa se separar das outras sem parecer erro —
                      o que está gravado continua valendo. */
-                  className={cn('gap-1 font-normal', item.unavailable && 'border-dashed')}
+                  className={cn(
+                    'max-w-full gap-1 font-normal',
+                    item.unavailable && 'border-dashed',
+                  )}
                   // Com rótulo genérico, é o que sobra para descobrir a que
                   // registro a regra ainda se refere.
                   title={item.unavailable && item.ambiguous ? item.id : undefined}
                 >
-                  {item.label}
+                  {/* O nome inteiro, quando o corte esconde parte dele; no rótulo
+                      genérico vale o `title` da etiqueta, com o id. */}
+                  <span
+                    className="truncate"
+                    title={item.unavailable && item.ambiguous ? undefined : item.label}
+                  >
+                    {item.label}
+                  </span>
                   {item.badge ? <OptionBadge badge={item.badge} /> : null}
                   {/* `span`, e não `button`: este gatilho já é um botão, e botão
                       dentro de botão é HTML inválido. */}
@@ -479,9 +504,11 @@ export function MultiSelect({
                 key={option.id}
                 type="button"
                 onClick={() => toggle(option.id)}
+                data-muted={option.muted ? 'true' : undefined}
                 className={cn(
                   'hover:bg-accent flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm',
                   checked && 'bg-accent/50',
+                  option.muted && 'text-muted-foreground',
                 )}
               >
                 <Check className={cn('h-4 w-4 shrink-0', checked ? 'opacity-100' : 'opacity-0')} />

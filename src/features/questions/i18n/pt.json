@@ -1,0 +1,237 @@
+{
+  "title": "Questões",
+  "subtitle_one": "{{course}} · {{count}} questão no curso",
+  "subtitle_other": "{{course}} · {{count}} questões no curso",
+  "subtitle-all_zero": "Todas as questões · nenhuma questão",
+  "subtitle-all_one": "Todas as questões · {{count}} questão",
+  "subtitle-all_other": "Todas as questões · {{count}} questões",
+  "subtitle-all-loading": "Todas as questões",
+  "scope": {
+    "label": "Quais questões mostrar",
+    "course": "Meu curso",
+    "all": "Todas as questões",
+    "all-hint": "Inclui as questões fora do edital de {{course}}. O que você responder fora dele aparece no Desempenho, em \"Fora do edital\".",
+    "all-hint-plain": "Inclui as questões fora do edital do seu curso. O que você responder fora dele aparece no Desempenho, em \"Fora do edital\"."
+  },
+  "filters": {
+    "summary_one": "{{count}} questão com estes filtros",
+    "summary_other": "{{count}} questões com estes filtros",
+    "group-content": "Conteúdo",
+    "group-exam": "Prova",
+    "group-progress": "Seu progresso",
+    "discipline": "Disciplina",
+    "topic": "Assunto",
+    "subtopic": "Subassunto",
+    "origin": "Origem",
+    "board": "Banca",
+    "year": "Ano",
+    "difficulty": "Dificuldade",
+    "format": "Formato",
+    "status": "Situação",
+    "all-feminine": "Todas",
+    "all-masculine": "Todos",
+    "subtopic-needs-topic": "Escolha um assunto antes",
+    "option": "{{name}} ({{count}})",
+    "chip-more": "{{names}} +{{count}}",
+    "search": "Buscar",
+    "empty": "Nenhuma opção",
+    "unavailable": "Indisponível",
+    "loading": "Carregando…"
+  },
+  "origin": {
+    "past_exam": "Prova anterior",
+    "original": "Inédita"
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Média",
+    "hard": "Difícil"
+  },
+  "format": {
+    "classificacao": "Classificação",
+    "palavra": "Palavra da lei",
+    "caso": "Caso prático",
+    "respectivamente": "Correspondência",
+    "reescrita": "Reescrita",
+    "troca": "Troca de termo",
+    "rol": "Enumeração"
+  },
+  "status": {
+    "unanswered": "Não respondidas",
+    "answered": "Respondidas",
+    "correct": "Que acertei",
+    "wrong": "Que errei"
+  },
+  "pager": {
+    "label": "Navegação entre as páginas de questões",
+    "position": "Página {{page}} de {{pages}} · questões {{first}} a {{last}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "go-to": "Ir para a página {{page}}",
+    "current": "Página {{page}}, aberta",
+    "page-size": "Questões por página",
+    "page-size-option": "{{count}} por página"
+  },
+  "header": {
+    "code": "Questão #{{code}}",
+    "trail": "Classificação",
+    "also-in": "Também em:",
+    "original": "Inédita",
+    "board": "Banca",
+    "year": "Ano",
+    "organization": "Órgão",
+    "position": "Cargo",
+    "difficulty": "Dificuldade",
+    "format": "Formato",
+    "previous-correct": "Você acertou da última vez ({{date}})",
+    "previous-wrong": "Você errou da última vez ({{date}})",
+    "previous-count": "{{correct}} de {{count}} certas"
+  },
+  "answer": {
+    "correct": "Você acertou!",
+    "wrong": "Você errou. Gabarito: {{letter}}"
+  },
+  "tabs": {
+    "label": "Sobre a questão",
+    "solution": "Gabarito",
+    "comments": "Comentários",
+    "statistics": "Estatística",
+    "history": "Histórico"
+  },
+  "solution": {
+    "locked": "Responda a questão para ver o gabarito comentado.",
+    "result-correct": "Você acertou · Gabarito {{letter}}",
+    "result-wrong": "Você errou · Gabarito {{letter}}"
+  },
+  "statistics": {
+    "locked": "Responda a questão para ver como os alunos responderam.",
+    "empty": "Esta questão ainda não tem respostas.",
+    "total_one": "{{count}} resposta",
+    "total_other": "{{count}} respostas",
+    "accuracy": "{{percent}}% de acerto",
+    "alternative": "Alternativa {{letter}}: {{percent}}% das respostas ({{count}})",
+    "correct": "Certa",
+    "yours": "Sua resposta"
+  },
+  "history": {
+    "empty": "Você ainda não respondeu esta questão.",
+    "summary_one": "{{count}} resposta, {{correct}} certa",
+    "summary_other": "{{count}} respostas, {{correct}} certas",
+    "item": "Em {{date}} respondeu {{letter}}",
+    "correct": "Certo",
+    "wrong": "Errado",
+    "origin": {
+      "questions": "",
+      "notebook": "no caderno",
+      "mock_exam": "no simulado"
+    }
+  },
+  "comments": {
+    "empty": "Ninguém comentou esta questão ainda. Seja o primeiro!",
+    "field": "Seu comentário",
+    "placeholder": "Compartilhe como você resolveu, um macete ou uma dúvida.",
+    "counter": "{{count}} de {{max}}",
+    "send": "Comentar",
+    "sent": "Comentário publicado.",
+    "mine": "Você",
+    "like": "Curtir o comentário de {{name}}",
+    "unlike": "Descurtir o comentário de {{name}}",
+    "likes_one": "{{count}} curtida",
+    "likes_other": "{{count}} curtidas",
+    "report": "Denunciar",
+    "reported": "Denunciado por você",
+    "report-title": "Denunciar este comentário?",
+    "report-description": "A equipe de moderação vai analisar o comentário. Ele continua na lista até a análise.",
+    "report-confirm": "Denunciar",
+    "report-cancel": "Cancelar",
+    "report-done": "Denúncia enviada para a moderação."
+  },
+  "report": {
+    "open": "Reportar problema",
+    "title": "Reportar um problema na questão #{{code}}",
+    "description": "A equipe confere a questão e responde aqui.",
+    "type": "Qual é o problema?",
+    "types": {
+      "wrong_answer": "O gabarito está errado",
+      "multiple_or_no_correct": "Mais de uma alternativa está correta, ou nenhuma",
+      "statement_error": "Erro no enunciado ou nas alternativas",
+      "outdated": "A questão está desatualizada (a lei mudou)",
+      "other": "Outro problema"
+    },
+    "text": "Explique, se quiser",
+    "text-required": "Explique o problema",
+    "text-placeholder": "Por exemplo, qual alternativa você acha certa e por quê.",
+    "text-missing": "Explique o problema para enviar.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "sent": "Problema reportado. Obrigado por avisar!",
+    "notice": "Você reportou esta questão em {{date}}: {{type}}",
+    "status-open": "Em análise",
+    "status-resolved": "Resolvida",
+    "changed": "Alterada desde a sua denúncia",
+    "team-reply": "Resposta da equipe"
+  },
+  "shortcuts": {
+    "title": "Atalhos",
+    "select": "marca",
+    "cut": "corta",
+    "enter": "responde ou passa para a próxima",
+    "arrows": "página anterior e próxima",
+    "active": "na questão destacada"
+  },
+  "empty": {
+    "course": "Este curso ainda não tem questões.",
+    "filters": "Nenhuma questão corresponde aos filtros.",
+    "clear": "Limpar filtros"
+  },
+  "error": {
+    "title": "Não foi possível carregar as questões.",
+    "panel": "Não foi possível carregar esta parte.",
+    "retry": "Tentar de novo"
+  },
+  "save-notebook": {
+    "open": "Salvar no caderno",
+    "title": "Salvar no caderno",
+    "description": "Marque os cadernos que devem ter esta questão. Desmarcar tira a questão do caderno.",
+    "loading": "Carregando os seus cadernos…",
+    "error": "Não foi possível carregar os seus cadernos.",
+    "empty": "Você ainda não tem caderno. Crie um abaixo, já com esta questão.",
+    "count_one": "{{count}} questão",
+    "count_other": "{{count}} questões",
+    "full": "cheio (500)",
+    "new-label": "Novo caderno com esta questão",
+    "new-placeholder": "Nome do caderno",
+    "create": "Criar",
+    "created": "Caderno criado com esta questão."
+  },
+  "create-notebook": {
+    "open": "Criar caderno",
+    "title": "Criar caderno com estes filtros",
+    "description_one": "{{count}} questão entra no caderno, na ordem do código. Questões novas do banco não entram depois.",
+    "description_other": "{{count}} questões entram no caderno, na ordem do código. Questões novas do banco não entram depois.",
+    "name": "Nome do caderno",
+    "placeholder": "Ex.: Constitucional que errei",
+    "too-many": "O caderno tem até {{max}} questões: refine os filtros.",
+    "cancel": "Cancelar",
+    "create": "Criar caderno",
+    "created": "Caderno criado.",
+    "open-notebook": "Abrir"
+  },
+  "notebook-solve": {
+    "back": "Cadernos",
+    "weekly-title": "Erros da semana de {{from}} a {{to}}",
+    "progress_one": "{{answered}} de {{count}} questão respondida no caderno · Acertos: {{correct}} · Erros: {{wrong}}",
+    "progress_other": "{{answered}} de {{count}} questões respondidas no caderno · Acertos: {{correct}} · Erros: {{wrong}}",
+    "error": "Não foi possível abrir o caderno.",
+    "empty": "Este caderno está vazio. Em Questões, use \"Salvar no caderno\" para acrescentar questões.",
+    "go-to-questions": "Ir para Questões",
+    "single": "Só uma questão deste caderno",
+    "single-code": "Só a questão #{{code}} deste caderno",
+    "single-whole": "Resolver o caderno inteiro",
+    "single-missing": "Esta questão não está no caderno."
+  },
+  "card": {
+    "position": "Questão {{position}} de {{total}}",
+    "active": "questão ativa, a dos atalhos"
+  }
+}

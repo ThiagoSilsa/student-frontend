@@ -7,15 +7,18 @@ import {
   weeklyScoreSchema,
 } from '#/shared/schemas/community.schema'
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 
 import { parseStudyCatalog, readRawSeed } from '../demo-catalog/demo-catalog.lib'
 import {
   DEMO_CROWD_SIZE,
+  buildCrowdQuestionLines,
   buildCrowdWeeklyScores,
   buildDemoCrowd,
   buildQuestionComments,
   buildQuestionStatistics,
   crowdStudentCourses,
+  elapsedPeriodDays,
 } from './demo-crowd.lib'
 
 /** Quinta-feira, 17/12/2026, 15h UTC (semana de 14/12). */
@@ -124,5 +127,115 @@ describe('buildCrowdWeeklyScores', () => {
     expect(
       buildCrowdWeeklyScores({ catalog, courseId: courseId(), weekKey: '2026-12-21', now: NOW }),
     ).toEqual([])
+  })
+})
+
+describe('elapsedPeriodDays (regras de Desempenho, §4.6 e §4.9)', () => {
+  it('conta os dias inteiros de um período que já acabou, com os dois extremos', () => {
+    expect(elapsedPeriodDays('2026-12-01', '2026-12-07', NOW)).toBe(7)
+  })
+
+  it('conta hoje pela parte que já passou em Brasília', () => {
+    // 15h UTC = 12h em Brasília: meio dia.
+    expect(elapsedPeriodDays('2026-12-17', '2026-12-17', NOW)).toBeCloseTo(0.5, 5)
+    expect(elapsedPeriodDays('2026-12-11', '2026-12-17', NOW)).toBeCloseTo(6.5, 5)
+  })
+
+  it('não conta os dias depois de hoje, e o período futuro dá zero', () => {
+    expect(elapsedPeriodDays('2026-12-17', '2026-12-31', NOW)).toBeCloseTo(0.5, 5)
+    expect(elapsedPeriodDays('2026-12-20', '2026-12-31', NOW)).toBe(0)
+  })
+})
+
+describe('buildCrowdQuestionLines (regras de Desempenho, §4.9 e §4.19)', () => {
+  const lines = (from: string, to: string, courseIndex = 0) =>
+    buildCrowdQuestionLines({
+      catalog,
+      courseId: catalog.courses[courseIndex].id,
+      from,
+      to,
+      now: NOW,
+    })
+
+  it('traz só os alunos fictícios do curso', () => {
+    const courseIds = catalog.courses.map((course) => course.id)
+    for (const [index, course] of catalog.courses.entries()) {
+      const expected = buildDemoCrowd().filter((student) =>
+        crowdStudentCourses(student, courseIds).includes(course.id),
+      )
+      expect(lines('2026-11-18', '2026-12-17', index).map((line) => line.studentId)).toEqual(
+        expected.map((student) => student.id),
+      )
+    }
+  })
+
+  it('tem acertos entre zero e as respostas, e só questões dos cursos do aluno', () => {
+    const courseIds = catalog.courses.map((course) => course.id)
+    const crowd = buildDemoCrowd()
+    const questions = new Map(catalog.questions.map((question) => [question.id, question]))
+    for (const student of lines('2026-11-18', '2026-12-17')) {
+      const fictional = crowd.find((item) => item.id === student.studentId)
+      if (!fictional) throw new Error('aluno fictício desconhecido')
+      const mine = crowdStudentCourses(fictional, courseIds)
+      for (const [questionId, line] of student.questions) {
+        expect(questions.get(questionId)?.courseIds.some((id) => mine.includes(id))).toBe(true)
+        expect(line.answered).toBeGreaterThan(0)
+        expect(line.correct).toBeGreaterThanOrEqual(0)
+        expect(line.correct).toBeLessThanOrEqual(line.answered)
+      }
+    }
+  })
+
+  it('reparte o assunto entre as questões dele, sem diferença de mais de uma resposta', () => {
+    const month = lines('2026-11-18', '2026-12-17')
+    const questions = new Map(catalog.questions.map((question) => [question.id, question]))
+    for (const student of month) {
+      const byTopic = new Map<string, { answered: number; correct: number }[]>()
+      for (const [questionId, line] of student.questions) {
+        const question = questions.get(questionId)
+        if (!question) throw new Error('questão desconhecida')
+        const topicId = mainTopicId(question)
+        byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), line])
+      }
+      for (const topicLines of byTopic.values()) {
+        const counts = topicLines.map((line) => line.answered)
+        expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1)
+        // Os acertos de cada questão ficam a menos de um da taxa do assunto.
+        const answered = counts.reduce((sum, count) => sum + count, 0)
+        const correct = topicLines.reduce((sum, line) => sum + line.correct, 0)
+        for (const line of topicLines) {
+          expect(Math.abs(line.correct - (line.answered * correct) / answered)).toBeLessThanOrEqual(
+            1,
+          )
+        }
+      }
+    }
+    expect(month.some((student) => student.questions.size > 0)).toBe(true)
+  })
+
+  it('é estável e cresce com o período', () => {
+    const month = lines('2026-11-18', '2026-12-17')
+    const week = lines('2026-12-11', '2026-12-17')
+    expect(lines('2026-11-18', '2026-12-17')).toEqual(month)
+    month.forEach((student, index) => {
+      for (const [questionId, line] of week[index].questions) {
+        expect(student.questions.get(questionId)?.answered ?? 0).toBeGreaterThanOrEqual(
+          line.answered,
+        )
+      }
+    })
+    const total = (all: typeof month) =>
+      all.reduce(
+        (sum, student) =>
+          sum + [...student.questions.values()].reduce((part, line) => part + line.answered, 0),
+        0,
+      )
+    expect(total(month)).toBeGreaterThan(total(week))
+  })
+
+  it('não tem resposta num período que ainda não começou', () => {
+    expect(lines('2026-12-20', '2026-12-31').every((student) => student.questions.size === 0)).toBe(
+      true,
+    )
   })
 })

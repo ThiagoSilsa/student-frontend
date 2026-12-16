@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import type { StudyCatalog } from '#/shared/types/study-catalog.types'
 
+import { courseSchema } from '#/shared/schemas/study-catalog.schema'
+
 import { parseStudyCatalog, readRawSeed } from './demo-catalog.lib'
 
 /*
@@ -65,12 +67,7 @@ describe('amostra da demonstração', () => {
     const disciplineIds = new Set(catalog.disciplines.map((discipline) => discipline.id))
     const topicIds = new Set(catalog.topics.map((topic) => topic.id))
     const courseIds = new Set(catalog.courses.map((course) => course.id))
-    const content = [
-      ...catalog.questions,
-      ...catalog.summaries,
-      ...catalog.mindMaps,
-      ...catalog.flashcards,
-    ]
+    const content = [...catalog.summaries, ...catalog.mindMaps, ...catalog.flashcards]
 
     expect(catalog.topics.every((topic) => disciplineIds.has(topic.disciplineId))).toBe(true)
     expect(
@@ -78,12 +75,12 @@ describe('amostra da demonstração', () => {
     ).toBe(true)
     expect(content.every((item) => topicIds.has(item.topicId))).toBe(true)
     expect(
-      catalog.questions.every(
-        (question) => question.subtopicId === null || topicIds.has(question.subtopicId),
+      catalog.questions.every((question) =>
+        [...question.topicIds, ...question.subtopicIds].every((id) => topicIds.has(id)),
       ),
     ).toBe(true)
     expect(
-      [...content, ...catalog.quizzes].every((item) =>
+      [...content, ...catalog.questions, ...catalog.quizzes].every((item) =>
         item.courseIds.every((courseId) => courseIds.has(courseId)),
       ),
     ).toBe(true)
@@ -121,13 +118,56 @@ describe('amostra da demonstração', () => {
   it('equilibra a dificuldade em cada assunto', () => {
     const byTopic = new Map<string, Set<string>>()
     for (const question of catalog.questions) {
-      byTopic.set(
-        question.topicId,
-        (byTopic.get(question.topicId) ?? new Set()).add(question.difficulty),
-      )
+      const [main] = question.topicIds
+      byTopic.set(main, (byTopic.get(main) ?? new Set()).add(question.difficulty))
     }
 
     expect([...byTopic.values()].every((levels) => levels.size === 3)).toBe(true)
+  })
+})
+
+describe('questão em vários assuntos (regras de cursos e recorte, §4.4 e §7.5)', () => {
+  /** A classificação por id. */
+  const topicOf = (id: string) => catalog.topics.find((topic) => topic.id === id)
+
+  it('lista assuntos e subassuntos nos lugares certos', () => {
+    for (const question of catalog.questions) {
+      expect(question.topicIds.every((id) => topicOf(id)?.parentId === null)).toBe(true)
+      expect(
+        question.subtopicIds.every((id) => question.topicIds.includes(topicOf(id)?.parentId ?? '')),
+      ).toBe(true)
+    }
+  })
+
+  it('dá a toda questão um subassunto do assunto principal, o primeiro da lista', () => {
+    expect(
+      catalog.questions.every(
+        (question) => topicOf(question.subtopicIds[0])?.parentId === question.topicIds[0],
+      ),
+    ).toBe(true)
+  })
+
+  it('tem as quatro questões de Português com dois assuntos, numa disciplina só', () => {
+    const multi = catalog.questions.filter((question) => question.topicIds.length > 1)
+    const disciplinesOf = (topicIds: string[]) =>
+      new Set(topicIds.map((id) => topicOf(id)?.disciplineId))
+
+    expect(multi.map((question) => question.code)).toEqual([100013, 100017, 100032, 100039])
+    expect(multi.every((question) => question.topicIds.length === 2)).toBe(true)
+    expect(multi.every((question) => question.subtopicIds.length === 2)).toBe(true)
+    expect(multi.every((question) => disciplinesOf(question.topicIds).size === 1)).toBe(true)
+  })
+
+  it('põe o assunto a mais no edital de todos os cursos da questão', () => {
+    for (const question of catalog.questions) {
+      for (const courseId of question.courseIds) {
+        const course = catalog.courses.find((item) => item.id === courseId)
+        const covered = new Set(
+          course?.syllabus.flatMap((section) => section.topics.map((topic) => topic.topicId)),
+        )
+        expect(question.topicIds.every((id) => covered.has(id))).toBe(true)
+      }
+    }
   })
 })
 
@@ -146,5 +186,86 @@ describe('disciplinas da amostra (regras de cursos e recorte, §4.3)', () => {
   it('separa Direito Penal de Direito Processual Penal', () => {
     expect(disciplineOf('CP, arts. 13')).toBe('Direito Penal')
     expect(disciplineOf('CPP, arts. 4º')).toBe('Direito Processual Penal')
+  })
+})
+
+describe('dados dos concursos (regras de cursos e recorte, §2.4 e §7.6)', () => {
+  const byShortName = (shortName: string) =>
+    catalog.courses.find((course) => course.shortName === shortName)
+
+  it('traz Angra com a prova de 24/01/2027, a banca IDIB e o cronograma do edital', () => {
+    const angra = byShortName('GCM Angra')
+
+    expect(angra).toMatchObject({
+      board: 'IDIB',
+      examDate: '2027-01-24',
+      examPostponed: false,
+      vacancies: { immediate: 200, reserve: 250 },
+      salaryCents: 387227,
+      schedule: {
+        authorizedOn: null,
+        noticePublishedOn: '2026-11-18',
+        registrationStart: '2026-11-18',
+        registrationEnd: '2026-12-21',
+      },
+    })
+  })
+
+  it('traz São Gonçalo com a prova adiada e sem data', () => {
+    const saoGoncalo = byShortName('GM São Gonçalo')
+
+    expect(saoGoncalo?.examDate).toBeNull()
+    expect(saoGoncalo?.examPostponed).toBe(true)
+    expect(saoGoncalo?.schedule.registrationEnd).toBe('2026-11-18')
+  })
+
+  it('deixa o curso livre sem nenhum dado de concurso', () => {
+    const free = catalog.courses.find((course) => course.kind === 'free')
+
+    expect(free).toMatchObject({
+      organization: null,
+      vacancies: null,
+      salaryCents: null,
+      examPostponed: false,
+      schedule: {
+        authorizedOn: null,
+        noticePublishedOn: null,
+        registrationStart: null,
+        registrationEnd: null,
+      },
+    })
+  })
+
+  it('aceita um curso sem os campos novos, com os padrões vazios', () => {
+    const {
+      organization: _organization,
+      vacancies: _vacancies,
+      salaryCents: _salary,
+      examPostponed: _postponed,
+      schedule: _schedule,
+      ...older
+    } = catalog.courses[0]
+
+    expect(courseSchema.parse(older)).toMatchObject({
+      organization: null,
+      vacancies: null,
+      salaryCents: null,
+      examPostponed: false,
+      schedule: { noticePublishedOn: null, registrationEnd: null },
+    })
+  })
+
+  it('recusa inscrições que terminam antes de começar', () => {
+    const [course] = catalog.courses
+    const result = courseSchema.safeParse({
+      ...course,
+      schedule: {
+        ...course.schedule,
+        registrationStart: '2026-12-21',
+        registrationEnd: '2026-11-18',
+      },
+    })
+
+    expect(result.success).toBe(false)
   })
 })

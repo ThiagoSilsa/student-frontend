@@ -4,8 +4,23 @@
  * `all` é a opção sem recorte, e não `tudo`: identificador não é texto de tela —
  * o rótulo ("Tudo"/"All") mora no i18n, e a mesma opção não pode se chamar
  * "tudo" numa tela em inglês.
+ *
+ * Os atalhos em dias (`today`, `7d`, `15d`, `30d`) contam hoje e os dias
+ * antes, corridos, e não meses fechados: servem à tela que pergunta por dias,
+ * como a aba por disciplina do Desempenho do aluno.
  */
-export const PERIOD_OPTIONS = ['all', 'month', '3m', '6m', '12m', 'custom'] as const
+export const PERIOD_OPTIONS = [
+  'all',
+  'today',
+  '7d',
+  '15d',
+  '30d',
+  'month',
+  '3m',
+  '6m',
+  '12m',
+  'custom',
+] as const
 
 export type PeriodOption = (typeof PERIOD_OPTIONS)[number]
 

@@ -1,4 +1,10 @@
-import { brasiliaInstant, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
+import {
+  brasiliaCivilDate,
+  brasiliaInstant,
+  brasiliaWeekStart,
+  civilDaysBetween,
+} from '#/shared/lib/brasilia-week.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
 import type {
   QuestionComment,
   QuestionStatistics,
@@ -13,9 +19,10 @@ import { mockPerson } from '../mock-people.lib'
   Os outros alunos da demonstração (regras de cursos e recorte, §7.3): dão
   volume ao ranking, à estatística das questões e aos comentários.
 
-  Ninguém aqui tem histórico questão a questão: a estatística e o placar
-  semanal são agregados direto, de forma determinística por questão, por aluno
-  e por semana. É o bastante para as telas, e não pesa no carregamento.
+  Ninguém aqui tem histórico resposta a resposta: a estatística, o placar
+  semanal e os números da turma no Desempenho são agregados direto, de forma
+  determinística por questão, por aluno e por semana ou período. É o
+  bastante para as telas, e não pesa no carregamento.
 */
 
 /** Quantos alunos fictícios a demonstração tem. */
@@ -41,6 +48,12 @@ const COMMENTS_PER_QUESTION = { min: 1, max: 3 } as const
 
 /** Acertos de um aluno fictício numa semana inteira, num curso. */
 const WEEKLY_CORRECT = { min: 15, max: 190 } as const
+
+/** A régua de cada aluno fictício: a taxa média e a variação entre assuntos. */
+const CROWD_SKILL = { min: 0.45, max: 0.85, spread: 0.3, floor: 0.15, ceiling: 0.97 } as const
+
+/** Respostas por dia num assunto estudado, e a chance de o aluno estudar o assunto. */
+const CROWD_PACE = { min: 0.4, max: 3, studiedChance: 0.75 } as const
 
 /** Um dia em milissegundos. */
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -199,5 +212,122 @@ export function buildCrowdWeeklyScores(input: {
         correct,
         answered: Math.round(correct / rate),
       }
+    })
+}
+
+/** Os números de um aluno fictício numa questão (ou numa linha), num período. */
+export interface CrowdLine {
+  answered: number
+  correct: number
+}
+
+/** Os números de um aluno fictício por questão, num período. */
+export interface CrowdQuestionLines {
+  studentId: string
+  /** Por id de questão (só as que ele respondeu no período). */
+  questions: Map<string, CrowdLine>
+}
+
+/**
+ * Quantos dias do período já passaram: os dias inteiros e, se o período
+ * chega a hoje, a parte de hoje que já passou em Brasília.
+ *
+ * @param from - Primeiro dia, `AAAA-MM-DD`.
+ * @param to - Último dia, `AAAA-MM-DD`.
+ * @param now - O instante de referência.
+ * @returns Os dias, com fração; zero se o período ainda não começou.
+ */
+export function elapsedPeriodDays(from: string, to: string, now: Date): number {
+  const today = brasiliaCivilDate(now)
+  const last = to < today ? to : today
+  if (last < from) return 0
+  const wholeDays = civilDaysBetween(from, last) + (last === today ? 0 : 1)
+  const todayPart =
+    last === today ? (now.getTime() - brasiliaInstant(today, 0).getTime()) / DAY_MS : 0
+  return wholeDays + Math.min(1, Math.max(0, todayPart))
+}
+
+/**
+ * Reparte um total entre `parts` partes, na ordem: cada uma leva a divisão
+ * inteira, e as primeiras levam uma a mais até acabar o resto.
+ *
+ * @param total - O total.
+ * @param parts - Quantas partes (uma ou mais).
+ * @param index - A posição da parte.
+ * @returns A parte da posição.
+ */
+function shareOf(total: number, parts: number, index: number): number {
+  return Math.floor(total / parts) + (index < total % parts ? 1 : 0)
+}
+
+/**
+ * Os números por questão dos alunos fictícios de um curso, num período, para
+ * a posição na turma do Desempenho (regras de Desempenho, §4.9 e §4.19; ADR
+ * 0002, adendos do percentil e da turma por questão). Como o Desempenho, os
+ * números de cada um são globais: ele estuda os assuntos de todos os seus
+ * cursos, cada um num ritmo diário e com uma taxa próprios, estáveis por
+ * aluno e assunto, e as respostas do assunto se repartem entre as questões
+ * que o têm como principal, numa ordem estável por aluno, com os acertos na
+ * mesma proporção. Período
+ * mais longo, mais respostas; nada é sorteado por período. Por questão, para
+ * a disciplina contar cada questão uma vez, como a do aluno (§4.19).
+ *
+ * @param input - Catálogo, curso, período (dias de Brasília, os dois entram) e o instante.
+ * @returns Os alunos fictícios do curso, com os números de cada questão respondida.
+ */
+export function buildCrowdQuestionLines(input: {
+  catalog: StudyCatalog
+  courseId: string
+  from: string
+  to: string
+  now: Date
+}): CrowdQuestionLines[] {
+  const { catalog, courseId } = input
+  const courseIds = catalog.courses.map((course) => course.id)
+  const days = elapsedPeriodDays(input.from, input.to, input.now)
+
+  return buildDemoCrowd()
+    .filter((student) => crowdStudentCourses(student, courseIds).includes(courseId))
+    .map((student) => {
+      const mine = crowdStudentCourses(student, courseIds)
+      // As questões dos cursos do aluno, pelo assunto principal.
+      const byTopic = new Map<string, Question[]>()
+      for (const question of catalog.questions) {
+        if (!question.courseIds.some((id) => mine.includes(id))) continue
+        const topicId = mainTopicId(question)
+        byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), question])
+      }
+      const level = seededRandom(`nivel:${student.id}`)
+      const base = CROWD_SKILL.min + level() * (CROWD_SKILL.max - CROWD_SKILL.min)
+      const questions = new Map<string, CrowdLine>()
+      for (const [topicId, list] of byTopic) {
+        const random = seededRandom(`ritmo:${student.id}:${topicId}`)
+        if (random() >= CROWD_PACE.studiedChance) continue
+        const pace = CROWD_PACE.min + random() * (CROWD_PACE.max - CROWD_PACE.min)
+        const skill = Math.min(
+          CROWD_SKILL.ceiling,
+          Math.max(CROWD_SKILL.floor, base + (random() - 0.5) * CROWD_SKILL.spread),
+        )
+        const answered = Math.floor(pace * days)
+        const correct = Math.round(answered * skill)
+        // A ordem estável por aluno decide quem leva o resto da divisão.
+        const ordered = [...list].sort(
+          (a, b) =>
+            hashText(`${student.id}:${a.id}`) - hashText(`${student.id}:${b.id}`) ||
+            a.id.localeCompare(b.id),
+        )
+        // Os acertos acompanham as respostas de cada questão (arredondando o
+        // acumulado): a taxa de cada uma fica perto da do assunto, e a soma é exata.
+        let before = 0
+        ordered.forEach((question, index) => {
+          const share = shareOf(answered, ordered.length, index)
+          if (share === 0) return
+          const correctBefore = Math.round((correct * before) / answered)
+          before += share
+          const correctAfter = Math.round((correct * before) / answered)
+          questions.set(question.id, { answered: share, correct: correctAfter - correctBefore })
+        })
+      }
+      return { studentId: student.id, questions }
     })
 }

@@ -38,7 +38,27 @@ Toda funcionalidade começa pelas regras de negócio (`docs/produto/regras-negoc
 ## Consequências
 
 - Mesma stack e mesmo visual do CRM; o que se aprende num repositório vale no outro.
-- O código copiado do CRM cita o ADR 0001 do CRM em comentários. Essas citações continuam válidas: este ADR adota aquele mecanismo, e o ADR do CRM fica em `## Referências`.
+- O código copiado do CRM cita o ADR 0001 do CRM em comentários. Essas citações continuam válidas: este ADR adota aquele mecanismo, e o ADR do CRM fica em `## Adendo (2026-12-16) — o estado da tela no endereço não rola a página, e o cursor de mão marca o que é clicável
+
+Dois pedidos do responsável de 16/12/2026: abrir uma disciplina no meio da tabela do Desempenho (e no baralho de Flashcards e no Aprendizado) levava a página ao topo; e o cursor de mão aparecia onde o clique não fazia nada (as partes da rosca) e faltava em botões (D62). As regras do que o aluno vê estão em [Desempenho](../../produto/regras-negocio-desempenho.md), §4.17.
+
+### Decisão
+
+- **Estado da tela no endereço:** a navegação que só grava o estado da própria tela (disciplinas abertas, ordenação, período, aba, a disciplina do Quiz, a semana do Ranking, os filtros de Questões, a aba de Cadernos e a seção de Minha conta) passa `resetScroll: false` ao TanStack Router, que por padrão volta ao topo em toda navegação. As que substituem o endereço usam `KEEP_SCROLL_NAVIGATION` (`shared/constants/screen-state-navigation.constant.ts`); a seção de Minha conta empilha no histórico, com `KEEP_SCROLL_PUSH_NAVIGATION`. Continuam levando ao topo, de propósito: trocar de página em Questões e no caderno ([Questões](../../produto/regras-negocio-questoes.md), §4.12) e abrir outro assunto no Aprendizado.
+- **Cursor de mão:** uma folha de estilo própria (`src/styles/interaction.css`, carregada depois da `globals.css`, que não se edita) põe, na camada `base`, o cursor de mão em todo elemento clicável por natureza (`button` habilitado, `a[href]`, `summary`, `label[for]`, `select`, as caixas de marcar e os papéis `button`, `tab`, `option`, `menuitem`, `checkbox`, `radio`, `switch` e `combobox`), e o cursor de proibido no desabilitado. Por ser a camada `base`, uma classe do Tailwind (`cursor-default`, `cursor-pointer`) vence quando o elemento é exceção. Elemento clicável que não é desses (um cartão ou uma linha com `onClick`) leva `cursor-pointer` na classe; o que não faz nada ao clicar não leva o cursor de mão.
+
+### Consequências
+
+- Uma navegação nova de estado da tela usa a constante; um teste de cada hook compartilhado (Desempenho, Flashcards, Aprendizado) confere o `resetScroll: false`.
+- Os `cursor-pointer` que só repetiam a regra de base podem sair aos poucos; não há conflito, porque a classe vence a base.
+
+### Alternativas consideradas
+
+- **Desligar a volta ao topo no roteador inteiro:** a troca de página e a ida a outra página deixariam de levar ao topo.
+- **Editar a `globals.css`:** proibido pelo `AGENTS.MD`.
+
+## Referências`.
+
 - Sem backend, sem rede e sem dado real: o protótipo pode ser apresentado em qualquer ambiente.
 - O protótipo carrega dependências e componentes genéricos que ainda não usa. A poda remove o que fica sem uso; o resto é mantido para as próximas fases.
 - O que o modo de demonstração guarda entre recarregamentos (o CRM zera tudo no F5) será decidido no adendo do modelo de dados.

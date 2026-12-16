@@ -1,0 +1,108 @@
+{
+  "title": "Flashcards",
+  "batch": {
+    "title": "Today's batch",
+    "remaining_zero": "cards for today",
+    "remaining_one": "card for today",
+    "remaining_other": "cards for today",
+    "split-review_zero": "None to review",
+    "split-review_one": "{{count}} to review",
+    "split-review_other": "{{count}} to review",
+    "split-new_zero": "no new cards",
+    "split-new_one": "{{count}} new",
+    "split-new_other": "{{count}} new",
+    "reviewed-today_zero": "No cards reviewed today",
+    "reviewed-today_one": "{{count}} card reviewed today",
+    "reviewed-today_other": "{{count}} cards reviewed today",
+    "start": "Study today's batch",
+    "done": "Today's batch is done",
+    "done-hint": "Come back tomorrow for the next reviews and new cards, or study a topic from the deck.",
+    "limit_zero": "No new cards a day, plus every due review",
+    "limit_one": "Up to {{count}} new card a day, plus every due review",
+    "limit_other": "Up to {{count}} new cards a day, plus every due review"
+  },
+  "counts": {
+    "title": "Your deck",
+    "total": "In the deck",
+    "new": "New",
+    "learning": "Learning",
+    "mastered": "Mastered",
+    "due": "Due"
+  },
+  "how": {
+    "title": "How review works",
+    "text": "After flipping the card, choose Again, Hard, Good or Easy. Again brings the card back in 15 minutes, and Hard, while the card is still being learned, in 25; the others space it out more and more (a well-remembered card comes back in days, then weeks and months). Each button shows when the card comes back. Today's batch has all due cards plus new ones, up to your new-card limit."
+  },
+  "deck": {
+    "title": "Deck",
+    "topics_one": "{{count}} topic",
+    "topics_other": "{{count}} topics",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due",
+    "study-topic": "Study this topic",
+    "study-topic-label": "Study the topic {{topic}}"
+  },
+  "status": {
+    "new": "New",
+    "learning": "Learning",
+    "mastered": "Mastered"
+  },
+  "session": {
+    "label-today": "Today's batch",
+    "label-topic": "Topic",
+    "position": "Card {{current}} of {{total}}",
+    "progress": "Session progress",
+    "end": "End",
+    "front": "Front",
+    "back": "Back",
+    "flip": "Flip",
+    "shortcuts": "Space or Enter flips · 1 Again · 2 Hard · 3 Good · 4 Easy",
+    "nothing": "Nothing to study right now.",
+    "nothing-today": "Today's batch is already done.",
+    "nothing-topic": "This topic has no cards in the deck.",
+    "back-to-deck": "Back to the deck",
+    "grades": {
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "grade-label": "{{grade}}: back in {{interval}}",
+    "interval": {
+      "minute_one": "{{count}} min",
+      "minute_other": "{{count}} min",
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "month_one": "{{count}} month",
+      "month_other": "{{count}} months",
+      "year_one": "{{count}} year",
+      "year_other": "{{count}} years"
+    }
+  },
+  "result": {
+    "title": "Session complete",
+    "summary": "Again {{again}} · Hard {{hard}} · Good {{good}} · Easy {{easy}}",
+    "all-known": "You didn't miss any. Well done!",
+    "review-missed": "Review the ones you missed ({{count}})",
+    "back": "Back to the deck"
+  },
+  "empty": {
+    "title": "There are no flashcards to study yet.",
+    "home": "Go to Home"
+  },
+  "error": {
+    "title": "Could not load the flashcards.",
+    "retry": "Try again"
+  },
+  "returning_one": "{{count}} card comes back at {{time}}",
+  "returning_other": "{{count}} cards are coming back; the next one at {{time}}",
+  "waiting": {
+    "title": "Waiting for the cards coming back",
+    "next_one": "{{count}} card comes back at {{time}}.",
+    "next_other": "{{count}} cards are still coming back; the next one at {{time}}.",
+    "hint": "The session goes on by itself when the next one comes back. If you prefer, end now: the cards show up in today's batch when they are due.",
+    "stop": "End now"
+  }
+}

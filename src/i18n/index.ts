@@ -17,6 +17,24 @@ import coursesPt from '#/features/courses/i18n/pt.json'
 import coursesEn from '#/features/courses/i18n/en.json'
 import homePt from '#/features/home/i18n/pt.json'
 import homeEn from '#/features/home/i18n/en.json'
+import questionsPt from '#/features/questions/i18n/pt.json'
+import questionsEn from '#/features/questions/i18n/en.json'
+import notebooksPt from '#/features/notebooks/i18n/pt.json'
+import notebooksEn from '#/features/notebooks/i18n/en.json'
+import mockExamsPt from '#/features/mock-exams/i18n/pt.json'
+import mockExamsEn from '#/features/mock-exams/i18n/en.json'
+import learnPt from '#/features/learn/i18n/pt.json'
+import learnEn from '#/features/learn/i18n/en.json'
+import flashcardsPt from '#/features/flashcards/i18n/pt.json'
+import flashcardsEn from '#/features/flashcards/i18n/en.json'
+import quizPt from '#/features/quiz/i18n/pt.json'
+import quizEn from '#/features/quiz/i18n/en.json'
+import performancePt from '#/features/performance/i18n/pt.json'
+import performanceEn from '#/features/performance/i18n/en.json'
+import rankingPt from '#/features/ranking/i18n/pt.json'
+import rankingEn from '#/features/ranking/i18n/en.json'
+import accountPt from '#/features/account/i18n/pt.json'
+import accountEn from '#/features/account/i18n/en.json'
 import pomodoroPt from '#/features/pomodoro/i18n/pt.json'
 import pomodoroEn from '#/features/pomodoro/i18n/en.json'
 import notFoundPt from '#/features/not-found/i18n/pt.json'
@@ -31,6 +49,14 @@ import periodFilterPt from '#/shared/components/period-filter/i18n/pt.json'
 import periodFilterEn from '#/shared/components/period-filter/i18n/en.json'
 import filtersPanelPt from '#/shared/components/filters-panel/i18n/pt.json'
 import filtersPanelEn from '#/shared/components/filters-panel/i18n/en.json'
+import richTextPt from '#/shared/components/rich-text/i18n/pt.json'
+import richTextEn from '#/shared/components/rich-text/i18n/en.json'
+import questionViewPt from '#/shared/components/question-view/i18n/pt.json'
+import questionViewEn from '#/shared/components/question-view/i18n/en.json'
+import summaryContentPt from '#/shared/components/summary-content/i18n/pt.json'
+import summaryContentEn from '#/shared/components/summary-content/i18n/en.json'
+import courseRequiredPt from '#/shared/components/course-required/i18n/pt.json'
+import courseRequiredEn from '#/shared/components/course-required/i18n/en.json'
 
 // Comum
 import commonPt from './locales/pt/common.json'
@@ -47,12 +73,25 @@ i18n
         login: loginPt,
         courses: coursesPt,
         home: homePt,
+        questions: questionsPt,
+        notebooks: notebooksPt,
+        mockExams: mockExamsPt,
+        learn: learnPt,
+        flashcards: flashcardsPt,
+        quiz: quizPt,
+        performance: performancePt,
+        ranking: rankingPt,
+        account: accountPt,
         pomodoro: pomodoroPt,
         notFound: notFoundPt,
         demoSession: demoSessionPt,
         languageSelector: languageSelectorPt,
         periodFilter: periodFilterPt,
         filtersPanel: filtersPanelPt,
+        richText: richTextPt,
+        questionView: questionViewPt,
+        summaryContent: summaryContentPt,
+        courseRequired: courseRequiredPt,
       },
 
       en: {
@@ -61,12 +100,25 @@ i18n
         login: loginEn,
         courses: coursesEn,
         home: homeEn,
+        questions: questionsEn,
+        notebooks: notebooksEn,
+        mockExams: mockExamsEn,
+        learn: learnEn,
+        flashcards: flashcardsEn,
+        quiz: quizEn,
+        performance: performanceEn,
+        ranking: rankingEn,
+        account: accountEn,
         pomodoro: pomodoroEn,
         notFound: notFoundEn,
         demoSession: demoSessionEn,
         languageSelector: languageSelectorEn,
         periodFilter: periodFilterEn,
         filtersPanel: filtersPanelEn,
+        richText: richTextEn,
+        questionView: questionViewEn,
+        summaryContent: summaryContentEn,
+        courseRequired: courseRequiredEn,
       },
     },
 
@@ -87,12 +139,25 @@ i18n
       'login',
       'courses',
       'home',
+      'questions',
+      'notebooks',
+      'mockExams',
+      'learn',
+      'flashcards',
+      'quiz',
+      'performance',
+      'ranking',
+      'account',
       'pomodoro',
       'notFound',
       'demoSession',
       'languageSelector',
       'periodFilter',
       'filtersPanel',
+      'richText',
+      'questionView',
+      'summaryContent',
+      'courseRequired',
     ],
 
     defaultNS: 'common',

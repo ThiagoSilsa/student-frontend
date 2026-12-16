@@ -1,6 +1,3 @@
-// Lib
-import { civilDaysBetween } from '#/shared/lib/brasilia-week.lib'
-
 /** A parte do dia da saudação (regras do Início, §2.1). */
 export type GreetingPeriod = 'morning' | 'afternoon' | 'evening'
 
@@ -25,23 +22,6 @@ export function greetingPeriod(hour: number): GreetingPeriod {
  */
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? ''
-}
-
-/** A contagem até a prova (§2.2). */
-export type ExamCountdown = { kind: 'days'; days: number } | { kind: 'today' } | null
-
-/**
- * Quantos dias faltam para a prova (§2.2): nada sem data ou depois dela.
- *
- * @param examDate - A data da prova, ou `null`.
- * @param today - Hoje em Brasília.
- * @returns Os dias, "hoje" ou nada.
- */
-export function examCountdown(examDate: string | null, today: string): ExamCountdown {
-  if (!examDate) return null
-  const days = civilDaysBetween(today, examDate)
-  if (days < 0) return null
-  return days === 0 ? { kind: 'today' } : { kind: 'days', days }
 }
 
 /**

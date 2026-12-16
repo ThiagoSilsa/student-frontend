@@ -15,8 +15,8 @@ export const Route = createFileRoute('/_private')({
 })
 
 /**
- * A área do aluno: sessão de aluno, depois curso (regras de cursos e recorte,
- * §5.4), e o layout com o curso ativo à mão.
+ * A área do aluno: sessão de aluno, os cursos dele carregados (talvez nenhum;
+ * regras de cursos e recorte, §5.10), e o layout com o curso ativo à mão.
  */
 function RouteComponent() {
   return (

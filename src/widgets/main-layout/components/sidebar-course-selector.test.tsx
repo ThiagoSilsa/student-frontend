@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 
-import { SidebarCourseCollapsed, SidebarCourseSelector } from './sidebar-course-selector'
+import {
+  SidebarChooseCourse,
+  SidebarCourseCollapsed,
+  SidebarCourseSelector,
+} from './sidebar-course-selector'
 
 import type { StudentCourse } from '#/shared/types/student-profile.types'
 
@@ -82,5 +86,25 @@ describe('SidebarCourseCollapsed', () => {
 
     expect(screen.getByText('GA')).toBeTruthy()
     expect(onExpand).toHaveBeenCalledOnce()
+  })
+})
+
+describe('SidebarChooseCourse (regras, §5.12)', () => {
+  it('sem curso, mostra "Escolher curso", que abre a escolha', () => {
+    const onChoose = vi.fn()
+    render(<SidebarChooseCourse collapsed={false} onChoose={onChoose} />)
+
+    expect(screen.getByText('sidebar.course.choose')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'sidebar.course.choose-label' }))
+    expect(onChoose).toHaveBeenCalledTimes(1)
+  })
+
+  it('com a barra recolhida, só o ícone, com o mesmo destino', () => {
+    const onChoose = vi.fn()
+    render(<SidebarChooseCourse collapsed onChoose={onChoose} />)
+
+    expect(screen.queryByText('sidebar.course.choose')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'sidebar.course.choose-label' }))
+    expect(onChoose).toHaveBeenCalledTimes(1)
   })
 })

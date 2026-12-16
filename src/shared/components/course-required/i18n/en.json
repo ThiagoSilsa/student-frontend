@@ -1,0 +1,33 @@
+{
+  "action": "Choose a course",
+  "mock-exams": {
+    "title": "Mock exams belong to a course",
+    "description": "Each mock exam is the exam of one notice, with its rules and cutoff. Choose the course you are aiming for to take its mock exams.",
+    "note": "Mock exams belong to a course."
+  },
+  "ranking": {
+    "title": "The ranking belongs to a course",
+    "description": "The ranking compares you with the students of the same course, by the week's correct answers. Choose a course to join its ranking.",
+    "note": "The ranking belongs to a course."
+  },
+  "class": {
+    "title": "The class belongs to a course",
+    "description": "The Class column compares you with the classmates of a course. Choose a course to compare yourself with the class.",
+    "note": "The Class column compares you with the classmates of a course."
+  },
+  "learn": {
+    "title": "Study belongs to a course",
+    "description": "Summaries and mind maps follow the notice of a course. Choose the course you are aiming for to study its content.",
+    "note": "Study belongs to a course."
+  },
+  "flashcards": {
+    "title": "Flashcards belong to a course",
+    "description": "The deck and the daily batch are those of the course you study. Choose a course to review its flashcards.",
+    "note": "Flashcards belong to a course."
+  },
+  "quiz": {
+    "title": "Quizzes belong to a course",
+    "description": "Quizzes follow the subjects of a course. Choose a course to practice with its quizzes.",
+    "note": "Quizzes belong to a course."
+  }
+}

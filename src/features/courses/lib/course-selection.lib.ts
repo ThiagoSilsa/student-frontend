@@ -17,14 +17,24 @@ export function toggleCourseSelection(selected: readonly string[], courseId: str
     : [...selected, courseId]
 }
 
+/** O que a linha ao lado de "Confirmar" diz (§5.15). */
+export type SelectionNote = 'selected' | 'enter-without-course' | 'leave-all-courses'
+
 /**
- * A escolha pode ser confirmada? Só com ao menos um curso (§5.3).
+ * A linha ao lado de "Confirmar" (§5.15; D59): a escolha se confirma também
+ * sem curso, e a linha diz o que acontece. Com cursos marcados, quantos; sem
+ * nenhum, que o aluno entra sem curso ou, se tinha cursos, que sai de todos.
  *
+ * @param current - Os cursos do aluno.
  * @param selected - Os cursos marcados.
- * @returns `true` com ao menos um curso.
+ * @returns A frase a mostrar.
  */
-export function canConfirmSelection(selected: readonly string[]): boolean {
-  return selected.length > 0
+export function selectionNote(
+  current: readonly string[],
+  selected: readonly string[],
+): SelectionNote {
+  if (selected.length > 0) return 'selected'
+  return current.length > 0 ? 'leave-all-courses' : 'enter-without-course'
 }
 
 /**

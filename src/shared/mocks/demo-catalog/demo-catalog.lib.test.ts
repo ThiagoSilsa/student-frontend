@@ -7,6 +7,8 @@ import {
   countCourseContent,
   getDemoCatalog,
   isInCourse,
+  isInScope,
+  isInStudentCourses,
   loadDemoCatalog,
   parseStudyCatalog,
   readRawSeed,
@@ -48,6 +50,25 @@ describe('isInCourse', () => {
   it('olha só a lista de cursos do item (regras, §3.2)', () => {
     expect(isInCourse({ courseIds: ['a', 'b'] }, 'b')).toBe(true)
     expect(isInCourse({ courseIds: [] }, 'b')).toBe(false)
+  })
+})
+
+describe('isInScope (regras, §3.4)', () => {
+  it('com curso, é o curso; sem curso, todo item que está em algum curso', () => {
+    expect(isInScope({ courseIds: ['a', 'b'] }, 'b')).toBe(true)
+    expect(isInScope({ courseIds: ['a'] }, 'b')).toBe(false)
+    expect(isInScope({ courseIds: ['a'] }, null)).toBe(true)
+    // O item sem curso continua escondido, com ou sem curso (§3.2).
+    expect(isInScope({ courseIds: [] }, null)).toBe(false)
+  })
+})
+
+describe('isInStudentCourses (regras, §5.17)', () => {
+  it('com cursos, basta um deles; sem curso, nenhum item (D65)', () => {
+    expect(isInStudentCourses({ courseIds: ['a', 'b'] }, ['c', 'b'])).toBe(true)
+    expect(isInStudentCourses({ courseIds: ['a'] }, ['c'])).toBe(false)
+    expect(isInStudentCourses({ courseIds: ['a'] }, [])).toBe(false)
+    expect(isInStudentCourses({ courseIds: [] }, [])).toBe(false)
   })
 })
 

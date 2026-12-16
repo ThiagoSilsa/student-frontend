@@ -33,7 +33,9 @@ import SidebarSearch from './sidebar-search'
  */
 function AppSidebarComponent() {
   const { user, logout } = useAuth()
-  const { activeCourse } = useStudentCourse()
+  const { activeCourse, me } = useStudentCourse()
+  // O nome escolhido em Minha conta vale mais que o da sessão (ADR 0006, decisão 2).
+  const shownUser = useMemo(() => (user && me ? { ...user, name: me.name } : user), [user, me])
   const counts = activeCourse?.contentCounts ?? null
 
   const { state, open, toggleSidebar, setOpen, isMobile } = useSidebar()
@@ -72,7 +74,7 @@ function AppSidebarComponent() {
 
       <SidebarFooterSection
         open={displayOpen}
-        user={user}
+        user={shownUser}
         onLogout={logout}
         onToggleSidebar={toggleSidebar}
       />

@@ -85,6 +85,25 @@ const SAMPLE_TOPICS = [
   '1625',
 ]
 
+/**
+ * Questões que cobram mais de um assunto (regras de cursos e recorte, §4.4 e
+ * §7.5; decisão D35 do plano). O simulador antigo dá um assunto só a cada
+ * questão; estas quatro, de Português, cobram também o assunto listado aqui (o
+ * comentário de cada uma trata dos dois). Id antigo → os assuntos a mais, como
+ * [bloco, subassunto], depois do principal. A questão precisa estar na amostra
+ * e o assunto a mais nos editais de todos os cursos dela: senão o gerador para.
+ */
+const EXTRA_TOPICS = {
+  // "à medida que" no lugar de "conforme": crase e o sentido da locução.
+  'EPT8-007': [['PT1', 'Compreensão e interpretação']],
+  // "Dadas as condições do mar": concordância e a reescrita que muda o sentido.
+  'EPT6-075': [['PT1', 'Compreensão e interpretação']],
+  // "mandou-os entrar": o infinitivo e o pronome átono.
+  'EPT6-011': [['PT8', 'Colocação pronominal']],
+  // A concordância com o pronome de tratamento, pelo Manual de Redação.
+  'EMRPR-107': [['PT6', 'Concordância verbal']],
+}
+
 /** Questões por assunto e por dificuldade; sobra para completar com reais. */
 const QUESTIONS_PER_DIFFICULTY = 4
 const EXTRA_PAST_EXAM_PER_TOPIC = 1
@@ -145,6 +164,49 @@ const FREE_COURSE = {
 const COURSE_NAMES = {
   angra: { name: 'GCM de Angra dos Reis', shortName: 'GCM Angra' },
   sg: { name: 'GM de São Gonçalo', shortName: 'GM São Gonçalo' },
+}
+
+/**
+ * Dados do concurso e cronograma de cada edital (regras de cursos e recorte,
+ * §2.4 e §7.6; decisões D53 e D54 do plano). Tirados dos editais que estão no
+ * simulador antigo (`GCM-ANGRA-EDITAL.pdf` e `GCM-SG-EDITAL.pdf`, na raiz do
+ * old-project), com o anexo de cada valor. Não há valor inventado: o que o
+ * edital não traz (a data da autorização) fica `null`. A prova de São Gonçalo
+ * foi adiada sem nova data (aviso do aluno em 09/12/2026, registro do plano),
+ * e por isso o simulador já tem `data: null` nela.
+ */
+const CONTEST_FACTS = {
+  angra: {
+    organization: 'Prefeitura Municipal de Angra dos Reis',
+    // Anexo I: 200 vagas e 250 em cadastro de reserva; remuneração R$ 3.872,27.
+    vacancies: { immediate: 200, reserve: 250 },
+    salaryCents: 387227,
+    examPostponed: false,
+    // Anexo V (cronograma previsto): edital em 18/11/2026, inscrições de
+    // 18/11/2026 a 21/12/2026; a prova (24/01/2027) vem de `concursos.js`.
+    schedule: {
+      authorizedOn: null,
+      noticePublishedOn: '2026-11-18',
+      registrationStart: '2026-11-18',
+      registrationEnd: '2026-12-21',
+    },
+  },
+  sg: {
+    organization: 'Prefeitura Municipal de São Gonçalo',
+    // Anexo I e item 6.1: 100 vagas imediatas e 500 em cadastro de reserva;
+    // vencimento inicial R$ 3.172,96.
+    vacancies: { immediate: 100, reserve: 500 },
+    salaryCents: 317296,
+    examPostponed: true,
+    // Anexo II (cronograma): edital em 23/09/2026, inscrições de 28/09/2026 a
+    // 18/11/2026. A data da prova do edital (24/01/2027) deixou de valer.
+    schedule: {
+      authorizedOn: null,
+      noticePublishedOn: '2026-09-23',
+      registrationStart: '2026-09-28',
+      registrationEnd: '2026-11-18',
+    },
+  },
 }
 
 /** Quizzes da amostra: os textos vêm de `js/quiz.js` do simulador. */
@@ -477,6 +539,7 @@ function build(simulatorDir, apkgPath) {
       notice: contest.edital,
       examDate: contest.data,
       examPeriod: contest.turno || null,
+      ...CONTEST_FACTS[contest.id],
       alternatives: contest.alternativas,
       durationMinutes: contest.duracaoMin,
       totalQuestions: contest.totalQuestoes,
@@ -520,6 +583,16 @@ function build(simulatorDir, apkgPath) {
       notice: null,
       examDate: null,
       examPeriod: null,
+      examPostponed: false,
+      organization: null,
+      vacancies: null,
+      salaryCents: null,
+      schedule: {
+        authorizedOn: null,
+        noticePublishedOn: null,
+        registrationStart: null,
+        registrationEnd: null,
+      },
       alternatives: FREE_COURSE.alternatives,
       durationMinutes: FREE_COURSE.durationMinutes,
       totalQuestions: FREE_COURSE.totalQuestions,
@@ -578,15 +651,40 @@ function build(simulatorDir, apkgPath) {
     chosen.push(...picked)
   }
 
+  // Os assuntos a mais: a questão está na amostra, o assunto é outro que o
+  // principal e não se repete, e está no edital de cada curso dela.
+  const chosenIds = new Set(chosen.map((c) => c.question.id))
+  for (const [oldId, extras] of Object.entries(EXTRA_TOPICS)) {
+    if (!chosenIds.has(oldId))
+      throw new Error(`Questão com assunto a mais fora da amostra: ${oldId}`)
+    const { question, courseIds } = chosen.find((c) => c.question.id === oldId)
+    const blocks = [question.lei, ...extras.map(([block]) => block)]
+    if (new Set(blocks).size !== blocks.length)
+      throw new Error(`${oldId}: assunto a mais repete um assunto da questão`)
+    for (const [block] of extras) {
+      const missing = courseKeys.filter(
+        (key) => courseIds.includes(idMap.courses[key]) && !courseCuts.get(key).has(block),
+      )
+      if (missing.length) throw new Error(`${oldId}: ${block} fora do edital de ${missing}`)
+    }
+  }
+  /** As chaves `bloco::subassunto` da questão: a principal e as a mais. */
+  const subtopicKeys = (question) => [
+    `${question.lei}::${question.assunto}`,
+    ...(EXTRA_TOPICS[question.id] ?? []).map(([block, name]) => `${block}::${name}`),
+  ]
+
   // Subassuntos: o "assunto" das questões escolhidas, na ordem do banco antigo.
   const subtopicOrder = new Map()
   sim.QUESTOES.forEach((question, index) => {
     const key = `${question.lei}::${question.assunto}`
     if (!subtopicOrder.has(key)) subtopicOrder.set(key, index)
   })
-  const usedSubtopics = [
-    ...new Set(chosen.map((c) => `${c.question.lei}::${c.question.assunto}`)),
-  ].sort((a, b) => subtopicOrder.get(a) - subtopicOrder.get(b))
+  const usedSubtopics = [...new Set(chosen.flatMap((c) => subtopicKeys(c.question)))].sort(
+    (a, b) => subtopicOrder.get(a) - subtopicOrder.get(b),
+  )
+  for (const key of usedSubtopics)
+    if (!subtopicOrder.has(key)) throw new Error(`Subassunto que o banco não tem: ${key}`)
   const subtopicCounter = new Map()
   for (const key of usedSubtopics) {
     const [block, name] = key.split('::')
@@ -615,8 +713,10 @@ function build(simulatorDir, apkgPath) {
     return {
       id,
       code,
-      topicId: topicId(question.lei),
-      subtopicId: idMap.subtopics[`${question.lei}::${question.assunto}`],
+      topicIds: [question.lei, ...(EXTRA_TOPICS[question.id] ?? []).map(([block]) => block)].map(
+        topicId,
+      ),
+      subtopicIds: subtopicKeys(question).map((key) => idMap.subtopics[key]),
       origin: past ? 'past_exam' : 'original',
       board: past ? boardAndYear.replace(/\s*\d{4}.*/, '').trim() : null,
       year: yearMatch ? Number(yearMatch[1]) : null,
@@ -663,6 +763,8 @@ function build(simulatorDir, apkgPath) {
       return {
         id,
         topicId: topicId(summary.lei),
+        // O título do resumo é o "assunto" das questões antigas, que virou subassunto.
+        subtopicId: idMap.subtopics[`${summary.lei}::${summary.assunto}`] ?? null,
         order: summary.ordem,
         title: summary.assunto,
         articles: summary.artigos,
@@ -744,6 +846,8 @@ function build(simulatorDir, apkgPath) {
               article: item.art,
               hint: item.dica,
               answer: item.lista,
+              // Os itens parecidos de outras listas ("Compare com", quiz.js).
+              twinIds: (item.gemeos ?? []).map((twin) => uuidV5(`quiz-item:${quiz.key}:${twin}`)),
             }
           : clean({
               id: uuidV5(`quiz-item:${quiz.key}:${item.id}`),

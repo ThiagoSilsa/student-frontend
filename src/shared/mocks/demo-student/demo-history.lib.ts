@@ -4,7 +4,12 @@ import {
   brasiliaInstant,
   brasiliaWeekStart,
 } from '#/shared/lib/brasilia-week.lib'
+import { applyGrade } from '#/shared/lib/flashcard-review.lib'
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
+import type { FlashcardSchedule } from '#/shared/lib/flashcard-review.lib'
 import type {
+  FlashcardGrade,
+  FlashcardReview,
   MockExamAttempt,
   QuestionAnswer,
   QuizAnswer,
@@ -22,7 +27,8 @@ import type { SeededRandom } from '../demo-random.lib'
 
   Quatro semanas de estudo: as três anteriores inteiras e a atual até agora,
   com taxa de acerto diferente por disciplina, dias sem estudo, dois simulados
-  entregues, quizzes e resumos revisados. As datas saem do instante recebido
+  entregues, quizzes, resumos revisados e parte do baralho de flashcards do
+  curso ativo, revisada no ritmo da revisão espaçada. As datas saem do instante recebido
   (o relógio da demonstração), e não do dia do gerador: "a semana passada" é
   sempre a semana passada, e o caderno de erros semanal tem o que mostrar.
 
@@ -57,6 +63,30 @@ const QUIZ_ANSWERED_SHARE = 0.6
 /** A cada quantos resumos um foi revisado. */
 const SUMMARY_REVIEW_EVERY = 3
 
+/** Quantos cards do baralho do curso ativo o aluno já estudou (regras de Flashcards, §7). */
+const FLASHCARDS_STUDIED = 45
+
+/**
+ * A chance de cada botão numa revisão fabricada (regras de Flashcards, §5.6),
+ * acumulada na ordem Errei, Difícil, Bom e Fácil: 20%, 15%, 50% e 15%.
+ */
+const FLASHCARD_GRADE_CHANCES: ReadonlyArray<readonly [FlashcardGrade, number]> = [
+  ['again', 0.2],
+  ['hard', 0.35],
+  ['good', 0.85],
+  ['easy', 1],
+]
+
+/**
+ * Quantos passos em minutos seguidos o card faz numa noite (regras de
+ * Flashcards, §3.12): depois disso, o aluno para, e o card fica vencido no
+ * dia seguinte.
+ */
+const FLASHCARD_STEPS_PER_EVENING = 4
+
+/** Em quantos dias, do começo do histórico, o aluno viu os cards pela primeira vez. */
+const FLASHCARD_FIRST_DAYS = 10
+
 /** O que o histórico precisa saber do aluno e do mundo. */
 export interface DemoHistoryInput {
   catalog: StudyCatalog
@@ -83,7 +113,7 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
   const disciplineOf = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
   const chanceOfCorrect = (question: Question): number =>
     clamp(
-      (accuracy.get(disciplineOf.get(question.topicId) ?? '') ?? 0.6) +
+      (accuracy.get(disciplineOf.get(mainTopicId(question)) ?? '') ?? 0.6) +
         DIFFICULTY_SHIFT[question.difficulty],
     )
 
@@ -109,6 +139,8 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
         correct,
         answeredAt: answeredAt.toISOString(),
         origin: random() < NOTEBOOK_SHARE ? 'notebook' : 'questions',
+        // O histórico fabricado é de antes dos cadernos da demonstração.
+        notebookId: null,
       })
       minute += randomInt(random, 1, 3)
     }
@@ -129,6 +161,7 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
         correct: answer.choiceIndex === question.correctIndex,
         answeredAt: attempt.finishedAt,
         origin: 'mock_exam',
+        notebookId: null,
       })
     }
   }
@@ -139,6 +172,7 @@ export function buildDemoStudentHistory(input: DemoHistoryInput): StudentActivit
     mockExamAttempts,
     quizAnswers: buildQuizAnswers(catalog, courseIds, days, now, random),
     summaryReviews: buildSummaryReviews(catalog, courseIds, days, now, random),
+    flashcardReviews: buildFlashcardReviews(catalog, courseIds, days, random),
   }
 }
 
@@ -206,6 +240,7 @@ function buildMockExamAttempts(
         finishedAt: finished.toISOString(),
         answers,
         correctCount,
+        timedOut: false,
       },
     ]
   })
@@ -269,6 +304,56 @@ function buildSummaryReviews(
       reviewedAt: brasiliaInstant(days[Math.floor(random() * days.length)], 18 * 60),
     }))
     .filter((review) => review.reviewedAt <= now)
-    .map((review) => ({ ...review, reviewedAt: review.reviewedAt.toISOString() }))
+    .map((review) => ({ ...review, reviewedAt: review.reviewedAt.toISOString(), reviewed: true }))
     .sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))
+}
+
+/**
+ * Revisões de flashcards (regras de Flashcards, §7): os primeiros cards do
+ * baralho do curso ativo, vistos pela primeira vez nos primeiros dias do
+ * histórico e revistos no dia em que voltam (§3.6), com os quatro botões na
+ * regra dos passos em minutos (§3.9 e §3.12; D50): o card errado volta 15
+ * minutos depois na mesma noite, e o Difícil em aprendizado, 25, até sair do
+ * aprendizado ou até o quarto passo seguido; o card que fica em aprendizado é
+ * revisto no dia seguinte. Até ontem: hoje fica sem revisão, e o lote do dia
+ * começa inteiro.
+ */
+function buildFlashcardReviews(
+  catalog: StudyCatalog,
+  courseIds: string[],
+  days: string[],
+  random: SeededRandom,
+): FlashcardReview[] {
+  const today = days[days.length - 1]
+  const deck = catalog.flashcards
+    .filter((card) => card.courseIds.includes(courseIds[0] ?? ''))
+    .slice(0, FLASHCARDS_STUDIED)
+  const reviews: FlashcardReview[] = []
+  deck.forEach((card, index) => {
+    let day = days[Math.floor((index / deck.length) * FLASHCARD_FIRST_DAYS)] ?? today
+    let schedule: FlashcardSchedule | undefined
+    while (day < today) {
+      let at = brasiliaInstant(day, 20 * 60 + (index % 60))
+      for (let step = 0; ; step += 1) {
+        const roll = random()
+        const grade = FLASHCARD_GRADE_CHANCES.find(([, upTo]) => roll < upTo)?.[0] ?? 'good'
+        reviews.push({
+          id: demoUuid(
+            step === 0 ? `flashcard:${card.id}:${day}` : `flashcard:${card.id}:${day}:${step}`,
+          ),
+          flashcardId: card.id,
+          knew: grade !== 'again',
+          grade,
+          learningSteps: true,
+          reviewedAt: at.toISOString(),
+        })
+        schedule = applyGrade(schedule, grade)
+        if (schedule.stepMinutes === null || step + 1 >= FLASHCARD_STEPS_PER_EVENING) break
+        at = new Date(at.getTime() + schedule.stepMinutes * 60_000)
+      }
+      // O card que ainda volta em minutos é revisto no dia seguinte.
+      day = addCivilDays(day, schedule.stepMinutes === null ? schedule.intervalDays : 1)
+    }
+  })
+  return reviews.sort((a, b) => a.reviewedAt.localeCompare(b.reviewedAt))
 }

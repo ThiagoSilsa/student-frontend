@@ -1,7 +1,5 @@
 'use client'
 
-import { Navigate } from '@tanstack/react-router'
-
 // i18n
 import { useTranslation } from 'react-i18next'
 
@@ -17,12 +15,12 @@ import { useStudentCourse } from '#/app/providers/student-course-provider'
 // Components
 import { Button } from '#/shared/components/ui/button'
 
-/** A rota da escolha de cursos (regras de cursos e recorte, §5.5). */
-export const ONBOARDING_PATH = '/onboarding'
-
 /**
- * Guarda de curso da área do aluno: quem ainda não tem curso vai para a
- * escolha de cursos antes do Início (regras de cursos e recorte, §5.4).
+ * Guarda de curso da área do aluno: espera o aluno e os cursos dele
+ * carregarem, para as telas já saberem se há curso ativo. Não manda ninguém
+ * para a escolha de cursos: o curso não é obrigatório (regras de cursos e
+ * recorte, §5.10; D57), e sem curso as telas mostram o catálogo inteiro ou o
+ * convite a escolher um.
  *
  * Fica dentro da guarda de sessão e do `StudentCourseProvider`.
  */
@@ -51,10 +49,6 @@ export function CourseGuard({ children }: { children: ReactNode }) {
         <span className="sr-only">{t('course.loading')}</span>
       </div>
     )
-  }
-
-  if (me.courseIds.length === 0) {
-    return <Navigate to={ONBOARDING_PATH} replace />
   }
 
   return <>{children}</>

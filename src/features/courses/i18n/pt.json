@@ -6,6 +6,7 @@
   "card": {
     "exam-date": "Prova",
     "no-date": "Sem data marcada",
+    "postponed": "Prova adiada",
     "exam-questions": "Questões na prova",
     "content": "{{questions}} questões · {{summaries}} resumos · {{flashcards}} flashcards"
   },
@@ -13,13 +14,16 @@
     "title": "Escolha seus cursos",
     "title-edit": "Seus cursos",
     "description": "Você pode estudar para mais de um curso. O que você responde vale em todos os cursos que têm a mesma matéria.",
+    "selected_zero": "Nenhum curso escolhido",
     "selected_one": "{{count}} curso escolhido",
     "selected_other": "{{count}} cursos escolhidos",
-    "none-selected": "Escolha ao menos um curso",
+    "enter-without-course": "Nenhum curso marcado: você entra sem curso e escolhe um quando quiser.",
+    "leave-all-courses": "Nenhum curso marcado: ao confirmar, você sai dos seus cursos e segue sem curso.",
     "confirm": "Continuar",
     "back": "Voltar ao Início",
-    "logout": "Sair da conta",
+    "optional": "O curso é opcional: sem curso, você resolve questões e monta cadernos com todo o catálogo, e escolhe um quando quiser. Aprendizado, flashcards, quiz, simulados e ranking pedem um curso.",
     "load-error": "Não foi possível carregar os cursos.",
+    "student-load-error": "Não foi possível carregar os seus cursos.",
     "retry": "Tentar de novo"
   },
   "search": {

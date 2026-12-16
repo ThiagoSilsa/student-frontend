@@ -122,11 +122,13 @@ function SidebarSearchComponent({ items, open, setOpen }: SidebarSearchProps) {
     [results, highlightedIndex, handleNavigate],
   )
 
-  // Auto-focus no input quando a sidebar expandir
+  // Foca o campo quando a sidebar recolhida é aberta, e só então: ao carregar a
+  // página já aberta, o foco no campo engoliria os atalhos de teclado da tela
+  // (a de Questões, por exemplo).
+  const wasOpenRef = useRef(open)
   useEffect(() => {
-    if (open && inputRef.current) {
-      inputRef.current.focus()
-    }
+    if (open && !wasOpenRef.current) inputRef.current?.focus()
+    wasOpenRef.current = open
   }, [open])
 
   // Sidebar colapsada: exibe apenas o ícone de busca com tooltip

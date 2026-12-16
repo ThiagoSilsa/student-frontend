@@ -48,7 +48,8 @@ function buildMe(state: DemoStudentState): Me {
   if (!account) throw new MockContractError('NAO_AUTENTICADO', 401)
   return {
     id: account.id,
-    name: account.name,
+    // O nome que o aluno escolheu em Minha conta vale mais que o da conta (ADR 0006, decisão 2).
+    name: state.profile.name ?? account.name,
     email: account.email,
     courseIds: state.courseIds,
     activeCourseId: state.activeCourseId,
@@ -88,14 +89,11 @@ export function registerShellMockRoutes(): void {
       return jsonResponse(listOf(mine))
     }),
 
-    // §5.1 e §5.3: escolher os cursos; ao menos um, todos do catálogo. Se o
-    // ativo saiu da lista (ou não havia ativo), o primeiro da lista vira o ativo.
+    // §5.1, §5.3 e §5.10: escolher os cursos, todos do catálogo, talvez
+    // nenhum (D57). Se o ativo saiu da lista (ou não havia ativo), o primeiro
+    // da lista vira o ativo; sem curso, o ativo fica vazio.
     mockRoute('PUT', '/me/courses', ({ body }) => {
-      const raw = readMockBody(body)
-      if (Array.isArray(raw.courseIds) && raw.courseIds.length === 0) {
-        return refuse('ALUNO_PRECISA_DE_UM_CURSO', 422)
-      }
-      const parsed = updateMyCoursesSchema.safeParse(raw)
+      const parsed = updateMyCoursesSchema.safeParse(readMockBody(body))
       if (!parsed.success) return refuse('VALIDATION_ERROR', 400)
 
       const known = new Set(getDemoWorld().catalog.courses.map((course) => course.id))
@@ -108,7 +106,7 @@ export function registerShellMockRoutes(): void {
         activeCourseId:
           state.activeCourseId && courseIds.includes(state.activeCourseId)
             ? state.activeCourseId
-            : courseIds[0],
+            : (courseIds[0] ?? null),
       }))
       return guardMockContract(() => jsonResponse(buildMe(next)))
     }),

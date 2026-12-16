@@ -1,0 +1,155 @@
+{
+  "title": "Simulados",
+  "facts": {
+    "questions_one": "{{count}} questão",
+    "questions_other": "{{count}} questões",
+    "alternatives_one": "{{count}} alternativa",
+    "alternatives_other": "{{count}} alternativas"
+  },
+  "duration": {
+    "hours": "{{hours}} h",
+    "hours-minutes": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "minutes-seconds": "{{minutes}} min {{seconds}} s",
+    "seconds": "{{seconds}} s"
+  },
+  "list": {
+    "empty": "Este curso ainda não tem simulado.",
+    "never": "Você ainda não fez este simulado.",
+    "last_one": "Feito {{count}} vez · última nota {{points}} de {{max}} ({{percent}}%)",
+    "last_other": "Feito {{count}} vezes · última nota {{points}} de {{max}} ({{percent}}%)",
+    "in-progress": "Em andamento: o tempo acaba em {{time}}",
+    "open": "Ver as regras",
+    "continue": "Continuar"
+  },
+  "verdict": {
+    "passed": "Aprovado",
+    "failed": "Eliminado",
+    "inconclusive": "Sem veredito"
+  },
+  "detail": {
+    "start": "Começar",
+    "continue": "Continuar",
+    "before": "Antes de começar",
+    "rule-correction": "A correção vem só na entrega.",
+    "rule-time": "O tempo corre desde o começo, mesmo fora da página ou com o navegador fechado.",
+    "rule-timeout": "Acabado o tempo, a prova é entregue com o que estiver marcado.",
+    "rule-blank": "Questão em branco conta como errada.",
+    "composition": "Composição",
+    "incomplete": "Este simulado não tem a prova inteira ({{max}} de {{total}} pontos): o corte vale na proporção dos pontos daqui.",
+    "cutoff": "Corte do edital",
+    "attempts": "Tentativas"
+  },
+  "composition": {
+    "section": "Disciplina",
+    "here": "Aqui",
+    "exam": "Na prova",
+    "weight": "Peso"
+  },
+  "cutoff": {
+    "none": "Este curso não tem corte no edital: o resultado mostra só a nota.",
+    "percent": "Ao menos {{percent}}% dos pontos (a prova vale {{total}}).",
+    "points": "Ao menos {{points}} pontos, de {{total}}.",
+    "by-area": "Mínimo de pontos em cada disciplina, conforme a área do edital ({{minimums}}).",
+    "no-zero": "Zerar uma disciplina elimina (mínimo de 1 ponto em cada).",
+    "points-count_one": "{{count}} ponto",
+    "points-count_other": "{{count}} pontos",
+    "or": " ou ",
+    "notice-item": "Edital, item {{item}}"
+  },
+  "attempts": {
+    "none": "Você ainda não fez este simulado.",
+    "open": "Ver resultado",
+    "score": "{{points}} de {{max}} pontos ({{percent}}%)",
+    "timed-out": "entregue no fim do tempo"
+  },
+  "exam": {
+    "subtitle": "Prova em andamento: a correção vem na entrega.",
+    "position": "Questão {{position}} de {{total}}",
+    "code": "Questão #{{code}}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "next-question": "Próxima questão",
+    "deliver": "Entregar",
+    "grid": "Questões da prova",
+    "marked-count": "{{marked}} de {{total}} marcadas",
+    "marked-hint": "Marcada. Clique de novo para desmarcar.",
+    "unmarked": "Sem marcação.",
+    "save-failed": "Não foi possível salvar a marcação. Ela vai de novo na próxima mudança e na entrega.",
+    "time-left": "Tempo restante"
+  },
+  "deliver": {
+    "title": "Entregar a prova?",
+    "blank_one": "{{count}} questão está sem marcação e conta como errada. Depois da entrega, nada muda.",
+    "blank_other": "{{count}} questões estão sem marcação e contam como erradas. Depois da entrega, nada muda.",
+    "all-marked": "Todas as questões estão marcadas. Depois da entrega, nada muda.",
+    "confirm": "Entregar",
+    "cancel": "Voltar à prova"
+  },
+  "shortcuts": {
+    "title": "Atalhos",
+    "select": "marca",
+    "cut": "corta",
+    "next": "próxima",
+    "previous": "anterior"
+  },
+  "result": {
+    "title": "{{name}}: resultado",
+    "subtitle": "Entregue em {{date}}",
+    "timed-out": "O tempo acabou: a prova foi entregue com o que estava marcado.",
+    "correct": "Acertos",
+    "correct-value": "{{correct}} de {{total}}",
+    "percent": "Porcentagem",
+    "blank": "Em branco",
+    "time": "Tempo gasto",
+    "average": "Média por questão",
+    "average-value": "{{average}} (a prova permite {{allowed}})",
+    "score-title": "Nota como no edital",
+    "cutoff-title": "Corte",
+    "review-title": "Revisão",
+    "review-hint": "Verde: certa. Vermelho: errada. Cinza: em branco. Clique num número para rever a questão.",
+    "review-grid": "Questões da prova, para rever",
+    "retry": "Refazer",
+    "back-to-exam": "Voltar ao simulado",
+    "course-left": "Você não está mais neste curso. O resultado abre só para leitura.",
+    "course-left-link": "Escolher o curso de novo",
+    "back-to-history": "Histórico de simulados"
+  },
+  "score": {
+    "discipline": "Disciplina",
+    "correct": "Acertos",
+    "weight": "Peso",
+    "points": "Pontos",
+    "of": "{{value}}/{{total}}",
+    "total": "Total"
+  },
+  "conditions": {
+    "percent": "{{percent}}% dos pontos: {{points}} de {{max}}, mínimo de {{required}}.",
+    "points": "Mínimo de pontos: {{points}}, mínimo de {{required}}.",
+    "line-minimum_one": "Mínimo de {{count}} ponto por disciplina: {{lines}}.",
+    "line-minimum_other": "Mínimo de {{count}} pontos por disciplina: {{lines}}.",
+    "failing": "Abaixo do mínimo: {{lines}}.",
+    "met": "atingiu",
+    "not-met": "não atingiu"
+  },
+  "verdict-text": {
+    "passed": "{{points}} pontos, com todas as condições do corte (edital, item {{item}}).",
+    "failed_one": "falhou em {{count}} condição do corte (edital, item {{item}}).",
+    "failed_other": "falhou em {{count}} condições do corte (edital, item {{item}}).",
+    "inconclusive": "passaria, mas só a prova inteira ({{total}} pontos) dá o veredito (edital, item {{item}}).",
+    "incomplete": "Este simulado não teve a prova inteira ({{max}} de {{total}} pontos): faltam questões de {{sections}}. Os mínimos valem sobre os pontos daqui.",
+    "no-cutoff": "Este curso não tem corte no edital: fica só a nota."
+  },
+  "review": {
+    "position": "Revisão: questão {{position}} de {{total}}",
+    "close": "Fechar a revisão",
+    "correct": "Você marcou {{letter}} e acertou",
+    "wrong": "Você marcou {{letter}} e errou",
+    "blank": "Em branco",
+    "answer-key": "Gabarito: {{letter}}"
+  },
+  "error": {
+    "title": "Não foi possível carregar o simulado.",
+    "retry": "Tentar de novo"
+  }
+}

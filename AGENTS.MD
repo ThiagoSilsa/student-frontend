@@ -96,6 +96,8 @@ src/
 - Sempre registrar novo arquivo de tradução: o de feature em src/i18n/index.ts, o de widget em src/i18n/widgets.ts.
 - Sempre documentar imports.
 - Sempre extrair types e constantes do componentes.
+- Cursor de mão só no que é clicável, e em todo o clicável: a regra de base está em `src/styles/interaction.css` (ADR 0001, adendo de 2026-12-16); `cursor-pointer` só nas exceções (cartão ou linha com `onClick`), e nunca no que não faz nada ao clicar.
+- Navegação que só grava o estado da tela no endereço (abrir, ordenar, filtrar, período, aba) não rola a página: use `KEEP_SCROLL_NAVIGATION` (`shared/constants/screen-state-navigation.constant.ts`).
 - Cada componente deve ter responsabilidade única;
 
 ---
@@ -124,6 +126,8 @@ src/
 - [ ] Adicionou testes quando necessário
 - [ ] Escreveu ou atualizou as regras de negócio e o ADR (ou adendo) **antes** do código (seção 7)
 - [ ] Comentários que dependem de uma regra citam a seção do documento de regras
+- [ ] Todo clicável tem cursor de mão, e o que não faz nada ao clicar não tem
+- [ ] Estado da tela no endereço não leva a página ao topo
 
 ---
 

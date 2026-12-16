@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { brasiliaWeekKey, brasiliaWeekStart } from '#/shared/lib/brasilia-week.lib'
+import {
+  brasiliaCivilDate,
+  brasiliaWeekKey,
+  brasiliaWeekStart,
+} from '#/shared/lib/brasilia-week.lib'
+import { buildDailyBatch } from '#/shared/lib/flashcard-review.lib'
 import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
 import type { MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 
@@ -72,7 +77,7 @@ describe('buildDemoStudentHistory', () => {
   it('varia a taxa de acerto entre as disciplinas', () => {
     const disciplineOf = new Map(catalog.topics.map((topic) => [topic.id, topic.disciplineId]))
     const questionTopic = new Map(
-      catalog.questions.map((question) => [question.id, question.topicId]),
+      catalog.questions.map((question) => [question.id, question.topicIds[0]]),
     )
     const totals = new Map<string, { correct: number; total: number }>()
     for (const answer of build().questionAnswers) {
@@ -115,5 +120,46 @@ describe('buildDemoStudentHistory', () => {
 
     expect(history.quizAnswers.length).toBeGreaterThan(50)
     expect(history.summaryReviews.length).toBeGreaterThan(5)
+    expect(history.summaryReviews.every((review) => review.reviewed)).toBe(true)
+  })
+
+  it('revisou parte do baralho do curso ativo até ontem, com vencidos e novos hoje (regras de Flashcards, §7)', () => {
+    const { flashcardReviews } = build()
+    const today = brasiliaCivilDate(NOW)
+    const deck = catalog.flashcards
+      .filter((card) => card.courseIds.includes(courseIds[0]))
+      .map((card) => card.id)
+    const reviewed = new Set(flashcardReviews.map((review) => review.flashcardId))
+
+    expect(reviewed.size).toBe(45)
+    expect([...reviewed].every((id) => deck.includes(id))).toBe(true)
+    expect(flashcardReviews.some((review) => !review.knew)).toBe(true)
+    // Os quatro botões (regras de Flashcards, §3.5), com `knew` coerente.
+    expect(new Set(flashcardReviews.map((review) => review.grade))).toEqual(
+      new Set(['again', 'hard', 'good', 'easy']),
+    )
+    expect(flashcardReviews.every((review) => review.knew === (review.grade !== 'again'))).toBe(
+      true,
+    )
+    // O passado fabricado segue a regra dos minutos (§3.12): o card errado volta na mesma noite.
+    expect(flashcardReviews.every((review) => review.learningSteps)).toBe(true)
+    const byCardAndDay = new Map<string, number>()
+    for (const review of flashcardReviews) {
+      const key = `${review.flashcardId}:${brasiliaCivilDate(new Date(review.reviewedAt))}`
+      byCardAndDay.set(key, (byCardAndDay.get(key) ?? 0) + 1)
+    }
+    expect([...byCardAndDay.values()].some((count) => count > 1)).toBe(true)
+    expect(Math.max(...byCardAndDay.values())).toBeLessThanOrEqual(4)
+    expect(new Set(flashcardReviews.map((review) => review.id)).size).toBe(flashcardReviews.length)
+    expect(
+      flashcardReviews.every((review) => brasiliaCivilDate(new Date(review.reviewedAt)) < today),
+    ).toBe(true)
+
+    const batch = buildDailyBatch({ deck, reviews: flashcardReviews, now: NOW, perDay: 20 })
+    expect(batch.reviewedToday).toBe(0)
+    expect(batch.cardIds.some((id) => reviewed.has(id))).toBe(true)
+    expect(batch.cardIds.some((id) => !reviewed.has(id))).toBe(true)
+    expect(batch.dueCount + batch.newCount).toBe(batch.cardIds.length)
+    expect(batch.newCount).toBe(20)
   })
 })

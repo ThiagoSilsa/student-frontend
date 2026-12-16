@@ -1,0 +1,108 @@
+{
+  "title": "Flashcards",
+  "batch": {
+    "title": "Lote do dia",
+    "remaining_zero": "cards para hoje",
+    "remaining_one": "card para hoje",
+    "remaining_other": "cards para hoje",
+    "split-review_zero": "Nenhum para revisar",
+    "split-review_one": "{{count}} para revisar",
+    "split-review_other": "{{count}} para revisar",
+    "split-new_zero": "nenhum novo",
+    "split-new_one": "{{count}} novo",
+    "split-new_other": "{{count}} novos",
+    "reviewed-today_zero": "Nenhum card revisado hoje",
+    "reviewed-today_one": "{{count}} card revisado hoje",
+    "reviewed-today_other": "{{count}} cards revisados hoje",
+    "start": "Estudar o lote do dia",
+    "done": "Lote do dia concluído",
+    "done-hint": "Volte amanhã para as próximas revisões e cards novos, ou estude um assunto do baralho.",
+    "limit_zero": "Nenhum card novo por dia, mais todas as revisões vencidas",
+    "limit_one": "Até {{count}} card novo por dia, mais todas as revisões vencidas",
+    "limit_other": "Até {{count}} cards novos por dia, mais todas as revisões vencidas"
+  },
+  "counts": {
+    "title": "Seu baralho",
+    "total": "No baralho",
+    "new": "Novos",
+    "learning": "Aprendendo",
+    "mastered": "Dominados",
+    "due": "Vencidos"
+  },
+  "how": {
+    "title": "Como a revisão funciona",
+    "text": "Depois de virar o card, escolha Errei, Difícil, Bom ou Fácil. Errei traz o card de volta em 15 minutos, e Difícil, enquanto o card ainda está em aprendizado, em 25; os outros espaçam a volta cada vez mais (o card bem lembrado volta em dias, depois semanas e meses). Cada botão mostra quando o card volta. O lote do dia tem todos os cards vencidos e os novos, até o seu limite de cards novos."
+  },
+  "deck": {
+    "title": "Baralho",
+    "topics_one": "{{count}} assunto",
+    "topics_other": "{{count}} assuntos",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "due_one": "{{count}} vencido",
+    "due_other": "{{count}} vencidos",
+    "study-topic": "Estudar este assunto",
+    "study-topic-label": "Estudar o assunto {{topic}}"
+  },
+  "status": {
+    "new": "Novo",
+    "learning": "Aprendendo",
+    "mastered": "Dominado"
+  },
+  "session": {
+    "label-today": "Lote do dia",
+    "label-topic": "Assunto",
+    "position": "Card {{current}} de {{total}}",
+    "progress": "Progresso da sessão",
+    "end": "Encerrar",
+    "front": "Frente",
+    "back": "Verso",
+    "flip": "Virar",
+    "shortcuts": "Espaço ou Enter vira · 1 Errei · 2 Difícil · 3 Bom · 4 Fácil",
+    "nothing": "Nada para estudar agora.",
+    "nothing-today": "O lote do dia já está concluído.",
+    "nothing-topic": "Este assunto não tem cards no baralho.",
+    "back-to-deck": "Voltar ao baralho",
+    "grades": {
+      "again": "Errei",
+      "hard": "Difícil",
+      "good": "Bom",
+      "easy": "Fácil"
+    },
+    "grade-label": "{{grade}}: volta em {{interval}}",
+    "interval": {
+      "minute_one": "{{count}} min",
+      "minute_other": "{{count}} min",
+      "day_one": "{{count}} dia",
+      "day_other": "{{count}} dias",
+      "month_one": "{{count}} mês",
+      "month_other": "{{count}} meses",
+      "year_one": "{{count}} ano",
+      "year_other": "{{count}} anos"
+    }
+  },
+  "result": {
+    "title": "Sessão concluída",
+    "summary": "Errei {{again}} · Difícil {{hard}} · Bom {{good}} · Fácil {{easy}}",
+    "all-known": "Você não errou nenhum. Muito bem!",
+    "review-missed": "Rever os que errei ({{count}})",
+    "back": "Voltar ao baralho"
+  },
+  "empty": {
+    "title": "Ainda não há flashcards para estudar.",
+    "home": "Ir para o Início"
+  },
+  "error": {
+    "title": "Não foi possível carregar os flashcards.",
+    "retry": "Tentar de novo"
+  },
+  "returning_one": "{{count}} card volta às {{time}}",
+  "returning_other": "{{count}} cards voltam; o próximo às {{time}}",
+  "waiting": {
+    "title": "Esperando os cards que voltam",
+    "next_one": "{{count}} card volta às {{time}}.",
+    "next_other": "{{count}} cards ainda voltam; o próximo às {{time}}.",
+    "hint": "A sessão continua sozinha quando o próximo voltar. Se preferir, encerre agora: os cards aparecem no lote do dia quando vencerem.",
+    "stop": "Encerrar agora"
+  }
+}

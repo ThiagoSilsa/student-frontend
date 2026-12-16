@@ -4,6 +4,7 @@ import { stubMemoryStorage, stubUnavailableStorage } from '../storage.test-suppo
 import {
   DEMO_STUDENT_STORAGE_KEY,
   EMPTY_DEMO_ACTIVITY,
+  emptyDemoCommunity,
   readDemoStudentState,
   restoreDemoStudentState,
   updateDemoStudentState,
@@ -20,6 +21,13 @@ function initial(): DemoStudentState {
     courseIds: [COURSE_A],
     activeCourseId: COURSE_A,
     activity: EMPTY_DEMO_ACTIVITY,
+    community: emptyDemoCommunity(),
+    notebooks: [],
+    notebookResets: [],
+    mockExamDrafts: [],
+    profile: { name: null },
+    preferences: { dailyGoal: 20, flashcardsPerDay: 20 },
+    subscription: { canceledAt: null, startedOn: null },
   }
 }
 
@@ -32,6 +40,110 @@ afterEach(() => {
 })
 
 describe('demo-student.store', () => {
+  it('lê o estado guardado antes da parte coletiva, com ela vazia (ADR 0002, adendo de Questões)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const { community: _community, ...before } = initial()
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, JSON.stringify(before))
+
+    expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
+  })
+
+  it('lê o estado guardado antes da F7, com perfil, preferências e assinatura no padrão (ADR 0006, decisão 6)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const {
+      profile: _profile,
+      preferences: _preferences,
+      subscription: _sub,
+      ...before
+    } = initial()
+    storage.setItem(DEMO_STUDENT_STORAGE_KEY, JSON.stringify(before))
+
+    expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] }))).toEqual(initial())
+  })
+
+  it('lê as revisões de flashcard de antes dos quatro botões e dos passos em minutos, com o botão nulo e a regra antiga (regras de Flashcards, §3.8 e §3.11)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const review = {
+      id: '00000000-0000-4000-8000-000000000001',
+      flashcardId: '00000000-0000-4000-8000-000000000002',
+      knew: true,
+      reviewedAt: '2026-12-14T12:00:00.000Z',
+    }
+    const before = initial()
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...before, activity: { ...before.activity, flashcardReviews: [review] } }),
+    )
+
+    const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
+    expect(state.version).toBe(1)
+    expect(state.courseIds).toEqual([COURSE_A])
+    expect(state.activity.flashcardReviews).toEqual([
+      { ...review, grade: null, learningSteps: false },
+    ])
+  })
+
+  it('lê a revisão de antes da D43, com o botão, na regra antiga (regras de Flashcards, §3.11)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const review = {
+      id: '00000000-0000-4000-8000-000000000001',
+      flashcardId: '00000000-0000-4000-8000-000000000002',
+      knew: false,
+      grade: 'again',
+      reviewedAt: '2026-12-14T12:00:00.000Z',
+    }
+    const before = initial()
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...before, activity: { ...before.activity, flashcardReviews: [review] } }),
+    )
+
+    const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
+    expect(state.activity.flashcardReviews).toEqual([{ ...review, learningSteps: false }])
+  })
+
+  it('lê o caderno por filtro de antes da D36, com um valor por filtro, como listas (regras de Cadernos, §3.1)', () => {
+    const storage = stubMemoryStorage('localStorage')
+    const notebook = {
+      id: '00000000-0000-4000-8000-000000000003',
+      name: 'Difíceis',
+      source: 'filters',
+      courseId: COURSE_A,
+      filters: { difficulty: 'hard', topicId: '00000000-0000-4000-8000-000000000004' },
+      questionIds: [],
+      createdAt: '2026-12-14T12:00:00.000Z',
+      updatedAt: '2026-12-14T12:00:00.000Z',
+    }
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...initial(), notebooks: [notebook] }),
+    )
+
+    const state = readDemoStudentState(() => ({ ...initial(), courseIds: [] }))
+    expect(state.courseIds).toEqual([COURSE_A])
+    expect(state.notebooks[0].filters).toEqual({
+      topicIds: ['00000000-0000-4000-8000-000000000004'],
+      difficulties: ['hard'],
+    })
+  })
+
+  it('descarta preferência fora dos limites', () => {
+    const storage = stubMemoryStorage('localStorage')
+    storage.setItem(
+      DEMO_STUDENT_STORAGE_KEY,
+      JSON.stringify({ ...initial(), preferences: { dailyGoal: 1, flashcardsPerDay: 20 } }),
+    )
+
+    expect(readDemoStudentState(() => ({ ...initial(), courseIds: [] })).courseIds).toEqual([])
+  })
+
+  it('devolve uma parte coletiva nova a cada chamada', () => {
+    const first = emptyDemoCommunity()
+    first.comments.push({} as never)
+
+    expect(emptyDemoCommunity().comments).toEqual([])
+  })
+
   it('começa do estado inicial quando nada foi guardado', () => {
     stubMemoryStorage('localStorage')
 

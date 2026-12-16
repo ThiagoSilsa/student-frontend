@@ -206,6 +206,22 @@ describe('MultiSelect — condição opcional', () => {
   })
 })
 
+describe('MultiSelect — nome acessível', () => {
+  it('usa o `aria-label` no gatilho, quando vem', () => {
+    render(
+      <MultiSelect
+        options={SINGLE}
+        value={[]}
+        onChange={vi.fn()}
+        optional
+        aria-label="Disciplina: Todas"
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Disciplina: Todas' })).toBeDefined()
+  })
+})
+
 describe('MultiSelect — valor que saiu das opções', () => {
   /*
     O caso real: uma regra salva sobre pipeline que depois foi desativada. O
@@ -565,5 +581,34 @@ describe('MultiSelect — rótulo do indisponível por id', () => {
       const remove = screen.getByRole('button', { name: `Centro (indisponível) (${id}) ✕` })
       expect(remove.closest('[data-slot="badge"]')?.getAttribute('title')).toBe(id)
     }
+  })
+})
+
+describe('MultiSelect — opção esmaecida', () => {
+  it('esmaece a linha sem desabilitá-la: a opção continua escolhível', () => {
+    const onChange = vi.fn()
+    render(
+      <MultiSelect
+        options={[
+          { id: 'a', label: 'Com questões (3)' },
+          { id: 'b', label: 'Sem questões (0)', muted: true },
+        ]}
+        value={[]}
+        onChange={onChange}
+        placeholder="Escolha"
+        optional
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Escolha/ }))
+
+    const muted = screen.getByText('Sem questões (0)').closest('button')
+    expect(muted?.className).toContain('text-muted-foreground')
+    expect(muted?.disabled).toBe(false)
+    expect(screen.getByText('Com questões (3)').closest('button')?.className).not.toContain(
+      'text-muted-foreground',
+    )
+
+    fireEvent.click(screen.getByText('Sem questões (0)'))
+    expect(onChange).toHaveBeenCalledWith(['b'])
   })
 })

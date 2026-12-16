@@ -5,6 +5,7 @@
   },
   "card": {
     "exam-date": "Exam",
+    "postponed": "Exam postponed",
     "no-date": "No date set",
     "exam-questions": "Questions in the exam",
     "content": "{{questions}} questions · {{summaries}} summaries · {{flashcards}} flashcards"
@@ -13,13 +14,16 @@
     "title": "Choose your courses",
     "title-edit": "Your courses",
     "description": "You can study for more than one course. What you answer counts in every course that covers the same subject.",
+    "selected_zero": "No courses selected",
     "selected_one": "{{count}} course selected",
     "selected_other": "{{count}} courses selected",
-    "none-selected": "Choose at least one course",
+    "enter-without-course": "No course selected: you go in without a course and choose one whenever you want.",
+    "leave-all-courses": "No course selected: when you confirm, you leave your courses and go on without one.",
     "confirm": "Continue",
     "back": "Back to Home",
-    "logout": "Log out",
+    "optional": "A course is optional: without one, you answer questions and build notebooks with the whole catalog, and choose one whenever you want. Learn, flashcards, quizzes, mock exams and the ranking need a course.",
     "load-error": "We couldn't load the courses.",
+    "student-load-error": "We couldn't load your courses.",
     "retry": "Try again"
   },
   "search": {

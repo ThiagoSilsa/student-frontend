@@ -1,6 +1,10 @@
 {
   "label": "Period",
   "all": "All",
+  "today": "Today",
+  "7d": "Last 7 days",
+  "15d": "Last 15 days",
+  "30d": "Last 30 days",
   "month": "This month",
   "3m": "Last 3 months",
   "6m": "Last 6 months",

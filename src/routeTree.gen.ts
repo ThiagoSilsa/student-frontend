@@ -16,11 +16,8 @@ import { Route as PrivateAccountRouteImport } from './routes/_private/account'
 import { Route as PrivateFlashcardsRouteImport } from './routes/_private/flashcards'
 import { Route as PrivateHomeRouteImport } from './routes/_private/home'
 import { Route as PrivateLearnRouteImport } from './routes/_private/learn'
-import { Route as PrivateMockExamsRouteImport } from './routes/_private/mock-exams'
-import { Route as PrivateNotebooksRouteImport } from './routes/_private/notebooks'
 import { Route as PrivatePerformanceRouteImport } from './routes/_private/performance'
 import { Route as PrivateQuestionsRouteImport } from './routes/_private/questions'
-import { Route as PrivateQuizRouteImport } from './routes/_private/quiz'
 import { Route as PrivateRankingRouteImport } from './routes/_private/ranking'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as BackofficeIndexRouteImport } from './routes/backoffice/index'
@@ -31,6 +28,14 @@ import { Route as BackofficeModerationRouteImport } from './routes/backoffice/mo
 import { Route as BackofficeReportsRouteImport } from './routes/backoffice/reports'
 import { Route as BackofficeStudentsRouteImport } from './routes/backoffice/students'
 import { Route as BackofficeTeamRouteImport } from './routes/backoffice/team'
+import { Route as PrivateMockExamsIndexRouteImport } from './routes/_private/mock-exams.index'
+import { Route as PrivateMockExamsMockExamIdRouteImport } from './routes/_private/mock-exams.$mockExamId'
+import { Route as PrivateNotebooksIndexRouteImport } from './routes/_private/notebooks.index'
+import { Route as PrivateNotebooksNotebookIdRouteImport } from './routes/_private/notebooks.$notebookId'
+import { Route as PrivateQuizIndexRouteImport } from './routes/_private/quiz.index'
+import { Route as PrivateQuizQuizIdRouteImport } from './routes/_private/quiz.$quizId'
+import { Route as PrivateMockExamsAttemptsAttemptIdRouteImport } from './routes/_private/mock-exams.attempts.$attemptId'
+import { Route as PrivateNotebooksNotebookIdErrorsRouteImport } from './routes/_private/notebooks.$notebookId_.errors'
 
 const PrivateRoute = PrivateRouteImport.update({
   id: '/_private',
@@ -66,16 +71,6 @@ const PrivateLearnRoute = PrivateLearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => PrivateRoute,
 } as any)
-const PrivateMockExamsRoute = PrivateMockExamsRouteImport.update({
-  id: '/mock-exams',
-  path: '/mock-exams',
-  getParentRoute: () => PrivateRoute,
-} as any)
-const PrivateNotebooksRoute = PrivateNotebooksRouteImport.update({
-  id: '/notebooks',
-  path: '/notebooks',
-  getParentRoute: () => PrivateRoute,
-} as any)
 const PrivatePerformanceRoute = PrivatePerformanceRouteImport.update({
   id: '/performance',
   path: '/performance',
@@ -84,11 +79,6 @@ const PrivatePerformanceRoute = PrivatePerformanceRouteImport.update({
 const PrivateQuestionsRoute = PrivateQuestionsRouteImport.update({
   id: '/questions',
   path: '/questions',
-  getParentRoute: () => PrivateRoute,
-} as any)
-const PrivateQuizRoute = PrivateQuizRouteImport.update({
-  id: '/quiz',
-  path: '/quiz',
   getParentRoute: () => PrivateRoute,
 } as any)
 const PrivateRankingRoute = PrivateRankingRouteImport.update({
@@ -141,6 +131,50 @@ const BackofficeTeamRoute = BackofficeTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => BackofficeRoute,
 } as any)
+const PrivateMockExamsIndexRoute = PrivateMockExamsIndexRouteImport.update({
+  id: '/mock-exams/',
+  path: '/mock-exams/',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateMockExamsMockExamIdRoute =
+  PrivateMockExamsMockExamIdRouteImport.update({
+    id: '/mock-exams/$mockExamId',
+    path: '/mock-exams/$mockExamId',
+    getParentRoute: () => PrivateRoute,
+  } as any)
+const PrivateNotebooksIndexRoute = PrivateNotebooksIndexRouteImport.update({
+  id: '/notebooks/',
+  path: '/notebooks/',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateNotebooksNotebookIdRoute =
+  PrivateNotebooksNotebookIdRouteImport.update({
+    id: '/notebooks/$notebookId',
+    path: '/notebooks/$notebookId',
+    getParentRoute: () => PrivateRoute,
+  } as any)
+const PrivateQuizIndexRoute = PrivateQuizIndexRouteImport.update({
+  id: '/quiz/',
+  path: '/quiz/',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateQuizQuizIdRoute = PrivateQuizQuizIdRouteImport.update({
+  id: '/quiz/$quizId',
+  path: '/quiz/$quizId',
+  getParentRoute: () => PrivateRoute,
+} as any)
+const PrivateMockExamsAttemptsAttemptIdRoute =
+  PrivateMockExamsAttemptsAttemptIdRouteImport.update({
+    id: '/mock-exams/attempts/$attemptId',
+    path: '/mock-exams/attempts/$attemptId',
+    getParentRoute: () => PrivateRoute,
+  } as any)
+const PrivateNotebooksNotebookIdErrorsRoute =
+  PrivateNotebooksNotebookIdErrorsRouteImport.update({
+    id: '/notebooks/$notebookId_/errors',
+    path: '/notebooks/$notebookId/errors',
+    getParentRoute: () => PrivateRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
@@ -150,11 +184,8 @@ export interface FileRoutesByFullPath {
   '/flashcards': typeof PrivateFlashcardsRoute
   '/home': typeof PrivateHomeRoute
   '/learn': typeof PrivateLearnRoute
-  '/mock-exams': typeof PrivateMockExamsRoute
-  '/notebooks': typeof PrivateNotebooksRoute
   '/performance': typeof PrivatePerformanceRoute
   '/questions': typeof PrivateQuestionsRoute
-  '/quiz': typeof PrivateQuizRoute
   '/ranking': typeof PrivateRankingRoute
   '/backoffice/content': typeof BackofficeContentRoute
   '/backoffice/courses': typeof BackofficeCoursesRoute
@@ -164,6 +195,14 @@ export interface FileRoutesByFullPath {
   '/backoffice/students': typeof BackofficeStudentsRoute
   '/backoffice/team': typeof BackofficeTeamRoute
   '/backoffice/': typeof BackofficeIndexRoute
+  '/mock-exams/$mockExamId': typeof PrivateMockExamsMockExamIdRoute
+  '/notebooks/$notebookId': typeof PrivateNotebooksNotebookIdRoute
+  '/quiz/$quizId': typeof PrivateQuizQuizIdRoute
+  '/mock-exams/': typeof PrivateMockExamsIndexRoute
+  '/notebooks/': typeof PrivateNotebooksIndexRoute
+  '/quiz/': typeof PrivateQuizIndexRoute
+  '/mock-exams/attempts/$attemptId': typeof PrivateMockExamsAttemptsAttemptIdRoute
+  '/notebooks/$notebookId/errors': typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
@@ -172,11 +211,8 @@ export interface FileRoutesByTo {
   '/flashcards': typeof PrivateFlashcardsRoute
   '/home': typeof PrivateHomeRoute
   '/learn': typeof PrivateLearnRoute
-  '/mock-exams': typeof PrivateMockExamsRoute
-  '/notebooks': typeof PrivateNotebooksRoute
   '/performance': typeof PrivatePerformanceRoute
   '/questions': typeof PrivateQuestionsRoute
-  '/quiz': typeof PrivateQuizRoute
   '/ranking': typeof PrivateRankingRoute
   '/backoffice/content': typeof BackofficeContentRoute
   '/backoffice/courses': typeof BackofficeCoursesRoute
@@ -186,6 +222,14 @@ export interface FileRoutesByTo {
   '/backoffice/students': typeof BackofficeStudentsRoute
   '/backoffice/team': typeof BackofficeTeamRoute
   '/backoffice': typeof BackofficeIndexRoute
+  '/mock-exams/$mockExamId': typeof PrivateMockExamsMockExamIdRoute
+  '/notebooks/$notebookId': typeof PrivateNotebooksNotebookIdRoute
+  '/quiz/$quizId': typeof PrivateQuizQuizIdRoute
+  '/mock-exams': typeof PrivateMockExamsIndexRoute
+  '/notebooks': typeof PrivateNotebooksIndexRoute
+  '/quiz': typeof PrivateQuizIndexRoute
+  '/mock-exams/attempts/$attemptId': typeof PrivateMockExamsAttemptsAttemptIdRoute
+  '/notebooks/$notebookId/errors': typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -196,11 +240,8 @@ export interface FileRoutesById {
   '/_private/flashcards': typeof PrivateFlashcardsRoute
   '/_private/home': typeof PrivateHomeRoute
   '/_private/learn': typeof PrivateLearnRoute
-  '/_private/mock-exams': typeof PrivateMockExamsRoute
-  '/_private/notebooks': typeof PrivateNotebooksRoute
   '/_private/performance': typeof PrivatePerformanceRoute
   '/_private/questions': typeof PrivateQuestionsRoute
-  '/_private/quiz': typeof PrivateQuizRoute
   '/_private/ranking': typeof PrivateRankingRoute
   '/backoffice/content': typeof BackofficeContentRoute
   '/backoffice/courses': typeof BackofficeCoursesRoute
@@ -211,6 +252,14 @@ export interface FileRoutesById {
   '/backoffice/team': typeof BackofficeTeamRoute
   '/_public/': typeof PublicIndexRoute
   '/backoffice/': typeof BackofficeIndexRoute
+  '/_private/mock-exams/$mockExamId': typeof PrivateMockExamsMockExamIdRoute
+  '/_private/notebooks/$notebookId': typeof PrivateNotebooksNotebookIdRoute
+  '/_private/quiz/$quizId': typeof PrivateQuizQuizIdRoute
+  '/_private/mock-exams/': typeof PrivateMockExamsIndexRoute
+  '/_private/notebooks/': typeof PrivateNotebooksIndexRoute
+  '/_private/quiz/': typeof PrivateQuizIndexRoute
+  '/_private/mock-exams/attempts/$attemptId': typeof PrivateMockExamsAttemptsAttemptIdRoute
+  '/_private/notebooks/$notebookId_/errors': typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -222,11 +271,8 @@ export interface FileRouteTypes {
     | '/flashcards'
     | '/home'
     | '/learn'
-    | '/mock-exams'
-    | '/notebooks'
     | '/performance'
     | '/questions'
-    | '/quiz'
     | '/ranking'
     | '/backoffice/content'
     | '/backoffice/courses'
@@ -236,6 +282,14 @@ export interface FileRouteTypes {
     | '/backoffice/students'
     | '/backoffice/team'
     | '/backoffice/'
+    | '/mock-exams/$mockExamId'
+    | '/notebooks/$notebookId'
+    | '/quiz/$quizId'
+    | '/mock-exams/'
+    | '/notebooks/'
+    | '/quiz/'
+    | '/mock-exams/attempts/$attemptId'
+    | '/notebooks/$notebookId/errors'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -244,11 +298,8 @@ export interface FileRouteTypes {
     | '/flashcards'
     | '/home'
     | '/learn'
-    | '/mock-exams'
-    | '/notebooks'
     | '/performance'
     | '/questions'
-    | '/quiz'
     | '/ranking'
     | '/backoffice/content'
     | '/backoffice/courses'
@@ -258,6 +309,14 @@ export interface FileRouteTypes {
     | '/backoffice/students'
     | '/backoffice/team'
     | '/backoffice'
+    | '/mock-exams/$mockExamId'
+    | '/notebooks/$notebookId'
+    | '/quiz/$quizId'
+    | '/mock-exams'
+    | '/notebooks'
+    | '/quiz'
+    | '/mock-exams/attempts/$attemptId'
+    | '/notebooks/$notebookId/errors'
   id:
     | '__root__'
     | '/_private'
@@ -267,11 +326,8 @@ export interface FileRouteTypes {
     | '/_private/flashcards'
     | '/_private/home'
     | '/_private/learn'
-    | '/_private/mock-exams'
-    | '/_private/notebooks'
     | '/_private/performance'
     | '/_private/questions'
-    | '/_private/quiz'
     | '/_private/ranking'
     | '/backoffice/content'
     | '/backoffice/courses'
@@ -282,6 +338,14 @@ export interface FileRouteTypes {
     | '/backoffice/team'
     | '/_public/'
     | '/backoffice/'
+    | '/_private/mock-exams/$mockExamId'
+    | '/_private/notebooks/$notebookId'
+    | '/_private/quiz/$quizId'
+    | '/_private/mock-exams/'
+    | '/_private/notebooks/'
+    | '/_private/quiz/'
+    | '/_private/mock-exams/attempts/$attemptId'
+    | '/_private/notebooks/$notebookId_/errors'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -342,20 +406,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateLearnRouteImport
       parentRoute: typeof PrivateRoute
     }
-    '/_private/mock-exams': {
-      id: '/_private/mock-exams'
-      path: '/mock-exams'
-      fullPath: '/mock-exams'
-      preLoaderRoute: typeof PrivateMockExamsRouteImport
-      parentRoute: typeof PrivateRoute
-    }
-    '/_private/notebooks': {
-      id: '/_private/notebooks'
-      path: '/notebooks'
-      fullPath: '/notebooks'
-      preLoaderRoute: typeof PrivateNotebooksRouteImport
-      parentRoute: typeof PrivateRoute
-    }
     '/_private/performance': {
       id: '/_private/performance'
       path: '/performance'
@@ -368,13 +418,6 @@ declare module '@tanstack/react-router' {
       path: '/questions'
       fullPath: '/questions'
       preLoaderRoute: typeof PrivateQuestionsRouteImport
-      parentRoute: typeof PrivateRoute
-    }
-    '/_private/quiz': {
-      id: '/_private/quiz'
-      path: '/quiz'
-      fullPath: '/quiz'
-      preLoaderRoute: typeof PrivateQuizRouteImport
       parentRoute: typeof PrivateRoute
     }
     '/_private/ranking': {
@@ -447,6 +490,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BackofficeTeamRouteImport
       parentRoute: typeof BackofficeRoute
     }
+    '/_private/mock-exams/': {
+      id: '/_private/mock-exams/'
+      path: '/mock-exams'
+      fullPath: '/mock-exams/'
+      preLoaderRoute: typeof PrivateMockExamsIndexRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/mock-exams/$mockExamId': {
+      id: '/_private/mock-exams/$mockExamId'
+      path: '/mock-exams/$mockExamId'
+      fullPath: '/mock-exams/$mockExamId'
+      preLoaderRoute: typeof PrivateMockExamsMockExamIdRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/notebooks/': {
+      id: '/_private/notebooks/'
+      path: '/notebooks'
+      fullPath: '/notebooks/'
+      preLoaderRoute: typeof PrivateNotebooksIndexRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/notebooks/$notebookId': {
+      id: '/_private/notebooks/$notebookId'
+      path: '/notebooks/$notebookId'
+      fullPath: '/notebooks/$notebookId'
+      preLoaderRoute: typeof PrivateNotebooksNotebookIdRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/quiz/': {
+      id: '/_private/quiz/'
+      path: '/quiz'
+      fullPath: '/quiz/'
+      preLoaderRoute: typeof PrivateQuizIndexRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/quiz/$quizId': {
+      id: '/_private/quiz/$quizId'
+      path: '/quiz/$quizId'
+      fullPath: '/quiz/$quizId'
+      preLoaderRoute: typeof PrivateQuizQuizIdRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/mock-exams/attempts/$attemptId': {
+      id: '/_private/mock-exams/attempts/$attemptId'
+      path: '/mock-exams/attempts/$attemptId'
+      fullPath: '/mock-exams/attempts/$attemptId'
+      preLoaderRoute: typeof PrivateMockExamsAttemptsAttemptIdRouteImport
+      parentRoute: typeof PrivateRoute
+    }
+    '/_private/notebooks/$notebookId_/errors': {
+      id: '/_private/notebooks/$notebookId_/errors'
+      path: '/notebooks/$notebookId/errors'
+      fullPath: '/notebooks/$notebookId/errors'
+      preLoaderRoute: typeof PrivateNotebooksNotebookIdErrorsRouteImport
+      parentRoute: typeof PrivateRoute
+    }
   }
 }
 
@@ -455,12 +554,17 @@ interface PrivateRouteChildren {
   PrivateFlashcardsRoute: typeof PrivateFlashcardsRoute
   PrivateHomeRoute: typeof PrivateHomeRoute
   PrivateLearnRoute: typeof PrivateLearnRoute
-  PrivateMockExamsRoute: typeof PrivateMockExamsRoute
-  PrivateNotebooksRoute: typeof PrivateNotebooksRoute
   PrivatePerformanceRoute: typeof PrivatePerformanceRoute
   PrivateQuestionsRoute: typeof PrivateQuestionsRoute
-  PrivateQuizRoute: typeof PrivateQuizRoute
   PrivateRankingRoute: typeof PrivateRankingRoute
+  PrivateMockExamsMockExamIdRoute: typeof PrivateMockExamsMockExamIdRoute
+  PrivateNotebooksNotebookIdRoute: typeof PrivateNotebooksNotebookIdRoute
+  PrivateQuizQuizIdRoute: typeof PrivateQuizQuizIdRoute
+  PrivateMockExamsIndexRoute: typeof PrivateMockExamsIndexRoute
+  PrivateNotebooksIndexRoute: typeof PrivateNotebooksIndexRoute
+  PrivateQuizIndexRoute: typeof PrivateQuizIndexRoute
+  PrivateMockExamsAttemptsAttemptIdRoute: typeof PrivateMockExamsAttemptsAttemptIdRoute
+  PrivateNotebooksNotebookIdErrorsRoute: typeof PrivateNotebooksNotebookIdErrorsRoute
 }
 
 const PrivateRouteChildren: PrivateRouteChildren = {
@@ -468,12 +572,18 @@ const PrivateRouteChildren: PrivateRouteChildren = {
   PrivateFlashcardsRoute: PrivateFlashcardsRoute,
   PrivateHomeRoute: PrivateHomeRoute,
   PrivateLearnRoute: PrivateLearnRoute,
-  PrivateMockExamsRoute: PrivateMockExamsRoute,
-  PrivateNotebooksRoute: PrivateNotebooksRoute,
   PrivatePerformanceRoute: PrivatePerformanceRoute,
   PrivateQuestionsRoute: PrivateQuestionsRoute,
-  PrivateQuizRoute: PrivateQuizRoute,
   PrivateRankingRoute: PrivateRankingRoute,
+  PrivateMockExamsMockExamIdRoute: PrivateMockExamsMockExamIdRoute,
+  PrivateNotebooksNotebookIdRoute: PrivateNotebooksNotebookIdRoute,
+  PrivateQuizQuizIdRoute: PrivateQuizQuizIdRoute,
+  PrivateMockExamsIndexRoute: PrivateMockExamsIndexRoute,
+  PrivateNotebooksIndexRoute: PrivateNotebooksIndexRoute,
+  PrivateQuizIndexRoute: PrivateQuizIndexRoute,
+  PrivateMockExamsAttemptsAttemptIdRoute:
+    PrivateMockExamsAttemptsAttemptIdRoute,
+  PrivateNotebooksNotebookIdErrorsRoute: PrivateNotebooksNotebookIdErrorsRoute,
 }
 
 const PrivateRouteWithChildren =

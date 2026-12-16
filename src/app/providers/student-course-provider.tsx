@@ -29,10 +29,28 @@ export interface StudentCourseContextValue {
   me: Me | null
   /** Os cursos do aluno, na ordem em que ele entrou neles. */
   courses: StudentCourse[]
-  /** O curso ativo, ou `null` para quem não tem curso (regras de cursos e recorte, §5.4). */
+  /**
+   * O id do curso ativo, de `GET /me`, ou `null` sem curso (regras de cursos e
+   * recorte, §5.10). É o que as telas usam para recortar: logo depois de
+   * escolher cursos, a lista chega depois do aluno, e a tela não pode passar
+   * por "sem curso" nesse meio-tempo (ADR 0002, adendo do aluno sem curso).
+   */
+  activeCourseId: string | null
+  /**
+   * O curso ativo com o nome e o tamanho do conteúdo, ou `null` sem curso ou
+   * enquanto a lista dos cursos ainda não o trouxe.
+   */
   activeCourse: StudentCourse | null
   isLoading: boolean
   isError: boolean
+  /**
+   * A primeira carga do aluno ou dos cursos falhou, sem dado nenhum na mão.
+   * Um erro de uma nova busca com os dados já carregados não conta (regras de
+   * cursos e recorte, §5.16).
+   */
+  isLoadError: boolean
+  /** O aluno ou os cursos estão sendo buscados (também numa nova tentativa). */
+  isFetching: boolean
   /** Busca de novo o aluno e os cursos. */
   retry: () => void
   /** Troca o curso ativo (§5.2 e §5.6). */
@@ -97,9 +115,12 @@ export function StudentCourseProvider({ children }: { children: ReactNode }) {
     return {
       me: meQuery.data ?? null,
       courses,
+      activeCourseId: activeId,
       activeCourse: courses.find((course) => course.id === activeId) ?? null,
       isLoading: meQuery.isPending || coursesQuery.isPending,
       isError: meQuery.isError || coursesQuery.isError,
+      isLoadError: meQuery.isLoadingError || coursesQuery.isLoadingError,
+      isFetching: meQuery.isFetching || coursesQuery.isFetching,
       retry,
       switchCourse,
       isSwitching: mutation.isPending,
@@ -108,9 +129,13 @@ export function StudentCourseProvider({ children }: { children: ReactNode }) {
     meQuery.data,
     meQuery.isPending,
     meQuery.isError,
+    meQuery.isLoadingError,
+    meQuery.isFetching,
     coursesQuery.data,
     coursesQuery.isPending,
     coursesQuery.isError,
+    coursesQuery.isLoadingError,
+    coursesQuery.isFetching,
     retry,
     switchCourse,
     mutation.isPending,
@@ -129,4 +154,15 @@ export function useStudentCourse(): StudentCourseContextValue {
   const context = useContext(StudentCourseContext)
   if (!context) throw new Error('useStudentCourse precisa do StudentCourseProvider.')
   return context
+}
+
+/**
+ * O id do curso ativo para o que vive em `shared` e só precisa dele para os
+ * nomes (a disciplina do edital, regras de cursos e recorte, §5.18): fora do
+ * `StudentCourseProvider`, ou sem curso, `null`.
+ *
+ * @returns O id do curso ativo, ou `null`.
+ */
+export function useActiveCourseIdOrNull(): string | null {
+  return useContext(StudentCourseContext)?.activeCourseId ?? null
 }

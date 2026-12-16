@@ -1,0 +1,61 @@
+{
+  "title": "Aprendizado",
+  "search": {
+    "label": "Buscar nos resumos",
+    "placeholder": "Buscar nos resumos (ex.: 30 dias, Corregedoria, licença)",
+    "clear": "Limpar a busca",
+    "found_one": "{{count}} ponto encontrado para “{{query}}”",
+    "found_other": "{{count}} pontos encontrados para “{{query}}”",
+    "none": "Nada encontrado para “{{query}}”",
+    "none-hint": "Tente outra palavra, um número (ex.: 120 dias) ou o nome de um cargo.",
+    "truncated": "Mostrando os primeiros {{shown}} de {{total}} pontos. Refine a busca para ver o resto.",
+    "open-summary": "Abrir o resumo",
+    "group-count_one": "{{count}} ponto",
+    "group-count_other": "{{count}} pontos"
+  },
+  "nav": {
+    "label": "Assuntos do curso",
+    "toggle": "Assuntos",
+    "summaries_one": "{{count}} resumo",
+    "summaries_other": "{{count}} resumos",
+    "reviewed": "{{reviewed}} de {{total}} revisados",
+    "map-only": "Só mapa mental",
+    "topics_one": "{{count}} assunto",
+    "topics_other": "{{count}} assuntos"
+  },
+  "topic": {
+    "open-map": "Ver o mapa mental",
+    "back-to-summaries": "Voltar aos resumos",
+    "open-all": "Abrir todos",
+    "close-all": "Fechar todos",
+    "open-examples": "Abrir todos os exemplos",
+    "close-examples": "Fechar todos os exemplos",
+    "examples-note": "As caixas “Na prática” são exemplos inventados para entender; o que cai na prova é o texto da lei."
+  },
+  "summary": {
+    "points_one": "{{count}} ponto",
+    "points_other": "{{count}} pontos",
+    "reviewed-badge": "Revisado",
+    "mnemonic": "Para lembrar:",
+    "train": "Treinar este assunto ({{count}})",
+    "train-none": "Ainda não há questões deste assunto no curso",
+    "mark-reviewed": "Marcar como revisado",
+    "reviewed-on": "Revisado em {{date}}",
+    "reviewed-on-label": "Revisado em {{date}}. Clique para desfazer."
+  },
+  "point": {
+    "pitfall": "Pegadinha"
+  },
+  "map": {
+    "hint": "Cada ramo é um resumo do assunto. Toque no artigo para ver a lei seca.",
+    "open-summary": "Abrir o resumo “{{title}}”"
+  },
+  "empty": {
+    "title": "Este curso ainda não tem material de Aprendizado.",
+    "home": "Ir para o Início"
+  },
+  "error": {
+    "title": "Não foi possível carregar o Aprendizado.",
+    "retry": "Tentar de novo"
+  }
+}

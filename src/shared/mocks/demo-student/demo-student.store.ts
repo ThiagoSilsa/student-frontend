@@ -1,6 +1,13 @@
 import { z } from 'zod'
 
-import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
+import { studentCommunitySchema } from '#/shared/schemas/community.schema'
+import { notebookRecordSchema, notebookResetSchema } from '#/shared/schemas/notebook.schema'
+import {
+  mockExamDraftSchema,
+  studentActivitySchema,
+} from '#/shared/schemas/student-activity.schema'
+import { studentPreferencesSchema } from '#/shared/schemas/student-preferences.schema'
+import { DEFAULT_STUDENT_PREFERENCES } from '#/shared/constants/student-preferences.constant'
 
 /*
   O que o aluno demo faz na sessão: cursos escolhidos, curso ativo e a
@@ -11,6 +18,18 @@ import { studentActivitySchema } from '#/shared/schemas/student-activity.schema'
   O histórico fabricado não mora aqui: ele é refeito a cada carregamento a
   partir do relógio da demonstração. O store guarda só o que a sessão escreveu
   por cima dele.
+
+  A parte coletiva (comentários, curtidas e denúncias, regras de Questões,
+  §6 e §9) entrou depois, com padrão vazio: um estado guardado antes dela
+  continua válido, sem subir a versão (ADR 0002, adendo de Questões).
+
+  Os cadernos do aluno, os reinícios de caderno e os simulados em andamento
+  (regras de Cadernos e de Simulados; ADR 0004) entraram na F5, também com
+  padrão vazio.
+
+  O perfil, as preferências de estudo e a assinatura (regras de conta e
+  privacidade; ADR 0006, decisão 6) entraram na F7, com padrão: o nome nulo
+  vale o da conta, as preferências começam em 20 e a assinatura, ativa.
 
   A versão do formato vai junto. Uma versão diferente, ou um conteúdo que não
   passa no schema, é descartada, e a demonstração volta ao estado inicial.
@@ -30,9 +49,35 @@ export const demoStudentStateSchema = z.object({
   courseIds: z.array(z.uuid()),
   activeCourseId: z.uuid().nullable(),
   activity: studentActivitySchema,
+  community: studentCommunitySchema.default(() => emptyDemoCommunity()),
+  notebooks: z.array(notebookRecordSchema).default(() => []),
+  notebookResets: z.array(notebookResetSchema).default(() => []),
+  mockExamDrafts: z.array(mockExamDraftSchema).default(() => []),
+  profile: z.object({ name: z.string().trim().min(1).nullable() }).default(() => ({ name: null })),
+  preferences: studentPreferencesSchema.default(() => ({ ...DEFAULT_STUDENT_PREFERENCES })),
+  /*
+    O cancelamento da assinatura simulada e o dia em que ela começou, guardado
+    ao cancelar: o início ativo acompanha o mundo, que é montado a cada carga,
+    e a cancelada precisa de um início fixo para o período pago não andar.
+  */
+  subscription: z
+    .object({
+      canceledAt: z.iso.datetime().nullable(),
+      startedOn: z.iso.date().nullable().default(null),
+    })
+    .default(() => ({ canceledAt: null, startedOn: null })),
 })
 
 export type DemoStudentState = z.infer<typeof demoStudentStateSchema>
+
+/**
+ * A parte coletiva vazia: nenhum comentário, curtida ou denúncia na sessão.
+ *
+ * @returns Uma cópia nova, que pode ser mudada sem afetar outra.
+ */
+export function emptyDemoCommunity(): z.infer<typeof studentCommunitySchema> {
+  return { comments: [], commentLikes: [], commentReports: [], questionReports: [] }
+}
 
 /** A atividade vazia: nada escrito na sessão ainda. */
 export const EMPTY_DEMO_ACTIVITY: DemoStudentState['activity'] = {
@@ -40,6 +85,7 @@ export const EMPTY_DEMO_ACTIVITY: DemoStudentState['activity'] = {
   mockExamAttempts: [],
   quizAnswers: [],
   summaryReviews: [],
+  flashcardReviews: [],
 }
 
 /** Cópia em memória: vale quando o navegador não guarda. */

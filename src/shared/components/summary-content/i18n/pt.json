@@ -1,0 +1,25 @@
+{
+  "pitfalls": "Pegadinhas da banca",
+  "mnemonic": "Para lembrar:",
+  "column-article": "Lei",
+  "point": {
+    "show-excerpt": "Ver o texto da lei: {{article}}",
+    "hide-excerpt": "Fechar o texto da lei: {{article}}",
+    "doctrine": "Doutrina",
+    "doctrine-title": "Posição da doutrina, sem texto de lei",
+    "doctrine-note": "Este ponto vem da doutrina, sem texto de lei.",
+    "example": "Na prática"
+  },
+  "review": {
+    "label": "Resumo do assunto",
+    "one": "Revisar o assunto no resumo",
+    "many": "Revisar no resumo: {{title}}"
+  },
+  "dialog": {
+    "loading": "Carregando o resumo",
+    "path": "{{discipline}} › {{topic}}",
+    "close": "Fechar",
+    "error": "Não foi possível abrir o resumo.",
+    "retry": "Tentar de novo"
+  }
+}

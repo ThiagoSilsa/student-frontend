@@ -13,6 +13,8 @@ import {
 import type { Course, MockExam, StudyCatalog } from '#/shared/types/study-catalog.types'
 import type { CourseContentCounts } from '#/shared/types/student-profile.types'
 
+import { mainTopicId } from '#/shared/lib/question-topics.lib'
+
 import { demoUuid } from '../demo-random.lib'
 
 /*
@@ -136,6 +138,38 @@ export function isInCourse(item: { courseIds: readonly string[] }, courseId: str
 }
 
 /**
+ * O item aparece no recorte? Com curso, é o `isInCourse`; sem curso, o
+ * recorte é o catálogo inteiro: todo item que lista ao menos um curso
+ * (regras de cursos e recorte, §3.4; ADR 0002, adendo do aluno sem curso).
+ *
+ * @param item - Item de conteúdo, com a lista de cursos.
+ * @param courseId - Curso ativo, ou `null` sem curso.
+ * @returns `true` quando o item está no recorte.
+ */
+export function isInScope(
+  item: { courseIds: readonly string[] },
+  courseId: string | null,
+): boolean {
+  return courseId === null ? item.courseIds.length > 0 : item.courseIds.includes(courseId)
+}
+
+/**
+ * O item está num dos cursos do aluno? O resumo do gabarito, marcar um
+ * resumo, revisar um card e responder um quiz pedem um curso (regras de
+ * cursos e recorte, §5.17; D65): o aluno sem curso não tem nenhum item.
+ *
+ * @param item - Item de conteúdo, com a lista de cursos.
+ * @param studentCourseIds - Os cursos do aluno, talvez nenhum.
+ * @returns `true` quando o item está num dos cursos do aluno.
+ */
+export function isInStudentCourses(
+  item: { courseIds: readonly string[] },
+  studentCourseIds: readonly string[],
+): boolean {
+  return item.courseIds.some((courseId) => studentCourseIds.includes(courseId))
+}
+
+/**
  * O tamanho do conteúdo de um curso: quantos itens de cada tipo estão no
  * recorte dele (regras de cursos e recorte, §5.5 e §5.8).
  *
@@ -183,7 +217,8 @@ function buildCourseMockExams(data: StudyCatalog, course: Course): MockExam[] {
   const questionIdsBySection = course.syllabus.map((section) => {
     const topicIds = new Set(section.topics.map((topic) => topic.topicId))
     const pool = data.questions
-      .filter((question) => topicIds.has(question.topicId) && isInCourse(question, course.id))
+      // A questão em vários assuntos entra na seção do principal (cursos e recorte, §4.4).
+      .filter((question) => topicIds.has(mainTopicId(question)) && isInCourse(question, course.id))
       .sort((a, b) => a.code - b.code)
     const perExam = Math.min(section.examQuestions, Math.floor(pool.length / MOCK_EXAMS_PER_COURSE))
     return { pool, perExam }

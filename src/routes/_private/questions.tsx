@@ -1,18 +1,34 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-// Components
-import { UnderConstructionPage } from '#/shared/components'
+// Pages
+import { QuestionsPage } from '#/features/questions/routes'
 
-/** Os filtros que outras telas já mandam para Questões pelo endereço. */
-type QuestionsSearch = {
-  /** O assunto, vindo de "Continuar de onde parou" no Início (regras do Início, §4). */
-  topicId?: string
-}
+// Schemas
+import { questionsSearchSchema } from '#/features/questions/schemas/questions-search.schema'
 
-/** Página em construção: a fase que a constrói troca o componente e amplia os filtros. */
+// Lib
+import {
+  hasLegacyQuestionFilterNames,
+  withoutLegacyQuestionFilterNames,
+} from '#/shared/lib/question-filter-lists.lib'
+
+/**
+ * Questões (regras de Questões): os filtros, a página e o tamanho dela ficam
+ * no endereço (§3.4, §3.8 e §3.11). O endereço com o nome antigo de um filtro
+ * (`?topicId=…`, de antes da D36) é reescrito no formato novo, sem entrar no
+ * histórico. A reescrita mora aqui, e não num efeito da página: a rota só vê
+ * o próprio endereço, e a página ainda montada veria o da próxima.
+ */
 export const Route = createFileRoute('/_private/questions')({
-  validateSearch: (search: Record<string, unknown>): QuestionsSearch => ({
-    topicId: typeof search.topicId === 'string' ? search.topicId : undefined,
-  }),
-  component: () => <UnderConstructionPage page="questions" />,
+  validateSearch: questionsSearchSchema,
+  beforeLoad: ({ location, search }) => {
+    if (hasLegacyQuestionFilterNames(location.search)) {
+      throw redirect({
+        to: '/questions',
+        search: withoutLegacyQuestionFilterNames(search),
+        replace: true,
+      })
+    }
+  },
+  component: QuestionsPage,
 })
